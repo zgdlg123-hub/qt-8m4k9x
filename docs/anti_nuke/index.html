@@ -1,0 +1,1391 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0e14" />
+  <title>方案A · 稳健翻倍共振双核 | 09:25 挂单与 SW3 模拟盘</title>
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --surface: #131823;
+      --surface-2: #192030;
+      --border: #252e42;
+      --text: #eef2f8;
+      --muted: #8e9ab2;
+      --red: #ff5c6c;
+      --red-soft: rgba(255, 92, 108, 0.14);
+      --green: #2fd080;
+      --green-soft: rgba(47, 208, 128, 0.14);
+      --gold: #f5b942;
+      --gold-soft: rgba(245, 185, 66, 0.15);
+      --blue: #5ca8ff;
+      --blue-soft: rgba(92, 168, 255, 0.14);
+      --radius: 14px;
+      --target-size: 36px;
+      --nav-h: 64px;
+    }
+    @media (pointer: coarse) {
+      :root { --target-size: 44px; }
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html {
+      background: var(--bg);
+      color: var(--text);
+      scroll-padding-bottom: calc(var(--nav-h) + 1rem + env(safe-area-inset-bottom, 0px));
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background:
+        radial-gradient(900px 420px at 15% -10%, rgba(245, 185, 66, 0.08), transparent 60%),
+        radial-gradient(700px 380px at 85% 0%, rgba(92, 168, 255, 0.07), transparent 60%),
+        var(--bg);
+      color: var(--text);
+      min-block-size: 100dvh;
+      line-height: 1.5;
+      overflow-wrap: break-word;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-left: env(safe-area-inset-left, 0px);
+      padding-right: env(safe-area-inset-right, 0px);
+      padding-bottom: calc(var(--nav-h) + 18px + env(safe-area-inset-bottom, 0px));
+    }
+    h1, h2, h3 { text-wrap: balance; }
+    p, li { text-wrap: pretty; }
+    .num { font-variant-numeric: tabular-nums; }
+    :where(button, input, select) {
+      font: inherit;
+      min-block-size: var(--target-size);
+    }
+
+    /* 顶部栏 */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(14px);
+      background: rgba(11, 14, 20, 0.86);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; min-inline-size: 0; }
+    .brand-mark {
+      width: 34px; height: 34px; border-radius: 10px;
+      background: linear-gradient(135deg, #f5b942, #ff6b6b);
+      color: #0b0e14; font-weight: 800; font-size: 16px;
+      display: grid; place-items: center; flex-shrink: 0;
+    }
+    .sw3-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+      background: #0e131e;
+      border: 1px solid #263149;
+      border-radius: 10px;
+      padding: 8px;
+      text-align: center;
+    }
+    .sw3-cell .sk { font-size: 10px; color: var(--muted); }
+    .sw3-cell .sv { font-size: 13px; font-weight: 800; margin-top: 2px; }
+    .brand-title { font-size: 15px; font-weight: 700; letter-spacing: 0.2px; }
+    .brand-sub { font-size: 11px; color: var(--muted); }
+    .top-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      padding: 0 12px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--text); font-size: 13px; font-weight: 600;
+      cursor: pointer; transition: background 0.15s, border-color 0.15s, transform 0.1s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:hover { background: #222b40; border-color: #364361; }
+    .btn-gold {
+      background: linear-gradient(135deg, #f5b942, #e09120);
+      color: #0b0e14; border-color: transparent;
+    }
+    .btn-gold:hover { filter: brightness(1.06); background: linear-gradient(135deg, #f5b942, #e09120); }
+    .btn-buy {
+      background: linear-gradient(135deg, #ff5c6c, #d9384a);
+      color: #fff; border-color: transparent;
+    }
+    .btn-sell {
+      background: linear-gradient(135deg, #2fd080, #1ba662);
+      color: #07140d; border-color: transparent;
+    }
+    .btn-ghost { background: transparent; color: var(--muted); }
+
+    /* 主布局容器：三星 Fold 8 Ultra 外屏单栏 vs 内屏双栏分屏作战台 */
+    .shell {
+      max-inline-size: 1440px;
+      margin: 0 auto;
+      padding: 12px;
+      display: grid;
+      gap: 14px;
+    }
+
+    /* 红绿灯总控条 + 09:25 节奏时间轴 */
+    .hero-strip {
+      display: grid;
+      gap: 10px;
+    }
+    .signal-banner {
+      padding: 13px 15px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .signal-banner.go {
+      border-color: rgba(47, 208, 128, 0.45);
+      background: linear-gradient(90deg, rgba(47, 208, 128, 0.12), var(--surface) 65%);
+    }
+    .signal-banner.warn {
+      border-color: rgba(245, 185, 66, 0.45);
+      background: linear-gradient(90deg, rgba(245, 185, 66, 0.14), var(--surface) 65%);
+    }
+    .signal-banner.stop {
+      border-color: rgba(255, 92, 108, 0.55);
+      background: linear-gradient(90deg, rgba(255, 92, 108, 0.18), var(--surface) 65%);
+    }
+    .sig-main { display: flex; align-items: center; gap: 10px; min-inline-size: 0; }
+    .sig-dot {
+      width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0;
+      box-shadow: 0 0 12px currentColor;
+    }
+    .sig-title { font-size: 15px; font-weight: 700; }
+    .sig-desc { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .sig-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    .pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 4px 9px; border-radius: 99px; font-size: 12px; font-weight: 600;
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--muted);
+    }
+    .pill.gold { background: var(--gold-soft); color: var(--gold); border-color: rgba(245, 185, 66, 0.4); }
+    .pill.red { background: var(--red-soft); color: #ff8a96; border-color: rgba(255, 92, 108, 0.4); }
+    .pill.green { background: var(--green-soft); color: #6ae6a5; border-color: rgba(47, 208, 128, 0.4); }
+    .pill.blue { background: var(--blue-soft); color: #8ec3ff; border-color: rgba(92, 168, 255, 0.4); }
+
+    /* 09:25 每日节奏进度条 */
+    .timeline {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 8px;
+    }
+    .tl-step {
+      padding: 6px 4px;
+      border-radius: 9px;
+      text-align: center;
+      font-size: 11px;
+      color: var(--muted);
+      border: 1px solid transparent;
+    }
+    .tl-step strong { display: block; font-size: 12px; color: var(--text); }
+    .tl-step.active {
+      background: var(--gold-soft);
+      border-color: rgba(245, 185, 66, 0.5);
+      color: var(--gold);
+    }
+    .tl-step.active strong { color: var(--gold); }
+
+    /* 双屏核心区域 */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 14px;
+      align-items: start;
+    }
+
+    /* 三星 Fold 8 Ultra 内屏展开（≥ 680px）自动切双栏作战台！ */
+    @media (min-width: 680px) {
+      body { padding-bottom: 24px; }
+      .shell { padding: 16px 18px; }
+      .workspace {
+        grid-template-columns: minmax(0, 1.18fr) minmax(300px, 0.82fr);
+        gap: 16px;
+      }
+      .bottom-nav { display: none !important; }
+      .pane { display: block !important; }
+    }
+    /* 折叠屏物理双段折痕感知 */
+    @media (horizontal-viewport-segments: 2) {
+      .workspace {
+        grid-template-columns: env(viewport-segment-width 0 0) env(viewport-segment-width 1 0);
+        gap: calc(env(viewport-segment-left 1 0) - env(viewport-segment-right 0 0));
+      }
+    }
+
+    .pane {
+      container: pane / inline-size;
+      display: grid;
+      gap: 12px;
+    }
+    .pane.hidden-mobile { display: none; }
+
+    .section-head {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .section-title { font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+
+    /* 选股挂单卡片（一卡看懂：优先级、挂什么价、买多少、什么时候买） */
+    .pick-list { display: grid; gap: 12px; }
+    .pick-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      display: grid;
+      gap: 10px;
+      position: relative;
+    }
+    .pick-card.p0 {
+      border-color: rgba(245, 185, 66, 0.6);
+      box-shadow: 0 0 0 1px rgba(245, 185, 66, 0.15) inset;
+    }
+    .pick-card.p1 { border-color: rgba(255, 92, 108, 0.45); }
+    .pick-top {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+    }
+    .stock-id { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .stock-name { font-size: 17px; font-weight: 800; }
+    .stock-code { font-size: 12px; color: var(--muted); }
+    .score-ring {
+      min-width: 44px; height: 44px; border-radius: 12px;
+      display: grid; place-items: center; font-weight: 800; font-size: 17px;
+      background: var(--red-soft); color: #ff8a96; border: 1px solid rgba(255, 92, 108, 0.35);
+      flex-shrink: 0;
+    }
+    .score-ring.mid { background: var(--blue-soft); color: #8ec3ff; border-color: rgba(92, 168, 255, 0.35); }
+
+    /* 挂单三联核心大数字框 */
+    .order-box {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px;
+    }
+    .ob-cell { min-inline-size: 0; }
+    .ob-label { font-size: 11px; color: var(--muted); }
+    .ob-val { font-size: 16px; font-weight: 800; margin-top: 2px; }
+    .ob-val.gold { color: var(--gold); }
+    .ob-val.red { color: var(--red); }
+    .ob-val.green { color: var(--green); }
+
+    .advice-box {
+      background: rgba(255, 255, 255, 0.025);
+      border-left: 3px solid var(--gold);
+      border-radius: 0 8px 8px 0;
+      padding: 8px 10px;
+      font-size: 12px;
+      color: #d0d8e8;
+      display: grid;
+      gap: 4px;
+    }
+    .advice-box b { color: var(--text); }
+
+    .metrics-row {
+      display: flex; flex-wrap: wrap; gap: 6px;
+      font-size: 12px; color: var(--muted);
+    }
+    .m-chip {
+      background: #10141f; border: 1px solid #222a3d;
+      padding: 3px 8px; border-radius: 7px;
+    }
+    .card-actions {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr 1fr;
+      gap: 7px;
+    }
+    .kline-wrap {
+      background: #0b0f17;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px;
+      margin-bottom: 12px;
+    }
+    .kline-wrap canvas {
+      inline-size: 100%;
+      block-size: 210px;
+      display: block;
+    }
+    .eval-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .eval-cell {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-size: 12px;
+    }
+    .eval-cell .ek { color: var(--muted); font-size: 11px; }
+    .eval-cell .ev { font-weight: 800; font-size: 14px; margin-top: 2px; }
+    .bar-track {
+      height: 6px; border-radius: 99px; background: #10141f; overflow: hidden; margin-top: 5px;
+    }
+    .bar-fill { height: 100%; border-radius: 99px; }
+
+    /* 模拟盘面板 */
+    .card-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      display: grid;
+      gap: 12px;
+    }
+    .acct-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .stat-tile {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px;
+    }
+    .stat-tile .k { font-size: 11px; color: var(--muted); }
+    .stat-tile .v { font-size: 17px; font-weight: 800; margin-top: 2px; }
+    .pos-text { color: var(--red); }
+    .neg-text { color: var(--green); }
+
+    .holding-item, .trade-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 11px 12px;
+      display: grid;
+      gap: 6px;
+    }
+    .holding-item.stop-warn { border-color: rgba(255, 92, 108, 0.7); }
+    .row-between {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+
+    .subtabs {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px;
+      background: #0e121b; padding: 4px; border-radius: 10px; border: 1px solid var(--border);
+    }
+    .subtab {
+      background: transparent; border: none; color: var(--muted);
+      border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .subtab.active { background: var(--surface-2); color: var(--text); }
+
+    /* 外屏底部固定导航栏（安全区适配） */
+    .bottom-nav {
+      position: fixed;
+      left: 0; right: 0; bottom: 0; z-index: 30;
+      background: rgba(13, 17, 26, 0.95);
+      backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding-top: 6px;
+      padding-bottom: max(8px, env(safe-area-inset-bottom, 0px));
+      padding-left: env(safe-area-inset-left, 0px);
+      padding-right: env(safe-area-inset-right, 0px);
+    }
+    .bnav-btn {
+      background: transparent; border: none; color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 2px; font-size: 11px; font-weight: 600; cursor: pointer;
+    }
+    .bnav-btn span.ico { font-size: 18px; line-height: 1; }
+    .bnav-btn.active { color: var(--gold); }
+
+    /* 原生模态框 <dialog>（遵循 Modern Web Guidance） */
+    dialog:modal {
+      margin: auto;
+      inline-size: min(92vw, 440px);
+      max-block-size: 86dvh;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid #35415e;
+      border-radius: 16px;
+      padding: 18px;
+      overscroll-behavior: contain;
+    }
+    dialog::backdrop {
+      background: rgba(4, 7, 13, 0.72);
+      backdrop-filter: blur(4px);
+      overflow: hidden;
+      overscroll-behavior: contain;
+    }
+    .dlg-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .dlg-head h1 { font-size: 17px; }
+    .field { display: grid; gap: 5px; margin-bottom: 12px; }
+    .field label { font-size: 12px; color: var(--muted); }
+    .field input {
+      background: #0d111a; border: 1px solid var(--border); border-radius: 10px;
+      padding: 0 12px; color: var(--text); font-size: 15px; font-weight: 600;
+    }
+    .dlg-actions { display: grid; grid-template-columns: 1fr 1.3fr; gap: 8px; margin-top: 10px; }
+
+    .toast {
+      position: fixed; top: 72px; left: 50%; transform: translateX(-50%);
+      background: #1f293d; color: var(--text); border: 1px solid var(--gold);
+      padding: 9px 16px; border-radius: 99px; font-size: 13px; font-weight: 600;
+      z-index: 60; display: none; box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+    }
+    .empty { text-align: center; padding: 28px 14px; color: var(--muted); font-size: 13px; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">A</div>
+      <div>
+        <div class="brand-title">方案A · 稳健翻倍共振双核</div>
+        <div class="brand-sub" id="clockSub">7年+139% · 2槽SW3 · 适配三星 Fold 双屏</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button type="button" class="btn btn-gold" id="btnScanLive" onclick="triggerScan('live')">⚡ 09:25 扫全市场</button>
+      <button type="button" class="btn" onclick="refreshAll()">刷新</button>
+      <button type="button" class="btn btn-ghost" onclick="openHelp()">？怎么用</button>
+    </div>
+  </header>
+
+  <main class="shell">
+    <!-- 顶部红绿灯决策条 + 09:25 每日节奏 -->
+    <section class="hero-strip">
+      <div class="signal-banner warn" id="signalBanner">
+        <div class="sig-main">
+          <div class="sig-dot" id="sigDot" style="color:var(--gold);background:var(--gold);"></div>
+          <div>
+            <div class="sig-title" id="sigTitle">正在读取今日盘口状态…</div>
+            <div class="sig-desc" id="sigDesc">每日 09:25:05 扫描全市场 3,052 只沪深主板，自动算好优先级与挂单价</div>
+          </div>
+        </div>
+        <div class="sig-pills" id="sigPills"></div>
+      </div>
+
+      <div class="timeline" id="timeline">
+        <div class="tl-step" data-phase="1"><strong>09:20-24</strong>轨迹采样</div>
+        <div class="tl-step" data-phase="2"><strong>09:25:05</strong>出票排优先</div>
+        <div class="tl-step" data-phase="3"><strong>09:26-29</strong>核对预埋单</div>
+        <div class="tl-step" data-phase="4"><strong>09:30-45</strong>不破开盘进</div>
+        <div class="tl-step" data-phase="5"><strong>15:05</strong>复盘同步</div>
+      </div>
+    </section>
+
+    <!-- 双屏自适应主工作区（外屏切 Tab，内屏展开自动左右双栏同屏！） -->
+    <div class="workspace">
+      <!-- 左栏：今日选股与挂单参谋 -->
+      <section class="pane" id="panePicks" aria-label="今日选股与挂单建议">
+        <div class="section-head">
+          <div class="section-title">🎯 今日选股与挂单指令 <span class="pill gold" id="pickCount">0 只</span></div>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="btn" style="font-size:12px;" onclick="triggerScan('demo')">演示预览</button>
+            <button type="button" class="btn" style="font-size:12px;" id="btnCloudSync" onclick="triggerCloudSync()">☁ 同步云端</button>
+          </div>
+        </div>
+        <div class="pick-list" id="pickList"></div>
+      </section>
+
+      <!-- 右栏：模拟盘持仓 + 攒数据战绩 -->
+      <aside class="pane" id="panePaper" aria-label="模拟盘与战绩统计">
+        <div class="card-panel">
+          <div class="row-between">
+            <div class="section-title">💼 我的模拟盘（攒真实数据）</div>
+            <button type="button" class="btn btn-ghost" style="font-size:12px;padding:0 8px;" onclick="resetPaper()">重置10万</button>
+          </div>
+
+          <div class="acct-grid">
+            <div class="stat-tile">
+              <div class="k">模拟总资产</div>
+              <div class="v num" id="eqTotal">¥100,000</div>
+            </div>
+            <div class="stat-tile">
+              <div class="k">累计净收益（扣费）</div>
+              <div class="v num" id="eqPnl">¥0 (0.00%)</div>
+            </div>
+            <div class="stat-tile">
+              <div class="k">可用现金 / 持仓市值</div>
+              <div class="v num" style="font-size:13px;" id="eqCash">¥100,000 / ¥0</div>
+            </div>
+            <div class="stat-tile">
+              <div class="k">攒数据战绩（胜率 / EV）</div>
+              <div class="v num" style="font-size:13px;" id="eqStats">0 笔 · --</div>
+            </div>
+          </div>
+
+          <div class="subtabs">
+            <button type="button" class="subtab active" id="subHoldBtn" onclick="switchPaperTab('hold')">当前持仓 (<span id="holdCnt">0</span>)</button>
+            <button type="button" class="subtab" id="subHistBtn" onclick="switchPaperTab('hist')">历史战绩 (<span id="histCnt">0</span>)</button>
+          </div>
+
+          <div id="holdingsBox" style="display:grid;gap:8px;"></div>
+          <div id="historyBox" style="display:none;gap:8px;"></div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- 三星 Fold 8 Ultra 外屏底部拇指导航栏 -->
+  <nav class="bottom-nav" aria-label="主导航">
+    <button type="button" class="bnav-btn active" id="navPicks" onclick="switchMobileTab('picks')">
+      <span class="ico" aria-hidden="true">🎯</span><span>选股挂单</span>
+    </button>
+    <button type="button" class="bnav-btn" id="navHold" onclick="switchMobileTab('hold')">
+      <span class="ico" aria-hidden="true">💼</span><span>模拟盘</span>
+    </button>
+    <button type="button" class="bnav-btn" id="navHist" onclick="switchMobileTab('hist')">
+      <span class="ico" aria-hidden="true">📊</span><span>战绩账本</span>
+    </button>
+  </nav>
+
+  <!-- 原生模态框：模拟买入 -->
+  <dialog id="buyDialog" closedby="any" aria-labelledby="buyDlgTitle">
+    <div class="dlg-head">
+      <h1 id="buyDlgTitle">模拟买入确认</h1>
+      <button type="button" class="btn btn-ghost" onclick="document.getElementById('buyDialog').close()">关闭</button>
+    </div>
+    <p id="buyDlgHint" style="font-size:12px;color:var(--muted);margin-bottom:12px;"></p>
+    <div class="field">
+      <label for="buyPrice">买入挂单价（元）</label>
+      <input id="buyPrice" type="number" step="0.01" inputmode="decimal" />
+    </div>
+    <div class="field">
+      <label for="buyShares">买入股数（100 的整数倍，方案 A 默认 2 槽每槽 50%）</label>
+      <input id="buyShares" type="number" step="100" inputmode="numeric" />
+    </div>
+    <div class="field">
+      <label for="buyNote">买入备注（记录盘口特征，方便后续复盘）</label>
+      <input id="buyNote" type="text" placeholder="如：09:26 抢筹预埋 / 开盘站稳VWAP" />
+    </div>
+    <div class="dlg-actions">
+      <button type="button" class="btn" onclick="document.getElementById('buyDialog').close()">取消</button>
+      <button type="button" class="btn btn-buy" onclick="confirmPaperBuy()">确认模拟买入</button>
+    </div>
+  </dialog>
+
+  <!-- 原生模态框：模拟卖出 -->
+  <dialog id="sellDialog" closedby="any" aria-labelledby="sellDlgTitle">
+    <div class="dlg-head">
+      <h1 id="sellDlgTitle">模拟卖出平仓</h1>
+      <button type="button" class="btn btn-ghost" onclick="document.getElementById('sellDialog').close()">关闭</button>
+    </div>
+    <p id="sellDlgHint" style="font-size:12px;color:var(--muted);margin-bottom:12px;"></p>
+    <div class="field">
+      <label for="sellPrice">卖出成交价（元）</label>
+      <input id="sellPrice" type="number" step="0.01" inputmode="decimal" />
+    </div>
+    <div class="field">
+      <label for="sellReason">卖出原因</label>
+      <input id="sellReason" type="text" value="次日不板冲高兑现" />
+    </div>
+    <div class="dlg-actions">
+      <button type="button" class="btn" onclick="document.getElementById('sellDialog').close()">取消</button>
+      <button type="button" class="btn btn-sell" onclick="confirmPaperSell()">确认卖出记账</button>
+    </div>
+  </dialog>
+
+    <!-- 原生模态框：单股深诊（K线图 + 筹码/风控综合评价，借鉴 D-WatchList） -->
+  <dialog id="detailDialog" closedby="any" aria-labelledby="detailDlgTitle" style="inline-size:min(95vw,560px);">
+    <div class="dlg-head">
+      <div>
+        <h1 id="detailDlgTitle">单股 K 线与综合评价</h1>
+        <div id="detailDlgSub" style="font-size:12px;color:var(--muted);margin-top:2px;"></div>
+      </div>
+      <button type="button" class="btn btn-ghost" onclick="document.getElementById('detailDialog').close()">关闭</button>
+    </div>
+
+    <div class="kline-wrap">
+      <div class="row-between" style="font-size:11px;color:var(--muted);margin-bottom:4px;">
+        <span>近 35 日 K 线 · <span style="color:#f5b942;">━ MA5</span> · <span style="color:#5ca8ff;">━ MA20</span></span>
+        <span><span style="color:#f5b942;">┄ 挂买价</span> · <span style="color:#2fd080;">┄ 放弃/止损</span></span>
+      </div>
+      <canvas id="klineCanvas" width="520" height="210"></canvas>
+    </div>
+
+    <div class="eval-grid" id="detailEvalGrid"></div>
+
+    <div class="advice-box" id="detailAdviceBox" style="margin-bottom:12px;"></div>
+
+    <div class="dlg-actions">
+      <a id="dwJumpLink" href="https://zgdlg123-hub.github.io/D-WatchList/" target="_blank" rel="noopener" class="btn" style="text-decoration:none;">🔬 去 D-WatchList 深诊</a>
+      <button type="button" class="btn btn-buy" id="detailBuyBtn">⚡ 按挂单价模拟买入</button>
+    </div>
+  </dialog>
+
+  <!-- 原生模态框：5 秒上手说明 -->
+  <dialog id="helpDialog" closedby="any" aria-labelledby="helpDlgTitle">
+    <div class="dlg-head">
+      <h1 id="helpDlgTitle">方案 A（稳健翻倍）每天 09:25 怎么用？</h1>
+      <button type="button" class="btn btn-ghost" onclick="document.getElementById('helpDialog').close()">明白了</button>
+    </div>
+    <ol style="padding-left:18px;font-size:13px;display:grid;gap:8px;color:#d6deee;">
+      <li><b>只盯 2 个 7 年穷举冠军引擎</b>：<b>极品 P2（跳空不补+双盾）</b>与 <b>极品 P3（微盘≤25亿+起势阳+双盾）</b>，全部硬卡 <code>ov05≤12%</code> 极致轻套与防大面双盾。</li>
+      <li><b>唯一开仓铁律「多票共振日 ≥ 2 只」</b>：
+        <br>• 顶部显示 <b>「⚪ 孤立日（仅1只）」</b> 或 <b>0只</b> → <b>坚决空仓观望！</b>（7年实证孤立日胜率仅48%且亏钱）；
+        <br>• 顶部显示 <b>「🔥 多票共振日开火（≥2只）」</b> → 7年实证胜率 <b>69%~74% / PF 3.0~4.1</b>，立刻按 09:25 委比掐尖排序买前 2 名！
+      </li>
+      <li><b>2 槽 × 50% 买入挂单</b>：09:25:15~09:35 按卡片给出的<b>「建议挂单价」（今开 +0.3%）</b>买入黄金 1 仓与黄金 2 仓，开盘跌破放弃线（-2%）直接撤单放弃。</li>
+      <li><b>买入后立刻在手机券商挂好 SW3 机械条件单</b>：
+        <br>• 冲 <b>+4.0%</b> 卖一半，余半止损抬至 <b>+0.3% 保本线</b>；
+        <br>• 冲 <b>+7.0%</b> 全清（封涨停则撤单顺延）；
+        <br>• 盘中 <b>-6.5%</b> 硬核损、14:55 收盘破 <b>-3.0%</b> 砍，最多拿 <b>3 个交易日</b>！
+      </li>
+      <li><b>三星 Fold 8 Ultra 双屏提示</b>：外屏用底部导航切换；<b>展开内屏自动变身左选股、右模拟盘双栏作战台</b>。</li>
+    </ol>
+  </dialog>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // 支持两种运行模式：1. 本地/局域网 Python 服务 (/api/*)  2. GitHub Pages 静态离线/5G 手机版 (./data/*.json + localStorage)
+    let IS_LOCAL_API = true;
+    let CURRENT_PICKS = [];
+    let CURRENT_PORTFOLIO = null;
+    let BUY_CTX = null;
+    let SELL_CTX = null;
+    let MOBILE_TAB = 'picks';
+    const LS_KEY = 'auction_anti_nuke_paper_ledger_v1';
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.display = 'block';
+      clearTimeout(el._t);
+      el._t = setTimeout(() => { el.style.display = 'none'; }, 2800);
+    }
+
+    function updateClockAndPhase() {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      const ss = String(now.getSeconds()).padStart(2, '0');
+      const mins = now.getHours() * 60 + now.getMinutes();
+      let phase = 5;
+      if (mins >= 560 && mins < 565) phase = 1;       // 09:20-09:24
+      else if (mins === 565) phase = 2;               // 09:25
+      else if (mins >= 566 && mins < 570) phase = 3;  // 09:26-09:29
+      else if (mins >= 570 && mins <= 585) phase = 4; // 09:30-09:45
+      else if (mins >= 586 && mins < 900) phase = 4;
+      document.querySelectorAll('.tl-step').forEach(el => {
+        el.classList.toggle('active', Number(el.dataset.phase) === phase);
+      });
+      const modeTxt = IS_LOCAL_API ? '实盘本地引擎' : '云端 5G 镜像';
+      document.getElementById('clockSub').textContent = `${hh}:${mm}:${ss} · ${modeTxt} · Fold 双屏已适配`;
+    }
+    setInterval(updateClockAndPhase, 1000);
+
+    // 静态 GitHub Pages 模式的 localStorage 模拟盘引擎
+    function lsLoad() {
+      const raw = localStorage.getItem(LS_KEY);
+      if (raw) return JSON.parse(raw);
+      return { initial_cash: 100000, cash: 100000, next_id: 1, positions: [], closed_trades: [], updated_at: '-' };
+    }
+    function lsSave(d) {
+      d.updated_at = new Date().toLocaleString('zh-CN');
+      localStorage.setItem(LS_KEY, JSON.stringify(d));
+    }
+    function lsToSnapshot(d) {
+      let hv = 0;
+      const pos = (d.positions || []).map(p => {
+        const cur = p.cur_price || p.buy_price;
+        const mv = +(cur * p.shares).toFixed(2);
+        hv += mv;
+        const up = +(mv - p.cost - p.buy_fee).toFixed(2);
+        const upct = p.cost > 0 ? +(up / (p.cost + p.buy_fee) * 100).toFixed(2) : 0;
+        return { ...p, cur_price: cur, day_pct: 0, market_value: mv, unreal_pnl: up, unreal_pct: upct, hit_stop: cur <= p.stop_loss };
+      });
+      const eq = +(d.cash + hv).toFixed(2);
+      const pnl = +(eq - d.initial_cash).toFixed(2);
+      const ret = d.initial_cash > 0 ? +(pnl / d.initial_cash * 100).toFixed(2) : 0;
+      const cl = d.closed_trades || [];
+      const wins = cl.filter(x => x.pnl > 0);
+      const wr = cl.length ? +(wins.length / cl.length * 100).toFixed(1) : 0;
+      const ev = cl.length ? +(cl.reduce((a, b) => a + b.pnl_pct, 0) / cl.length).toFixed(2) : 0;
+      return {
+        initial_cash: d.initial_cash, cash: d.cash, holdings_value: +hv.toFixed(2),
+        total_equity: eq, total_pnl: pnl, total_ret_pct: ret, updated_at: d.updated_at,
+        stats: { closed_count: cl.length, win_count: wins.length, loss_count: cl.length - wins.length, win_rate: wr, pl_ratio: 0, ev_pct: ev },
+        positions: pos, closed_trades: cl,
+      };
+    }
+
+    function renderMarket(m, items) {
+      const banner = document.getElementById('signalBanner');
+      const dot = document.getElementById('sigDot');
+      const title = document.getElementById('sigTitle');
+      const desc = document.getElementById('sigDesc');
+      const pills = document.getElementById('sigPills');
+
+      const resCnt = m.resonance_count ?? (items ? items.length : 0);
+      const isRes = m.is_resonance_day ?? (resCnt >= 2);
+
+      banner.className = 'signal-banner';
+      if (m.circuit_breaker) {
+        banner.classList.add('stop');
+        dot.style.color = dot.style.background = 'var(--red)';
+        title.textContent = `🔴 极端跌停熔断（跌停 ${m.limit_down_count ?? 30}+ 只）· 今日禁开新仓`;
+        desc.textContent = m.note || '跌停潮时强制休战保命，管住手就是赢。';
+      } else if (isRes) {
+        banner.classList.add('go');
+        dot.style.color = dot.style.background = 'var(--green)';
+        title.textContent = `🔥 多票共振日开火（今日 ${resCnt} 只达标 ≥ 2只）· 锁前 2 名各 50%`;
+        desc.textContent = m.note || '7年实证共振日胜率 69%~74% / PF 3.0~4.1！按 09:25 委比掐尖锁进黄金 1~2 仓，买入即挂 SW3 条件单。';
+      } else if (resCnt === 1) {
+        banner.classList.add('warn');
+        dot.style.color = dot.style.background = 'var(--gold)';
+        title.textContent = '⚪ 孤立日陷阱（全市场仅 1 只达标 < 2只）· 铁律不开仓';
+        desc.textContent = m.note || '7年 489 万 K 实证：孤立日胜率仅 48% 且为负收益！下方仅作复盘展示，请管住手等共振日。';
+      } else {
+        banner.classList.add('warn');
+        dot.style.color = dot.style.background = 'var(--muted)';
+        title.textContent = '⚪ 今日 0 只达标 · 空仓休息就是保本';
+        desc.textContent = m.note || '方案 A 严苛过滤「极品P2跳空双盾 + 极品P3微盘≤25亿双盾」，宁缺毋滥，平均每月出手 2~3 次。';
+      }
+
+      const resBadgeCls = isRes ? 'green' : (resCnt === 1 ? 'gold' : 'blue');
+      pills.innerHTML = `
+        <span class="pill ${resBadgeCls}">共振 ${resCnt}/2只</span>
+        <span class="pill gold">${m.date || '--'} ${m.scanned_at || ''}</span>
+        <span class="pill red">涨停 ${m.limit_up_count ?? '--'}</span>
+        <span class="pill green">跌停 ${m.limit_down_count ?? '--'}</span>
+        <span class="pill blue">${m.mode || '方案A'}</span>
+      `;
+      document.getElementById('pickCount').textContent = `${items.length} 只`;
+    }
+
+    function renderPicks(items) {
+      CURRENT_PICKS = items || [];
+      const box = document.getElementById('pickList');
+      if (!CURRENT_PICKS.length) {
+        box.innerHTML = `<div class="card-panel empty">今日无符合「方案A · 极品P2跳空双盾 / 极品P3微盘≤25亿双盾」的标的，安心空仓休息。<br/>（交易日 09:25:05 点顶部「⚡ 09:25 扫全市场」，或点「演示预览」体验共振日下单）</div>`;
+        return;
+      }
+
+      box.innerHTML = CURRENT_PICKS.map((it, idx) => {
+        const adv = it.advice || {};
+        const pCls = adv.priority === 'P0' ? 'p0' : (adv.priority === 'P1' ? 'p1' : '');
+        const pillCls = adv.priority_color || 'blue';
+        const op = Number(it.open || adv.limit_price || 0);
+        const lp = Number(adv.limit_price ?? op);
+        const hitsHtml = (it.hits || []).map(h => `<span class="pill red" style="padding:2px 7px;font-size:11px;">${h}</span>`).join('');
+        const ov05 = it.ov05 !== undefined ? Number(it.ov05) : Math.round((it.chip_ratio ?? 0.08) * 1000) / 10;
+        const halfP = Number(adv.sw3_half_price ?? (lp * 1.04)).toFixed(2);
+        const beP = Number(adv.sw3_be_price ?? (lp * 1.003)).toFixed(2);
+        const fullP = Number(adv.sw3_full_price ?? (lp * 1.07)).toFixed(2);
+        const nukeP = Number(adv.sw3_nuke_price ?? (lp * 0.935)).toFixed(2);
+        const closeStopP = Number(adv.sw3_close_stop ?? (lp * 0.97)).toFixed(2);
+
+        return `
+          <article class="pick-card ${pCls}">
+            <div class="pick-top">
+              <div>
+                <div class="stock-id">
+                  <span class="pill ${pillCls}">${adv.priority_label || '备选'}</span>
+                  <span class="stock-name">${it.name}</span>
+                  <span class="stock-code num">${it.code}</span>
+                  <span class="pill green" style="padding:2px 7px;font-size:11px;">ov05 ${ov05.toFixed(1)}%</span>
+                </div>
+                <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px;">
+                  ${hitsHtml}
+                  <span class="pill ${it.temperament === '低开抢筹' ? 'red' : 'gold'}" style="padding:2px 7px;font-size:11px;">${it.temperament || '-'}</span>
+                  ${it.track_label && it.track_label !== '—' ? `<span class="pill blue" style="padding:2px 7px;font-size:11px;">轨迹 ${it.track_label}</span>` : ''}
+                </div>
+              </div>
+              <div class="score-ring ${it.score < 75 ? 'mid' : ''} num" title="09:25 共振掐尖分">${it.score}</div>
+            </div>
+
+            <div class="order-box">
+              <div class="ob-cell">
+                <div class="ob-label">建议挂单买入价(+0.3%)</div>
+                <div class="ob-val gold num">¥${lp.toFixed(2)}</div>
+                <div class="ob-label num">今开 ¥${op.toFixed(2)} (${it.gap_pct >= 0 ? '+' : ''}${Number(it.gap_pct).toFixed(2)}%)</div>
+              </div>
+              <div class="ob-cell">
+                <div class="ob-label">建议仓位 (2槽×50%)</div>
+                <div class="ob-val num">${adv.suggested_shares || 0} 股</div>
+                <div class="ob-label num">约 ¥${Number(adv.suggested_amount || 0).toLocaleString()}</div>
+              </div>
+              <div class="ob-cell">
+                <div class="ob-label">开盘放弃线(-2%)</div>
+                <div class="ob-val green num">&lt; ¥${(adv.abandon_price ?? op * 0.98).toFixed(2)}</div>
+                <div class="ob-label num">14:55收砍 ¥${closeStopP}</div>
+              </div>
+            </div>
+
+            <div class="sw3-strip num" title="手机券商 SW3 机械条件单参考价">
+              <div class="sw3-cell"><div class="sk">+4% 卖一半</div><div class="sv" style="color:var(--gold);">¥${halfP}</div></div>
+              <div class="sw3-cell"><div class="sk">+0.3% 余半保本</div><div class="sv" style="color:var(--blue);">¥${beP}</div></div>
+              <div class="sw3-cell"><div class="sk">+7% 全清(板留)</div><div class="sv" style="color:var(--red);">¥${fullP}</div></div>
+              <div class="sw3-cell"><div class="sk">-6.5% 硬核损</div><div class="sv" style="color:var(--green);">¥${nukeP}</div></div>
+            </div>
+
+            <div class="advice-box">
+              <div>⏰ <b>操作窗口</b>：${adv.buy_window || '09:25~09:35 不破开盘直入'}</div>
+              <div>📌 <b>入场依据</b>：${(it.reasons && it.reasons[0]) || adv.reason || ''}</div>
+              <div>🏁 <b>SW3 卖出纪律</b>：冲 +4%(¥${halfP})卖半并把余半止损抬至保本 ¥${beP}；冲 +7%(¥${fullP})全清(封涨停顺延)；最多拿 3 日破 MA5 清。</div>
+            </div>
+
+            <div class="metrics-row num">
+              <span class="m-chip">市值 <b>${Number(it.fmv_yi).toFixed(0)}亿</b></span>
+              <span class="m-chip">委比 <b class="${it.weibi >= 0 ? 'pos-text' : 'neg-text'}">${Number(it.weibi).toFixed(1)}%</b></span>
+              <span class="m-chip">承接 <b>${Number(it.chengjie ?? 0).toFixed(2)}%</b></span>
+              <span class="m-chip">60日 <b>${it.g60 !== undefined ? (it.g60 >= 0 ? '+' : '') + Number(it.g60).toFixed(0) + '%' : '--'}</b></span>
+              <span class="m-chip">5日 <b>${it.g5 !== undefined ? (it.g5 >= 0 ? '+' : '') + Number(it.g5).toFixed(0) + '%' : '--'}</b></span>
+              <span class="m-chip">偏MA20 <b>${it.bias20 !== undefined ? (it.bias20 >= 0 ? '+' : '') + Number(it.bias20).toFixed(0) + '%' : '--'}</b></span>
+              <span class="m-chip">空间 <b>${it.space60 !== undefined ? Number(it.space60).toFixed(0) + '%' : '--'}</b></span>
+              <span class="m-chip">防大面 <b class="neg-text">双盾✓</b></span>
+            </div>
+
+            <div class="card-actions">
+              <button type="button" class="btn btn-buy" onclick="openBuyModal(${idx})">⚡ 模拟买</button>
+              <button type="button" class="btn btn-gold" onclick="openDetailModal(${idx})">📈 K线评价</button>
+              <button type="button" class="btn" onclick="copyOrderPlan(${idx})">📋 复制SW3单</button>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function renderPortfolio(p) {
+      CURRENT_PORTFOLIO = p;
+      document.getElementById('eqTotal').textContent = `¥${Number(p.total_equity).toLocaleString('zh-CN', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`;
+      const pnlEl = document.getElementById('eqPnl');
+      const sign = p.total_pnl >= 0 ? '+' : '';
+      pnlEl.textContent = `${sign}¥${Number(p.total_pnl).toLocaleString('zh-CN', { maximumFractionDigits: 0 })} (${sign}${p.total_ret_pct}%)`;
+      pnlEl.className = `v num ${p.total_pnl >= 0 ? 'pos-text' : 'neg-text'}`;
+      document.getElementById('eqCash').textContent = `¥${Math.round(p.cash).toLocaleString()} / ¥${Math.round(p.holdings_value).toLocaleString()}`;
+
+      const st = p.stats || {};
+      document.getElementById('eqStats').textContent = st.closed_count
+        ? `${st.closed_count} 笔 · 胜率 ${st.win_rate}% · EV ${st.ev_pct >= 0 ? '+' : ''}${st.ev_pct}%`
+        : '暂无已平仓，先从模拟盘攒数据';
+
+      const pos = p.positions || [];
+      const cl = p.closed_trades || [];
+      document.getElementById('holdCnt').textContent = pos.length;
+      document.getElementById('histCnt').textContent = cl.length;
+
+      const hBox = document.getElementById('holdingsBox');
+      if (!pos.length) {
+        hBox.innerHTML = `<div class="empty">当前空仓。在左侧选股卡片点 <b>「⚡ 一键模拟买入」</b> 即可开始记账攒数据。</div>`;
+      } else {
+        hBox.innerHTML = pos.map(it => {
+          const ps = it.unreal_pnl >= 0 ? '+' : '';
+          return `
+            <div class="holding-item ${it.hit_stop ? 'stop-warn' : ''}">
+              <div class="row-between">
+                <div>
+                  <b>${it.name}</b> <span class="stock-code num">${it.code}</span>
+                  <span class="pill gold" style="padding:1px 6px;font-size:11px;margin-left:4px;">${it.priority || 'P0'}</span>
+                  ${it.sw3_alert ? `<span class="pill red" style="padding:1px 6px;font-size:11px;">${it.sw3_alert}</span>` : (it.hit_stop ? '<span class="pill red" style="padding:1px 6px;font-size:11px;">⚠ 触核损线</span>' : '')}
+                </div>
+                <div class="num ${it.unreal_pnl >= 0 ? 'pos-text' : 'neg-text'}" style="font-weight:800;">
+                  ${ps}¥${it.unreal_pnl.toFixed(0)} (${ps}${it.unreal_pct.toFixed(2)}%)
+                </div>
+              </div>
+              <div class="row-between num" style="font-size:12px;color:var(--muted);">
+                <span>成本 ¥${it.buy_price.toFixed(2)} · 现价 ¥${it.cur_price.toFixed(2)} · ${it.shares}股</span>
+                <span>卖半 ¥${(it.half_tp || it.buy_price * 1.04).toFixed(2)} · 全清 ¥${(it.full_tp || it.buy_price * 1.07).toFixed(2)}</span>
+              </div>
+              <div class="row-between" style="font-size:11px;color:var(--muted);">
+                <span>${it.buy_date} ${it.note || ''}</span>
+                <button type="button" class="btn btn-sell" style="min-block-size:34px;padding:0 12px;font-size:12px;" onclick="openSellModal(${it.id})">模拟卖出</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const histBox = document.getElementById('historyBox');
+      if (!cl.length) {
+        histBox.innerHTML = `<div class="empty">暂无平仓记录。</div>`;
+      } else {
+        histBox.innerHTML = cl.map(t => {
+          const ps = t.pnl >= 0 ? '+' : '';
+          return `
+            <div class="trade-item">
+              <div class="row-between">
+                <div><b>${t.name}</b> <span class="stock-code num">${t.code}</span> <span style="font-size:11px;color:var(--muted);">${t.buy_date}→${t.sell_date}</span></div>
+                <div class="num ${t.pnl >= 0 ? 'pos-text' : 'neg-text'}" style="font-weight:800;">
+                  ${ps}¥${t.pnl.toFixed(0)} (${ps}${t.pnl_pct.toFixed(2)}%)
+                </div>
+              </div>
+              <div style="font-size:12px;color:var(--muted);" class="num">
+                买 ¥${t.buy_price.toFixed(2)} → 卖 ¥${t.sell_price.toFixed(2)} · ${t.shares}股 · ${t.sell_reason || ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    async function refreshAll() {
+      // 1. 先尝试连接本地 Python API，失败自动无缝降级到 GitHub Pages 静态 JSON
+      try {
+        const res = await fetch('/api/latest');
+        if (!res.ok) throw new Error('no local api');
+        IS_LOCAL_API = true;
+        const data = await res.json();
+        renderMarket(data.market || {}, data.items || []);
+        renderPicks(data.items || []);
+        const pres = await fetch('/api/portfolio');
+        if (pres.ok) renderPortfolio(await pres.json());
+      } catch {
+        IS_LOCAL_API = false;
+        document.getElementById('btnScanLive').textContent = '🔄 刷新云端出票';
+        document.getElementById('btnCloudSync').style.display = 'none';
+        try {
+          const res = await fetch('./data/latest.json?t=' + Date.now());
+          const data = await res.json();
+          renderMarket(data.market || {}, data.items || []);
+          renderPicks(data.items || []);
+        } catch {
+          renderMarket({ date: '-', temp: 50, mode: '离线' }, []);
+          renderPicks([]);
+        }
+        const lsData = lsLoad();
+        const codes = (lsData.positions || []).map(p => p.code);
+        if (codes.length) {
+          const quotes = await fetchQuotesJSONP(codes);
+          lsData.positions.forEach(p => {
+            if (quotes[p.code] && quotes[p.code].price > 0) p.cur_price = quotes[p.code].price;
+          });
+        }
+        renderPortfolio(lsToSnapshot(lsData));
+      }
+      updateClockAndPhase();
+    }
+
+    async function triggerScan(mode) {
+      if (!IS_LOCAL_API) {
+        await refreshAll();
+        showToast('已拉取云端最新 09:25 出票数据');
+        return;
+      }
+      showToast(mode === 'demo' ? '正在载入演示数据…' : '正在 16 线程扫描全市场 3,052 只主板…');
+      try {
+        const res = await fetch(`/api/scan?mode=${mode}`, { method: 'POST' });
+        const j = await res.json();
+        if (!j.ok) throw new Error(j.error || '扫描失败');
+        await refreshAll();
+        showToast(mode === 'demo' ? '演示数据已就绪！' : '全市场扫描出票完成！');
+      } catch (e) {
+        showToast('扫描提示: ' + e.message);
+      }
+    }
+
+    async function triggerCloudSync() {
+      showToast('正在同步最新出票与模拟账本到云盘 & GitHub…');
+      try {
+        const res = await fetch('/api/sync', { method: 'POST' });
+        const j = await res.json();
+        if (!j.ok) throw new Error(j.error || '同步失败');
+        showToast('✅ 云盘与 GitHub 同步完成！');
+      } catch (e) {
+        showToast('同步提示: ' + e.message);
+      }
+    }
+
+    function openBuyModal(idx) {
+      const it = CURRENT_PICKS[idx];
+      if (!it) return;
+      BUY_CTX = it;
+      const adv = it.advice || {};
+      document.getElementById('buyDlgTitle').textContent = `模拟买入 · ${it.name} (${it.code})`;
+      document.getElementById('buyDlgHint').textContent =
+        `${adv.priority_label || ''} | 建议挂价 ¥${(adv.limit_price || it.open).toFixed(2)} | 跌破 ¥${(adv.abandon_price || it.open * 0.98).toFixed(2)} 放弃`;
+      document.getElementById('buyPrice').value = (adv.limit_price || it.open || 10).toFixed(2);
+      document.getElementById('buyShares').value = adv.suggested_shares || 100;
+      document.getElementById('buyNote').value = `${adv.priority || 'P1'} ${it.temperament || ''}`;
+      document.getElementById('buyDialog').showModal();
+    }
+
+    async function confirmPaperBuy() {
+      if (!BUY_CTX) return;
+      const price = parseFloat(document.getElementById('buyPrice').value);
+      const shares = parseInt(document.getElementById('buyShares').value, 10);
+      const note = document.getElementById('buyNote').value.trim();
+      const priority = (BUY_CTX.advice && BUY_CTX.advice.priority) || 'P1';
+      try {
+        if (IS_LOCAL_API) {
+          const res = await fetch('/api/paper/buy', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ code: BUY_CTX.code, name: BUY_CTX.name, price, shares, priority, note }),
+          });
+          const j = await res.json();
+          if (!j.ok) throw new Error(j.error);
+          renderPortfolio(j.portfolio);
+        } else {
+          const d = lsLoad();
+          const cost = +(price * shares).toFixed(2);
+          const fee = +Math.max(5, cost * 0.0003).toFixed(2);
+          if (cost + fee > d.cash) throw new Error('模拟现金不足');
+          d.cash = +(d.cash - cost - fee).toFixed(2);
+          d.positions.unshift({
+            id: d.next_id++, code: BUY_CTX.code, name: BUY_CTX.name,
+            buy_date: new Date().toISOString().slice(0, 10), buy_price: price,
+            shares, cost, buy_fee: fee, priority,
+            stop_loss: +(price * 0.935).toFixed(2),
+            half_tp: +(price * 1.04).toFixed(2),
+            full_tp: +(price * 1.07).toFixed(2),
+            note,
+          });
+          lsSave(d);
+          renderPortfolio(lsToSnapshot(d));
+        }
+        document.getElementById('buyDialog').close();
+        showToast(`✅ 已模拟买入 ${BUY_CTX.name} ${shares}股 @ ¥${price.toFixed(2)}`);
+      } catch (e) {
+        showToast('❌ ' + e.message);
+      }
+    }
+
+    function openSellModal(id) {
+      const pos = (CURRENT_PORTFOLIO && CURRENT_PORTFOLIO.positions || []).find(p => p.id === id);
+      if (!pos) return;
+      SELL_CTX = pos;
+      document.getElementById('sellDlgTitle').textContent = `模拟卖出 · ${pos.name} (${pos.code})`;
+      document.getElementById('sellDlgHint').textContent = `持仓 ${pos.shares} 股 · 买入成本 ¥${pos.buy_price.toFixed(2)} · 当前参考价 ¥${pos.cur_price.toFixed(2)}`;
+      document.getElementById('sellPrice').value = pos.cur_price.toFixed(2);
+      document.getElementById('sellDialog').showModal();
+    }
+
+    async function confirmPaperSell() {
+      if (!SELL_CTX) return;
+      const price = parseFloat(document.getElementById('sellPrice').value);
+      const reason = document.getElementById('sellReason').value.trim();
+      try {
+        if (IS_LOCAL_API) {
+          const res = await fetch('/api/paper/sell', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id: SELL_CTX.id, price, reason }),
+          });
+          const j = await res.json();
+          if (!j.ok) throw new Error(j.error);
+          renderPortfolio(j.portfolio);
+        } else {
+          const d = lsLoad();
+          const idx = d.positions.findIndex(p => p.id === SELL_CTX.id);
+          if (idx < 0) throw new Error('未找到持仓');
+          const p = d.positions.splice(idx, 1)[0];
+          const proc = +(price * p.shares).toFixed(2);
+          const sfee = +Math.max(5, proc * 0.0012).toFixed(2);
+          const pnl = +(proc - sfee - p.cost - p.buy_fee).toFixed(2);
+          const pct = +(pnl / (p.cost + p.buy_fee) * 100).toFixed(2);
+          d.cash = +(d.cash + proc - sfee).toFixed(2);
+          d.closed_trades.unshift({ ...p, sell_date: new Date().toISOString().slice(0, 10), sell_price: price, sell_fee: sfee, pnl, pnl_pct: pct, sell_reason: reason });
+          lsSave(d);
+          renderPortfolio(lsToSnapshot(d));
+        }
+        document.getElementById('sellDialog').close();
+        showToast(`✅ 已模拟卖出 ${SELL_CTX.name} @ ¥${price.toFixed(2)}`);
+      } catch (e) {
+        showToast('❌ ' + e.message);
+      }
+    }
+
+    async function resetPaper() {
+      if (!confirm('确定把模拟盘重置回 10 万元初始状态吗？')) return;
+      if (IS_LOCAL_API) {
+        const res = await fetch('/api/paper/reset', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+        const j = await res.json();
+        if (j.ok) renderPortfolio(j.portfolio);
+      } else {
+        localStorage.removeItem(LS_KEY);
+        const lsData = lsLoad();
+        const codes = (lsData.positions || []).map(p => p.code);
+        if (codes.length) {
+          const quotes = await fetchQuotesJSONP(codes);
+          lsData.positions.forEach(p => {
+            if (quotes[p.code] && quotes[p.code].price > 0) p.cur_price = quotes[p.code].price;
+          });
+        }
+        renderPortfolio(lsToSnapshot(lsData));
+      }
+      showToast('模拟盘已重置为 ¥100,000');
+    }
+
+    function copyOrderPlan(idx) {
+      const it = CURRENT_PICKS[idx];
+      if (!it) return;
+      const a = it.advice || {};
+      const txt = `${it.code} ${it.name} | ${a.priority_label} | 挂买 ¥${a.limit_price} (${a.suggested_shares}股) | 放弃<¥${a.abandon_price} | SW3: +4%卖半¥${a.sw3_half_price}(保本¥${a.sw3_be_price}) / +7%全清¥${a.sw3_full_price} / -6.5%核损¥${a.sw3_nuke_price}`;
+      navigator.clipboard?.writeText(txt).then(() => showToast('📋 已复制方案 A + SW3 条件单指令，可直接切券商下单！'));
+    }
+
+    // 纯手机 5G 模式下直接通过腾讯 JSONP 拉取持仓实时现价（不依赖电脑！）
+    function fetchQuotesJSONP(codes) {
+      return new Promise((resolve) => {
+        if (!codes || !codes.length) return resolve({});
+        const syms = [...new Set(codes)].map(c => (c.startsWith('6') ? 'sh' : 'sz') + c);
+        const s = document.createElement('script');
+        s.src = `https://qt.gtimg.cn/q=${syms.join(',')}`;
+        s.charset = 'gbk';
+        const timer = setTimeout(() => { s.remove(); resolve({}); }, 4000);
+        s.onload = () => {
+          clearTimeout(timer);
+          const out = {};
+          for (const sym of syms) {
+            const raw = window['v_' + sym];
+            if (!raw) continue;
+            const p = raw.split('~');
+            if (p.length > 35) {
+              const cur = parseFloat(p[3]) || parseFloat(p[5]) || 0;
+              const prev = parseFloat(p[4]) || cur;
+              out[sym.slice(2)] = { price: cur, pct: prev > 0 ? +((cur - prev) / prev * 100).toFixed(2) : 0 };
+            }
+          }
+          s.remove();
+          resolve(out);
+        };
+        s.onerror = () => { clearTimeout(timer); s.remove(); resolve({}); };
+        document.head.appendChild(s);
+      });
+    }
+
+    // 纯手机 5G 拉取 35 日 K 线（本地优先 /api/kline，手机云端自动切腾讯直连）
+    async function loadKlineBars(code) {
+      if (IS_LOCAL_API) {
+        try {
+          const r = await fetch(`/api/kline?code=${code}`);
+          if (r.ok) {
+            const j = await r.json();
+            if (j.bars && j.bars.length) return j.bars;
+          }
+        } catch {}
+      }
+      // 手机云端通过腾讯公开 JSON 接口拉 35 日前复权 K 线
+      const sym = (code.startsWith('6') ? 'sh' : 'sz') + code;
+      try {
+        const res = await fetch(`https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=${sym},day,,,38,qfq`);
+        const j = await res.json();
+        const node = (j.data && j.data[sym]) || {};
+        const kl = node.qfqday || node.day || [];
+        return kl.map(k => ({ date: k[0], open: +k[1], close: +k[2], high: +k[3], low: +k[4], volume: +k[5] }));
+      } catch {
+        return [];
+      }
+    }
+
+    function drawKlineCanvas(bars, limitPrice, abandonPrice, stopPrice) {
+      const cv = document.getElementById('klineCanvas');
+      const ctx = cv.getContext('2d');
+      const dpr = window.devicePixelRatio || 1;
+      const w = cv.clientWidth || 480;
+      const h = 210;
+      cv.width = w * dpr;
+      cv.height = h * dpr;
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, w, h);
+
+      if (!bars || !bars.length) {
+        ctx.fillStyle = '#8e9ab2';
+        ctx.font = '13px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('暂无历史 K 线数据（请检查网络）', w / 2, h / 2);
+        return;
+      }
+
+      const data = bars.slice(-35);
+      const padL = 8, padR = 54, padT = 12, padB = 22;
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
+
+      let hi = Math.max(...data.map(b => b.high), limitPrice || 0);
+      let lo = Math.min(...data.map(b => b.low), stopPrice || Infinity);
+      if (!isFinite(lo)) lo = Math.min(...data.map(b => b.low));
+      const span = Math.max(0.01, (hi - lo) * 1.08);
+      const mid = (hi + lo) / 2;
+      hi = mid + span / 2;
+      lo = mid - span / 2;
+      const yOf = p => padT + (hi - p) / (hi - lo) * plotH;
+
+      // 网格与右侧价格标尺
+      ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+      ctx.fillStyle = '#8e9ab2';
+      ctx.font = '10px sans-serif';
+      ctx.textAlign = 'left';
+      for (let g = 0; g <= 3; g++) {
+        const pv = hi - (hi - lo) * g / 3;
+        const yy = yOf(pv);
+        ctx.beginPath(); ctx.moveTo(padL, yy); ctx.lineTo(w - padR, yy); ctx.stroke();
+        ctx.fillText(pv.toFixed(2), w - padR + 5, yy + 3);
+      }
+
+      // 画蜡烛
+      const step = plotW / data.length;
+      const cw = Math.max(3, step * 0.62);
+      data.forEach((b, i) => {
+        const cx = padL + i * step + step / 2;
+        const up = b.close >= b.open;
+        const col = up ? '#ff5c6c' : '#2fd080';
+        ctx.strokeStyle = col;
+        ctx.fillStyle = col;
+        ctx.beginPath();
+        ctx.moveTo(cx, yOf(b.high));
+        ctx.lineTo(cx, yOf(b.low));
+        ctx.stroke();
+        const top = yOf(Math.max(b.open, b.close));
+        const bot = yOf(Math.min(b.open, b.close));
+        ctx.fillRect(cx - cw / 2, top, cw, Math.max(1.5, bot - top));
+      });
+
+      // MA5 / MA20 均线
+      function drawMA(period, color) {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        let started = false;
+        for (let i = 0; i < data.length; i++) {
+          if (i < period - 1) continue;
+          let sum = 0;
+          for (let j = i - period + 1; j <= i; j++) sum += data[j].close;
+          const x = padL + i * step + step / 2;
+          const y = yOf(sum / period);
+          if (!started) { ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        ctx.lineWidth = 1;
+      }
+      drawMA(5, '#f5b942');
+      drawMA(20, '#5ca8ff');
+
+      // 挂单价 / 放弃线 / 止损线虚线标尺
+      function drawLevel(price, color, label) {
+        if (!price || price < lo || price > hi) return;
+        const yy = yOf(price);
+        ctx.save();
+        ctx.setLineDash([4, 3]);
+        ctx.strokeStyle = color;
+        ctx.beginPath(); ctx.moveTo(padL, yy); ctx.lineTo(w - padR, yy); ctx.stroke();
+        ctx.restore();
+        ctx.fillStyle = color;
+        ctx.font = 'bold 10px sans-serif';
+        ctx.fillText(label, padL + 4, yy - 3);
+      }
+      drawLevel(limitPrice, '#f5b942', `挂买 ${limitPrice.toFixed(2)}`);
+      drawLevel(stopPrice, '#2fd080', `止损 ${stopPrice.toFixed(2)}`);
+
+      // 日期起止标注
+      ctx.fillStyle = '#8e9ab2';
+      ctx.font = '10px sans-serif';
+      ctx.fillText(data[0].date.slice(5), padL, h - 5);
+      ctx.textAlign = 'right';
+      ctx.fillText(data[data.length - 1].date.slice(5), w - padR, h - 5);
+    }
+
+    async function openDetailModal(idx) {
+      const it = CURRENT_PICKS[idx];
+      if (!it) return;
+      const adv = it.advice || {};
+      const dlg = document.getElementById('detailDialog');
+      document.getElementById('detailDlgTitle').textContent = `${it.name} (${it.code}) · 综合深诊`;
+      document.getElementById('detailDlgSub').textContent =
+        `${adv.priority_label || ''} · 指数 ${it.score} · ${it.temperament || ''} · ${it.sector && it.sector !== '-' ? it.sector : '主板标的'}`;
+
+      const chipPct = Math.round((it.chip_ratio ?? 0.20) * 100);
+      const chipCol = chipPct <= 22 ? 'var(--green)' : (chipPct <= 30 ? 'var(--gold)' : 'var(--red)');
+      const wbPct = Math.max(0, Math.min(100, Math.round((Number(it.weibi) + 100) / 2)));
+
+      document.getElementById('detailEvalGrid').innerHTML = `
+        <div class="eval-cell">
+          <div class="ek">上方 10% 套牢筹码压力</div>
+          <div class="ev num" style="color:${chipCol};">${chipPct}% · ${it.chip_label || '干净'}</div>
+          <div class="bar-track"><div class="bar-fill" style="width:${Math.min(100, chipPct * 2)}%;background:${chipCol};"></div></div>
+        </div>
+        <div class="eval-cell">
+          <div class="ek">09:25 竞价抢筹强度 (委比)</div>
+          <div class="ev num" style="color:${it.weibi >= 70 ? 'var(--red)' : 'var(--gold)'};">${Number(it.weibi).toFixed(1)}% · ${it.temperament}</div>
+          <div class="bar-track"><div class="bar-fill" style="width:${wbPct}%;background:var(--red);"></div></div>
+        </div>
+        <div class="eval-cell">
+          <div class="ek">防大面双盾体检 (7年验证)</div>
+          <div class="ev" style="color:var(--green);">✓ 绿灯通过</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:2px;">5日涨<25% · 偏离MA20<20% · 20日<85%</div>
+        </div>
+        <div class="eval-cell">
+          <div class="ek">资金承接与量能体制</div>
+          <div class="ev num">承接 ${Number(it.chengjie ?? 0).toFixed(2)}% · 量比 ${Number(it.vol_ratio).toFixed(1)}</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:2px;">${it.vol_ema_active === false ? '均量偏弱(EMA5<60)' : '活跃周期(EMA5>EMA60)'}</div>
+        </div>
+      `;
+
+      document.getElementById('detailAdviceBox').innerHTML = `
+        <div>🎯 <b>挂单指令</b>：建议挂买 <b>¥${(adv.limit_price || it.open).toFixed(2)}</b>（${adv.suggested_shares || 0} 股），开盘跌破 <b>¥${(adv.abandon_price || it.open * 0.98).toFixed(2)}</b> 直接放弃。</div>
+        <div>⏰ <b>最佳窗口</b>：${adv.buy_window || ''}</div>
+        <div>🏁 <b>次日退出</b>：${adv.exit_rule || ''}</div>
+      `;
+
+      document.getElementById('detailBuyBtn').onclick = () => { dlg.close(); openBuyModal(idx); };
+      dlg.showModal();
+
+      // 加载真实 35 日 K 线并绘制
+      drawKlineCanvas([], adv.limit_price, adv.abandon_price, adv.stop_loss_price);
+      const bars = await loadKlineBars(it.code);
+      drawKlineCanvas(bars, adv.limit_price, adv.abandon_price, adv.stop_loss_price);
+    }
+
+    function openHelp() { document.getElementById('helpDialog').showModal(); }
+
+    function switchPaperTab(which) {
+      document.getElementById('subHoldBtn').classList.toggle('active', which === 'hold');
+      document.getElementById('subHistBtn').classList.toggle('active', which === 'hist');
+      document.getElementById('holdingsBox').style.display = which === 'hold' ? 'grid' : 'none';
+      document.getElementById('historyBox').style.display = which === 'hist' ? 'grid' : 'none';
+    }
+
+    function switchMobileTab(tab) {
+      MOBILE_TAB = tab;
+      const pPicks = document.getElementById('panePicks');
+      const pPaper = document.getElementById('panePaper');
+      document.getElementById('navPicks').classList.toggle('active', tab === 'picks');
+      document.getElementById('navHold').classList.toggle('active', tab === 'hold');
+      document.getElementById('navHist').classList.toggle('active', tab === 'hist');
+
+      if (tab === 'picks') {
+        pPicks.classList.remove('hidden-mobile');
+        pPaper.classList.add('hidden-mobile');
+      } else {
+        pPicks.classList.add('hidden-mobile');
+        pPaper.classList.remove('hidden-mobile');
+        switchPaperTab(tab === 'hist' ? 'hist' : 'hold');
+      }
+    }
+
+    // <dialog closedby="any"> 兼容兜底（遵循 Modern Web Guidance）
+    if (!('closedBy' in HTMLDialogElement.prototype)) {
+      for (const dlg of document.querySelectorAll('dialog[closedby="any"]')) {
+        dlg.addEventListener('click', (e) => {
+          if (e.target !== dlg) return;
+          const r = dlg.getBoundingClientRect();
+          if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dlg.close();
+        });
+      }
+    }
+
+    switchMobileTab('picks');
+    refreshAll();
+  </script>
+</body>
+</html>

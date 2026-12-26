@@ -1,0 +1,61 @@
+name: 微信全自动战报与报错提醒 (PushPlus)
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - '.github/workflows/notify_wechat.yml'
+      - '.github/scripts/notify_wechat.py'
+  workflow_run:
+    workflows:
+      - "🚀 V51.2 纯三线实战选股与盯盘（M1+ × V3.1提纯 × 统一作战SSOT）"
+      - "📱 云端免费编译安卓 APP（双核驾驶舱 .apk）"
+      - "📱 云端手机模拟自动验收（Playwright 巡检）"
+      - "🗄️ 6年真实行情永久数据库 V3.1（三节点增量保鲜 & 全维度扩展）"
+      - "⏰ 09:26 竞价秒报 & 15:20 自动复盘账本 (V4)"
+      - "🛡️ V51.2 云端锁屏微信守护（PushPlus）"
+      - "🔬 GitHub 全自动6年量化实验室（零手工·直读本地库·自动出图·直推微信）"
+      - "⚔️ V51.2现役 vs V51.3影子 · 每日全自动实盘模拟擂台"
+      - "免费资金数据库每日增量入库 (15:35)"
+      - "5源资金黑匣子实盘录制器 (V49.5)"
+    types:
+      - completed
+  workflow_dispatch:
+    inputs:
+      test_msg:
+        description: "立即发送一条微信连通测试消息"
+        required: false
+        default: "V4全自动中枢 + 微信提醒已打通！"
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  notify-wechat:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: 极速浅克隆通知脚本
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: 发送微信战报 / APK直链 / 报错提醒 (PushPlus)
+        env:
+          PUSHPLUS_TOKEN: ${{ secrets.PUSHPLUS_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          TEST_MSG: ${{ github.event.inputs.test_msg }}
+          WR_NAME: ${{ github.event.workflow_run.name }}
+          WR_CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+          WR_EVENT: ${{ github.event.workflow_run.event }}
+          WR_RUN_NUMBER: ${{ github.event.workflow_run.run_number }}
+          WR_RUN_ID: ${{ github.event.workflow_run.id }}
+          WR_HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          WR_COMMIT_MSG: ${{ github.event.workflow_run.head_commit.message }}
+          WR_HTML_URL: ${{ github.event.workflow_run.html_url }}
+        run: python3 .github/scripts/notify_wechat.py

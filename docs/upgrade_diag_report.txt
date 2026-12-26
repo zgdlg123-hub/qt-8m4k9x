@@ -1,0 +1,104 @@
+================================================================
+🩺 D-WatchList V51.2 云端升级与运行排查报告 (GitHub Releases TXT)
+================================================================
+生成时间(北京): 2026-12-25 14:19:03
+生效配置版本  : V51.2_UNIFIED_COMBAT_V31_PURIFIED_SSOT (core=V51.2)
+Git Commit SHA: 3c709ae | 触发源: schedule | 模式: screen_and_watch
+仓库标识      : zgdlg123-hub/D-WatchList
+----------------------------------------------------------------
+【1. 静态网页编译与缓存穿透自检】
+  docs/index.html 体积 : 1096.6 KB (✅ 正常(已清2MB旧僵尸))
+  docs/data.json  体积 : 89.2 KB | 总入池行数: 2 只
+  模板占位符替换完整性 : ✅ 100% 替换干净
+  V49.0 超级主界面就绪 : ✅ 顶栏(v49TopShell) + 常驻提醒风控舱 + 双排条件池 + 左2行卡右全能详情舱已编译写入
+----------------------------------------------------------------
+【2. 纯三线选股与盘口状态快照】
+  交易基准日 : 2026-12-25 | 时段: INTRADAY | 上证: 3559.80 (-0.67%)
+  P1首板回踩 : 可用 0 只 / 观察 2 只
+  P2跳空强势 : 可用 0 只 / 观察 0 只
+  P3起势主线 : 可用 0 只 / 观察 0 只
+  明暗盘覆盖 : 四源校准 2/2 (最新时间戳: 2026-12-25 14:19:03)
+  计算耗时   : 43.1 秒 (缓存复用 0 只 / 精算 1 只)
+----------------------------------------------------------------
+【Gate-V51.2 十二关单一真源(SSOT)门禁核验记录】
+配置版本: V51.2_UNIFIED_COMBAT_V31_PURIFIED_SSOT
+通过项数: 78 / 78 | 失败项数: 0
+  [PASS] strategy_rules.json 结构完整 (version=V51.2_UNIFIED_COMBAT_V31_PURIFIED_SSOT)
+  [PASS] 全部核心 Python 模块 AST 语法零错误 (core_v98.py, watch_dashboard.py, hold_monitor.py, build_android_project.py, laowang_engine.py, forward_tracker.py, auction_brief_0926.py)
+  [PASS] dashboard_template.html 占位符严格唯一 (DATA=1, REPO=1)
+  [PASS] dashboard_template.html <script> 与 </script> 标签严格成对零截断 (open=3, close=3)
+  [PASS] dashboard_template.html JS 严格语法校验 (Node V8 严格语法校验通过 (769,704 chars))
+  [PASS] core_v98.py 已导出 chart.bbi 序列供持仓守护 BBI 终审读取
+  [PASS] watch_dashboard.py 已挂载跨日缓存失效且 schema_ver 同步为 V51.2
+  [PASS] watch_dashboard.py 已将 strategy_rules 打包下发至 data.json
+  [PASS] dashboard_template.html 已挂载 STRATEGY_RULES 读取器
+  [PASS] watch_dashboard.py T+1 保护已接入 SSOT 且无硬编码残留
+  [PASS] 提取前端内置兜底 DEFAULT_STRATEGY_RULES 成功
+  [PASS] 前端内置兜底 DEFAULT_STRATEGY_RULES 与 strategy_rules.json 100% 一致
+  [PASS] 后端 core_v98.DEFAULT_STRATEGY_RULES 与 strategy_rules.json 100% 一致
+  [PASS] core_v98.SYSTEM_VERSION 同步为 V51.2 (actual=V51.2)
+  [PASS] dashboard_template.html 模板版本号与顶栏标已同步(V52.6)
+  [PASS] [默认SSOT] S1A(LOW_QI) 标尺/持仓尺/退出档案 0.00 元对齐 (lo=9.65, hi=10.1, stop=9.7, hold_stop=9.7)
+  [PASS] [默认SSOT] S1B(ORTHO_QI) 标尺/持仓尺/退出档案 0.00 元对齐 (lo=9.65, lim=9.88, hi=9.92, stop=9.58, hold_stop=9.7)
+  [PASS] [热改参] S1A 上限联动 +1.2% -> 10.12
+  [PASS] [热改参] S1B 低吸 -1.8%/硬损 -2.8% 全链路联动 -> stop=9.55, hold_stop=9.72
+  [PASS] [热改参] SYS1_PLUGIN_CONFIG.entry.dip_ratio 自动联动 -> 0.982
+  [PASS] [热改参] V25_MODE_PROFILES.balanced_pair.dip_ratio 自动联动 -> 0.982
+  [PASS] evalHoldingGuardV278 已 100% 接入 getPoolRule() + getVwapGuardRule()
+  [PASS] getOpenDecisionBreakdown 已 100% 接入四池 getPoolRule()
+  [PASS] getEffectiveRulerForStock(含持仓尺) 已 100% 接入四池 getPoolRule()
+  [PASS] dashboard_template.html 已彻底清除有毒字段 f71 (全文件=0, 代码区=0) 并启用 f6/(f5*100) 均价护栏
+  [PASS] 已卖出防复活墓碑契约 isCodeSoldLocally 完好就绪
+  [PASS] 单文件原子升级 + 个人资产安全拦截引擎就绪
+  [PASS] watch_dashboard.py 与 hold_monitor.py 已彻底拔除僵尸模块 sys2_core 依赖
+  [PASS] V48.0 macro_gate_v48 方案A(M1+)情绪总闸校验通过（废除破20日线/普通冰点一刀切，仅拦高潮3天与>=30跌停股灾）
+  [PASS] strategy_rules.json 已固化 v480_clean_slate_ssot 净仓总契约
+  [PASS] strategy_rules.json 已物理清除 14 块旧版冗余配置块 (残留=[])
+  [PASS] 仓库根目录废弃旧文件已物理清除 (残留=[])
+  [PASS] 三线 need_k 全部清零(零同日共振死锁) 且 P3起势 require_non_freeze=False
+  [PASS] P1 首板回踩已对齐6年全主板穷举冠军参数 (ov05<=22% / gain60<=25% / 换手<=10% / quota=12 / 纯首板锁死)
+  [PASS] P2 跳空强势已对齐 354 组盲测参数 (ov05<=18% / 20日均额>=8000万 / quota=12)
+  [PASS] P3 起势(P4)已对齐 V52 轻盘真空冠军参数 (3.6%~8.8% / SCR>=14 / 均额>=6000万 / 换手<=9% / 市值<=80亿 / ov60<=40%)
+  [PASS] 前后端统一因果结构压力位口径 (V52.6 CYQ_V2 上尺0.5%起扫 + B0底座保留)
+  [PASS] 全栈 4 端(core/wd/hold/html)已同步接入 macro_gate_v48 M1+ 情绪总闸
+  [PASS] watch_dashboard.py 情绪总闸引擎已升级 M1_PLUS_V480_CHAMPION
+  [PASS] 纯三线(P1/P2/P4)水下吃肉>=6.0%&收盘距压>=4.0%双硬闸对齐，且旧P3已全栈及股票池物理清零(0残留)
+  [PASS] 四重纯首板防二板硬闸 & 全站 2 连板硬隔离契约完好
+  [PASS] V49.0 四页合一终局主界面 + 左右独立4模式复制截图 + 页内三合一账本/设置 + 防飞刀铁闸 100% 完好
+  [PASS] 全时段买点时钟锁 (P1 10:15 / P2&P4 10:30) 前后端对齐
+  [PASS] 主一辅二3仓提纯引擎 (33%/席 + 09:25直入带 + >+0.5%红开禁接 + T+2洗盘SW2 + SW3卖半保本) 全栈对齐
+  [PASS] 分阶段暗盘双轨洗盘豁免 & hold_monitor.py V48.0 SW3 守护全栈对齐
+  [PASS] forward_tracker.py V48.0 三合一向前分账中心语法与契约全绿
+  [PASS] android_app/build_android_project.py v2.3.0 (>=2.1.0 相册换标 + Fold8双屏 + SW3守护)全绿
+  [PASS] 相册选图全自动换 APP 图标引擎 100% 完好继承
+  [PASS] 个人资产(持仓/交割账本/自选/5日追踪/暗盘历史/自定义相册图标) 100% 纳入 UPGRADE_PROTECTED_FILES 物理隔离保护
+  [PASS] .github/scripts/auction_brief_0926.py 已同步升级 V48.0 M1+ 情绪总闸
+  [PASS] 云端极速引擎 + 去循环原地编译 + 三账合一全栈就绪
+  [PASS] strategy_rules.json 已固化 v51_unified_combat_ssot 全栈统一实战真源节点
+  [PASS] 方案B黄金窗终点 buy_clock_lock_v431.golden_end_hm 已统一对齐 09:45
+  [PASS] 后端 4 端(core/wd/hold/auction) 已全部接入 v51_unified_combat_ssot 与低中位档位函数
+  [PASS] hold_monitor.py 已根治 P1 高开旧时钟窗口漂移(09:31~10:30->09:35~10:15)并补齐换手与轻套硬校验
+  [PASS] dashboard_template.html 已接入 V51.2 SSOT + 位置档位 + P3高位拦截 + four_lines真源修复 + 止损对齐(-6.5%)
+  [PASS] 三端 DEFAULT_STRATEGY_RULES (含 V51.2 SSOT) 100% 字节级一致无漂移
+  [PASS] strategy_rules.json 已固化 v31_purification_ssot (3仓33%/席 + P2/P1强主线前25% + P3剔弱25%/剔30日解禁)
+  [PASS] 全栈(core_v98 / watch_dashboard / auction_brief / dashboard_template)已接入 V3.1 提纯真源读取器
+  [PASS] strategy_rules.json 已固化 phase2_empirical_ssot + V52 (浅水<=25亿 + 竞价双核6000万/换手12%/4灰显[灰·重盘>80亿] + P2同板块前3 + 8卡真源)
+  [PASS] core_v98.py 与 watch_dashboard.py 已全量接入阶段二实证引擎与服务端预组装
+  [PASS] 全链路已物理清零旧卡片「箱底稳吸」与独立「P1+P2」残留
+  [PASS] 阶段一临时回测脚本与工作流已物理清零 (remnants=[])
+  [PASS] dashboard_template.html 已对齐 2×4 八卡布局、浅水金矿、双响徽章、多票共振日与三项灰显样式
+  [PASS] 浅水低开金矿已补齐 min_price>=3.0 与 min_avg_amt20_wan>=5000.0 排雷硬闸（全链路对齐）
+  [PASS] 三端微信推送(auction_brief / daily_review / hold_monitor)已升级 001群+个人双通道保底送达
+  [PASS] 09:25准点秒报 + 09:30~10:30双班实时落带哨兵 + 同花顺傻瓜限价挂单 + amt_wan修复已全栈就绪
+  [PASS] 15:20 盘后自动复盘已补齐【明日 09:25 全池备战预告】合一推送
+  [PASS] dashboard_template.html 已物理清零黑盒 momProfitScore 并上线 8 级同源梯队与限价买单引擎
+  [PASS] auction_brief_0926.py 已升级极简瘦身同序版式、盘前串天防倒挂与3行实时落带秒推
+  [PASS] v521_vacuum_reswall_ssot 三端字节级同步（真真空≥12%置顶 / 共振强墙<1.0ATR软沉底-15分·零删票）
+  [PASS] core_v98.py 已封装 calc_res_wall_v521 并向 analyze_stock_v98 透出第一有效阻力墙全套字段
+  [PASS] watch_dashboard.py 已接入 V52.1 排序微调并同步写入 data.json 与 daily_anchor_lite.json
+  [PASS] dashboard_template.html 已修复腾讯2.5%假换手、统一四端压力位并上线 V52.1 透明徽章与排序对齐
+  [PASS] V52.2 G6 竞价双核六项硬灰灯（+共振强墙<1.0ATR + 09:25孤立日<=3只）全链路同步对齐
+  [PASS] V52.3 稳健派(X1 ATR自适应核损-5%~-8.5%/收砍-2.5%~-4.5% + 卖半+4.0%)全链路单源对齐与边界验真
+  [PASS] V52.5 终极收口（两把尺子解耦/不限股价/皇冠归S级/顶部气象条/清旧S3与真牛/情绪口径对齐）全栈验真
+  [PASS] V52.6 CYQ_V2 上下双尺(前后端SSOT一致/铁板Db>1.8拦截/水下B1硬闸/持仓留存预警/4个lab实验文件物理清旧)全栈验真
+================================================================

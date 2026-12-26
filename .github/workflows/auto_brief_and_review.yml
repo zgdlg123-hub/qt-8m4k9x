@@ -1,0 +1,168 @@
+name: ⏰ 09:26 竞价秒报 & 15:20 自动复盘账本 (V4)
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - '.github/scripts/daily_review_1520.py'
+      - '.github/scripts/auction_brief_0926.py'
+      - '.github/workflows/auto_brief_and_review.yml'
+  schedule:
+    # 北京时间 周一~周五 09:15 (UTC 01:15) 第一班提前冷启动：等 09:25:05 秒报 + 驻留至 09:45 每15秒实时落带秒推
+    - cron: '15 1 * * 1-5'
+    # 北京时间 周一~周五 09:42 (UTC 01:42) 第二班提前冷启动：09:45 无缝接班驻留至 10:30 每20秒实时落带秒推
+    - cron: '42 1 * * 1-5'
+    # 北京时间 周一~周五 15:20 (UTC 07:20) 盘后自动复盘结算 + 明日全池备战预告
+    - cron: '20 7 * * 1-5'
+  workflow_dispatch:
+    inputs:
+      task:
+        description: "选择要立即执行的任务"
+        required: true
+        default: "auction_0926"
+        type: choice
+        options:
+          - auction_0926
+          - review_1520
+          - sentinel_shift1
+          - sentinel_shift2
+          - both
+
+permissions:
+  contents: write
+
+concurrency:
+  group: dwl-v4-brief-review-${{ github.event.schedule || github.event_name }}
+  cancel-in-progress: false
+
+jobs:
+  morning-sentinel-shift1:
+    if: >-
+      (github.event_name == 'schedule' && github.event.schedule == '15 1 * * 1-5') ||
+      (github.event_name == 'workflow_dispatch' && github.event.inputs.task == 'sentinel_shift1')
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: 拉取最新仓库数据与控盘配置
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: 第一班：09:25 准点竞价秒报 + 09:30~09:45 每15秒实时落带哨兵
+        env:
+          PUSHPLUS_TOKEN: ${{ secrets.PUSHPLUS_TOKEN }}
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
+        run: python3 .github/scripts/auction_brief_0926.py --mode sentinel_shift1
+
+      - name: 提交第一班竞价秒报与盘中落带去重状态
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for f in docs/auction_brief_0926_latest.txt docs/intraday_buy_alert_state.json; do
+            if [ -f "$f" ]; then
+              git add -f "$f"
+            fi
+          done
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(v4): 更新第一班 09:25 竞价秒报与盘中落带去重状态"
+            for i in 1 2 3; do
+              git pull --rebase --autostash origin main || true
+              if git push origin main; then
+                exit 0
+              fi
+              sleep 3
+            done
+          fi
+
+  morning-sentinel-shift2:
+    if: >-
+      (github.event_name == 'schedule' && github.event.schedule == '42 1 * * 1-5') ||
+      (github.event_name == 'workflow_dispatch' && github.event.inputs.task == 'sentinel_shift2')
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - name: 拉取最新仓库数据与控盘配置
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: 第二班：09:45~10:30 每20秒无缝接班实时落带哨兵
+        env:
+          PUSHPLUS_TOKEN: ${{ secrets.PUSHPLUS_TOKEN }}
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
+        run: python3 .github/scripts/auction_brief_0926.py --mode sentinel_shift2
+
+      - name: 提交第二班盘中落带去重状态
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ -f "docs/intraday_buy_alert_state.json" ]; then
+            git add -f docs/intraday_buy_alert_state.json
+          fi
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(v4): 更新第二班盘中落带去重状态"
+            for i in 1 2 3; do
+              git pull --rebase --autostash origin main || true
+              if git push origin main; then
+                exit 0
+              fi
+              sleep 3
+            done
+          fi
+
+  brief-and-review:
+    if: >-
+      github.event_name == 'push' ||
+      (github.event_name == 'schedule' && github.event.schedule == '20 7 * * 1-5') ||
+      (github.event_name == 'workflow_dispatch' && (github.event.inputs.task == 'auction_0926' || github.event.inputs.task == 'review_1520' || github.event.inputs.task == 'both'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: 拉取最新仓库数据与控盘配置
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: 立即执行 09:25 竞价微信秒报（含双通道保底与同花顺限价单）
+        if: >-
+          github.event_name == 'workflow_dispatch' && (github.event.inputs.task == 'auction_0926' || github.event.inputs.task == 'both')
+        env:
+          PUSHPLUS_TOKEN: ${{ secrets.PUSHPLUS_TOKEN }}
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
+        run: python3 .github/scripts/auction_brief_0926.py --mode brief_now
+
+      - name: 执行 15:20 盘后自动复盘结算（含明日全池备战预告）
+        if: >-
+          github.event_name == 'push' ||
+          (github.event_name == 'schedule' && github.event.schedule == '20 7 * * 1-5') ||
+          (github.event_name == 'workflow_dispatch' && (github.event.inputs.task == 'review_1520' || github.event.inputs.task == 'both'))
+        env:
+          PUSHPLUS_TOKEN: ${{ secrets.PUSHPLUS_TOKEN }}
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
+        run: python3 .github/scripts/daily_review_1520.py
+
+      - name: 提交最新复盘账本与播报快照 (供 V4 中枢写入 Google 表格)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for f in docs/auction_brief_0926_latest.txt docs/daily_review_latest.json docs/daily_review_latest.txt docs/daily_review_history.json docs/intraday_buy_alert_state.json; do
+            if [ -f "$f" ]; then
+              git add -f "$f"
+            fi
+          done
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(v4): 自动更新 09:25 竞价秒报 / 15:20 复盘结算账本"
+            for i in 1 2 3; do
+              git pull --rebase --autostash origin main || true
+              if git push origin main; then
+                echo "✅ 复盘账本推送成功"
+                exit 0
+              fi
+              sleep 3
+            done
+            echo "❌ 复盘账本推送重试3次均失败"
+            exit 1
+          else
+            echo "本次无新报告变更，跳过提交。"
+          fi

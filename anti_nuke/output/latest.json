@@ -1,0 +1,80 @@
+{
+  "market": {
+    "date": "2026-12-26",
+    "scanned_at": "00:32:43",
+    "mode": "方案A · 腾讯全市场 (3.25s)",
+    "plan_name": "方案A · 稳健翻倍共振双核",
+    "total_stocks": 3052,
+    "temp": 21,
+    "temp_label": "冰点",
+    "limit_up_count": 24,
+    "limit_down_count": 83,
+    "circuit_breaker": true,
+    "brake_active": false,
+    "resonance_count": 1,
+    "resonance_min": 2,
+    "is_resonance_day": false,
+    "note": "🔴 全市场跌停 83 只触发极端熔断，今日强制空仓休战！"
+  },
+  "items": [
+    {
+      "code": "600539",
+      "name": "狮头股份",
+      "open": 10.25,
+      "gap_pct": -2.29,
+      "gap_bucket": "低开",
+      "entity_pos": -2.29,
+      "temperament": "弱转弱",
+      "track_label": "—",
+      "board_role": "昨温和起势",
+      "auction_amt_wan": 6478.0,
+      "chengjie": 2.86,
+      "k2": 2.86,
+      "vol_ratio": 0.86,
+      "weibi": 35.0,
+      "fmv_yi": 22.7,
+      "sector": "-",
+      "chip_ratio": 0.078,
+      "chip_label": "极轻套✓",
+      "ov05": 7.8,
+      "g60": -28.2,
+      "g5": -2.0,
+      "bias20": -11.2,
+      "space60": 50.2,
+      "prev_pct": 8.03,
+      "prev_turn": 5.21,
+      "vol_ema_active": false,
+      "vol_ema_ratio": 0.89,
+      "score": 80,
+      "hits": [
+        "极品P3·微盘双盾"
+      ],
+      "reasons": [
+        "昨起势+8.0%+量比1.89x+换手5.2%+微盘23亿+ov05=7.8%"
+      ],
+      "deep_wash": false,
+      "status": "共振双核",
+      "sell_plan": "SW3: +4%卖半抬+0.3%保本 / +7%全清 / 最多3日",
+      "rank": 1,
+      "advice": {
+        "priority": "STOP",
+        "priority_label": "🔴 股灾熔断·不买",
+        "priority_color": "red",
+        "buy_window": "全市场跌停≥30只触发极端熔断，今日空仓保命",
+        "order_style": "强制空仓",
+        "limit_price": 10.28,
+        "abandon_price": 10.04,
+        "stop_loss_price": 9.61,
+        "sw3_half_price": 10.69,
+        "sw3_be_price": 10.31,
+        "sw3_full_price": 11.0,
+        "sw3_close_stop": 9.97,
+        "sw3_nuke_price": 9.61,
+        "suggested_shares": 0,
+        "suggested_amount": 0.0,
+        "reason": "极端跌停潮时暂避锋芒，管住手就是赚。",
+        "exit_rule": "SW3机械单：冲+4%(¥10.69)卖半并将余半止损抬至+0.3%(¥10.31)保本｜冲+7%(¥11.00)全清(涨停顺延)｜核损-6.5%(¥9.61)｜14:55破-3%(¥9.97)砍｜最多3日"
+      }
+    }
+  ]
+}

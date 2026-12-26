@@ -1,0 +1,68 @@
+name: 免费资金数据库每日增量入库 (15:35)
+
+on:
+  schedule:
+    # 北京时间 15:35（UTC 07:35）：收盘后自动追加新浪/东财资金流、融资融券、龙虎榜
+    - cron: '35 7 * * 1-5'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: '运行模式 (update-daily / backfill-history)'
+        required: false
+        default: 'update-daily'
+        type: choice
+        options:
+          - update-daily
+          - backfill-history
+      codes:
+        description: '可选：额外股票代码（逗号分隔，如 600519,000001）'
+        required: false
+        default: ''
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: dwl-flow-db-daily
+  cancel-in-progress: false
+
+jobs:
+  update-flow-db:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: 拉取最新仓库代码
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: 配置 Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 安装基础依赖
+        run: python -m pip install --quiet requests
+
+      - name: 增量更新免费资金数据库
+        run: |
+          MODE="${{ github.event.inputs.mode || 'update-daily' }}"
+          CODES="${{ github.event.inputs.codes || '' }}"
+          if [ -n "$CODES" ]; then
+            python scripts/flow_db_manager.py "$MODE" --codes "$CODES"
+          else
+            python scripts/flow_db_manager.py "$MODE"
+          fi
+          python scripts/flow_db_manager.py stats
+
+      - name: 同步 flow_db 至 GitHub main
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add flow_db/ || true
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(flow_db): 每日15:35自动追加免费资金流数据库 [skip ci]"
+            git pull --rebase origin main || true
+            git push origin HEAD:main || true
+          fi

@@ -1,0 +1,37 @@
+{
+  "standard": {
+    "name": "标准稳健",
+    "desc": "默认参数; 单边上涨市回测最优(波段双盈均收益+2.1%, T+10胜率76%)",
+    "overrides": {}
+  },
+  "oscillation": {
+    "name": "震荡波段",
+    "desc": "宽幅震荡市（未提取到原二进制中的具体微调值，默认与标准稳健相同，可自行调整）",
+    "overrides": {}
+  },
+  "weak_strict": {
+    "name": "弱市严选",
+    "desc": "全面收紧: 一浪门槛15%→22%、放量1.3→1.6倍、换手上限25%→15%、二浪回调至少12天、新高窗口90日、RS阈值90, 宁缺毋滥",
+    "overrides": {
+      "gain_min": 0.22,
+      "vol_expand": 1.6,
+      "turnover_cap": 15,
+      "sb_min_days": 12,
+      "st_newhigh_win": 90,
+      "rs_pctile": 90
+    }
+  },
+  "extreme_defense": {
+    "name": "极端防守",
+    "desc": "最保守: 最低股价3元、一浪门槛30%、放量1.8倍、严格排列、回撤上限25%、RS阈值92、止损收紧到-4%, 弱市保本金优先",
+    "overrides": {
+      "min_price": 3,
+      "gain_min": 0.30,
+      "vol_expand": 1.8,
+      "st_strict": true,
+      "st_retrace_cap": 0.25,
+      "rs_pctile": 92,
+      "stop_hard": -0.04
+    }
+  }
+}

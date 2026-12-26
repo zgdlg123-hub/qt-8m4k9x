@@ -1,0 +1,123 @@
+name: ⚔️ V51.2现役 vs V51.3影子 · 每日全自动实盘模拟擂台
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'shadow_paper_arena.py'
+      - '.github/workflows/shadow_paper_arena.yml'
+  schedule:
+    # 北京时间 周一~周五 15:50 (UTC 07:50)，紧跟 15:35 6年数据库V3.1日更完成后自动结算
+    - cron: '50 7 * * 1-5'
+  workflow_dispatch:
+    inputs:
+      start_date:
+        description: "模拟擂台起始日期 (YYYY-MM-DD，默认 2026-09-21 覆盖近3个月)"
+        required: false
+        default: "2026-09-21"
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: dwl-shadow-paper-arena
+  cancel-in-progress: false
+
+jobs:
+  shadow-paper-arena:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: 拉取最新代码
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: 配置 Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 复用 Parquet 与出图环境缓存
+        id: cache-vault-deps
+        uses: actions/cache@v4
+        with:
+          path: ~/.dwl_vault_venv
+          key: dwl-vault-py311-${{ runner.os }}-v3-mpl
+
+      - name: 安装依赖
+        if: steps.cache-vault-deps.outputs.cache-hit != 'true'
+        run: |
+          python -m venv "$HOME/.dwl_vault_venv"
+          "$HOME/.dwl_vault_venv/bin/pip" install --prefer-binary -q requests pandas numpy pyarrow matplotlib
+
+      - name: 安装中文字体
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-wqy-zenhei >/dev/null 2>&1 || true
+
+      - name: 拉取最新 6 年量化数据库 V3.1（近两年分片，毫秒级）
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p market_data_vault
+          gh release download market-data-6y-vault \
+            -p "kline_2025.parquet" \
+            -p "kline_2026.parquet" \
+            -p "indicators_2025_*.parquet" \
+            -p "indicators_2026_*.parquet" \
+            -p "market_breadth_6y.parquet" \
+            -p "stock_fundamentals.parquet" \
+            -p "sector_daily_6y.parquet" \
+            -D market_data_vault --clobber
+          ls -lh market_data_vault/
+
+      - name: 按现役交易纪律自动结算三大模拟账户 + 生成日报与净值图 + 微信推送
+        env:
+          PUSHPLUS_TOKEN: ${{ secrets.PUSHPLUS_TOKEN }}
+        run: |
+          "$HOME/.dwl_vault_venv/bin/python" shadow_paper_arena.py \
+            --vault-dir market_data_vault \
+            --start-date "${{ github.event.inputs.start_date || '2026-09-21' }}" \
+            --out-json docs/shadow_arena_state.json \
+            --out-report docs/shadow_arena_report.txt \
+            --out-chart docs/shadow_arena_chart.png
+
+      - name: 发布最新擂台日报与净值对照图至 Releases（供云盘快通道自动收割）
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="shadow-paper-arena-latest"
+          gh release delete "${TAG}" --yes 2>/dev/null || true
+          ASSETS=(docs/shadow_arena_report.txt docs/shadow_arena_state.json)
+          [ -f docs/shadow_arena_chart.png ] && ASSETS+=(docs/shadow_arena_chart.png)
+          gh release create "${TAG}" "${ASSETS[@]}" \
+            --title "⚔️ V51.2现役 vs V51.3影子 实盘模拟擂台日报 ($(TZ=Asia/Shanghai date '+%Y-%m-%d %H:%M'))" \
+            --notes-file docs/shadow_arena_report.txt
+
+      - name: 同步模拟擂台账本与图表回仓库
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          cp -f docs/shadow_arena_state.json /tmp/_sa_state.json
+          cp -f docs/shadow_arena_report.txt /tmp/_sa_report.txt
+          [ -f docs/shadow_arena_chart.png ] && cp -f docs/shadow_arena_chart.png /tmp/_sa_chart.png || true
+          for i in 1 2 3 4; do
+            git fetch origin main
+            git checkout -B main origin/main
+            cp -f /tmp/_sa_state.json docs/shadow_arena_state.json
+            cp -f /tmp/_sa_report.txt docs/shadow_arena_report.txt
+            [ -f /tmp/_sa_chart.png ] && cp -f /tmp/_sa_chart.png docs/shadow_arena_chart.png || true
+            git add -f docs/shadow_arena_state.json docs/shadow_arena_report.txt
+            [ -f docs/shadow_arena_chart.png ] && git add -f docs/shadow_arena_chart.png
+            if git diff --cached --quiet; then
+              exit 0
+            fi
+            git commit -m "chore(shadow-arena): 自动更新 V51.2现役 vs V51.3影子 每日实盘模拟擂台账本"
+            if git push origin main; then
+              exit 0
+            fi
+            sleep 4
+          done

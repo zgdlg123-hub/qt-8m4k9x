@@ -1,0 +1,94 @@
+name: Wavehunter 独立选股页面自动更新
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'wavehunter/**'
+      - '.github/workflows/wavehunter_screener.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: wavehunter-screener-site
+  cancel-in-progress: false
+
+jobs:
+  build-wavehunter-site:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 拉取仓库代码
+        uses: actions/checkout@v4
+
+      - name: 配置 Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 安装依赖
+        run: pip install -q -r wavehunter/requirements.txt
+
+      - name: 只读下载本仓最新 Parquet 行情库
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p vault_ro
+          gh release download market-data-6y-vault \
+            -p "kline_*.parquet" \
+            -p "stock_meta.parquet" \
+            -p "manifest_meta.json" \
+            -D vault_ro --clobber
+          ls -lh vault_ro/
+
+      - name: 运行独立选股并输出到 docs/wavehunter/
+        run: python wavehunter/build_site.py --vault vault_ro --out docs/wavehunter --realtime
+
+      - name: 仅提交 docs/wavehunter/（不碰原仓库其他任何文件）
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/wavehunter/index.html docs/wavehunter/results.json
+          if git diff --cached --quiet; then
+            echo "无变更需要提交"
+          else
+            git commit -m "chore(wavehunter): daily screener update [skip ci]"
+            for i in 1 2 3; do
+              git pull --rebase --autostash origin main && git push && break
+              sleep 5
+            done
+          fi
+
+      - name: 发送微信提醒 (PushPlus，复用仓库现有 PUSHPLUS_TOKEN)
+        if: always()
+        env:
+          PUSHPLUS_TOKEN: ${{ secrets.PUSHPLUS_TOKEN }}
+          JOB_STATUS: ${{ job.status }}
+        run: |
+          python - <<'PY'
+          import json, os, urllib.request
+          token = os.environ.get("PUSHPLUS_TOKEN", "").strip()
+          if not token:
+              print("未配置 PUSHPLUS_TOKEN，跳过微信提醒")
+              raise SystemExit(0)
+          status = os.environ.get("JOB_STATUS", "unknown")
+          title = "Wavehunter 选股更新完成" if status == "success" else f"Wavehunter 选股运行状态: {status}"
+          url = "https://zgdlg123-hub.github.io/D-WatchList/wavehunter/"
+          lines = [f"状态: {status}", f"看板链接: {url}"]
+          try:
+              data = json.load(open("docs/wavehunter/results.json", encoding="utf-8"))
+              c = data.get("counts", {})
+              lines.insert(0, f"最新数据日期: {data.get('latest_trade_date', '')} | 扫描: {data.get('total_scanned', 0)} 只")
+              lines.append(
+                  f"命中 -> 强趋势:{c.get('strong',0)} | 稳健:{c.get('steady',0)} | 观察:{c.get('watch',0)} | "
+                  f"妖股:{c.get('yaogu',0)} | 涨停:{c.get('zt_pool',0)} | 潮汐:{c.get('tidal',0)} | 周线RS:{c.get('weekly_rs',0)}"
+              )
+          except Exception as e:
+              lines.append(f"读取汇总失败: {e}")
+          payload = json.dumps({"token": token, "title": title, "content": "<br>".join(lines), "template": "html"}).encode("utf-8")
+          req = urllib.request.Request("https://www.pushplus.plus/send", data=payload, headers={"Content-Type": "application/json"})
+          with urllib.request.urlopen(req, timeout=15) as resp:
+              print("PushPlus 响应:", resp.read().decode("utf-8", errors="ignore"))
+          PY

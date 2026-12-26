@@ -1,0 +1,46 @@
+{
+  "schema": "DWL_FREE_FLOW_DB_V1",
+  "updated_at": "2026-12-25 16:27:36 CST",
+  "last_mode": "stats",
+  "tracked_codes_last_run": 0,
+  "tables": {
+    "daily_sina": {
+      "files": 16,
+      "rows": 18193,
+      "min_date": "2020-01-02",
+      "max_date": "2026-12-24"
+    },
+    "daily_eastmoney": {
+      "files": 9,
+      "rows": 530,
+      "min_date": "2026-06-26",
+      "max_date": "2026-12-24"
+    },
+    "daily_margin": {
+      "files": 7,
+      "rows": 860,
+      "min_date": "2026-02-26",
+      "max_date": "2026-12-22"
+    },
+    "daily_lhb": {
+      "files": 1,
+      "rows": 325,
+      "min_date": "2026-12-16",
+      "max_date": "2026-12-25"
+    },
+    "ticks_summary": {
+      "files": 3,
+      "rows": 6,
+      "min_date": "2026-12-17",
+      "max_date": "2026-12-18"
+    },
+    "intraday_blackbox": {
+      "files": 1,
+      "snapshots": 25
+    }
+  },
+  "notes": {
+    "sina_vs_eastmoney": "新浪与东财大单阈值口径不同，不可直接混算；双表并存用于交叉对比与独立回测。",
+    "free_sources": "100% 免费免注册（新浪历史资金流 / 东财 push2his / 东财融资融券 / 东财龙虎榜 / pytdx 逐笔 / 盘中5源录制）。"
+  }
+}
