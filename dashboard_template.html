@@ -8022,8 +8022,8 @@ function renderFilterCabinCountsV49() {
           : `马前炮6年+162%/胜66~80% · 高亮${_kClean}/灰${Math.max(0, _kCnt - _kClean)}`;
         return { m: "KW_RESONANCE", s: "NONE", dot: "#34d399", tierBadge: "🏆主力层", tierTone: "main", act: V49.masterPool === "KW_RESONANCE", ttl: "🔑 关键词共振 · 真低开提纯", cnt: _kCnt, rule: "真低开[-5.0~-1.5%] + Db≤0.8 + 主线≥1家 · 09:25≥55%解冻", stat: "6年双段实证: IS 83.3%/PF4.46 · OOS 72.5%" };
       })(),
-      { m: "THREE_LINE", s: "P2_GAP_K3", dot: "#f59e0b", tierBadge: "🏆主力层", tierTone: "main", act: V49.masterPool === "THREE_LINE" && V49.subCond === "P2_GAP_K3", ttl: "🟢 P2 · 极品跳空双盾", cnt: cntP2, rule: "09:25低开 · 市值≤80亿 · ov05≤10% · 6年原配方不变", stat: `6年IS75%/OOS79.1%·PF6.2 · ${resTagP23}` },
-      { m: "THREE_LINE", s: "P4_QUAD_K3", dot: "#a855f7", tierBadge: "🏆主力层", tierTone: "main", act: V49.masterPool === "THREE_LINE" && V49.subCond === "P4_QUAD_K3", ttl: "🌱 P3 · 极品微盘双盾", cnt: cntP3, rule: "融浅水金矿≤25亿 · ov05≤10% · g60≤15% · 原配方不变", stat: `6年IS70.4%/OOS69.1% · ${resTagP23}` },
+      { m: "THREE_LINE", s: "P2_GAP_K3", dot: "#f59e0b", tierBadge: "🏆主力层", tierTone: "main", act: V49.masterPool === "THREE_LINE" && V49.subCond === "P2_GAP_K3", ttl: "🟢 P2 · 极品跳空双盾", cnt: cntP2, rule: "09:25低开 · 市值≤80亿 · ov05≤10% · Db≤1.0护栏", stat: `6年Db≤1.0: OOS 79.5%/PF4.30 · ${resTagP23}` },
+      { m: "THREE_LINE", s: "P4_QUAD_K3", dot: "#a855f7", tierBadge: "🏆主力层", tierTone: "main", act: V49.masterPool === "THREE_LINE" && V49.subCond === "P4_QUAD_K3", ttl: "🌱 P3 · 极品微盘双盾", cnt: cntP3, rule: "融浅水金矿≤25亿 · ov05≤10% · g60≤15% · Db≤1.0护栏", stat: `6年Db≤1.0: OOS 79.5%/PF4.30 · ${resTagP23}` },
       (() => {
         const _adMap = V49.auctionDualMap || {};
         const _adVals = Object.values(_adMap);
@@ -8044,7 +8044,7 @@ function renderFilterCabinCountsV49() {
         } catch (_) { _diCnt = 0; }
         return { m: "DARK_INFLOW", s: "NONE", dot: "#0ea5e9", tierBadge: "🧪观察层", tierTone: "obs", act: V49.masterPool === "DARK_INFLOW", ttl: "🧲 水下暗吸 · 双尺S级优选", cnt: _diCnt, rule: "须叠上尺Db≤1.5+水下B1收脚 · 实盘攒样本中", stat: "V52.6B B4a +20.6%/回撤-8% · S级OOS 84.8%" };
       })(),
-      { m: "HUNTER", s: "NONE", dot: "#eab308", tierBadge: "🏆主力层", tierTone: "main", act: V49.masterPool === "HUNTER", ttl: "👑 盘中严苛追击 & 深水猎手", cnt: filterCodesByActiveCabinV49("HUNTER", "NONE", V49.threeLineCohort).length, rule: "广度≥50% · g60<15%+Db≤1.0+腰部+2.5~5.0% · SW2退出", stat: "6年实证OOS 80~85% / PF 6.0~8.5 · 大面仅2.9~4.2%" },
+      { m: "HUNTER", s: "NONE", dot: "#eab308", tierBadge: "🏆主力层", tierTone: "main", act: V49.masterPool === "HUNTER", ttl: "👑 盘中严苛追击 & 深水猎手", cnt: filterCodesByActiveCabinV49("HUNTER", "NONE", V49.threeLineCohort).length, rule: "广度≥50%+09:25红≥35%+主线≥1 · g60<15%+Db≤1.0+腰部+2.5~5%", stat: "6年双段OOS 78~86%/PF6.7~18.5 · 留半不封顶滚大肉" },
       (() => {
         const _am = V49.antiNukeLongLegMeta || (STATE && STATE.anti_nuke_longleg_meta) || {};
         const _aVals = Object.values(V49.antiNukeLongLegMap || {});
@@ -17315,8 +17315,8 @@ function evalV496VerifiedHunters(c, qt, anc, rowRef, _passRightFlowGate = true) 
     return { patKey: "H_WARM_DEEP_SUP_SUCK", note: `V49.7新S级温热深水错杀(开${openPct.toFixed(1)}%砸均线支撑·近套${ov05.toFixed(0)}%) · 退出SW3` };
   }
 
-  // V53.3 6年实证(420万行·扣1.2%滑点摩擦)严苛盘中起爆追击3冠：彻底移除高大面旧追高(H_STRONG_RESEAL/H_LOW_BIG_YIN_REV/抢筹)
-  // 铁律门槛：大盘广度>=50%且跌停<15 + 低位g60<15% + 极轻套ov05<=10% + 筹码双尺Db<=1.0天 + 距首压>=5% + 开盘[0,+2.5%] + 起爆腰部[+2.5%,+5.0%] + 站稳均价 + 回撤<=0.8% + 外盘>=55% + 明暗双正
+  // V53.8 6年双段实证(426万行·扣1.2%滑点摩擦)严苛盘中起爆追击3冠：新增 09:25竞价红盘率>=35% + 板块涨停>=1家 防早盘极弱脉冲与孤立诱多
+  // 实盘OOS胜率 86.6% / EV +5.08% / PF 18.51 / 大面仅 2.3%（纯日K零未来亦有 OOS 78.3% / PF 6.68）
   const _ucChase = (typeof getUnifiedChipAndResV51 === "function") ? getUnifiedChipAndResV51(c) : null;
   const _dbChase = _ucChase ? Number(_ucChase.dBreak || 9) : 9;
   const _distResChase = _ucChase ? Number(_ucChase.distResPct || 0) : 0;
@@ -17324,11 +17324,14 @@ function evalV496VerifiedHunters(c, qt, anc, rowRef, _passRightFlowGate = true) 
   const _calDarkC = Number((qt && qt.calDarkWan) || 0);
   const _mingC = Number((qt && qt.mingWan) ?? (qt && qt.mainNetWan) ?? 0);
   const _secZtMapC = (STATE && STATE.sector_zt_map) || {};
-  const _indNameC = String((qt && qt.ind) || anc.ind || (row && row.real_industry) || "").trim();
-  const _secZtC = Number(_secZtMapC[_indNameC] || (row && row.sector_zt_cnt) || 0);
+  const _indNameC = String((qt && qt.ind) || anc.ind || (rowRef && rowRef.real_industry) || "").trim();
+  const _secZtC = Number(_secZtMapC[_indNameC] || (rowRef && rowRef.sector_zt_cnt) || 0);
+  const _ou0925C = (typeof getLive0925OpenBreadthV536 === "function") ? getLive0925OpenBreadthV536() : { valid: false, ratio: null };
+  const _open0925OkC = (!_ou0925C.valid) || (_ou0925C.ratio >= 35.0);
   const _chaseBaseOk = Boolean(
     !_inMorningFreezeD &&
     upRatio >= 50.0 && prevDt < 15 &&
+    _open0925OkC && _secZtC >= 1 &&
     g60 < 15.0 && ov05 <= 10.0 && _dbChase > 0 && _dbChase <= 1.0 && _distResChase >= 5.0 &&
     openPct >= 0.0 && openPct <= 2.5 &&
     chg >= 2.5 && chg <= 5.0 &&

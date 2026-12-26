@@ -705,20 +705,22 @@ def backfill_30d_from_vault():
                     rsn_k = (f"广度{up_r:.0f}%<40%且09:25未≥55%" if not (up_r >= 40.0 or is_0925_unfreeze) else "板块0涨停孤立") if is_def_k else ""
                     add_rec("KW_RESONANCE", "🎯马前炮[底→吸]·Db≤0.8", -5.0, -1.5, is_def_k, rsn_k, "SW2", score_est=87, open_up_0925=next_ou_0925)
 
-            # ---- 3) 🟢 P2 · 极品跳空双盾 (保持6年黄金原配方 + 09:25>=55%动态解冻) ----
+            # ---- 3) 🟢 P2 · 极品跳空双盾 (V53.8 加6年双段轻护栏 Db<=1.0 + 09:25>=55%动态解冻) ----
             h2 = float(H[i - 1])
             gap_no_fill = (h2 > 0) and ((O[i] / h2 - 1.0) * 100.0 >= 1.0) and (L[i] >= h2 * 0.999)
             if (gap_no_fill and close_pos >= 0.60 and 5.0 <= fmv <= 80.0 and ov05 <= 10.0 and res_d >= 4.0
                 and g60 <= 18.0 and g5 < 20.0 and bias20 < 20.0 and not prev_zt and db <= 1.5):
-                is_def_p2 = not (up_r >= 40.0 or is_0925_unfreeze)
-                add_rec("P2_GAP_K3", "🟢P2极品跳空双盾", -3.5, -0.3, is_def_p2, f"广度{up_r:.0f}%<40%·防守观望" if is_def_p2 else "", "SW3", score_est=90, open_up_0925=next_ou_0925)
+                is_def_p2 = (not (up_r >= 40.0 or is_0925_unfreeze)) or (db > 1.0)
+                rsn_p2 = (f"广度{up_r:.0f}%<40%·防守观望" if not (up_r >= 40.0 or is_0925_unfreeze) else f"Db={db:.2f}>1.0天护栏拦") if is_def_p2 else ""
+                add_rec("P2_GAP_K3", "🟢P2极品跳空双盾", -3.5, -0.3, is_def_p2, rsn_p2, "SW3", score_est=90, open_up_0925=next_ou_0925)
 
-            # ---- 4) 🌱 P3 · 极品微盘双盾 (保持6年黄金原配方 + 09:25>=55%动态解冻) ----
+            # ---- 4) 🌱 P3 · 极品微盘双盾 (V53.8 加6年双段轻护栏 Db<=1.0 + 09:25>=55%动态解冻) ----
             if (3.6 <= prev_pct <= 8.8 and close_pos >= 0.55 and 1.05 <= vr5_a[i] <= 2.00 and 2.5 <= turn_a[i] <= 9.0
                 and 5.0 <= fmv <= 25.0 and ov05 <= 10.0 and res_d >= 4.0 and g60 <= 15.0 and g5 < 15.0 and bias20 < 15.0
                 and not prev_zt and db <= 1.5):
-                is_def_p3 = not (up_r >= 40.0 or is_0925_unfreeze)
-                add_rec("P4_QUAD_K3", "🌱P3极品微盘双盾", -3.5, -0.3, is_def_p3, f"广度{up_r:.0f}%<40%·防守观望" if is_def_p3 else "", "SW3", score_est=88, open_up_0925=next_ou_0925)
+                is_def_p3 = (not (up_r >= 40.0 or is_0925_unfreeze)) or (db > 1.0)
+                rsn_p3 = (f"广度{up_r:.0f}%<40%·防守观望" if not (up_r >= 40.0 or is_0925_unfreeze) else f"Db={db:.2f}>1.0天护栏拦") if is_def_p3 else ""
+                add_rec("P4_QUAD_K3", "🌱P3极品微盘双盾", -3.5, -0.3, is_def_p3, rsn_p3, "SW3", score_est=88, open_up_0925=next_ou_0925)
 
             # ---- 5) ⚡ 09:25 竞价双核 (V53.6 水下 Db<=0.8 + 双控A -> 👑S+核爆 OOS 90.5%!) ----
             if 5.0 <= fmv <= 80.0 and amt20 >= 6000.0 and turn_a[i] <= 12.0 and db <= 1.5 and ov05 <= 10.0 and not prev_bomb:
@@ -733,20 +735,23 @@ def backfill_30d_from_vault():
                     is_def_ad = not (up_r >= 40.0 or is_0925_unfreeze)
                     add_rec("AUCTION_DUAL", "🔥水上冠军·强攻接力", 1.5, 5.5, is_def_ad, f"广度{up_r:.0f}%<40%·防守观望" if is_def_ad else "", "SW3", score_est=86, open_up_0925=next_ou_0925)
 
-            # ---- 6) 👑 盘中严苛追击 (6年实证3冠: 触发日=盘中买入当天 next_d，记录当天真实广度 next_up>=50%) ----
+            # ---- 6) 👑 盘中严苛追击 (V53.8 零未来新增: 09:25红盘>=35% + 板块涨停>=1家 · 6年OOS 78.3%/PF6.68) ----
             if fut and g60 < 15.0 and ov05 <= 10.0 and db <= 1.0 and res_d >= 5.0 and g5 < 15.0 and not prev_bomb and amt20 >= 5000.0:
                 next_d = fut[0]["date"]
                 if next_d in target_set:
                     next_up = date_breadth_map.get(next_d, _sf(mb_map.get(next_d, {}).get("up_ratio"), 50.0))
                     next_dt = int(mb_map.get(next_d, {}).get("dt_cnt", 5))
                     next_sec_rp, next_sec_zt = sec_map.get((next_d, ind_n), (50.0, 0))
+                    next_ou_c = open_up_0925_map.get(next_d, 50.0)
                     if next_up >= 50.0 and next_dt < 15:
+                        is_def_ch = (next_ou_c < 35.0) or (next_sec_zt < 1)
+                        rsn_ch = (f"09:25红盘{next_ou_c:.0f}%<35%防早盘弱诱多" if next_ou_c < 35.0 else "板块0涨停孤立脉冲") if is_def_ch else ""
                         if prev_zt:
-                            add_rec("CHASE_STRICT", "👑首板轻筹接力(+3.5%)", 3.5, 5.0, False, "", "SW2", score_est=91, is_intraday_chase=True, trig_pct=3.5, rec_sec_zt=next_sec_zt, rec_sig_date=next_d, rec_up_ratio=next_up)
+                            add_rec("CHASE_STRICT", "👑首板轻筹接力(+3.5%)", 3.5, 5.0, is_def_ch, rsn_ch, "SW2", score_est=91, is_intraday_chase=True, trig_pct=3.5, rec_sec_zt=next_sec_zt, rec_sig_date=next_d, rec_up_ratio=next_up, open_up_0925=next_ou_c)
                         elif -5.0 <= prev_pct <= -1.0:
-                            add_rec("CHASE_STRICT", "🔥昨跌轻筹反包(+3.0%)", 3.0, 5.0, False, "", "SW2", score_est=89, is_intraday_chase=True, trig_pct=3.0, rec_sec_zt=next_sec_zt, rec_sig_date=next_d, rec_up_ratio=next_up)
+                            add_rec("CHASE_STRICT", "🔥昨跌轻筹反包(+3.0%)", 3.0, 5.0, is_def_ch, rsn_ch, "SW2", score_est=89, is_intraday_chase=True, trig_pct=3.0, rec_sec_zt=next_sec_zt, rec_sig_date=next_d, rec_up_ratio=next_up, open_up_0925=next_ou_c)
                         elif next_sec_rp <= 25.0 or next_sec_zt >= 3:
-                            add_rec("CHASE_STRICT", "⚡轻筹主线起爆(+2.5%)", 2.5, 5.0, False, "", "SW2", score_est=88, is_intraday_chase=True, trig_pct=2.5, rec_sec_zt=next_sec_zt, rec_sig_date=next_d, rec_up_ratio=next_up)
+                            add_rec("CHASE_STRICT", "⚡轻筹主线起爆(+2.5%)", 2.5, 5.0, is_def_ch, rsn_ch, "SW2", score_est=88, is_intraday_chase=True, trig_pct=2.5, rec_sec_zt=next_sec_zt, rec_sig_date=next_d, rec_up_ratio=next_up, open_up_0925=next_ou_c)
 
     # Cap per-day per-strategy to top 6 highest-quality picks (mirrors real dashboard top-N pool cap!)
     grouped = {}
@@ -770,11 +775,11 @@ def backfill_30d_from_vault():
     scoreboard, dates_list = summarize_records(capped, date_breadth_map)
     attribution = compute_attribution_v535(capped, dates_list)
     payload = {
-        "version": "V53.7",
+        "version": "V53.8",
         "updated_at": datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
         "window_days": len(target_dates),
         "date_range": f"{target_dates[0]} ~ {target_dates[-1]}",
-        "friction_note": "V53.7（6年双段实证·留半不封顶滚大肉版）：+4%卖半抬+0.3%保本、余半取消+7%封顶（涨停绝不卖/自高点回撤4.5%移动止盈，6年PF 4.0、大肉暴增25倍），叠09:25竞价红盘率>=55%解冻，扣双边0.80%摩擦。",
+        "friction_note": "V53.8（6年双段终极堵漏版）：留半不封顶滚大肉(PF4.0) + 09:25红>=55%解冻 + 盘中追击加09:25红>=35%&主线>=1(OOS 78~86%) + P2/P3加Db<=1.0护栏(OOS 79.5%/PF4.3)，扣0.80%摩擦。",
         "scoreboard": scoreboard,
         "attribution": attribution,
         "dates": dates_list,
