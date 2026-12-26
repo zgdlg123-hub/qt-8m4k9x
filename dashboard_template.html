@@ -12759,9 +12759,16 @@ async function hydrateAnchorLiteAndLatestDataV49() {
     const dResp = await fetchWithTimeoutV5124(`./data.json?_=${Date.now()}`, { cache: "no-store" }, 6000);
     if (dResp.ok) {
       const freshData = await dResp.json();
-      if (freshData && Array.isArray(freshData.rows) && freshData.rows.length > 0) {
+      const hasAnyPoolV555 = Boolean(freshData && (
+        (Array.isArray(freshData.rows) && freshData.rows.length > 0) ||
+        (Array.isArray(freshData.anti_nuke_longleg_pool) && freshData.anti_nuke_longleg_pool.length > 0) ||
+        (Array.isArray(freshData.kw_resonance_pool) && freshData.kw_resonance_pool.length > 0) ||
+        (freshData.auction_dual_core && Array.isArray(freshData.auction_dual_core.items) && freshData.auction_dual_core.items.length > 0)
+      ));
+      if (hasAnyPoolV555) {
         STATE = freshData;
         loadLocalPersistenceV49();
+        syncSafePoolsFromStateV515();
       }
     }
   } catch (_) {}

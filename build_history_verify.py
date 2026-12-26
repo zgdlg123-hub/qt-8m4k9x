@@ -862,6 +862,67 @@ def backfill_30d_from_vault():
     with open(OUT_FILE, "w", encoding="utf-8") as f:
         json.dump(payload, f, ensure_ascii=False, allow_nan=False)
 
+    # V55.5 同源回填：将最新交易日待验备战票自动同步写入 docs/data.json（确保主页与历史验真100%一只不差）
+    try:
+        dp = os.path.join(os.path.dirname(OUT_FILE), "data.json")
+        if os.path.exists(dp) and capped:
+            with open(dp, "r", encoding="utf-8") as f:
+                d_obj = json.load(f)
+            latest_dt = max((str(r.get("signal_date") or "") for r in capped), default="")
+            latest_recs = [r for r in capped if str(r.get("signal_date") or "") == latest_dt]
+            an_p, kw_p, ad_p = [], [], []
+            for r in latest_recs:
+                sk = r.get("strategy")
+                px = float(r.get("signal_close") or 0.0)
+                bb = str(r.get("buy_band") or "-5.0%~-1.5%")
+                try:
+                    blo, bhi = [float(x.replace("%", "")) for x in bb.split("~")]
+                except Exception:
+                    blo, bhi = -5.0, -1.5
+                it = {
+                    "code": str(r.get("code") or "").zfill(6),
+                    "name": str(r.get("name") or ""),
+                    "ind": str(r.get("ind") or "A股"),
+                    "price": px, "prev_close": px, "chg": 0.0,
+                    "float_mv": float(r.get("float_mv") or 0.0),
+                    "ov05": float(r.get("ov05") or 0.0),
+                    "d_break": float(r.get("d_break") or 0.0),
+                    "dist_res1_pct": 5.0, "gain60": float(r.get("g60") or 0.0),
+                    "sector_zt_cnt": int(r.get("sector_zt_cnt") or 0),
+                    "track_key": "DW_BOTH" if "双响" in str(r.get("track") or "") else ("LL_LONG_LEG" if "大长腿" in str(r.get("track") or "") else ("AN_ANTI_NUKE" if sk == "ANTI_NUKE_LONGLEG" else "UNDER_CHAMP")),
+                    "track_label": str(r.get("track") or sk),
+                    "buy_lo_pct": blo, "buy_hi_pct": bhi,
+                    "buy_lo_px": round(px * (1 + blo / 100.0), 2) if px > 0 else 0,
+                    "buy_hi_px": round(px * (1 + bhi / 100.0), 2) if px > 0 else 0,
+                    "buy_band": bb, "exit_code": "SW2" if sk == "KW_RESONANCE" else "SW3",
+                    "stop_px": round(px * 0.935, 2) if px > 0 else 0,
+                    "half_px": round(px * 1.040, 2) if px > 0 else 0,
+                    "full_px": round(px * 1.070, 2) if px > 0 else 0,
+                    "sell_rule": "V55.5留半不封顶 · +4%卖半抬+0.3%保本 / 反核&水下回撤6.5%移动止盈",
+                    "badges": [str(r.get("pos_tier") or "🟡常规轻仓25%"), "⏳待次日09:25验真"],
+                    "is_gray": bool(r.get("is_defense")),
+                    "gray_reason": str(r.get("defense_reason") or ""),
+                    "signal_date": latest_dt,
+                    "upper_sh": r.get("upper_sh"), "had_crash10": bool(r.get("had_crash10")),
+                    "small_vs_big": r.get("small_vs_big"), "sh_above_ma5": r.get("sh_above_ma5"),
+                }
+                if sk == "ANTI_NUKE_LONGLEG": an_p.append(it)
+                elif sk == "KW_RESONANCE": kw_p.append(it)
+                elif sk == "AUCTION_DUAL": it["side"] = "under"; ad_p.append(it)
+            d_obj["anti_nuke_longleg_pool"] = an_p
+            d_obj["anti_nuke_longleg_meta"] = {"version": "V55.5", "trade_date": latest_dt, "count": len(an_p), "clean_cnt": sum(1 for x in an_p if not x["is_gray"]), "gray_cnt": sum(1 for x in an_p if x["is_gray"]), "is_resonance_day": sum(1 for x in an_p if not x["is_gray"]) >= 2}
+            d_obj["kw_resonance_pool"] = kw_p
+            d_obj["kw_resonance_meta"] = {"version": "V55.5", "trade_date": latest_dt, "count": len(kw_p), "clean_cnt": sum(1 for x in kw_p if not x["is_gray"]), "gray_cnt": sum(1 for x in kw_p if x["is_gray"]), "is_resonance_day": sum(1 for x in kw_p if not x["is_gray"]) >= 2}
+            if ad_p:
+                ao = d_obj.get("auction_dual_core") if isinstance(d_obj.get("auction_dual_core"), dict) else {}
+                ao.update({"signal_date": latest_dt, "version": "V55.5", "items": ad_p, "count": len(ad_p), "clean_cnt": sum(1 for x in ad_p if not x["is_gray"])})
+                d_obj["auction_dual_core"] = ao
+            with open(dp, "w", encoding="utf-8") as f:
+                json.dump(d_obj, f, ensure_ascii=False, separators=(",", ":"))
+            print(f"🔗 [V55.5 同源回填] {latest_dt} -> docs/data.json (反核/长腿{len(an_p)} · 关键词{len(kw_p)} · 竞价双核{len(ad_p)})")
+    except Exception as _sync_e:
+        print(f"ℹ️ [V55.5 同源回填] 跳过: {_sync_e}")
+
     print(f"\n✅ Saved {OUT_FILE} ({len(capped)} records across {len(dates_list)} trading days):")
     for sb in scoreboard:
         wr_s = f"{sb['win_rate']:.1f}%" if sb["win_rate"] is not None else "--"
