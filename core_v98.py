@@ -1033,7 +1033,7 @@ def evaluate_v53_anti_nuke_longleg_stock(rec: dict, up_ratio: float = 50.0, sect
         "stop_px": round(ref_px * 0.935, 2),
         "half_px": round(ref_px * 1.040, 2),
         "full_px": round(ref_px * 1.070, 2),
-        "sell_rule": "🔥留半不封顶 · +4.0%卖半抬+0.3%保本 / 余半涨停不卖·高点回撤4.5%移动止盈 / 未涨破-3%收砍·-6.5%止损",
+        "sell_rule": "🔥V55.1留半不封顶 · +4.0%卖半抬+0.3%保本 / 余半涨停不卖·高点回撤6.5%宽移动止盈 / 未涨破-3%收砍·-6.5%止损",
         "bench_txt": "🏆6年双段80%+冠军(IS 81.5%/PF4.93 · OOS 80.6%/PF2.60) · 真低开[-5~-1.5%]+Db≤0.8+双控A",
         "badges": badges,
         "is_gray": is_gray,

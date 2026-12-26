@@ -55,12 +55,12 @@ def _sf_opt(v):
         return None
 
 
-def simulate_sw_exit(entry_px, fut_bars, exit_mode="SW3", friction=0.008):
+def simulate_sw_exit(entry_px, fut_bars, exit_mode="SW3", friction=0.008, trail_dd=0.045):
     """
-    V53.7 留半不封顶滚大肉纪律（6年IS/OOS双段实证 · 收益翻倍/PF4.0/大肉暴增25倍）：
+    V55.1 留半不封顶滚大肉纪律（6年IS/OOS双段实证 · 支持分策略动态回撤 trail_dd）：
       - 未卖半前：破-6.5%硬损 / 尾盘破-3.0%收砍 / 满2~3日未启动收盘清
       - 触及 +4.0% 先卖半锁利，止损立刻抬至 +0.3% 保本；
-      - 余下那一半彻底取消 +7% 封顶：涨停绝不卖！自最高点回撤 4.5% 移动止盈（或T+3后回落<+4%清，最多拿8天）！
+      - 余下那一半彻底取消 +7% 封顶：涨停绝不卖！自最高点回撤 trail_dd (常规4.5% / 反核&水下6.5%) 移动止盈（最多拿8天）！
     严格扣除双边 0.80% 摩擦，遵守 A 股 T+1（买日 fut_bars[0] 不可卖，T+1=fut_bars[1] 起可卖）。
     """
     if entry_px <= 0 or not fut_bars:
@@ -120,9 +120,9 @@ def simulate_sw_exit(entry_px, fut_bars, exit_mode="SW3", friction=0.008):
                     reason = f"T+{step_i}余半涨停锁利(连板滚肉)"
                     break
                 continue
-            if peak_r >= 0.070 and rc <= peak_r - 0.045:
+            if peak_r >= 0.070 and rc <= peak_r - trail_dd:
                 net_ret = 0.5 * 0.040 + 0.5 * rc - friction
-                reason = f"T+{step_i}余半移动止盈(最高+{peak_r*100:.1f}%回撤4.5%)"
+                reason = f"T+{step_i}余半移动止盈(最高+{peak_r*100:.1f}%回撤{trail_dd*100:.1f}%)"
                 break
             if step_i >= base_hold and rc < 0.040:
                 net_ret = 0.5 * 0.040 + 0.5 * rc - friction
@@ -619,7 +619,7 @@ def backfill_30d_from_vault():
             for j in range(i + 1, min(n, i + 10)):
                 fut.append({"date": str(dates[j]), "o": float(O[j]), "h": float(H[j]), "l": float(L[j]), "c": float(C[j]), "zt": int(is_zt[j])})
 
-            def add_rec(strat_key, track_cn, buy_lo, buy_hi, is_def, def_rsn, exit_mode="SW3", score_est=78, is_intraday_chase=False, trig_pct=3.0, rec_sec_zt=None, rec_sig_date=None, rec_up_ratio=None, open_up_0925=None):
+            def add_rec(strat_key, track_cn, buy_lo, buy_hi, is_def, def_rsn, exit_mode="SW3", score_est=78, is_intraday_chase=False, trig_pct=3.0, rec_sec_zt=None, rec_sig_date=None, rec_up_ratio=None, open_up_0925=None, trail_dd=0.045):
                 s_zt_val = sec_zt if rec_sec_zt is None else int(rec_sec_zt)
                 sd_use = d if rec_sig_date is None else str(rec_sig_date)
                 up_use = up_r if rec_up_ratio is None else round(float(rec_up_ratio), 1)
@@ -663,14 +663,14 @@ def backfill_30d_from_vault():
 
                 if is_def:
                     status = "defense"
-                    pnl, ex_rsn, d_pcts, mg, md = simulate_sw_exit(ep, fut, exit_mode=exit_mode)
+                    pnl, ex_rsn, d_pcts, mg, md = simulate_sw_exit(ep, fut, exit_mode=exit_mode, trail_dd=trail_dd)
                 elif not in_band:
                     status = "out_band"
-                    pnl, ex_rsn, d_pcts, mg, md = simulate_sw_exit(ep, fut, exit_mode=exit_mode)
+                    pnl, ex_rsn, d_pcts, mg, md = simulate_sw_exit(ep, fut, exit_mode=exit_mode, trail_dd=trail_dd)
                     ex_rsn = f"09:25开{op_pct:+.1f}%未落带(参考走势)"
                 else:
                     status = "buy_exec"
-                    pnl, ex_rsn, d_pcts, mg, md = simulate_sw_exit(ep, fut, exit_mode=exit_mode)
+                    pnl, ex_rsn, d_pcts, mg, md = simulate_sw_exit(ep, fut, exit_mode=exit_mode, trail_dd=trail_dd)
 
                 is_pend = len(fut) < 2
                 j_cn, j_cls = classify_judge("pending" if is_pend else status, pnl)
@@ -712,7 +712,7 @@ def backfill_30d_from_vault():
                 "upper_sh": upper_sh, "had_crash10": had_crash10,
             }, up_ratio=up_r, sector_zt_cnt=sec_zt, open_up_ratio=next_ou_0925, small_vs_big=s_vs_b)
             if an_ev.get("hit"):
-                add_rec("ANTI_NUKE_LONGLEG", an_ev["track_label"], -5.0, -1.5, an_ev["is_gray"], an_ev["gray_reason"], "SW3", score_est=90 if had_crash10 else 85, open_up_0925=next_ou_0925)
+                add_rec("ANTI_NUKE_LONGLEG", an_ev["track_label"], -5.0, -1.5, an_ev["is_gray"], an_ev["gray_reason"], "SW3", score_est=90 if had_crash10 else 85, open_up_0925=next_ou_0925, trail_dd=0.065)
 
             # ---- 2) 🔑 关键词共振 (V55.0: 上影<=35% + 上证MA5 + 小盘风格差>=-0.5% -> IS 92.1% / OOS 95.0%!) ----
             has_di_6d = bool(np.any(di_sig[max(0, i - 6) : i]))
@@ -752,7 +752,8 @@ def backfill_30d_from_vault():
                     rsn_p2 = f"Db={db:.2f}>1.0天护栏拦"
                 else:
                     rsn_p2 = ""
-                add_rec("P2_GAP_K3", "🟢P2极品跳空双盾", -3.5, -0.3, is_def_p2, rsn_p2, "SW3", score_est=91 if had_crash10 else 88, open_up_0925=next_ou_0925)
+                p2_lo, p2_hi = (-3.0, 1.5) if (next_ou_0925 is not None and next_ou_0925 >= 60.0) else (-3.5, -1.0)
+                add_rec("P2_GAP_K3", "🟢P2极品跳空双盾", p2_lo, p2_hi, is_def_p2, rsn_p2, "SW3", score_est=91 if had_crash10 else 88, open_up_0925=next_ou_0925)
 
             # ---- 4) 🌱 P3 · 极品微盘双盾 (V55.0: 小盘风格差>=-0.5% + 上证MA5 + 09:25>=45%&Db<=0.6&上影<=35%轻仓捞肉口) ----
             if (3.6 <= prev_pct <= 8.8 and close_pos >= 0.55 and 1.05 <= vr5_a[i] <= 2.00 and 2.5 <= turn_a[i] <= 9.0
@@ -771,7 +772,8 @@ def backfill_30d_from_vault():
                     rsn_p3 = f"Db={db:.2f}>1.0天护栏拦"
                 else:
                     rsn_p3 = ""
-                add_rec("P4_QUAD_K3", "🌱P3极品微盘双盾", -3.5, -0.3, is_def_p3, rsn_p3, "SW3", score_est=90 if had_crash10 else 86, open_up_0925=next_ou_0925)
+                p3_lo, p3_hi = (-3.0, 1.5) if (next_ou_0925 is not None and next_ou_0925 >= 60.0) else (-3.5, -1.0)
+                add_rec("P4_QUAD_K3", "🌱P3极品微盘双盾", p3_lo, p3_hi, is_def_p3, rsn_p3, "SW3", score_est=90 if had_crash10 else 86, open_up_0925=next_ou_0925)
 
             # ---- 5) ⚡ 09:25 竞价双核 (V55.0 水下加 上影<=35% + 小盘风格差>=-0.5% -> OOS 94.7%/PF32.8!) ----
             if 5.0 <= fmv <= 80.0 and amt20 >= 6000.0 and turn_a[i] <= 12.0 and db <= 1.5 and ov05 <= 10.0 and not prev_bomb:
@@ -786,7 +788,7 @@ def backfill_30d_from_vault():
                         rsn_ad = f"双控A防守(昨{up_r:.0f}%·今09:25红{next_ou_0925 or 0:.0f}%)"
                     else:
                         rsn_ad = f"Db={db:.2f}>0.8观察"
-                    add_rec("AUCTION_DUAL", "👑S+核爆·水下冠军" if is_s_plus else "🌊水下冠军·超跌低吸", -7.0, -3.0, is_def_ad, rsn_ad if is_def_ad else "", "SW3", score_est=92 if is_s_plus else 82, open_up_0925=next_ou_0925)
+                    add_rec("AUCTION_DUAL", "👑S+核爆·水下冠军" if is_s_plus else "🌊水下冠军·超跌低吸", -7.0, -3.0, is_def_ad, rsn_ad if is_def_ad else "", "SW3", score_est=92 if is_s_plus else 82, open_up_0925=next_ou_0925, trail_dd=0.065)
                 elif 3.0 <= prev_pct <= 9.5 and vr5_a[i] >= 1.4 and kdj_j[i] >= 70.0 and g60 <= 18.0 and sec_zt >= 2:
                     is_def_ad = (not style_ok) or (not (up_r >= 40.0 or is_0925_unfreeze))
                     rsn_ad2 = f"V55小盘失血({s_vs_b:+.2f}%<-0.5%)" if not style_ok else (f"广度{up_r:.0f}%<40%·防守观望" if is_def_ad else "")
@@ -832,11 +834,11 @@ def backfill_30d_from_vault():
     scoreboard, dates_list = summarize_records(capped, date_breadth_map)
     attribution = compute_attribution_v535(capped, dates_list)
     payload = {
-        "version": "V55.0",
+        "version": "V55.1",
         "updated_at": datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
         "window_days": len(target_dates),
         "date_range": f"{target_dates[0]} ~ {target_dates[-1]}",
-        "friction_note": "V55.0（6年双段分策略终极版 · OOS 87.2%/PF19.5/大面3.9%）：全池小盘风格差>=-0.5%护航 + 反核/水下上影<=35% + 关键词/P2/P3上证MA5 + P2/P3 09:25>=45%轻仓捞肉 + 急跌洗透S+满仓分层，扣0.80%摩擦。",
+        "friction_note": "V55.1（动态买带×分策略动态止盈）：P2/P3强市(09:25≥60%)弹性买带[-3.0~+1.5%]/普市[-3.5~-1.0%] + 反核/水下余半回撤6.5%宽止盈 + 小盘风格差>=-0.5%护航 + 洗透S+满仓分层，扣0.80%摩擦。",
         "scoreboard": scoreboard,
         "attribution": attribution,
         "dates": dates_list,
