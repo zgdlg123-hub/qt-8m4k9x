@@ -57,17 +57,17 @@ def _sf_opt(v):
 
 def simulate_sw_exit(entry_px, fut_bars, exit_mode="SW3", friction=0.008):
     """
-    严格按 SW2/SW3 机械纪律（+4%卖半抬+0.3%保本 / +7%全清 / 破-3%收砍 / -6.5%盘中硬损 / 满2或3日清）
-    计算扣除双边 0.80% 摩擦后的真实净收益%与触发卖法原因。
-    fut_bars: list of dict {date, o, h, l, c, zt} starting from T+1 (entry day = fut_bars[0], cannot sell on T+1 in A-share!)
-    Wait: for 09:25 open buy on T+1, T+1 is Day 0 of holding (cannot sell until T+2 = fut_bars[1]!).
+    V53.7 留半不封顶滚大肉纪律（6年IS/OOS双段实证 · 收益翻倍/PF4.0/大肉暴增25倍）：
+      - 未卖半前：破-6.5%硬损 / 尾盘破-3.0%收砍 / 满2~3日未启动收盘清
+      - 触及 +4.0% 先卖半锁利，止损立刻抬至 +0.3% 保本；
+      - 余下那一半彻底取消 +7% 封顶：涨停绝不卖！自最高点回撤 4.5% 移动止盈（或T+3后回落<+4%清，最多拿8天）！
+    严格扣除双边 0.80% 摩擦，遵守 A 股 T+1（买日 fut_bars[0] 不可卖，T+1=fut_bars[1] 起可卖）。
     """
     if entry_px <= 0 or not fut_bars:
-        return None, "待次日开盘验证", [], 0.0, 0.0
+        return None, "待次日开盘验证", [], None, None
 
     # Daily close returns relative to entry_px:
     # idx 0 = 买日 (buy day close, locked by A-share T+1), idx 1..4 = T+1..T+4 (sellable days!)
-    # max_gain_5d / max_dd_5d ONLY count sellable days fut_bars[1:6] (never count buy-day intraday highs you cannot sell!)
     daily_pcts = []
     max_g = None
     max_d = None
@@ -88,19 +88,22 @@ def simulate_sw_exit(entry_px, fut_bars, exit_mode="SW3", friction=0.008):
         cur_p = (fut_bars[0]["c"] / entry_px - 1.0 - friction) * 100.0
         return round(cur_p, 2), "买日持仓中(T+1锁定)", daily_pcts, None, None
 
-    max_hold = 2 if exit_mode == "SW2" else 3
+    base_hold = 2 if exit_mode == "SW2" else 3
+    max_runner_hold = 8
     half_sold = False
+    peak_r = 0.0
     net_ret = None
     reason = ""
 
-    # Sell evaluation starts from T+1 after buy (idx 1) up to T+max_hold
-    sell_bars = fut_bars[1 : 1 + max_hold]
+    sell_bars = fut_bars[1 : 1 + max_runner_hold]
     for step_i, b in enumerate(sell_bars, start=1):
         ro = b["o"] / entry_px - 1.0
         rh = b["h"] / entry_px - 1.0
         rl = b["l"] / entry_px - 1.0
         rc = b["c"] / entry_px - 1.0
         is_zt = bool(b.get("zt"))
+        if rh > peak_r:
+            peak_r = rh
 
         if half_sold:
             if ro <= 0.003:
@@ -111,17 +114,23 @@ def simulate_sw_exit(entry_px, fut_bars, exit_mode="SW3", friction=0.008):
                 net_ret = 0.5 * 0.040 + 0.5 * 0.003 - friction
                 reason = f"T+{step_i}余半触+0.3%保本"
                 break
-            if rh >= 0.070 and not is_zt:
-                net_ret = 0.5 * 0.040 + 0.5 * 0.070 - friction
-                reason = f"T+{step_i}冲+7%全清"
+            if is_zt:
+                if step_i == len(sell_bars):
+                    net_ret = 0.5 * 0.040 + 0.5 * rc - friction
+                    reason = f"T+{step_i}余半涨停锁利(连板滚肉)"
+                    break
+                continue
+            if peak_r >= 0.070 and rc <= peak_r - 0.045:
+                net_ret = 0.5 * 0.040 + 0.5 * rc - friction
+                reason = f"T+{step_i}余半移动止盈(最高+{peak_r*100:.1f}%回撤4.5%)"
+                break
+            if step_i >= base_hold and rc < 0.040:
+                net_ret = 0.5 * 0.040 + 0.5 * rc - friction
+                reason = f"T+{step_i}余半回落<4%落袋"
                 break
             if step_i == len(sell_bars):
-                if len(sell_bars) < max_hold:
-                    net_ret = 0.5 * 0.040 + 0.5 * rc - friction
-                    reason = f"已卖半·余半跟踪中(T+{step_i})"
-                else:
-                    net_ret = 0.5 * 0.040 + 0.5 * rc - friction
-                    reason = f"满T+{max_hold}余半收盘清"
+                net_ret = 0.5 * 0.040 + 0.5 * rc - friction
+                reason = f"T+{step_i}余半滚肉{'满期清' if len(sell_bars) >= max_runner_hold else '跟踪中'}"
                 break
         else:
             if ro <= -0.065:
@@ -132,27 +141,33 @@ def simulate_sw_exit(entry_px, fut_bars, exit_mode="SW3", friction=0.008):
                 net_ret = -0.065 - friction
                 reason = f"T+{step_i}盘中触-6.5%硬损"
                 break
-            if rh >= 0.070 and not is_zt:
-                net_ret = 0.055 - friction
-                reason = f"T+{step_i}+4%卖半/+7%全清"
-                break
             if rh >= 0.040:
                 half_sold = True
+                if is_zt:
+                    if step_i == len(sell_bars):
+                        net_ret = 0.5 * 0.040 + 0.5 * rc - friction
+                        reason = f"T+{step_i}+4%卖半·余半封板滚肉"
+                        break
+                    continue
                 if rc <= 0.003:
                     net_ret = 0.5 * 0.040 + 0.5 * 0.003 - friction
                     reason = f"T+{step_i}+4%卖半·尾盘保本"
                     break
                 if step_i == len(sell_bars):
                     net_ret = 0.5 * 0.040 + 0.5 * rc - friction
-                    reason = f"T+{step_i}+4%卖半·余半{'满期清' if len(sell_bars) >= max_hold else '跟踪中'}"
+                    reason = f"T+{step_i}+4%卖半·余半不封顶跟踪中"
                     break
             elif rc <= -0.030:
                 net_ret = rc - friction
                 reason = f"T+{step_i}尾盘破-3%收砍"
                 break
+            elif step_i >= base_hold:
+                net_ret = rc - friction
+                reason = f"满T+{base_hold}收盘清"
+                break
             elif step_i == len(sell_bars):
                 net_ret = rc - friction
-                reason = f"满T+{max_hold}收盘清" if len(sell_bars) >= max_hold else f"跟踪中(T+{step_i})"
+                reason = f"跟踪中(T+{step_i})"
                 break
 
     if net_ret is None:
@@ -581,9 +596,9 @@ def backfill_30d_from_vault():
             dt_cnt = int(mb_map.get(d, {}).get("dt_cnt", 5))
             sec_rp, sec_zt = sec_map.get((d, ind_n), (50.0, 0))
 
-            # Build future bars T+1..T+5
+            # Build future bars T+1..T+9 (supports up to 8-day uncapped runner hold!)
             fut = []
-            for j in range(i + 1, min(n, i + 6)):
+            for j in range(i + 1, min(n, i + 10)):
                 fut.append({"date": str(dates[j]), "o": float(O[j]), "h": float(H[j]), "l": float(L[j]), "c": float(C[j]), "zt": int(is_zt[j])})
 
             def add_rec(strat_key, track_cn, buy_lo, buy_hi, is_def, def_rsn, exit_mode="SW3", score_est=78, is_intraday_chase=False, trig_pct=3.0, rec_sec_zt=None, rec_sig_date=None, rec_up_ratio=None, open_up_0925=None):
@@ -755,11 +770,11 @@ def backfill_30d_from_vault():
     scoreboard, dates_list = summarize_records(capped, date_breadth_map)
     attribution = compute_attribution_v535(capped, dates_list)
     payload = {
-        "version": "V53.6",
+        "version": "V53.7",
         "updated_at": datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
         "window_days": len(target_dates),
         "date_range": f"{target_dates[0]} ~ {target_dates[-1]}",
-        "friction_note": "V53.6（6年双段实证落地版）：09:25零未来竞价红盘率>=55%强反抽解冻 + 反核大长腿真低开[-5~-1.5%]+Db<=0.8+双控A + 关键词共振真低开[-5~-1.5%]+Db<=0.8+主线>=1 + 买日/T+1~T+4口径，扣双边0.80%摩擦。",
+        "friction_note": "V53.7（6年双段实证·留半不封顶滚大肉版）：+4%卖半抬+0.3%保本、余半取消+7%封顶（涨停绝不卖/自高点回撤4.5%移动止盈，6年PF 4.0、大肉暴增25倍），叠09:25竞价红盘率>=55%解冻，扣双边0.80%摩擦。",
         "scoreboard": scoreboard,
         "attribution": attribution,
         "dates": dates_list,

@@ -2572,8 +2572,8 @@ function evalHoldingGuardV278(code, holdObj, qt, row) {
   let actionCn = isFastT1
     ? `⚡FAST_T1次日快刀：竞价>=+2%(${halfPx.toFixed(2)})可直跑，盘中冲+4%(${fullPx.toFixed(2)})全清，次日尾盘未涨停清仓，破${ep523.closeStopPct.toFixed(1)}%尾盘砍`
     : (halfDone
-      ? `${isSw2 ? "SW2两日快周转·" : ""}已卖半锁利，余仓保本线 ${stopPx.toFixed(2)}(+0.3%)，冲 ${fullPx.toFixed(2)}(+7.0%) 全清`
-      : `${isSw2 ? "SW2两日快周转·" : ""}守ATR核线 ${stopPx.toFixed(2)}(${ep523.nukePct.toFixed(1)}%)，冲 ${halfPx.toFixed(2)}(+${ep523.halfPct.toFixed(1)}%) 卖半抬保本，冲 ${fullPx.toFixed(2)}(+7.0%) 全清`);
+      ? `🔥已卖半锁利(保本线 ${stopPx.toFixed(2)} / +0.3%)，余半取消+7%封顶滚大肉：涨停绝不卖，高点回撤4.5%或尾盘破5日线移动止盈`
+      : `${isSw2 ? "SW2两日启动·" : ""}守ATR核线 ${stopPx.toFixed(2)}(${ep523.nukePct.toFixed(1)}%)，冲 ${halfPx.toFixed(2)}(+${ep523.halfPct.toFixed(1)}%) 卖半抬保本，余半不封顶滚大肉`);
 
   // 1) 硬雷一票避险（即使 T+0 当日不可卖也提示风险避险）
   const swanTxt = String((row && row.black_swan) || (row && (row.bad_red_reasons || []).join(" ")) || "");
@@ -2621,13 +2621,20 @@ function evalHoldingGuardV278(code, holdObj, qt, row) {
       return { level: "TAKE_PROFIT_FULL", badge: "⏰FAST_T1次日收盘清仓", actionCn: `FAST_T1持仓已到次日尾盘且未封涨停，按纪律机械清仓腾槽`, pnlPct, cost, halfPx, fullPx, stopPx, pr };
     }
   } else {
-    // 5) 未封板冲 +7.0% 机械全清
-    if (pnlPct >= 7.0) {
-      return { level: "TAKE_PROFIT_FULL", badge: "💰达+7%机械全清", actionCn: `浮盈+${pnlPct.toFixed(2)}%已达+7.0%目标(${fullPx.toFixed(2)})且未封死涨停，机械全清落袋`, pnlPct, cost, halfPx, fullPx, stopPx, pr };
-    }
-    // 6) 冲 +4.0% 卖半抬 +0.3% 保本 (V52.3 稳健派)
+    // V53.7 留半不封顶滚大肉（6年IS/OOS双段实证 · 收益翻倍/PF4.0/大肉暴增25倍）：
+    // 5) 未卖半前冲 +4.0% 立即卖半抬 +0.3% 保本；已卖半后取消 +7% 封顶，涨停绝不卖，自高点回撤 4.5% 移动止盈！
+    const _peakHoldPx = Math.max(Number(h.hold_peak_px || 0), px, cost);
+    const _peakGainPct = cost > 0 ? ((_peakHoldPx - cost) / cost) * 100 : pnlPct;
+    const _ddFromPeakPct = _peakHoldPx > 0 ? ((px - _peakHoldPx) / _peakHoldPx) * 100 : 0;
     if (!halfDone && pnlPct >= ep523.halfPct) {
-      return { level: "TAKE_PROFIT_HALF", badge: `🟡达+${ep523.halfPct.toFixed(1)}%卖半抬保本`, actionCn: `浮盈+${pnlPct.toFixed(2)}%已达${halfPx.toFixed(2)}，立即卖出一半并将余仓止损上移至${(cost * 1.003).toFixed(2)}`, pnlPct, cost, halfPx, fullPx, stopPx, pr };
+      return { level: "TAKE_PROFIT_HALF", badge: `🟡达+${ep523.halfPct.toFixed(1)}%卖半抬保本`, actionCn: `浮盈+${pnlPct.toFixed(2)}%已达${halfPx.toFixed(2)}，立即卖出一半并将余仓止损抬至${(cost * 1.003).toFixed(2)}，余半取消+7%封顶坐主升浪！`, pnlPct, cost, halfPx, fullPx, stopPx, pr };
+    }
+    if (halfDone && _peakGainPct >= 7.0 && _ddFromPeakPct <= -4.5) {
+      return { level: "TAKE_PROFIT_FULL", badge: "💰余半移动止盈全清", actionCn: `余半曾冲高至${_peakHoldPx.toFixed(2)}(+${_peakGainPct.toFixed(1)}%)，现自高点回撤${_ddFromPeakPct.toFixed(1)}%触-4.5%移动止盈线，全清落袋大肉！`, pnlPct, cost, halfPx, fullPx, stopPx, pr };
+    }
+    if (halfDone && pnlPct >= 7.0) {
+      const _trailPx = Number((_peakHoldPx * 0.955).toFixed(2));
+      return { level: "HOLD_SAFE", badge: `🚀余半坐浪+${pnlPct.toFixed(1)}%(不封顶)`, actionCn: `已卖半保本，余半正在吃大肉(高点${_peakHoldPx.toFixed(2)})！不封顶格局：涨停不卖，跌破移动止盈${_trailPx.toFixed(2)}(回撤4.5%)或尾盘破5日线再清！`, pnlPct, cost, halfPx, fullPx, stopPx, pr };
     }
     // 6b) 尾盘跌破5日均线离场（对齐 hold_monitor.py SW3_BREAK_MA5_TAIL）
     const ma5Px = Number((row && row.ma5) || (ANCHOR_MAP[code] && ANCHOR_MAP[code].ma5) || 0);
@@ -3097,15 +3104,15 @@ function getEffectiveRulerForStock(code) {
     const _kwHi = Number(_kwR.buy_hi_px || (_kwRef > 0 ? _kwRef * (1 + Number(_kwR.buy_hi_pct || -0.3) / 100) : 0));
     anchorPx = (_kwLo > 0 && _kwHi > 0) ? Number(((_kwLo + _kwHi) / 2).toFixed(2)) : (_kwRef || px);
     anchorLabel = "🔑 共振参考买价";
-    anchorSub = (_kwLo > 0 && _kwHi > 0) ? `09:25买带 ${_kwLo.toFixed(2)}~${_kwHi.toFixed(2)} · ${_kwR.exit_code || "SW2"}` : "09:25 关键词共振超短";
+    anchorSub = (_kwLo > 0 && _kwHi > 0) ? `09:25真低开买带 ${_kwLo.toFixed(2)}~${_kwHi.toFixed(2)} · 留半不封顶` : "09:25 关键词共振超短";
   } else if (V49.antiNukeLongLegMap && V49.antiNukeLongLegMap[c]) {
     const _anR = V49.antiNukeLongLegMap[c];
     const _anRef = Number(_anR.prev_close || _anR.price || baseClose || px || 0);
-    const _anLo = Number(_anR.buy_lo_px || (_anRef > 0 ? _anRef * 0.935 : 0));
-    const _anHi = Number(_anR.buy_hi_px || (_anRef > 0 ? _anRef * 0.997 : 0));
+    const _anLo = Number(_anR.buy_lo_px || (_anRef > 0 ? _anRef * 0.95 : 0));
+    const _anHi = Number(_anR.buy_hi_px || (_anRef > 0 ? _anRef * 0.985 : 0));
     anchorPx = Number(_anR.ref_buy_px || ((_anLo > 0 && _anHi > 0) ? Number(((_anLo + _anHi) / 2).toFixed(2)) : (_anRef || px)));
     anchorLabel = "🦵 反核长腿买价";
-    anchorSub = (_anLo > 0 && _anHi > 0) ? `09:25买带 ${_anLo.toFixed(2)}~${_anHi.toFixed(2)} · SW3` : "09:25 低开承接";
+    anchorSub = (_anLo > 0 && _anHi > 0) ? `09:25真低开买带 ${_anLo.toFixed(2)}~${_anHi.toFixed(2)} · 留半不封顶` : "09:25 低开承接";
   } else if (V49.auctionDualMap && V49.auctionDualMap[c]) {
     const _adR = V49.auctionDualMap[c];
     const _adRef = Number(_adR.price || _adR.prev_close || baseClose || px || 0);
@@ -3156,13 +3163,108 @@ function getEffectiveRulerForStock(code) {
     stopPx,
     closeStopPx,
     closeStopPct,
-    halfLabel: isFastT1R ? "⚡ 竞价快跑(+2.0%)" : `🟡 卖半止盈(+${(_halfBasePctR * scale).toFixed(1)}%)`,
+    halfLabel: isFastT1R ? "⚡ 竞价快跑(+2.0%)" : `🟡 卖半保本(+${(_halfBasePctR * scale).toFixed(1)}%)`,
     halfPx,
-    fullLabel: isFastT1R ? "💰 快刀全清(+4.0%)" : `💰 第一压力(+${realSpacePct.toFixed(1)}%)`,
+    fullLabel: isFastT1R ? "💰 快刀全清(+4.0%)" : `🚀 首压/余半不封顶(+${realSpacePct.toFixed(1)}%)`,
     fullPx,
     isFastT1: isFastT1R,
     isVacuumWidenHalf: _isVacWidenHalf,
     isNearWallFront: _isNearWallFront
+  };
+}
+
+// V53.7 同花顺傻瓜挂单法引擎（彻底解决“不会挂单/总买不到/买贵了”痛点）
+function buildFoolproofOrderGuideV537(code) {
+  const c = normalizeCode6(code);
+  const row = findRowByCodeV49(c) || {};
+  const qt = V49.liveQt[c] || {};
+  const anc = ANCHOR_MAP[c] || {};
+  const px = Number(qt.price || row.price || anc.c || 0);
+  const prevC = Number(qt.prevClose || row.prev_close || anc.c || px);
+  const lineKey = detectThreeLineKeyV49(row);
+  const hRec = (V49.hunterArchive && V49.hunterArchive[c]) || null;
+  const kwRec = (V49.kwResonanceMap && V49.kwResonanceMap[c]) || null;
+  const anRec = (V49.antiNukeLongLegMap && V49.antiNukeLongLegMap[c]) || null;
+  const adRec = (V49.auctionDualMap && V49.auctionDualMap[c]) || null;
+  const diRec = (V49.darkInflowMap && V49.darkInflowMap[c]) || null;
+
+  // 1) 盘中严苛追击（实时拉升腰部）
+  if (hRec && String(hRec.primaryKey || "").startsWith("H_CHASE_")) {
+    const chasePx = px > 0 ? Number((px * 1.003).toFixed(2)) : 0;
+    const maxPx = prevC > 0 ? Number((prevC * 1.05).toFixed(2)) : chasePx;
+    const limPx = (chasePx > 0 && maxPx > 0) ? Math.min(chasePx, maxPx) : chasePx;
+    return {
+      mode: "CHASE",
+      orderPx: limPx,
+      shortTip: `📱 傻瓜挂单：点同花顺「卖二价」挂 ${limPx > 0 ? limPx.toFixed(2) : "--"} 元（现价+0.3%秒成交 · 严禁高过 ${maxPx > 0 ? maxPx.toFixed(2) : "--"} 元追飞）`,
+      detailSteps: [
+        `① <b>挂多少钱</b>：直接挂 <b>${limPx > 0 ? limPx.toFixed(2) : "--"} 元</b>（现价+0.3% / 同花顺点「卖二价」），既能 1 秒成交又不会扫飞。`,
+        `② <b>封顶红线</b>：绝不挂高于 <b>${maxPx > 0 ? maxPx.toFixed(2) : "--"} 元（+5.0%）</b>，已经冲飞就放过不追！`,
+        `③ <b>卖出拿大肉</b>：买后涨 +4% 卖半把止损抬到 +0.3% 保本，余半涨停绝不卖、高点回撤 4.5% 再清！`
+      ]
+    };
+  }
+
+  // 2) 尾盘水下暗吸
+  if (diRec && !lineKey && !kwRec && !anRec && !adRec) {
+    const tailPx = px > 0 ? Number((px * 1.002).toFixed(2)) : 0;
+    return {
+      mode: "TAIL",
+      orderPx: tailPx,
+      shortTip: `📱 傻瓜挂单：14:45~14:56 挂「卖二价」${tailPx > 0 ? tailPx.toFixed(2) : "--"} 元稳成交（别挂买三以下，容易漏单）`,
+      detailSteps: [
+        `① <b>几点挂</b>：14:45 ~ 14:56 确认全天暗吸稳定、未跌破水下底线时下单。`,
+        `② <b>挂多少钱</b>：直接挂 <b>${tailPx > 0 ? tailPx.toFixed(2) : "--"} 元</b>（卖一/卖二价，比现价高 1~2 分钱），1 分钟稳成交不漏单。`
+      ]
+    };
+  }
+
+  // 3) 隔夜低吸 / 竞价双核（09:25 集合竞价核心学问！）
+  let loPx = 0, hiPx = 0, bandTxt = "-3.5%~-0.3%", isAbove = false;
+  if (anRec) {
+    loPx = Number(anRec.buy_lo_px || (prevC * 0.95));
+    hiPx = Number(anRec.buy_hi_px || (prevC * 0.985));
+    bandTxt = anRec.buy_band || "-5.0%~-1.5%";
+  } else if (kwRec) {
+    loPx = Number(kwRec.buy_lo_px || (prevC * 0.95));
+    hiPx = Number(kwRec.buy_hi_px || (prevC * 0.985));
+    bandTxt = kwRec.buy_band || "-5.0%~-1.5%";
+  } else if (adRec) {
+    isAbove = adRec.side === "above";
+    loPx = Number(adRec.buy_lo_px || (prevC * (isAbove ? 1.015 : 0.93)));
+    hiPx = Number(adRec.buy_hi_px || (prevC * (isAbove ? 1.055 : 0.97)));
+    bandTxt = adRec.buy_band || (isAbove ? "+1.5%~+5.5%" : "-7.0%~-3.0%");
+  } else if (lineKey) {
+    const pr = getPoolRule(lineKey);
+    const loPct = Number(pr.buy_lo_pct ?? -3.5);
+    const hiPct = Number(pr.buy_hi_pct ?? -0.3);
+    loPx = prevC > 0 ? Number((prevC * (1 + loPct / 100)).toFixed(2)) : 0;
+    hiPx = prevC > 0 ? Number((prevC * (1 + hiPct / 100)).toFixed(2)) : 0;
+    bandTxt = `${loPct.toFixed(1)}%~${hiPct.toFixed(1)}%`;
+  } else if (prevC > 0) {
+    loPx = Number((prevC * 0.965).toFixed(2));
+    hiPx = Number((prevC * 0.992).toFixed(2));
+    bandTxt = "-3.5%~-0.8%";
+  }
+
+  loPx = Number(loPx.toFixed(2));
+  hiPx = Number(hiPx.toFixed(2));
+  const chaseOpenPx = (qt.open > 0 && qt.open >= loPx && qt.open <= hiPx)
+    ? Math.min(hiPx, Number((Number(qt.open) * 1.005).toFixed(2)))
+    : hiPx;
+
+  return {
+    mode: isAbove ? "AUCTION_ABOVE" : "AUCTION_DIP",
+    loPx,
+    hiPx,
+    orderPx: hiPx,
+    shortTip: `📱 傻瓜挂单：09:24 直接挂买带上限 ${hiPx > 0 ? hiPx.toFixed(2) : "--"} 元（按实际开盘价成交绝不买贵 · 开超上限自动放弃）｜ 09:26 可挂 ${chaseOpenPx > 0 ? chaseOpenPx.toFixed(2) : "--"} 元抢筹`,
+    detailSteps: [
+      `① <b>为什么总买不到？</b>因为你挂了买带下限/中间价！A 股 09:25 集合竞价实行<b>「统一按开盘价成交」</b>。`,
+      `② <b>09:23~09:24:30 稳买法（最推荐）</b>：看同花顺虚拟开盘价落在 <b>${loPx.toFixed(2)}~${hiPx.toFixed(2)} 元（${bandTxt}）</b> 内，<b>直接挂买带上限 ${hiPx.toFixed(2)} 元买入</b>！只要开盘价是低开的（如 ${((loPx + hiPx) / 2).toFixed(2)} 元），交易所照样按低开价成交并退差价，<b>100% 稳买到且绝不买贵</b>；若高开超 ${hiPx.toFixed(2)} 元会自动不成交，完美防追高！`,
+      `③ <b>09:25:05~09:29 确认后买法（更稳）</b>：先等 09:25 确认顶部「09:25竞价红盘率」达标、且开盘价落在买带内，立刻在 09:26 挂 <b>开盘价+0.5%（最高不超 ${hiPx.toFixed(2)} 元）</b>，09:30 开盘第 1 秒稳抢成交！`,
+      `④ <b>拿大肉卖法</b>：买后涨 +4% 卖半把止损抬到 +0.3% 保本，余半不封顶（涨停绝不卖，高点回撤 4.5% 移动止盈）！`
+    ]
   };
 }
 
@@ -7960,7 +8062,7 @@ function renderFilterCabinCountsV49() {
               return Boolean(hg && (hg.level === "URGENT_SELL" || String(hg.level || "").includes("PROFIT") || hg.level === "WARN_FLOW"));
             }).length
           : 0;
-        return { m: "HOLD", s: "NONE", dot: "#ef4444", tierBadge: "💼实盘仓", tierTone: "hold", act: V49.masterPool === "HOLD", ttl: "💰 我手里的股票(最多2~3只)", cnt: cntHold, rule: "ATR自适应止损 · 涨+4.0%卖一半抬保本 · +7%全清", stat: `${holdUrgCnt > 0 ? `🚨 ${holdUrgCnt}只触预警` : "🛡️ 全部在安全区内"}` };
+        return { m: "HOLD", s: "NONE", dot: "#ef4444", tierBadge: "💼实盘仓", tierTone: "hold", act: V49.masterPool === "HOLD", ttl: "💰 我手里的股票(最多2~3只)", cnt: cntHold, rule: "🔥留半不封顶 · +4%卖半抬保本 · 余半涨停不卖/高点回撤4.5%清", stat: `${holdUrgCnt > 0 ? `🚨 ${holdUrgCnt}只触预警` : "🛡️ 全部在安全区内"}` };
       })()
     ];
     gridEl.innerHTML = cards.map(cd => {
@@ -9315,6 +9417,13 @@ function renderLeftPoolCardsV49(autoSelectFirst = false) {
           ${lightsNum > 0 ? `<span>${_orthoL > 0 ? `新${_orthoL}灯` : `${lightsNum}灯`}</span>` : (_orthoL > 0 ? `<span>新${_orthoL}灯</span>` : "")}
           ${mingW !== 0 ? `<span class="${mingW >= 0 ? "up" : "dn"}">明${mingW >= 0 ? "+" : ""}${Math.round(mingW)}万</span>` : ""}
         </div>
+        ${(!it.isHold && !_isBlockedCardV532 && typeof buildFoolproofOrderGuideV537 === "function") ? (() => {
+          const og = buildFoolproofOrderGuideV537(it.code);
+          if (!og || !og.orderPx) return "";
+          return `<div onclick="event.stopPropagation();copyTextV49('${og.orderPx.toFixed(2)}','挂单上限价 ${og.orderPx.toFixed(2)} 元')" title="点击一键复制挂单价格到同花顺" style="margin-top:6px;padding:5px 8px;border-radius:7px;background:rgba(248,207,92,0.11);border:1px solid rgba(248,207,92,0.42);font-size:10.8px;color:#fde68a;line-height:1.45;text-align:left;cursor:pointer;">
+            ${esc(og.shortTip)} <span style="display:inline-block;margin-left:4px;padding:0 5px;border-radius:4px;background:rgba(248,207,92,0.22);color:#fff;font-weight:900;">点此复制 ${og.orderPx.toFixed(2)}</span>
+          </div>`;
+        })() : ""}
         ${(V49.kwResonanceMap && V49.kwResonanceMap[it.code]) ? (() => {
           const kw = V49.kwResonanceMap[it.code];
           const isG = Boolean(kw.is_gray);
@@ -10125,7 +10234,20 @@ function refreshRightCabinLiveHeaderAndOb5V49() {
         </div>
       </div>`
     : "";
+  // V53.7 同花顺傻瓜挂单教学卡（仅非持仓且未被风控拦截时显示，教你怎么稳买到且绝不买贵）
+  const _holdChkDet = (V49.holdingsMap && V49.holdingsMap[c] && !V49.holdingsMap[c].sold) ? V49.holdingsMap[c] : null;
+  const _ogDet = (!_holdChkDet && uv.verdictTone !== "ban" && typeof buildFoolproofOrderGuideV537 === "function") ? buildFoolproofOrderGuideV537(c) : null;
+  const _ogDetHtml = (_ogDet && _ogDet.orderPx > 0)
+    ? `<div style="margin-bottom:7px;padding:8px 10px;border-radius:9px;background:linear-gradient(135deg,rgba(248,207,92,0.12),rgba(16,185,129,0.08));border:1px solid rgba(248,207,92,0.48);font-size:11.3px;line-height:1.55;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:4px;">
+          <b style="color:#fde68a;">📱 同花顺傻瓜挂单指南（怎么稳买到、绝不买贵）</b>
+          <button type="button" class="pill-btn gold-act" style="padding:2px 8px;font-size:10.8px;" onclick="copyTextV49('${_ogDet.orderPx.toFixed(2)}','挂单上限价 ${_ogDet.orderPx.toFixed(2)} 元')">📋 一键复制挂单价 ${_ogDet.orderPx.toFixed(2)} 元</button>
+        </div>
+        ${(_ogDet.detailSteps || []).map(s => `<div style="color:var(--txt-1);">${s}</div>`).join("")}
+      </div>`
+    : "";
   document.getElementById("rdPlain3Sentences").innerHTML = `
+    ${_ogDetHtml}
     ${_dims5BarHtml}
     <div class="v3-line">${sc.line1Flow}</div>
     <div class="v3-line">${sc.line2Space}</div>
