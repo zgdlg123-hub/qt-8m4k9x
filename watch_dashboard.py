@@ -2401,6 +2401,10 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
         _ma20_v = float(_as["ma20"][_ai]) if ("ma20" in _as and float(_as["ma20"][_ai]) > 0) else _c_now
         _bias20 = ((_c_now / _ma20_v - 1.0) * 100.0) if _ma20_v > 0 else 0.0
         _amt20_v = float(sum(_as["amt"][max(0, _ai - 19):_ai + 1]) / max(1, min(20, _ai + 1)) / 10000.0) if "amt" in _as else 5000.0
+        _amp_a = max(float(_aH[_ai]) - float(_aL[_ai]), 0.001)
+        _upper_sh_a = round((float(_aH[_ai]) - max(float(_aO[_ai]), _c_now)) / _amp_a * 100.0, 1)
+        _had_crash10_a = any(float(_aPct[j]) <= -7.5 for j in range(_w10_s, _ai + 1))
+        _v53_svb = market_breadth.get("small_vs_big_spread_pct") if isinstance(market_breadth, dict) else None
         _a_rec = {
             "close": _c_now,
             "dyn_mv_yi": float(_as["dyn_mv_yi"][_ai]) if "dyn_mv_yi" in _as else float(_aq.get("float_mv") or 0.0),
@@ -2415,8 +2419,9 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
             "avg_amt20_wan": _amt20_v,
             "max_pct_10d": _max_pct_10d, "pb_10d": _pb_10d, "has_long_leg_5d": _has_ll_5d,
             "prev_pct": _prev_pct, "two_day_drop": _two_drop,
+            "upper_sh": _upper_sh_a, "had_crash10": _had_crash10_a,
         }
-        _a_ev = v98.evaluate_v53_anti_nuke_longleg_stock(_a_rec, up_ratio=_v53_up_r, sector_zt_cnt=int(_v53_sec_zt.get(_aind, 0)))
+        _a_ev = v98.evaluate_v53_anti_nuke_longleg_stock(_a_rec, up_ratio=_v53_up_r, sector_zt_cnt=int(_v53_sec_zt.get(_aind, 0)), small_vs_big=_v53_svb)
         if _a_ev.get("hit"):
             _v53_anll_hits.append({
                 "code": _ac, "name": str(_aq.get("name") or _ac), "ind": _aind or "A股",
@@ -4624,6 +4629,78 @@ def build_v53_kw_resonance_pool_py(state_obj: dict) -> None:
             "up_ratio": round(up_ratio, 1),
         }
         print(f"🦵 [V53.3 反核大长腿] 构建完成: 共 {len(anll_top)} 只 (高亮主攻 {anll_clean} / 灰显观望 {max(0, len(anll_top) - anll_clean)})", flush=True)
+
+        # V55.6 永久防清空护盾：--watch / push 保鲜模式下，自动从 docs/history_verify.json 最新交易日合入备战池，绝不被保鲜冲刷归零！
+        try:
+            _hv_fp = os.path.join(os.path.dirname(os.path.abspath(__file__)), "docs", "history_verify.json")
+            if os.path.exists(_hv_fp):
+                with open(_hv_fp, "r", encoding="utf-8") as _hf:
+                    _hv_obj = json.load(_hf)
+                _hv_recs = _hv_obj.get("records") if isinstance(_hv_obj, dict) else None
+                if isinstance(_hv_recs, list) and _hv_recs:
+                    _lat_d = max((str(r.get("signal_date") or "") for r in _hv_recs), default="")
+                    _lat_recs = [r for r in _hv_recs if str(r.get("signal_date") or "") == _lat_d]
+                    if _lat_recs:
+                        def _hv_to_pool_item(r, sk):
+                            px = float(r.get("signal_close") or 0.0)
+                            bb = str(r.get("buy_band") or "-5.0%~-1.5%")
+                            try:
+                                blo, bhi = [float(x.replace("%", "")) for x in bb.split("~")]
+                            except Exception:
+                                blo, bhi = -5.0, -1.5
+                            tr_s = str(r.get("track") or "")
+                            tk = "DW_BOTH" if "双响" in tr_s else ("LL_LONG_LEG" if "大长腿" in tr_s else ("AN_ANTI_NUKE" if sk == "ANTI_NUKE_LONGLEG" else "UNDER_CHAMP"))
+                            it_d = {
+                                "code": str(r.get("code") or "").zfill(6),
+                                "name": str(r.get("name") or ""),
+                                "ind": str(r.get("ind") or "A股"),
+                                "price": px, "prev_close": px, "chg": 0.0,
+                                "float_mv": float(r.get("float_mv") or 0.0),
+                                "ov05": float(r.get("ov05") or 0.0),
+                                "d_break": float(r.get("d_break") or 0.0),
+                                "dist_res1_pct": 5.0, "gain60": float(r.get("g60") or 0.0),
+                                "sector_zt_cnt": int(r.get("sector_zt_cnt") or 0),
+                                "track_key": tk, "track_label": tr_s or sk,
+                                "buy_lo_pct": blo, "buy_hi_pct": bhi,
+                                "buy_lo_px": round(px * (1 + blo / 100.0), 2) if px > 0 else 0,
+                                "buy_hi_px": round(px * (1 + bhi / 100.0), 2) if px > 0 else 0,
+                                "buy_band": bb, "exit_code": "SW2" if sk == "KW_RESONANCE" else "SW3",
+                                "stop_px": round(px * 0.935, 2) if px > 0 else 0,
+                                "half_px": round(px * 1.040, 2) if px > 0 else 0,
+                                "full_px": round(px * 1.070, 2) if px > 0 else 0,
+                                "sell_rule": "V55.6留半不封顶 · +4%卖半抬+0.3%保本 / 反核&水下回撤6.5%移动止盈",
+                                "badges": [str(r.get("pos_tier") or "🟡常规轻仓25%"), "⏳待次日09:25验真"],
+                                "is_gray": bool(r.get("is_defense")),
+                                "gray_reason": str(r.get("defense_reason") or ""),
+                                "signal_date": _lat_d,
+                                "upper_sh": r.get("upper_sh"), "had_crash10": bool(r.get("had_crash10")),
+                                "small_vs_big": r.get("small_vs_big"), "sh_above_ma5": r.get("sh_above_ma5"),
+                            }
+                            if sk == "AUCTION_DUAL":
+                                it_d["side"] = "under"
+                            return it_d
+                        if not state_obj.get("anti_nuke_longleg_pool"):
+                            _an_fb = [_hv_to_pool_item(r, "ANTI_NUKE_LONGLEG") for r in _lat_recs if r.get("strategy") == "ANTI_NUKE_LONGLEG"]
+                            if _an_fb:
+                                state_obj["anti_nuke_longleg_pool"] = _an_fb
+                                _ac = sum(1 for x in _an_fb if not x["is_gray"])
+                                state_obj["anti_nuke_longleg_meta"] = {"version": "V55.6", "trade_date": _lat_d, "count": len(_an_fb), "clean_cnt": _ac, "gray_cnt": len(_an_fb) - _ac, "is_resonance_day": _ac >= 2}
+                        if not state_obj.get("kw_resonance_pool"):
+                            _kw_fb = [_hv_to_pool_item(r, "KW_RESONANCE") for r in _lat_recs if r.get("strategy") == "KW_RESONANCE"]
+                            if _kw_fb:
+                                state_obj["kw_resonance_pool"] = _kw_fb
+                                _kc = sum(1 for x in _kw_fb if not x["is_gray"])
+                                state_obj["kw_resonance_meta"] = {"version": "V55.6", "trade_date": _lat_d, "count": len(_kw_fb), "clean_cnt": _kc, "gray_cnt": len(_kw_fb) - _kc, "is_resonance_day": _kc >= 2}
+                        _ad_fb = [_hv_to_pool_item(r, "AUCTION_DUAL") for r in _lat_recs if r.get("strategy") == "AUCTION_DUAL"]
+                        if _ad_fb:
+                            _ao = state_obj.get("auction_dual_core") if isinstance(state_obj.get("auction_dual_core"), dict) else {}
+                            _cur_items = _ao.get("items") if isinstance(_ao.get("items"), list) else []
+                            if len(_cur_items) < len(_ad_fb):
+                                _ao.update({"signal_date": _lat_d, "version": "V55.6", "items": _ad_fb, "count": len(_ad_fb), "clean_cnt": sum(1 for x in _ad_fb if not x["is_gray"])})
+                                state_obj["auction_dual_core"] = _ao
+                        print(f"🔗 [V55.6 保鲜防清空] 已与 history_verify.json({_lat_d}) 同步: 反核/长腿={len(state_obj.get('anti_nuke_longleg_pool') or [])} 关键词={len(state_obj.get('kw_resonance_pool') or [])} 双核={len((state_obj.get('auction_dual_core') or {}).get('items') or [])}", flush=True)
+        except Exception as _fb_err:
+            print(f"ℹ️ [V55.6 保鲜防清空] 跳过: {_fb_err}", flush=True)
     except Exception as _v53_err:
         print(f"ℹ️ [V53.0 关键词共振] 构建跳过: {_v53_err}", flush=True)
         state_obj.setdefault("kw_resonance_pool", [])
