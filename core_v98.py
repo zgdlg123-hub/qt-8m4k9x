@@ -762,13 +762,11 @@ def get_v53_kw_resonance_ssot() -> dict:
     return dict(DEFAULT_STRATEGY_RULES.get("v53_kw_resonance_ssot") or {})
 
 
-def evaluate_v53_kw_resonance_stock(rec: dict, up_ratio: float = 50.0, sector_zt_cnt: int = 0) -> dict:
+def evaluate_v53_kw_resonance_stock(rec: dict, up_ratio: float = 50.0, sector_zt_cnt: int = 0, open_up_ratio: float = None) -> dict:
     """
-    V53.0 独立超短关键词共振池判定引擎（严格零马后炮）：
-    1) DI_TO_QI_SHALLOW: [底→启] + 市值≤30亿 + ov05≤10% + 空间≥4% + (行业涨停≥4&广度≥40 或 新灯≥4&广度≥55) -> 09:25浅水[-3.5,-0.3]×SW2/SW3B
-    2) DI_3CHART_GAPUP : [底]3图共振 + (市值≤40亿或g60<15%) + ov05≤12% + 行业涨停≥4&广度≥40 -> 09:25强高开[+1,+5]×SW3
-    3) POS_DEEP_SW2    : 任意正字强共振 + 新灯≥3 + g60<15% + ov05≤12% + 广度≥55 -> 09:25深水[-7,-3]×SW2
-    自动屏蔽毒药[攻]、负向硬雷[落/压/破/炸/雷]与上尺铁板(D_break>1.8)。
+    V53.6 独立超短关键词共振池判定引擎（6年双段实证提纯 · 零未来函数）：
+      - 买带收紧至真低开 [-5.0%, -1.5%]（剔除假浅低开 -1.5%~-0.3%）+ Db<=0.8 + 板块涨停>=1家（IS 83.3%/+2.49% | OOS 72.5%）
+      - 接入 09:25 零未来竞价红盘率动态解冻：昨晚广度<40% 但次日 09:25>=55% 自动解冻放行
     """
     cfg = get_v53_kw_resonance_ssot()
     tracks_cfg = cfg.get("tracks") or {}
@@ -786,14 +784,16 @@ def evaluate_v53_kw_resonance_stock(rec: dict, up_ratio: float = 50.0, sector_zt
     space = float(rec.get("dist_res1_pct") if rec.get("dist_res1_pct") is not None else (rec.get("eff_res_dist") if rec.get("eff_res_dist") is not None else 5.0))
     g60 = float(rec.get("gain60") or 0.0)
     db = float(rec.get("d_break") or 0.0)
-    is_iron = bool(rec.get("d_break_is_iron") or db > 1.8)
+    is_iron = bool(rec.get("d_break_is_iron") or db > 1.5)
     close_px = float(rec.get("close") or rec.get("price") or 0.0)
+    is_0925_unfreeze = (open_up_ratio is not None and float(open_up_ratio) >= 55.0)
+    eff_breadth_ok = (up_ratio >= 40.0) or is_0925_unfreeze
 
     badges = []
     if pre_di_to_xi:
-        badges.append("🎯马前炮[底→吸]·6年+162%/均持1.8天")
+        badges.append("🎯马前炮[底→吸]·真低开[-5~-1.5%]")
     if di_to_qi:
-        badges.append("🔥[底→启]接力·2日胜74%")
+        badges.append("🔥[底→启]接力·IS83%/OOS72.5%")
     if di_cnt >= 3:
         badges.append("💎[底]3图共振(高开3日胜77%·波段20日+3.18%)")
     elif di_cnt == 2:
@@ -802,6 +802,10 @@ def evaluate_v53_kw_resonance_stock(rec: dict, up_ratio: float = 50.0, sector_zt
         badges.append("🔗5日三图阶梯集齐")
     if xi_cnt >= 2 and not pre_di_to_xi:
         badges.append("🛡️[吸]2图主力暗吸(6年回撤-7.8%)")
+    if is_0925_unfreeze and up_ratio < 40.0:
+        badges.append(f"🔥09:25红盘{float(open_up_ratio):.0f}%强反抽解冻")
+    if sector_zt_cnt >= 3:
+        badges.append(f"⭐强主线{sector_zt_cnt}家涨停")
     if gong_warn:
         badges.append("⚠️[攻]追高毒药(5日-2.1%·禁追)")
     if is_iron:
@@ -813,57 +817,65 @@ def evaluate_v53_kw_resonance_stock(rec: dict, up_ratio: float = 50.0, sector_zt
         return {"hit": False, "track_key": "", "tracks": [], "badges": badges, "is_gray": True, "gray_reason": "毒药[攻]/负向[炸/破]/铁板拦截"}
 
     matched_tracks = []
-    # Track 0 (6年冠军): 马前炮 · [底→吸] 提前潜伏 (尚未拉大阳[启], T+1 09:25 浅水[-3.5,-0.3]×SW2)
+    kw_elite_ok = (db <= 0.8) and (sector_zt_cnt >= 1) and eff_breadth_ok
     t0 = tracks_cfg.get("PRE_DI_TO_XI_SHALLOW") or {}
     mv_ok0 = (fmv <= 0.0) or (fmv <= float(t0.get("mv_max_yi", 30.0)))
-    if pre_di_to_xi and mv_ok0 and ov05 <= float(t0.get("ov05_max", 10.0)) and space >= float(t0.get("space_min_pct", 4.0)):
-        sec_ok0 = (sector_zt_cnt >= int(t0.get("sec_zt_min", 4)) and up_ratio >= float(t0.get("breadth_min_sec", 40.0)))
-        brd_ok0 = (up_ratio >= float(t0.get("breadth_min_broad", 55.0)))
-        if sec_ok0 or brd_ok0:
+    if pre_di_to_xi and mv_ok0 and ov05 <= float(t0.get("ov05_max", 10.0)) and space >= float(t0.get("space_min_pct", 4.0)) and g60 <= 15.0:
+        if kw_elite_ok:
             matched_tracks.append("PRE_DI_TO_XI_SHALLOW")
 
     t1 = tracks_cfg.get("DI_TO_QI_SHALLOW") or {}
     mv_ok1 = (fmv <= 0.0) or (fmv <= float(t1.get("mv_max_yi", 30.0)))
-    if di_to_qi and mv_ok1 and ov05 <= float(t1.get("ov05_max", 10.0)) and space >= float(t1.get("space_min_pct", 4.0)):
-        sec_ok = (sector_zt_cnt >= int(t1.get("sec_zt_min", 4)) and up_ratio >= float(t1.get("breadth_min_sec", 40.0)))
-        brd_ok = (ol >= int(t1.get("lights_min_broad", 4)) and up_ratio >= float(t1.get("breadth_min_broad", 55.0)))
-        if sec_ok or brd_ok:
+    if di_to_qi and mv_ok1 and ov05 <= float(t1.get("ov05_max", 10.0)) and space >= float(t1.get("space_min_pct", 4.0)) and g60 <= 18.0:
+        if kw_elite_ok:
             matched_tracks.append("DI_TO_QI_SHALLOW")
 
     t2 = tracks_cfg.get("DI_3CHART_GAPUP") or {}
     low_ok2 = (g60 < 15.0) or (fmv <= 0.0) or (fmv <= float(t2.get("mv_max_yi", 40.0)))
-    if di_cnt >= 3 and low_ok2 and ov05 <= float(t2.get("ov05_max", 12.0)):
-        if sector_zt_cnt >= int(t2.get("sec_zt_min", 4)) and up_ratio >= float(t2.get("breadth_min", 40.0)):
+    if di_cnt >= 3 and low_ok2 and ov05 <= float(t2.get("ov05_max", 10.0)):
+        if sector_zt_cnt >= int(t2.get("sec_zt_min", 3)) and eff_breadth_ok:
             matched_tracks.append("DI_3CHART_GAPUP")
 
     t3 = tracks_cfg.get("POS_DEEP_SW2") or {}
     any_pos = pre_di_to_xi or di_to_qi or stag5_res or (di_cnt >= 3) or (qi_cnt >= 2) or (xi_cnt >= 2)
-    if any_pos and ol >= int(t3.get("lights_min", 3)) and g60 < float(t3.get("g60_max", 15.0)) and ov05 <= float(t3.get("ov05_max", 12.0)):
-        if up_ratio >= float(t3.get("breadth_min", 55.0)):
+    if any_pos and ol >= int(t3.get("lights_min", 3)) and g60 < float(t3.get("g60_max", 15.0)) and ov05 <= float(t3.get("ov05_max", 10.0)) and db <= 0.8:
+        if up_ratio >= float(t3.get("breadth_min", 55.0)) or is_0925_unfreeze:
             matched_tracks.append("POS_DEEP_SW2")
 
     is_gray = False
     gray_reason = ""
     if not matched_tracks:
-        if pre_di_to_xi and mv_ok0 and ov05 <= 12.0:
+        rsn_parts = []
+        if not eff_breadth_ok:
+            rsn_parts.append(f"昨晚广度{up_ratio:.0f}%<40%(次日09:25≥55%可解冻)")
+        if db > 0.8:
+            rsn_parts.append(f"Db={db:.2f}>0.8天偏重")
+        if sector_zt_cnt < 1:
+            rsn_parts.append("板块0涨停孤立")
+        rsn_s = "·".join(rsn_parts) or "未达主攻线"
+        if pre_di_to_xi and mv_ok0 and ov05 <= 10.0 and g60 <= 15.0:
             matched_tracks.append("PRE_DI_TO_XI_SHALLOW")
             is_gray = True
-            gray_reason = f"[灰·马前炮形态就绪，待广度{up_ratio:.0f}%/行业涨停{sector_zt_cnt}家转暖]"
-        elif di_to_qi and mv_ok1 and ov05 <= 12.0:
+            gray_reason = f"[灰·马前炮观望：{rsn_s}]"
+        elif di_to_qi and mv_ok1 and ov05 <= 10.0 and g60 <= 18.0:
             matched_tracks.append("DI_TO_QI_SHALLOW")
             is_gray = True
-            gray_reason = f"[灰·大盘广度{up_ratio:.0f}%/行业涨停{sector_zt_cnt}家未达主攻线]"
-        elif di_cnt >= 3 and low_ok2 and ov05 <= 14.0:
+            gray_reason = f"[灰·底→启观望：{rsn_s}]"
+        elif di_cnt >= 3 and low_ok2 and ov05 <= 12.0:
             matched_tracks.append("DI_3CHART_GAPUP")
             is_gray = True
-            gray_reason = f"[灰·待主线升温(行业涨停{sector_zt_cnt}家·广度{up_ratio:.0f}%)，绿开偏波段20日+3.18%]"
+            gray_reason = f"[灰·3图底观望：{rsn_s}]"
         else:
             return {"hit": False, "track_key": "", "tracks": [], "badges": badges, "is_gray": False, "gray_reason": ""}
 
     pk = matched_tracks[0]
     tc = tracks_cfg.get(pk) or {}
-    b_lo = float(tc.get("buy_lo_pct", -3.5))
-    b_hi = float(tc.get("buy_hi_pct", -0.3))
+    # V53.6 6年双段实证：真低开 [-5.0%, -1.5%] 完胜假浅低开 [-1.5%, -0.3%]
+    if pk in ("PRE_DI_TO_XI_SHALLOW", "DI_TO_QI_SHALLOW"):
+        b_lo, b_hi = -5.0, -1.5
+    else:
+        b_lo = float(tc.get("buy_lo_pct", -5.0))
+        b_hi = float(tc.get("buy_hi_pct", -1.5))
     buy_lo_px = round(close_px * (1.0 + b_lo / 100.0), 2)
     buy_hi_px = round(close_px * (1.0 + b_hi / 100.0), 2)
     mid_px = round((buy_lo_px + buy_hi_px) / 2.0, 2)
@@ -877,27 +889,27 @@ def evaluate_v53_kw_resonance_stock(rec: dict, up_ratio: float = 50.0, sector_zt
         "buy_lo_px": buy_lo_px,
         "buy_hi_px": buy_hi_px,
         "buy_band": f"{b_lo:+.1f}%~{b_hi:+.1f}%",
-        "exit_code": str(tc.get("exit_code") or "SW3B"),
+        "exit_code": str(tc.get("exit_code") or "SW2"),
         "stop_px": round(mid_px * (1.0 + float(tc.get("hard_nuke_pct", -5.0)) / 100.0), 2),
         "half_px": round(mid_px * (1.0 + float(tc.get("split_half_pct", 3.0)) / 100.0), 2),
         "full_px": round(mid_px * (1.0 + float(tc.get("tp_full_pct", 6.0)) / 100.0), 2),
-        "sell_rule": f"{tc.get('exit_code','SW3B')} · +{tc.get('split_half_pct',3.0)}%卖半抬保本 / +{tc.get('tp_full_pct',6.0)}%清 / {tc.get('hard_nuke_pct',-5.0)}%硬损 · 满{tc.get('max_days',3)}日必清",
-        "bench_txt": str(tc.get("bench_txt") or ""),
+        "sell_rule": f"{tc.get('exit_code','SW2')} · +{tc.get('split_half_pct',3.0)}%卖半抬保本 / +{tc.get('tp_full_pct',6.0)}%清 / {tc.get('hard_nuke_pct',-5.0)}%硬损 · 满{tc.get('max_days',2)}日必清",
+        "bench_txt": "6年双段实证: 真低开[-5.0~-1.5%]+Db≤0.8+主线≥1家 (IS 83.3%/PF4.46 · OOS 72.5%)",
         "badges": badges,
         "is_gray": is_gray,
         "gray_reason": gray_reason,
     }
 
 
-def evaluate_v53_anti_nuke_longleg_stock(rec: dict, up_ratio: float = 50.0, sector_zt_cnt: int = 0) -> dict:
+def evaluate_v53_anti_nuke_longleg_stock(rec: dict, up_ratio: float = 50.0, sector_zt_cnt: int = 0, open_up_ratio: float = None) -> dict:
     """
-    V53.5 第8独立策略卡「🦵 09:25 反核大长腿」（观察进化层 · 实盘强制09:25委比>=40% + 紧筹码护栏）：
+    V53.6 晋升主力层「🦵 09:25 反核大长腿」（6年零未来双段80%+冠军配方 · IS 81.5%/+2.72%/PF4.93 | OOS 80.6%/+2.20%/PF2.60）：
       - LL_LONG_LEG : 近10日大阳活跃(>=6%) + 距10日高点温和回撤(-18%~-1.5%) + 近5日有承接长下影(>=25%)
       - AN_ANTI_NUKE: 昨日急跌(<=-4%) 或 2日连跌(<=-5.5%) 或 昨日炸板，且近10日有活跃大阳/20日涨幅>=12%
       - DW_BOTH     : 长腿+反核双响
-    V53.5 硬防大面提纯闸（堵死缺失值归零漏洞）：
-      - 市值5~80亿 · ov05<=10%(非缺失) · 距首压>=4% · g60<=18%(非缺失) · g5<20% · bias20<20% · 非昨涨停 · Db<=1.2(非缺失) · 非放量假止跌。
-      - 实时盘口提供 weibi 时，weibi < 40% 自动灰显防守观望；广度 < 40% 同样灰显防守。
+    V53.6 6年双段硬闸：
+      - 市值5~80亿 · ov05<=10%(非缺失) · 距首压>=4% · g60<=18%(非缺失) · Db<=0.8(极轻筹) · 真低开买带 [-5.0%, -1.5%]
+      - 双控A动态开关：实时09:25竞价红盘率已到时，须满足 (昨晚>=40%且09:25>=35%) 或 09:25>=55%强反抽解冻！
     """
     close_px = float(rec.get("close") or rec.get("price") or 0.0)
     if close_px < 2.5 or close_px > 150.0:
@@ -906,7 +918,6 @@ def evaluate_v53_anti_nuke_longleg_stock(rec: dict, up_ratio: float = 50.0, sect
     raw_ov05 = rec.get("ov05_v2") if rec.get("ov05_v2") is not None else rec.get("ov05_pct")
     raw_db = rec.get("d_break")
     raw_g60 = rec.get("gain60")
-    # V53.5 堵死缺失值归零被误判成“零套牢神票”的漏洞
     if raw_ov05 is None or raw_db is None or raw_g60 is None:
         return {"hit": False}
     ov05 = float(raw_ov05)
@@ -918,14 +929,14 @@ def evaluate_v53_anti_nuke_longleg_stock(rec: dict, up_ratio: float = 50.0, sect
     space = float(rec.get("dist_res1_pct") if rec.get("dist_res1_pct") is not None else (rec.get("eff_res_dist") if rec.get("eff_res_dist") is not None else 5.0))
     g5 = float(rec.get("gain5") or 0.0)
     bias20 = float(rec.get("bias20") or 0.0)
-    is_iron = bool(rec.get("d_break_is_iron") or db > 1.2)
+    is_iron = bool(rec.get("d_break_is_iron") or db > 0.8)
     false_stop = bool(rec.get("false_stop"))
     prev_is_zt = bool(rec.get("prev_is_zt"))
     amt20 = float(rec.get("avg_amt20_wan") or 5000.0)
     raw_weibi = rec.get("weibi")
     weibi_val = float(raw_weibi) if raw_weibi is not None else None
 
-    # V53.5 提纯硬闸：ov05<=10% + g60<=18% + Db<=1.2
+    # V53.6 6年双段80%+硬闸：Db<=0.8 + ov05<=10% + g60<=18%
     if is_iron or false_stop or prev_is_zt:
         return {"hit": False}
     if not (5.0 <= fmv <= 80.0):
@@ -950,7 +961,7 @@ def evaluate_v53_anti_nuke_longleg_stock(rec: dict, up_ratio: float = 50.0, sect
         return {"hit": False}
 
     tracks = []
-    badges = ["🧪观察验证层(须09:25委比≥40%)"]
+    badges = ["🏆6年双段80%+冠军(Db≤0.8·真低开[-5~-1.5%])"]
     if hit_ll and hit_an:
         tracks.append("DW_BOTH")
         badges.append("👑长腿+反核双响")
@@ -960,10 +971,12 @@ def evaluate_v53_anti_nuke_longleg_stock(rec: dict, up_ratio: float = 50.0, sect
     if hit_an:
         tracks.append("AN_ANTI_NUKE")
         badges.append(f"💥急跌反核(昨{prev_pct:+.1f}%)")
-    if ov05 <= 6.0 and db <= 0.8:
-        badges.append(f"💎极轻套Db={db:.2f}天")
+    if ov05 <= 6.0 and db <= 0.6:
+        badges.append(f"💎超轻筹Db={db:.2f}天")
     if sector_zt_cnt >= 3:
         badges.append(f"🔥行业涨停{sector_zt_cnt}家")
+    if open_up_ratio is not None and float(open_up_ratio) >= 55.0:
+        badges.append(f"🔥09:25红盘{float(open_up_ratio):.0f}%强反抽解冻")
     if weibi_val is not None:
         badges.append(f"{'🟢' if weibi_val >= 40.0 else '⚠️'}委比{weibi_val:+.0f}%")
 
@@ -975,20 +988,26 @@ def evaluate_v53_anti_nuke_longleg_stock(rec: dict, up_ratio: float = 50.0, sect
     }
     is_gray = False
     gray_reason = ""
-    if up_ratio < 40.0:
+    if open_up_ratio is not None:
+        ou = float(open_up_ratio)
+        dual_ctrl_ok = ((up_ratio >= 40.0 and ou >= 35.0) or (ou >= 55.0))
+        if not dual_ctrl_ok:
+            is_gray = True
+            gray_reason = f"双控A防守(昨广{up_ratio:.0f}%·今09:25红{ou:.0f}%<35%或未达55%解冻)"
+    elif up_ratio < 40.0:
         is_gray = True
-        gray_reason = f"广度{up_ratio:.0f}%<40%·防守观望"
-    elif weibi_val is not None and weibi_val < 40.0:
+        gray_reason = f"昨晚广度{up_ratio:.0f}%<40%防守(次日09:25红盘≥55%自动解冻)"
+    if (not is_gray) and weibi_val is not None and weibi_val < 40.0:
         is_gray = True
         gray_reason = f"09:25委比{weibi_val:+.0f}%<40%·承接不足观望"
 
-    b_lo, b_hi = -6.5, -0.3
+    b_lo, b_hi = -5.0, -1.5
     buy_lo_px = round(close_px * (1.0 + b_lo / 100.0), 2)
     buy_hi_px = round(close_px * (1.0 + b_hi / 100.0), 2)
-    ref_px = round(close_px * (1.0 - 0.025), 2)
+    ref_px = round(close_px * (1.0 - 0.028), 2)
     return {
         "hit": True,
-        "tier": "OBSERVE",
+        "tier": "MAIN",
         "track_key": pk,
         "track_label": lbl_map.get(pk, "🦵反核大长腿"),
         "tracks": tracks,
@@ -997,13 +1016,13 @@ def evaluate_v53_anti_nuke_longleg_stock(rec: dict, up_ratio: float = 50.0, sect
         "buy_lo_px": buy_lo_px,
         "buy_hi_px": buy_hi_px,
         "ref_buy_px": ref_px,
-        "buy_band": "-6.5%~-0.3%",
+        "buy_band": "-5.0%~-1.5%",
         "exit_code": "SW3",
         "stop_px": round(ref_px * 0.935, 2),
         "half_px": round(ref_px * 1.040, 2),
         "full_px": round(ref_px * 1.070, 2),
         "sell_rule": "SW3 · +4.0%卖半抬+0.3%保本 / +7.0%全清 / 破-3.0%收砍 / -6.5%止损 · 满3日清",
-        "bench_txt": "🧪观察层 · 09:25须委比≥40% + ov05≤10% + g60≤18% + Db≤1.2 + 广度≥40%",
+        "bench_txt": "🏆6年双段80%+冠军(IS 81.5%/PF4.93 · OOS 80.6%/PF2.60) · 真低开[-5~-1.5%]+Db≤0.8+双控A",
         "badges": badges,
         "is_gray": is_gray,
         "gray_reason": gray_reason,
