@@ -12392,12 +12392,17 @@ function renderHistoryVerifyPageV534() {
       : "background:rgba(148,163,184,0.14);color:#cbd5e1;border:1px solid rgba(148,163,184,0.34);")));
     const pnlTxt = r.net_pnl_pct != null ? `${r.net_pnl_pct >= 0 ? "+" : ""}${Number(r.net_pnl_pct).toFixed(2)}%` : "待开盘";
     const pnlCol = r.net_pnl_pct == null ? "var(--txt-3)" : (r.net_pnl_pct > 0 ? "#ff6b78" : "#4ade80");
-    const opTxt = r.next_open_pct != null ? `次日09:25开 <b>${r.next_open_pct >= 0 ? "+" : ""}${Number(r.next_open_pct).toFixed(2)}%</b>` : "⏳等待次日09:25开盘";
+    const opTxt = r.entry_mode === "盘中实时买"
+      ? `当日盘中追买价 <b>${Number(r.entry_px || 0).toFixed(2)}</b>（开${r.next_open_pct >= 0 ? "+" : ""}${Number(r.next_open_pct || 0).toFixed(2)}%）`
+      : (r.next_open_pct != null ? `次日09:25开 <b>${r.next_open_pct >= 0 ? "+" : ""}${Number(r.next_open_pct).toFixed(2)}%</b>` : "⏳等待次日09:25开盘");
     const dChips = Array.isArray(r.daily_pcts) && r.daily_pcts.length
-      ? r.daily_pcts.map((dp, di) => `<span class="hv-d-chip ${dp.pct >= 0 ? "up" : "dn"}">D${di + 1}(${esc(dp.d)}) ${dp.pct >= 0 ? "+" : ""}${Number(dp.pct).toFixed(1)}%</span>`).join("")
+      ? r.daily_pcts.map((dp, di) => {
+          const tLbl = dp.t || (di === 0 ? "买日" : `T+${di}`);
+          return `<span class="hv-d-chip ${dp.pct >= 0 ? "up" : "dn"}">${esc(tLbl)}(${esc(dp.d)}) ${dp.pct >= 0 ? "+" : ""}${Number(dp.pct).toFixed(1)}%</span>`;
+        }).join("")
       : `<span style="font-size:10.6px;color:var(--txt-3);">暂无后续交易日K线（最新选出待验）</span>`;
     const extSpan = (r.max_gain_5d != null && r.max_dd_5d != null)
-      ? `<span style="font-size:10.6px;color:var(--txt-3);">5日最高 <b style="color:#ff6b78;">${r.max_gain_5d >= 0 ? "+" : ""}${Number(r.max_gain_5d).toFixed(1)}%</b> / 最低 <b style="color:#4ade80;">${Number(r.max_dd_5d).toFixed(1)}%</b></span>`
+      ? `<span style="font-size:10.6px;color:var(--txt-3);">可卖T+1~4最高 <b style="color:#ff6b78;">${r.max_gain_5d >= 0 ? "+" : ""}${Number(r.max_gain_5d).toFixed(1)}%</b> / 最低 <b style="color:#4ade80;">${Number(r.max_dd_5d).toFixed(1)}%</b></span>`
       : "";
     const defNote = r.is_defense && r.defense_reason
       ? `<span class="sc2-tag" style="background:rgba(148,163,184,0.15);color:#cbd5e1;border:1px solid rgba(148,163,184,0.36);">⚪${esc(r.defense_reason)}</span>`

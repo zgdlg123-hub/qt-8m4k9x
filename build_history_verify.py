@@ -65,31 +65,35 @@ def simulate_sw_exit(entry_px, fut_bars, exit_mode="SW3", friction=0.008):
     if entry_px <= 0 or not fut_bars:
         return None, "待次日开盘验证", [], 0.0, 0.0
 
-    # Daily close returns relative to entry_px for D1..D5 display (D1 = buy day close, D2 = next day close...)
+    # Daily close returns relative to entry_px:
+    # idx 0 = 买日 (buy day close, locked by A-share T+1), idx 1..4 = T+1..T+4 (sellable days!)
+    # max_gain_5d / max_dd_5d ONLY count sellable days fut_bars[1:6] (never count buy-day intraday highs you cannot sell!)
     daily_pcts = []
-    max_g = -99.0
-    max_d = 99.0
-    for b in fut_bars[:5]:
+    max_g = None
+    max_d = None
+    for idx_b, b in enumerate(fut_bars[:5]):
         c_p = (b["c"] / entry_px - 1.0) * 100.0
-        h_p = (b["h"] / entry_px - 1.0) * 100.0
-        l_p = (b["l"] / entry_px - 1.0) * 100.0
-        daily_pcts.append({"d": b["date"][5:], "pct": round(c_p, 2)})
-        if h_p > max_g:
-            max_g = h_p
-        if l_p < max_d:
-            max_d = l_p
+        lbl = "买日" if idx_b == 0 else f"T+{idx_b}"
+        daily_pcts.append({"d": b["date"][5:], "t": lbl, "pct": round(c_p, 2)})
+        if idx_b >= 1:
+            h_p = (b["h"] / entry_px - 1.0) * 100.0
+            l_p = (b["l"] / entry_px - 1.0) * 100.0
+            if max_g is None or h_p > max_g:
+                max_g = h_p
+            if max_d is None or l_p < max_d:
+                max_d = l_p
 
     # Cannot sell on buy day (fut_bars[0]) due to A-share T+1!
     if len(fut_bars) < 2:
         cur_p = (fut_bars[0]["c"] / entry_px - 1.0 - friction) * 100.0
-        return round(cur_p, 2), "持仓D1(T+1锁定中)", daily_pcts, round(max_g, 2), round(max_d, 2)
+        return round(cur_p, 2), "买日持仓中(T+1锁定)", daily_pcts, None, None
 
     max_hold = 2 if exit_mode == "SW2" else 3
     half_sold = False
     net_ret = None
     reason = ""
 
-    # Sell evaluation starts from T+2 (idx 1) up to T+1+max_hold
+    # Sell evaluation starts from T+1 after buy (idx 1) up to T+max_hold
     sell_bars = fut_bars[1 : 1 + max_hold]
     for step_i, b in enumerate(sell_bars, start=1):
         ro = b["o"] / entry_px - 1.0
@@ -101,61 +105,61 @@ def simulate_sw_exit(entry_px, fut_bars, exit_mode="SW3", friction=0.008):
         if half_sold:
             if ro <= 0.003:
                 net_ret = 0.5 * 0.040 + 0.5 * ro - friction
-                reason = f"D{step_i+1}余半保本止盈"
+                reason = f"T+{step_i}余半保本止盈"
                 break
             if rl <= 0.003:
                 net_ret = 0.5 * 0.040 + 0.5 * 0.003 - friction
-                reason = f"D{step_i+1}余半触+0.3%保本"
+                reason = f"T+{step_i}余半触+0.3%保本"
                 break
             if rh >= 0.070 and not is_zt:
                 net_ret = 0.5 * 0.040 + 0.5 * 0.070 - friction
-                reason = f"D{step_i+1}冲+7%全清"
+                reason = f"T+{step_i}冲+7%全清"
                 break
             if step_i == len(sell_bars):
                 if len(sell_bars) < max_hold:
                     net_ret = 0.5 * 0.040 + 0.5 * rc - friction
-                    reason = f"已卖半·余半跟踪中(D{step_i+1})"
+                    reason = f"已卖半·余半跟踪中(T+{step_i})"
                 else:
                     net_ret = 0.5 * 0.040 + 0.5 * rc - friction
-                    reason = f"满{max_hold}日余半收盘清"
+                    reason = f"满T+{max_hold}余半收盘清"
                 break
         else:
             if ro <= -0.065:
                 net_ret = ro - friction
-                reason = f"D{step_i+1}低开破-6.5%止损"
+                reason = f"T+{step_i}低开破-6.5%止损"
                 break
             if rl <= -0.065:
                 net_ret = -0.065 - friction
-                reason = f"D{step_i+1}盘中触-6.5%硬损"
+                reason = f"T+{step_i}盘中触-6.5%硬损"
                 break
             if rh >= 0.070 and not is_zt:
                 net_ret = 0.055 - friction
-                reason = f"D{step_i+1}+4%卖半/+7%全清"
+                reason = f"T+{step_i}+4%卖半/+7%全清"
                 break
             if rh >= 0.040:
                 half_sold = True
                 if rc <= 0.003:
                     net_ret = 0.5 * 0.040 + 0.5 * 0.003 - friction
-                    reason = f"D{step_i+1}+4%卖半·尾盘保本"
+                    reason = f"T+{step_i}+4%卖半·尾盘保本"
                     break
                 if step_i == len(sell_bars):
                     net_ret = 0.5 * 0.040 + 0.5 * rc - friction
-                    reason = f"D{step_i+1}+4%卖半·余半{'满期清' if len(sell_bars) >= max_hold else '跟踪中'}"
+                    reason = f"T+{step_i}+4%卖半·余半{'满期清' if len(sell_bars) >= max_hold else '跟踪中'}"
                     break
             elif rc <= -0.030:
                 net_ret = rc - friction
-                reason = f"D{step_i+1}尾盘破-3%收砍"
+                reason = f"T+{step_i}尾盘破-3%收砍"
                 break
             elif step_i == len(sell_bars):
                 net_ret = rc - friction
-                reason = f"满{max_hold}日收盘清" if len(sell_bars) >= max_hold else f"跟踪中(D{step_i+1})"
+                reason = f"满T+{max_hold}收盘清" if len(sell_bars) >= max_hold else f"跟踪中(T+{step_i})"
                 break
 
     if net_ret is None:
         last_rc = fut_bars[-1]["c"] / entry_px - 1.0 - friction
         net_ret = last_rc
         reason = "最新收盘结算"
-    return round(net_ret * 100.0, 2), reason, daily_pcts, round(max_g, 2), round(max_d, 2)
+    return round(net_ret * 100.0, 2), reason, daily_pcts, (round(max_g, 2) if max_g is not None else None), (round(max_d, 2) if max_d is not None else None)
 
 
 def classify_judge(status, net_pnl):
@@ -564,13 +568,16 @@ def backfill_30d_from_vault():
             for j in range(i + 1, min(n, i + 6)):
                 fut.append({"date": str(dates[j]), "o": float(O[j]), "h": float(H[j]), "l": float(L[j]), "c": float(C[j]), "zt": int(is_zt[j])})
 
-            def add_rec(strat_key, track_cn, buy_lo, buy_hi, is_def, def_rsn, exit_mode="SW3", score_est=78, is_intraday_chase=False, trig_pct=3.0, rec_sec_zt=None):
+            def add_rec(strat_key, track_cn, buy_lo, buy_hi, is_def, def_rsn, exit_mode="SW3", score_est=78, is_intraday_chase=False, trig_pct=3.0, rec_sec_zt=None, rec_sig_date=None, rec_up_ratio=None):
                 s_zt_val = sec_zt if rec_sec_zt is None else int(rec_sec_zt)
+                sd_use = d if rec_sig_date is None else str(rec_sig_date)
+                up_use = up_r if rec_up_ratio is None else round(float(rec_up_ratio), 1)
                 if not fut:
                     records.append({
-                        "id": f"{d}_{code}_{strat_key}",
-                        "signal_date": d, "code": code, "name": nm, "ind": ind_n,
-                        "strategy": strat_key, "track": track_cn, "up_ratio": up_r,
+                        "id": f"{sd_use}_{code}_{strat_key}",
+                        "signal_date": sd_use, "buy_date": None, "entry_mode": "盘中实时买" if is_intraday_chase else "次日09:25开盘买",
+                        "code": code, "name": nm, "ind": ind_n,
+                        "strategy": strat_key, "track": track_cn, "up_ratio": up_use,
                         "signal_close": round(c_now, 2), "d_break": db, "ov05": round(ov05, 1),
                         "g60": round(g60, 1), "float_mv": round(fmv, 1), "score": score_est,
                         "sector_zt_cnt": s_zt_val, "weibi_0925": None,
@@ -589,7 +596,7 @@ def backfill_30d_from_vault():
                 hp_pct = (b0["h"] / c_now - 1.0) * 100.0
 
                 if is_intraday_chase:
-                    # Intraday chase on T+1: opens in [0, +2.5%] and surges to trig_pct
+                    # Intraday chase happens ON b0["date"] (fut[0]): opens in [0, +2.5%] and surges to trig_pct
                     if not (0.0 <= op_pct <= 2.5 and hp_pct >= trig_pct):
                         return
                     in_band = True
@@ -600,7 +607,6 @@ def backfill_30d_from_vault():
 
                 if is_def:
                     status = "defense"
-                    # For defense comparison: track hypothetical T+1 open buy so user sees whether defense saved them!
                     pnl, ex_rsn, d_pcts, mg, md = simulate_sw_exit(ep, fut, exit_mode=exit_mode)
                 elif not in_band:
                     status = "out_band"
@@ -613,9 +619,10 @@ def backfill_30d_from_vault():
                 is_pend = len(fut) < 2
                 j_cn, j_cls = classify_judge("pending" if is_pend else status, pnl)
                 records.append({
-                    "id": f"{d}_{code}_{strat_key}",
-                    "signal_date": d, "code": code, "name": nm, "ind": ind_n,
-                    "strategy": strat_key, "track": track_cn, "up_ratio": up_r,
+                    "id": f"{sd_use}_{code}_{strat_key}",
+                    "signal_date": sd_use, "buy_date": b0["date"], "entry_mode": "盘中实时买" if is_intraday_chase else "次日09:25开盘买",
+                    "code": code, "name": nm, "ind": ind_n,
+                    "strategy": strat_key, "track": track_cn, "up_ratio": up_use,
                     "signal_close": round(c_now, 2), "d_break": db, "ov05": round(ov05, 1),
                     "g60": round(g60, 1), "float_mv": round(fmv, 1), "score": score_est,
                     "sector_zt_cnt": s_zt_val, "weibi_0925": None,
@@ -646,14 +653,14 @@ def backfill_30d_from_vault():
             if an_ev.get("hit"):
                 add_rec("ANTI_NUKE_LONGLEG", an_ev["track_label"], -6.5, -0.3, an_ev["is_gray"], an_ev["gray_reason"], "SW3", score_est=84 if db <= 1.0 else 76)
 
-            # ---- 2) 🔑 关键词共振 (马前炮[底→吸] + [底→启]浅水 · V53.5 收紧 g60<=18 + ov05<=10) ----
+            # ---- 2) 🔑 关键词共振 (马前炮[底→吸] + [底→启]浅水 · V53.5 收紧 g60<=18 + ov05<=10 + 严守<40%防守总闸) ----
             has_di_6d = bool(np.any(di_sig[max(0, i - 6) : i]))
             if has_di_6d and fmv <= 30.0 and ov05 <= 10.0 and res_d >= 4.0 and db <= 1.5 and g60 <= 18.0 and not prev_bomb and not prev_zt:
                 if qi_sig[i]:
                     is_def_k = (up_r < 40.0)
                     add_rec("KW_RESONANCE", "🔥[底→启]浅水超短", -3.5, -0.3, is_def_k, f"广度{up_r:.0f}%<40%·防守观望" if is_def_k else "", "SW2", score_est=88)
                 elif xi_sig[i] and g60 <= 15.0:
-                    is_def_k = (up_r < 55.0 and sec_zt < 3)
+                    is_def_k = (up_r < 40.0) or (up_r < 55.0 and sec_zt < 3)
                     add_rec("KW_RESONANCE", "🎯马前炮[底→吸]潜伏", -3.5, -0.3, is_def_k, f"广度{up_r:.0f}%偏弱·防守观望" if is_def_k else "", "SW2", score_est=86)
 
             # ---- 3) 🟢 P2 · 极品跳空双盾 (V53.5 收紧 ov05<=10% + g60<=18%) ----
@@ -682,19 +689,20 @@ def backfill_30d_from_vault():
                     is_def_ad = (up_r < 40.0)
                     add_rec("AUCTION_DUAL", "🔥水上冠军·强攻接力", 1.5, 5.5, is_def_ad, f"广度{up_r:.0f}%<40%·防守观望" if is_def_ad else "", "SW3", score_est=86)
 
-            # ---- 6) 👑 盘中严苛追击 (6年实证3冠: g60<15 + ov05<=10 + Db<=1.0 + 广度>=50) ----
+            # ---- 6) 👑 盘中严苛追击 (6年实证3冠: 触发日=盘中买入当天 next_d，记录当天真实广度 next_up>=50%) ----
             if fut and g60 < 15.0 and ov05 <= 10.0 and db <= 1.0 and res_d >= 5.0 and g5 < 15.0 and not prev_bomb and amt20 >= 5000.0:
                 next_d = fut[0]["date"]
-                next_up = date_breadth_map.get(next_d, _sf(mb_map.get(next_d, {}).get("up_ratio"), 50.0))
-                next_dt = int(mb_map.get(next_d, {}).get("dt_cnt", 5))
-                next_sec_rp, next_sec_zt = sec_map.get((next_d, ind_n), (50.0, 0))
-                if next_up >= 50.0 and next_dt < 15:
-                    if prev_zt:
-                        add_rec("CHASE_STRICT", "👑首板轻筹接力(+3.5%)", 3.5, 5.0, False, "", "SW2", score_est=91, is_intraday_chase=True, trig_pct=3.5, rec_sec_zt=next_sec_zt)
-                    elif -5.0 <= prev_pct <= -1.0:
-                        add_rec("CHASE_STRICT", "🔥昨跌轻筹反包(+3.0%)", 3.0, 5.0, False, "", "SW2", score_est=89, is_intraday_chase=True, trig_pct=3.0, rec_sec_zt=next_sec_zt)
-                    elif next_sec_rp <= 25.0 or next_sec_zt >= 3:
-                        add_rec("CHASE_STRICT", "⚡轻筹主线起爆(+2.5%)", 2.5, 5.0, False, "", "SW2", score_est=88, is_intraday_chase=True, trig_pct=2.5, rec_sec_zt=next_sec_zt)
+                if next_d in target_set:
+                    next_up = date_breadth_map.get(next_d, _sf(mb_map.get(next_d, {}).get("up_ratio"), 50.0))
+                    next_dt = int(mb_map.get(next_d, {}).get("dt_cnt", 5))
+                    next_sec_rp, next_sec_zt = sec_map.get((next_d, ind_n), (50.0, 0))
+                    if next_up >= 50.0 and next_dt < 15:
+                        if prev_zt:
+                            add_rec("CHASE_STRICT", "👑首板轻筹接力(+3.5%)", 3.5, 5.0, False, "", "SW2", score_est=91, is_intraday_chase=True, trig_pct=3.5, rec_sec_zt=next_sec_zt, rec_sig_date=next_d, rec_up_ratio=next_up)
+                        elif -5.0 <= prev_pct <= -1.0:
+                            add_rec("CHASE_STRICT", "🔥昨跌轻筹反包(+3.0%)", 3.0, 5.0, False, "", "SW2", score_est=89, is_intraday_chase=True, trig_pct=3.0, rec_sec_zt=next_sec_zt, rec_sig_date=next_d, rec_up_ratio=next_up)
+                        elif next_sec_rp <= 25.0 or next_sec_zt >= 3:
+                            add_rec("CHASE_STRICT", "⚡轻筹主线起爆(+2.5%)", 2.5, 5.0, False, "", "SW2", score_est=88, is_intraday_chase=True, trig_pct=2.5, rec_sec_zt=next_sec_zt, rec_sig_date=next_d, rec_up_ratio=next_up)
 
     # Cap per-day per-strategy to top 6 highest-quality picks (mirrors real dashboard top-N pool cap!)
     grouped = {}
