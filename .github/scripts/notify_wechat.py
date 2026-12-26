@@ -119,7 +119,7 @@ def _send_pushplus_once(token: str, title: str, content: str) -> bool:
 
 def build_message() -> tuple[bool, str, str]:
     event_name = os.environ.get("GITHUB_EVENT_NAME", "")
-    repo = os.environ.get("GITHUB_REPOSITORY", "zgdlg123-hub/D-WatchList")
+    repo = os.environ.get("GITHUB_REPOSITORY", "zgdlg123-hub/qt-8m4k9x")
     now_str = bj_now_str()
 
     if event_name == "push":

@@ -891,35 +891,48 @@ def evaluate_v53_kw_resonance_stock(rec: dict, up_ratio: float = 50.0, sector_zt
 
 def evaluate_v53_anti_nuke_longleg_stock(rec: dict, up_ratio: float = 50.0, sector_zt_cnt: int = 0) -> dict:
     """
-    V53.3 第8独立策略卡「🦵 09:25 反核大长腿」（凌晨反核+大长腿 + CYQ_V2 上尺 Db<=1.8 + 大盘广度<40% 灰显防守）：
-      - LL_LONG_LEG : 近10日大阳活跃(>=6%) + 距10日高点温和回撤(-18%~-2%) + 近5日有承接长下影(>=25%)
+    V53.5 第8独立策略卡「🦵 09:25 反核大长腿」（观察进化层 · 实盘强制09:25委比>=40% + 紧筹码护栏）：
+      - LL_LONG_LEG : 近10日大阳活跃(>=6%) + 距10日高点温和回撤(-18%~-1.5%) + 近5日有承接长下影(>=25%)
       - AN_ANTI_NUKE: 昨日急跌(<=-4%) 或 2日连跌(<=-5.5%) 或 昨日炸板，且近10日有活跃大阳/20日涨幅>=12%
       - DW_BOTH     : 长腿+反核双响
-    硬防大面闸：市值<=80亿 · ov05<=12% · 距首压>=4% · g60<=25% · g5<20% · bias20<20% · 非昨涨停 · 上尺Db<=1.8 · 非放量假止跌。
+    V53.5 硬防大面提纯闸（堵死缺失值归零漏洞）：
+      - 市值5~80亿 · ov05<=10%(非缺失) · 距首压>=4% · g60<=18%(非缺失) · g5<20% · bias20<20% · 非昨涨停 · Db<=1.2(非缺失) · 非放量假止跌。
+      - 实时盘口提供 weibi 时，weibi < 40% 自动灰显防守观望；广度 < 40% 同样灰显防守。
     """
     close_px = float(rec.get("close") or rec.get("price") or 0.0)
     if close_px < 2.5 or close_px > 150.0:
         return {"hit": False}
     fmv = float(rec.get("dyn_mv_yi") or rec.get("mv") or rec.get("float_mv") or 0.0)
-    ov05 = float(rec.get("ov05_v2") if rec.get("ov05_v2") is not None else (rec.get("ov05_pct") if rec.get("ov05_pct") is not None else 20.0))
+    raw_ov05 = rec.get("ov05_v2") if rec.get("ov05_v2") is not None else rec.get("ov05_pct")
+    raw_db = rec.get("d_break")
+    raw_g60 = rec.get("gain60")
+    # V53.5 堵死缺失值归零被误判成“零套牢神票”的漏洞
+    if raw_ov05 is None or raw_db is None or raw_g60 is None:
+        return {"hit": False}
+    ov05 = float(raw_ov05)
+    db = float(raw_db)
+    g60 = float(raw_g60)
+    if ov05 < 0.0 or db < 0.0 or (ov05 == 0.0 and db == 0.0 and g60 == 0.0):
+        return {"hit": False}
+
     space = float(rec.get("dist_res1_pct") if rec.get("dist_res1_pct") is not None else (rec.get("eff_res_dist") if rec.get("eff_res_dist") is not None else 5.0))
-    g60 = float(rec.get("gain60") or 0.0)
     g5 = float(rec.get("gain5") or 0.0)
     bias20 = float(rec.get("bias20") or 0.0)
-    db = float(rec.get("d_break") or 0.0)
-    is_iron = bool(rec.get("d_break_is_iron") or db > 1.8)
+    is_iron = bool(rec.get("d_break_is_iron") or db > 1.2)
     false_stop = bool(rec.get("false_stop"))
     prev_is_zt = bool(rec.get("prev_is_zt"))
     amt20 = float(rec.get("avg_amt20_wan") or 5000.0)
+    raw_weibi = rec.get("weibi")
+    weibi_val = float(raw_weibi) if raw_weibi is not None else None
 
-    # 通用防大面与 CYQ_V2 铁板硬闸
+    # V53.5 提纯硬闸：ov05<=10% + g60<=18% + Db<=1.2
     if is_iron or false_stop or prev_is_zt:
         return {"hit": False}
     if not (5.0 <= fmv <= 80.0):
         return {"hit": False}
-    if ov05 > 12.0 or space < 4.0 or amt20 < 3000.0:
+    if ov05 > 10.0 or space < 4.0 or amt20 < 3000.0:
         return {"hit": False}
-    if g60 > 25.0 or g5 >= 20.0 or bias20 >= 20.0:
+    if g60 > 18.0 or g5 >= 20.0 or bias20 >= 20.0:
         return {"hit": False}
 
     max_pct_10d = float(rec.get("max_pct_10d") or 0.0)
@@ -937,7 +950,7 @@ def evaluate_v53_anti_nuke_longleg_stock(rec: dict, up_ratio: float = 50.0, sect
         return {"hit": False}
 
     tracks = []
-    badges = []
+    badges = ["🧪观察验证层(须09:25委比≥40%)"]
     if hit_ll and hit_an:
         tracks.append("DW_BOTH")
         badges.append("👑长腿+反核双响")
@@ -947,10 +960,12 @@ def evaluate_v53_anti_nuke_longleg_stock(rec: dict, up_ratio: float = 50.0, sect
     if hit_an:
         tracks.append("AN_ANTI_NUKE")
         badges.append(f"💥急跌反核(昨{prev_pct:+.1f}%)")
-    if ov05 <= 8.0 and db <= 1.0:
+    if ov05 <= 6.0 and db <= 0.8:
         badges.append(f"💎极轻套Db={db:.2f}天")
     if sector_zt_cnt >= 3:
         badges.append(f"🔥行业涨停{sector_zt_cnt}家")
+    if weibi_val is not None:
+        badges.append(f"{'🟢' if weibi_val >= 40.0 else '⚠️'}委比{weibi_val:+.0f}%")
 
     pk = tracks[0]
     lbl_map = {
@@ -963,6 +978,9 @@ def evaluate_v53_anti_nuke_longleg_stock(rec: dict, up_ratio: float = 50.0, sect
     if up_ratio < 40.0:
         is_gray = True
         gray_reason = f"广度{up_ratio:.0f}%<40%·防守观望"
+    elif weibi_val is not None and weibi_val < 40.0:
+        is_gray = True
+        gray_reason = f"09:25委比{weibi_val:+.0f}%<40%·承接不足观望"
 
     b_lo, b_hi = -6.5, -0.3
     buy_lo_px = round(close_px * (1.0 + b_lo / 100.0), 2)
@@ -970,6 +988,7 @@ def evaluate_v53_anti_nuke_longleg_stock(rec: dict, up_ratio: float = 50.0, sect
     ref_px = round(close_px * (1.0 - 0.025), 2)
     return {
         "hit": True,
+        "tier": "OBSERVE",
         "track_key": pk,
         "track_label": lbl_map.get(pk, "🦵反核大长腿"),
         "tracks": tracks,
@@ -984,7 +1003,7 @@ def evaluate_v53_anti_nuke_longleg_stock(rec: dict, up_ratio: float = 50.0, sect
         "half_px": round(ref_px * 1.040, 2),
         "full_px": round(ref_px * 1.070, 2),
         "sell_rule": "SW3 · +4.0%卖半抬+0.3%保本 / +7.0%全清 / 破-3.0%收砍 / -6.5%止损 · 满3日清",
-        "bench_txt": "09:25低开承接(委比≥40%优先) + CYQ_V2 Db≤1.8 + 广度≥40%开火",
+        "bench_txt": "🧪观察层 · 09:25须委比≥40% + ov05≤10% + g60≤18% + Db≤1.2 + 广度≥40%",
         "badges": badges,
         "is_gray": is_gray,
         "gray_reason": gray_reason,

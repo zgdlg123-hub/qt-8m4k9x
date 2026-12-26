@@ -1553,7 +1553,7 @@ def main():
             f"{v['name_cn'].split(' ')[-1]} 胜率`{v['win_rate_pct']}%`/盈亏比`{v['profit_loss_ratio']}`(PF`{v['profit_factor']}`)"
             for v in hunter_pats_6y.values()
         ),
-        "- **📊 高清资金曲线与热力图**：[点此直看高清4联图](https://zgdlg123-hub.github.io/D-WatchList/quick_lab_6y_chart.png)（同步云盘 05 目录）\n\n> 👉 完整战报与高清 4 联图已由云盘快通道 1 分钟直拉落盘，回 Gemini 发 **「看报告」** 即可审阅！",
+        "- **📊 高清资金曲线与热力图**：[点此直看高清4联图](https://zgdlg123-hub.github.io/qt-8m4k9x/quick_lab_6y_chart.png)（同步云盘 05 目录）\n\n> 👉 完整战报与高清 4 联图已由云盘快通道 1 分钟直拉落盘，回 Gemini 发 **「看报告」** 即可审阅！",
     ]
     wx_status = "跳过推送" if args.skip_push else send_pushplus(
         f"🔬 24项死条件拆解&冰点去一刀切：有票日{base_res['non_empty_pct']}%->{best_pr['有票日%']}% 6年{best_pr['6年%']:+.0f}%",

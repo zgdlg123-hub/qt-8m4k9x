@@ -12,8 +12,8 @@ import urllib.request
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DEFAULT_JSON = os.path.join(BASE_DIR, "output", "latest.json")
-MOBILE_URL = "https://zgdlg123-hub.github.io/D-WatchList/anti_nuke/"
-DW_URL = "https://zgdlg123-hub.github.io/D-WatchList/"
+MOBILE_URL = "https://zgdlg123-hub.github.io/qt-8m4k9x/anti_nuke/"
+DW_URL = "https://zgdlg123-hub.github.io/qt-8m4k9x/"
 
 
 def send_pushplus(json_path: str = DEFAULT_JSON) -> None:

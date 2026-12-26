@@ -9,7 +9,7 @@ import re
 import time
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "project"))
-DASHBOARD_URL = os.environ.get("DASHBOARD_URL", "https://zgdlg123-hub.github.io/D-WatchList/").strip()
+DASHBOARD_URL = os.environ.get("DASHBOARD_URL", "https://zgdlg123-hub.github.io/qt-8m4k9x/").strip()
 APP_NAME = os.environ.get("APP_NAME", "双核驾驶舱").strip() or "双核驾驶舱"
 APP_VERSION = os.environ.get("APP_VERSION", "2.3.0").strip() or "2.3.0"
 # 单调递增 versionCode：确保每次在手机相册换新图标并免卸载覆盖安装时，三星 One UI 桌面立即强制刷新新图标缓存

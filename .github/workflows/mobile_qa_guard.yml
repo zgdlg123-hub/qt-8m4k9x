@@ -75,7 +75,7 @@ jobs:
                   .replace("\u2028", "\\u2028")
                   .replace("\u2029", "\\u2029")
               )
-              repo = os.environ.get("GITHUB_REPOSITORY", "zgdlg123-hub/D-WatchList")
+              repo = os.environ.get("GITHUB_REPOSITORY", "zgdlg123-hub/qt-8m4k9x")
               page = tpl.replace("__REPO_FULL_NAME__", repo, 1).replace("__INITIAL_DATA_JSON__", data_str, 1)
               with open("docs/index.html", "w", encoding="utf-8") as f:
                   f.write(page)

@@ -1126,9 +1126,8 @@
       </div>
 
       <div class="ctrl-cluster">
-        <button type="button" class="t-btn" id="btnOpenHistoryVerifyV534" onclick="openHistoryVerifyPageV534('ALL')" style="border-color:rgba(52,211,153,0.58);color:#6ee7b7;font-weight:900;" title="回看近30日全部策略选股、T+1~T+5真实走势、SW2/SW3扣费净收益与防守拦截对照账">📊历史验真</button>
-        <button type="button" class="t-btn" id="btnOpenLedger" onclick="openLedgerDrawer('journal')">📒账本&复盘</button>
-        <button type="button" class="t-btn" id="btnOpenShadowArena" onclick="openShadowArenaModalV513('picks')" title="V51.2现役 vs V51.3影子 · 7账户选股池与实盘模拟擂台">⚔️影子擂台</button>
+        <button type="button" class="t-btn" id="btnOpenHistoryVerifyV534" onclick="openHistoryVerifyPageV534('ALL')" style="border-color:rgba(52,211,153,0.58);color:#6ee7b7;font-weight:900;" title="回看近60日全部策略选股、T+1~T+5真实走势、6维吃肉vs吃面归因与防守拦截对照账">📊历史验真</button>
+        <button type="button" class="t-btn" id="btnOpenLedger" onclick="openLedgerDrawer('journal')" title="你的个人实盘持仓与交割账本（系统策略准度请点左侧「📊历史验真」）">📒实盘账本</button>
         <button type="button" class="t-btn" id="btnWechatPushQuick" onclick="openWechatPushQuickModalV49()" title="PushPlus 微信推送控制台（实时买点直推 + 次日选股池推送）">📲微信推送</button>
         <button type="button" class="t-btn" id="btnOpenSettings" onclick="openSettingsModal()">⚙️设置</button>
       </div>
@@ -1240,22 +1239,26 @@
           </div>
           <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
             <button type="button" class="pill-btn gold-act" onclick="loadHistoryVerifyDataV534(true)">🔄 刷新历史账本</button>
+            <button type="button" class="pill-btn" onclick="openShadowArenaModalV513('picks')" title="查看影子模拟擂台7账户对比">⚔️ 影子擂台</button>
             <button type="button" class="pill-btn" onclick="setHistoryVerifyFilterV534('ALL','ALL','ALL')">🧹 重置筛选</button>
           </div>
         </div>
         <div id="hvFrictionNoteV534" style="font-size:11px;color:var(--txt-3);line-height:1.5;">
-          严格按 SW2/SW3 机械纪律计算（已扣双边 0.80% 摩擦，零未来函数）；同时单列「⚪防守拦截对照账」，直观验证广度&lt;40%刹车是帮你躲大面还是踏空。
+          严格按 SW2/SW3 机械纪律计算（已扣双边 0.80% 摩擦，零未来函数）；同时单列「⚪防守拦截对照账」与「🔬6维归因找错台」，直观验证风控刹车准不准、哪一档因子在拖后腿。
         </div>
       </div>
 
       <!-- 第一段：🏆 各策略横向记分牌 -->
       <div>
         <div style="font-size:12px;font-weight:900;color:var(--gold);margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
-          <span>🏆 一、全策略实盘准度记分牌（点击任意策略卡即刻筛选下方逐票明细）</span>
+          <span>🏆 一、全策略实盘准度记分牌（区分🏆主力层 / 🧪观察层 · 点击任意卡片筛选下方逐票）</span>
           <span style="font-size:10.6px;color:var(--txt-3);font-weight:600;">绿字=实盘可买真实战绩 ｜ 蓝字=防守拦截躲坑率</span>
         </div>
         <div class="hv-sb-grid" id="hvScoreboardGridV534"></div>
       </div>
+
+      <!-- 第一段B（V53.5）：🔬 吃肉 vs 吃面 6 维自动归因找错台 & 防过拟合样本成熟度 -->
+      <div id="hvAttributionBoxV535"></div>
 
       <!-- 第二段：📅 日期时间轴 + 快捷筛选 -->
       <div style="background:rgba(13,18,30,0.86);border:1px solid var(--border);border-radius:11px;padding:9px 11px;display:flex;flex-direction:column;gap:7px;">
@@ -1706,10 +1709,21 @@
 <div class="modal-bg" id="settingsToolboxModal" onclick="if(event.target===this) closeModal('settingsToolboxModal')">
   <div class="modal-card wide" onclick="event.stopPropagation()">
     <div class="modal-hd">
-      <h3>⚙️ 驾驶舱工具设置中心（7套高定主题 · 换APP图标 · 微信直推 · 原子升级）</h3>
+      <h3>⚙️ 驾驶舱工具设置中心（系统体检 · 主题 · 同步钥匙 · 微信直推）</h3>
       <button class="modal-x" onclick="closeModal('settingsToolboxModal')">✕</button>
     </div>
     <div style="display:flex;flex-direction:column;gap:10px;font-size:12px;">
+      <!-- 0. V53.5 系统健康 4 盏体检灯 -->
+      <div style="background:var(--inset);padding:10px;border-radius:10px;border:1px solid rgba(52,211,153,0.34);">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:7px;">
+          <span style="font-weight:900;color:#6ee7b7;">🩺 系统健康 4 盏体检灯（实时检测新库、6年库、钥匙与微信）</span>
+          <button type="button" class="pill-btn" style="padding:2px 8px;font-size:10.6px;" onclick="runSystemHealthCheckV535(true)">🔍 立即体检</button>
+        </div>
+        <div id="v535HealthLightsBox" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:6px;font-size:11px;">
+          <div style="padding:6px 8px;border-radius:8px;background:rgba(15,23,42,0.65);border:1px solid var(--border-sub);color:var(--txt-3);">⏳ 正在检测新库与6年库状态…</div>
+        </div>
+      </div>
+
       <!-- 1. 7套高定主题完整切换 -->
       <div style="background:var(--inset);padding:10px;border-radius:10px;border:1px solid var(--border-sub);">
         <div style="font-weight:900;color:var(--gold);margin-bottom:6px;">🎨 7 套高定主题皮肤一键切换</div>
@@ -1752,21 +1766,24 @@
           <button type="button" class="btn btn-gold" onclick="closeModal('settingsToolboxModal');openV457AvatarIconModal();">🖼️ 相册选图换 APP 图标 & 编 APK</button>
           <button type="button" class="btn btn-blue" onclick="triggerCloudWorkflowV49('screen_and_watch')">🚀 触发云端三线选股</button>
           <button type="button" class="btn btn-green" onclick="triggerCloudWorkflowV49('forward_track')">📊 刷新云端5日分账</button>
+          <button type="button" class="btn btn-gray" onclick="closeModal('settingsToolboxModal');openShadowArenaModalV513('picks');">⚔️ 影子模拟擂台</button>
           <button type="button" class="btn btn-gray" onclick="hardReloadBustCacheV49()">🔄 穿透缓存强刷</button>
         </div>
       </div>
 
-      <!-- 5. 单文件原子升级导入（100% 物理隔离保护个人持仓/账本/自定义图标数据文件） -->
-      <div style="background:var(--inset);padding:10px;border-radius:10px;border:1px solid var(--border-sub);">
-        <div style="font-weight:900;color:var(--warn);margin-bottom:5px;">📦 单文件原子升级导入（100% 保护个人持仓 / 账本 / 相册图标不被覆盖）</div>
-        <input type="file" id="singleUpgradeFileInp" accept=".json,.txt,application/json,text/plain,*/*" style="display:none;" onchange="handleSingleFileUpgradePickV49(this)">
-        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
-          <button type="button" class="btn btn-gold" onclick="document.getElementById('singleUpgradeFileInp').click()">📂 选择升级包文件 (.json / .json.txt)</button>
-          <button type="button" class="btn btn-blue" onclick="applyPastedUpgradeBundleV49()">⚡ 执行粘贴区升级包</button>
+      <!-- 5. 单文件原子升级导入（折叠收纳进高级维护，不占首屏空间） -->
+      <details style="background:var(--inset);padding:9px 10px;border-radius:10px;border:1px solid var(--border-sub);">
+        <summary style="cursor:pointer;font-weight:800;color:var(--txt-2);user-select:none;">🔧 高级维护：单文件原子升级导入（日常已由云端自动同步，仅离线应急使用 ▾）</summary>
+        <div style="margin-top:8px;">
+          <input type="file" id="singleUpgradeFileInp" accept=".json,.txt,application/json,text/plain,*/*" style="display:none;" onchange="handleSingleFileUpgradePickV49(this)">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
+            <button type="button" class="btn btn-gold" onclick="document.getElementById('singleUpgradeFileInp').click()">📂 选择升级包文件 (.json / .json.txt)</button>
+            <button type="button" class="btn btn-blue" onclick="applyPastedUpgradeBundleV49()">⚡ 执行粘贴区升级包</button>
+          </div>
+          <textarea id="singleUpgradePasteInp" class="f-inp num" rows="2" placeholder="或在此直接粘贴 DWL_RELEASE_BUNDLE_V1 升级包 JSON 文本…" style="font-family:monospace;font-size:11px;"></textarea>
+          <div id="upLogBox" class="up-log-box" style="margin-top:6px;"></div>
         </div>
-        <textarea id="singleUpgradePasteInp" class="f-inp num" rows="2" placeholder="或在此直接粘贴 DWL_RELEASE_BUNDLE_V1 升级包 JSON 文本…" style="font-family:monospace;font-size:11px;"></textarea>
-        <div id="upLogBox" class="up-log-box" style="margin-top:6px;"></div>
-      </div>
+      </details>
     </div>
   </div>
 </div>
@@ -1868,7 +1885,20 @@
 </div>
 <script>
 /* ==================== D-WatchList V49.0 四页合一超级主驾驶舱 · 核心引擎 Part 1 ==================== */
-const REPO = "__REPO_FULL_NAME__";
+const _RAW_INJECTED_REPO = "__REPO_FULL_NAME__";
+const REPO = (() => {
+  try {
+    const h = String((typeof window !== "undefined" && window.location && window.location.hostname) || "");
+    const p = String((typeof window !== "undefined" && window.location && window.location.pathname) || "").split("/").filter(Boolean);
+    if (h.endsWith(".github.io") && p.length >= 1) {
+      const owner = h.replace(/\.github\.io$/i, "");
+      if (owner && p[0]) return `${owner}/${p[0]}`;
+    }
+  } catch (_) {}
+  return (_RAW_INJECTED_REPO && !_RAW_INJECTED_REPO.includes("__") && !/\/D-WatchList$/i.test(_RAW_INJECTED_REPO))
+    ? _RAW_INJECTED_REPO
+    : "zgdlg123-hub/qt-8m4k9x";
+})();
 const INITIAL_DATA = __INITIAL_DATA_JSON__;
 const EMBEDDED_TPL_VER_SHORT = "V52.6";
 const DWL_RELEASE_BUNDLE_V1 = "V49.0_FOUR_IN_ONE_SUPER_COCKPIT";
@@ -5339,66 +5369,92 @@ function computeUnifiedScore100(code) {
   const _mbSc = (typeof STATE !== "undefined" && STATE && STATE.market_breadth) ? STATE.market_breadth : {};
   const _upRatSc = Number(_mbSc.up_ratio ?? 50);
 
-  // V53.3 定型科学五维正交评分（满分 100 = 筹码双尺30 + 六灯形态25 + 真资金承接20 + 低位主线15 + 风控情绪10）
-  // 1) 筹码双尺 CYQ_V2 (0~30)
-  let sChip = 14;
-  if (_uc.dBreak > 0 && _uc.dBreak < 0.6) sChip += 8;
-  else if (_uc.dBreak <= 1.0) sChip += 5;
-  else if (_uc.dBreak <= 1.4) sChip += 2;
-  else if (_uc.dBreak > 1.8) sChip -= 11;
-  else sChip -= 4;
-  if (ov05 <= 8.0) sChip += 4;
-  else if (ov05 <= 12.0) sChip += 2;
-  else if (ov05 >= 20.0) sChip -= 4;
-  if (distRes >= 6.0 || px >= resPx) sChip += 3; else if (distRes < 3.5) sChip -= 3;
-  if (_uc.supA) sChip += 2;
-  if (_uc.b1Stop) sChip += 2;
-  if (_uc.falseStop) sChip -= 8;
-  sChip = Math.max(1, Math.min(30, Math.round(sChip)));
-
-  // 2) 新正交六灯 & 关键词形态 (0~25)
-  let sTrend = 8;
-  sTrend += Math.min(12, Math.max(0, Math.round(lights * 2)));
-  if (px >= ma5) sTrend += 2;
-  if (px >= ma20) sTrend += 2;
+  // V53.5 分策略场景动态加权五维评分（拉开 55~95 区分度 + 实证 ov05/g60 硬护栏 + 堵死缺失值归零漏洞）
   const _kwRecSc = (V49.kwResonanceMap && V49.kwResonanceMap[c]) || null;
   const _anRecSc = (V49.antiNukeLongLegMap && V49.antiNukeLongLegMap[c]) || null;
-  if (_kwRecSc && !_kwRecSc.is_gray) sTrend += 3;
-  if (_anRecSc && !_anRecSc.is_gray) sTrend += 2;
-  sTrend = Math.max(2, Math.min(25, Math.round(sTrend)));
-
-  // 3) 真资金与盘口承接 (0~20)
-  const isDipStage = detectCohortV49(row) === "T1_TODAY" && chg <= 0.5;
-  const lw = evalLwDualTrackJs(qt, row, isDipStage);
-  let sFlow = 10;
-  if (lw.tier === "crown") sFlow += 7;
-  else if (lw.tier === "green") sFlow += 5;
-  else if (lw.tier === "wash_exempt") sFlow += 3;
-  else if (lw.tier === "red") sFlow -= 7;
-  if (outerR >= 54 || (qt && qt.isLimitUpSealed)) sFlow += 2; else if (outerR < 46 && chg < 9.5) sFlow -= 3;
-  if (px > 0 && vwap > 0 && px >= vwap) sFlow += 1; else if (px < vwap * 0.992) sFlow -= 2;
-  sFlow = Math.max(1, Math.min(20, Math.round(sFlow)));
-
-  // 4) 低位与板块主线 (0~15)
+  const _adRecSc = (V49.auctionDualMap && V49.auctionDualMap[c]) || null;
+  const _diRecSc = (V49.darkInflowMap && V49.darkInflowMap[c]) || null;
   const lineKey = detectThreeLineKeyV49(row);
   const hunterRec = V49.hunterArchive[c];
-  let sMom = 6;
-  if (g60 < 15.0) sMom += 5;
-  else if (g60 < 28.0) sMom += 2;
-  else if (g60 >= 45.0) sMom -= 5;
-  if (_secZtSc >= 4) sMom += 4;
-  else if (_secZtSc >= 2) sMom += 2;
-  if (lineKey || hunterRec) sMom += 1;
-  sMom = Math.max(1, Math.min(15, Math.round(sMom)));
+
+  // 自动识别场景：追击(CHASE) vs 低吸(DIP) vs 通用(GENERAL)
+  const isChaseScene = Boolean(
+    (hunterRec && String(hunterRec.primaryKey || "").startsWith("H_CHASE_")) ||
+    (_adRecSc && _adRecSc.side === "above")
+  );
+  const isDipScene = !isChaseScene && Boolean(
+    lineKey || _kwRecSc || _anRecSc || _diRecSc || (_adRecSc && _adRecSc.side === "under")
+  );
+  const wMax = isChaseScene
+    ? { chip: 25, trend: 20, flow: 25, mom: 20, safe: 10, label: "追击权重" }
+    : (isDipScene
+      ? { chip: 35, trend: 20, flow: 15, mom: 20, safe: 10, label: "低吸权重" }
+      : { chip: 30, trend: 25, flow: 20, mom: 15, safe: 10, label: "通用均衡" });
+
+  // 1) 筹码双尺 CYQ_V2 (归一化 0~100 后映射到 wMax.chip)
+  let rChip = 46;
+  const _chipMissing = !(_uc.dBreak > 0 || ov05 > 0 || _uc.resPx > 0);
+  if (_chipMissing) {
+    rChip = 30;
+  } else {
+    if (_uc.dBreak > 0 && _uc.dBreak <= 0.5) rChip += 24;
+    else if (_uc.dBreak <= 0.9) rChip += 15;
+    else if (_uc.dBreak <= 1.2) rChip += 5;
+    else if (_uc.dBreak > 1.8) rChip -= 36;
+    else rChip -= 12;
+    if (ov05 <= 5.0) rChip += 18;
+    else if (ov05 <= 10.0) rChip += 6;
+    else if (ov05 > 15.0) rChip -= 24;
+    else rChip -= 14; // >10% 实证雷区重扣
+    if (distRes >= 6.0 || px >= resPx) rChip += 8; else if (distRes < 3.5) rChip -= 10;
+    if (_uc.supA) rChip += 6;
+    if (_uc.b1Stop) rChip += 6;
+    if (_uc.falseStop) rChip -= 30;
+  }
+  const sChip = Math.max(1, Math.min(wMax.chip, Math.round(Math.max(4, Math.min(100, rChip)) * wMax.chip / 100)));
+
+  // 2) 新正交六灯 & 关键词形态
+  let rTrend = 28 + Math.min(48, Math.max(0, Math.round(lights * 8)));
+  if (px >= ma5) rTrend += 8;
+  if (px >= ma20) rTrend += 8;
+  if (_kwRecSc && !_kwRecSc.is_gray) rTrend += 8;
+  if (_anRecSc && !_anRecSc.is_gray) rTrend += 6;
+  const sTrend = Math.max(1, Math.min(wMax.trend, Math.round(Math.max(8, Math.min(100, rTrend)) * wMax.trend / 100)));
+
+  // 3) 真资金与盘口承接
+  const isDipStage = detectCohortV49(row) === "T1_TODAY" && chg <= 0.5;
+  const lw = evalLwDualTrackJs(qt, row, isDipStage);
+  let rFlow = 44;
+  if (lw.tier === "crown") rFlow += 34;
+  else if (lw.tier === "green") rFlow += 22;
+  else if (lw.tier === "wash_exempt") rFlow += 12;
+  else if (lw.tier === "red") rFlow -= 30;
+  if (outerR >= 55 || (qt && qt.isLimitUpSealed)) rFlow += 14; else if (outerR < 46 && chg < 9.5) rFlow -= 16;
+  if (px > 0 && vwap > 0 && px >= vwap) rFlow += 8; else if (px < vwap * 0.992) rFlow -= 10;
+  const sFlow = Math.max(1, Math.min(wMax.flow, Math.round(Math.max(5, Math.min(100, rFlow)) * wMax.flow / 100)));
+
+  // 4) 低位与板块主线（实证：g60<=15% 甜区重奖，>20% 雷区重扣）
+  let rMom = 36;
+  if (g60 < 0.0) rMom += 22;
+  else if (g60 <= 15.0) rMom += 28;
+  else if (g60 <= 22.0) rMom -= 6;
+  else if (g60 >= 35.0) rMom -= 30;
+  else rMom -= 18;
+  if (_secZtSc >= 4) rMom += 26;
+  else if (_secZtSc >= 2) rMom += 14;
+  else if (_secZtSc === 0) rMom -= 6;
+  if (lineKey || hunterRec) rMom += 8;
+  const sMom = Math.max(1, Math.min(wMax.mom, Math.round(Math.max(5, Math.min(100, rMom)) * wMax.mom / 100)));
 
   // 5) 风控与大盘情绪闸 (0~10)
-  let sSafe = 9;
+  let sSafe = 7;
   if (_upRatSc < 40.0) sSafe -= 4;
-  else if (_upRatSc >= 55.0) sSafe += 1;
-  if (g60 >= 45) sSafe -= 4; else if (g60 >= 32) sSafe -= 2;
+  else if (_upRatSc >= 55.0) sSafe += 3;
+  else if (_upRatSc >= 45.0) sSafe += 1;
+  if (g60 >= 40) sSafe -= 4; else if (g60 >= 25) sSafe -= 2;
   if (board.isSt) sSafe -= 6;
   if (row.is_loss) sSafe -= 1;
-  sSafe = Math.max(0, Math.min(10, Math.round(sSafe)));
+  sSafe = Math.max(0, Math.min(wMax.safe, Math.round(sSafe)));
 
   // 6红 3黄 排雷检查与硬熔断 (<=49分)
   const swanTxt = `${row.black_swan || ""} ${(row.bad_red_reasons || []).join(" ")}`;
@@ -5456,8 +5512,8 @@ function computeUnifiedScore100(code) {
     }
   } catch (_) {}
 
-  let grade = total >= 82 ? "S·主战" : (total >= 70 ? "A·优选" : (total >= 56 ? "B·观察" : "D·避险"));
-  let color = total >= 78 ? "#22e58b" : (total >= 60 ? "#f8cf5c" : "#ff4d5a");
+  let grade = total >= 85 ? "S·主战" : (total >= 74 ? "A·优选" : (total >= 60 ? "B·观察" : "D·避险"));
+  let color = total >= 80 ? "#22e58b" : (total >= 62 ? "#f8cf5c" : "#ff4d5a");
 
   // 生成 3 句话大白话总评
   const vwapWord = (px > 0 && vwap > 0) ? (px >= vwap ? `稳站均价黄线(${vwap.toFixed(2)})上方` : `处于均价黄线(${vwap.toFixed(2)})水下`) : "待开盘合成均价线";
@@ -5562,15 +5618,16 @@ function computeUnifiedScore100(code) {
 
   return {
     score: total,
+    scoreModeLabel: wMax.label,
     grade,
     color,
     fused,
     dims5: [
-      { name: "筹码双尺", val: sChip, max: 30 },
-      { name: "六灯形态", val: sTrend, max: 25 },
-      { name: "资金承接", val: sFlow, max: 20 },
-      { name: "低位主线", val: sMom, max: 15 },
-      { name: "风控情绪", val: sSafe, max: 10 }
+      { name: "筹码双尺", val: sChip, max: wMax.chip },
+      { name: "六灯形态", val: sTrend, max: wMax.trend },
+      { name: "资金承接", val: sFlow, max: wMax.flow },
+      { name: "低位主线", val: sMom, max: wMax.mom },
+      { name: "风控情绪", val: sSafe, max: wMax.safe }
     ],
     risks9,
     line1Flow,
@@ -7824,10 +7881,10 @@ function renderFilterCabinCountsV49() {
         const _kStat = _kRes
           ? `🔥共振日(${_kClean}只≥2·2槽50%) · 马前炮6年+162%/均持1.8天`
           : `马前炮6年+162%/胜66~80% · 高亮${_kClean}/灰${Math.max(0, _kCnt - _kClean)}`;
-        return { m: "KW_RESONANCE", s: "NONE", dot: "#34d399", act: V49.masterPool === "KW_RESONANCE", ttl: "🔑 关键词共振 · 超短核武", cnt: _kCnt, rule: "🎯马前炮[底→吸] + 🔥[底→启]浅水(-3.5~-0.3%·SW2) · 🚀底3图高开", stat: _kStat };
+        return { m: "KW_RESONANCE", s: "NONE", dot: "#34d399", tierBadge: "🧪观察层", tierTone: "obs", act: V49.masterPool === "KW_RESONANCE", ttl: "🔑 关键词共振 · 波段/超短", cnt: _kCnt, rule: "🎯马前炮[底→吸] + 🔥[底→启]浅水(-3.5~-0.3%·SW2) · ov05≤10%", stat: _kStat };
       })(),
-      { m: "THREE_LINE", s: "P2_GAP_K3", dot: "#f59e0b", act: V49.masterPool === "THREE_LINE" && V49.subCond === "P2_GAP_K3", ttl: "🟢 P2 · 极品跳空双盾", cnt: cntP2, rule: "09:25低开 · 市值≤80亿 · ov05≤12% · 防大面双盾", stat: `V52.6B 83.3%/PF10.5 · ${resTagP23}` },
-      { m: "THREE_LINE", s: "P4_QUAD_K3", dot: "#a855f7", act: V49.masterPool === "THREE_LINE" && V49.subCond === "P4_QUAD_K3", ttl: "🌱 P3 · 极品微盘双盾", cnt: cntP3, rule: "融浅水金矿≤25亿 · ov05≤12% · 防大面双盾", stat: `7年单核+110.6%/回撤-16% · ${resTagP23}` },
+      { m: "THREE_LINE", s: "P2_GAP_K3", dot: "#f59e0b", tierBadge: "🏆主力层", tierTone: "main", act: V49.masterPool === "THREE_LINE" && V49.subCond === "P2_GAP_K3", ttl: "🟢 P2 · 极品跳空双盾", cnt: cntP2, rule: "09:25低开 · 市值≤80亿 · ov05≤10% · g60≤18%双盾", stat: `V52.6B 83.3%/PF10.5 · ${resTagP23}` },
+      { m: "THREE_LINE", s: "P4_QUAD_K3", dot: "#a855f7", tierBadge: "🏆主力层", tierTone: "main", act: V49.masterPool === "THREE_LINE" && V49.subCond === "P4_QUAD_K3", ttl: "🌱 P3 · 极品微盘双盾", cnt: cntP3, rule: "融浅水金矿≤25亿 · ov05≤10% · g60≤15%双盾", stat: `7年单核+110.6%/回撤-16% · ${resTagP23}` },
       (() => {
         const _adMap = V49.auctionDualMap || {};
         const _adVals = Object.values(_adMap);
@@ -7838,7 +7895,7 @@ function renderFilterCabinCountsV49() {
         const _statTxt = _isRes
           ? `🔥 多票共振日(S级OOS 81.3%) · 高亮${_cleanCnt}只`
           : `V52.5 S级OOS 81.3%/PF4.53 · 高亮${_cleanCnt}/灰${Math.max(0, _adCnt - _cleanCnt)}`;
-        return { m: "AUCTION_DUAL", s: "NONE", dot: "#f59e0b", act: V49.masterPool === "AUCTION_DUAL", ttl: "⚡ 09:25 竞价双核(6年冠军)", cnt: _adCnt, rule: "水上+1.5~+5.5% · 水下-7~-3% · 六项灰显+上尺Db≤1.8", stat: _statTxt };
+        return { m: "AUCTION_DUAL", s: "NONE", dot: "#f59e0b", tierBadge: "🏆主力层", tierTone: "main", act: V49.masterPool === "AUCTION_DUAL", ttl: "⚡ 09:25 竞价双核(6年冠军)", cnt: _adCnt, rule: "水上+1.5~+5.5% · 水下-7~-3% · 六项灰显+上尺Db≤1.8", stat: _statTxt };
       })(),
       (() => {
         let _diCnt = 0;
@@ -7846,9 +7903,9 @@ function renderFilterCabinCountsV49() {
           syncSafePoolsFromStateV515();
           _diCnt = filterCodesByActiveCabinV49("DARK_INFLOW", "NONE", "ALL").length;
         } catch (_) { _diCnt = 0; }
-        return { m: "DARK_INFLOW", s: "NONE", dot: "#0ea5e9", act: V49.masterPool === "DARK_INFLOW", ttl: "🧲 水下暗吸 · 双尺S级优选", cnt: _diCnt, rule: "须叠上尺Db≤1.8+水下B1收脚 · V52.5 S级才买", stat: "V52.6B B4a +20.6%/回撤-8% · S级OOS 84.8%" };
+        return { m: "DARK_INFLOW", s: "NONE", dot: "#0ea5e9", tierBadge: "🧪观察层", tierTone: "obs", act: V49.masterPool === "DARK_INFLOW", ttl: "🧲 水下暗吸 · 双尺S级优选", cnt: _diCnt, rule: "须叠上尺Db≤1.5+水下B1收脚 · 实盘攒样本中", stat: "V52.6B B4a +20.6%/回撤-8% · S级OOS 84.8%" };
       })(),
-      { m: "HUNTER", s: "NONE", dot: "#eab308", act: V49.masterPool === "HUNTER", ttl: "👑 盘中严苛追击 & 深水猎手", cnt: filterCodesByActiveCabinV49("HUNTER", "NONE", V49.threeLineCohort).length, rule: "广度≥50% · g60<15%+Db≤1.0+腰部+2.5~5.0% · SW2退出", stat: "6年实证OOS 80~85% / PF 6.0~8.5 · 大面仅2.9~4.2%" },
+      { m: "HUNTER", s: "NONE", dot: "#eab308", tierBadge: "🏆主力层", tierTone: "main", act: V49.masterPool === "HUNTER", ttl: "👑 盘中严苛追击 & 深水猎手", cnt: filterCodesByActiveCabinV49("HUNTER", "NONE", V49.threeLineCohort).length, rule: "广度≥50% · g60<15%+Db≤1.0+腰部+2.5~5.0% · SW2退出", stat: "6年实证OOS 80~85% / PF 6.0~8.5 · 大面仅2.9~4.2%" },
       (() => {
         const _am = V49.antiNukeLongLegMeta || (STATE && STATE.anti_nuke_longleg_meta) || {};
         const _aVals = Object.values(V49.antiNukeLongLegMap || {});
@@ -7856,9 +7913,9 @@ function renderFilterCabinCountsV49() {
         const _aClean = Number(_am.clean_cnt ?? _aVals.filter(x => !x.is_gray).length);
         const _aRes = Boolean(_am.is_resonance_day || _aClean >= 2);
         const _aStat = _aRes
-          ? `🔥共振日(${_aClean}只≥2·2槽50%) · CYQ_V2 Db≤1.8保护`
-          : `09:25低开委比承接 + CYQ_V2保护 · 高亮${_aClean}/观望${Math.max(0, _aCnt - _aClean)}`;
-        return { m: "ANTI_NUKE_LONGLEG", s: "NONE", dot: "#f97316", act: V49.masterPool === "ANTI_NUKE_LONGLEG", ttl: "🦵 09:25 反核大长腿", cnt: _aCnt, rule: "近10日大阳+回撤长下影/昨急跌反核 · -6.5%~-0.3% · SW3", stat: _aStat };
+          ? `🔥共振日(${_aClean}只≥2) · 须09:25委比≥40%+Db≤1.2`
+          : `须09:25委比≥40%+ov05≤10%+Db≤1.2 · 高亮${_aClean}/观望${Math.max(0, _aCnt - _aClean)}`;
+        return { m: "ANTI_NUKE_LONGLEG", s: "NONE", dot: "#f97316", tierBadge: "🧪观察层", tierTone: "obs", act: V49.masterPool === "ANTI_NUKE_LONGLEG", ttl: "🦵 09:25 反核大长腿", cnt: _aCnt, rule: "严禁盲接 · 必看09:25委比≥40% + ov05≤10% + g60≤18%", stat: _aStat };
       })(),
       (() => {
         const holdUrgCnt = cntHold > 0
@@ -7869,19 +7926,27 @@ function renderFilterCabinCountsV49() {
               return Boolean(hg && (hg.level === "URGENT_SELL" || String(hg.level || "").includes("PROFIT") || hg.level === "WARN_FLOW"));
             }).length
           : 0;
-        return { m: "HOLD", s: "NONE", dot: "#ef4444", act: V49.masterPool === "HOLD", ttl: "💰 我手里的股票(最多2~3只)", cnt: cntHold, rule: "ATR自适应止损 · 涨+4.0%卖一半抬保本 · +7%全清", stat: `${holdUrgCnt > 0 ? `🚨 ${holdUrgCnt}只触预警` : "🛡️ 全部在安全区内"}` };
+        return { m: "HOLD", s: "NONE", dot: "#ef4444", tierBadge: "💼实盘仓", tierTone: "hold", act: V49.masterPool === "HOLD", ttl: "💰 我手里的股票(最多2~3只)", cnt: cntHold, rule: "ATR自适应止损 · 涨+4.0%卖一半抬保本 · +7%全清", stat: `${holdUrgCnt > 0 ? `🚨 ${holdUrgCnt}只触预警` : "🛡️ 全部在安全区内"}` };
       })()
     ];
-    gridEl.innerHTML = cards.map(cd => `
+    gridEl.innerHTML = cards.map(cd => {
+      const tbSt = cd.tierTone === "main"
+        ? "background:rgba(248,207,92,0.16);color:#fde68a;border:1px solid rgba(248,207,92,0.45);"
+        : (cd.tierTone === "obs"
+          ? "background:rgba(56,189,248,0.14);color:#7dd3fc;border:1px solid rgba(56,189,248,0.42);"
+          : "background:rgba(239,68,68,0.14);color:#fca5a5;border:1px solid rgba(239,68,68,0.42);");
+      const tbHtml = cd.tierBadge ? `<span style="font-size:9.6px;font-weight:800;padding:1px 5px;border-radius:99px;${tbSt}">${cd.tierBadge}</span>` : "";
+      return `
       <div class="v50-scard ${cd.act ? "active" : ""}" onclick="${cd.s !== "NONE" ? `setSubCondFilterV49('${cd.m}','${cd.s}')` : `setMasterFilterV49('${cd.m}')`}">
         <div class="v50-sc-top">
-          <span class="v50-sc-ttl">${cd.ttl}</span>
+          <span class="v50-sc-ttl" style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;">${cd.ttl}${tbHtml}</span>
           <span class="v50-sc-cnt">共 ${cd.cnt} 只</span>
         </div>
         <div class="v50-sc-sub">${cd.rule}</div>
         <div class="v50-sc-stat">${cd.stat}</div>
       </div>
-    `).join("");
+    `;
+    }).join("");
   }
 }
 
@@ -10002,7 +10067,32 @@ function refreshRightCabinLiveHeaderAndOb5V49() {
         <div style="margin-top:3px;color:var(--txt-1);">${_whyList.length ? _whyList.slice(0, 4).map((w, i) => `${i + 1}. ${esc(w)}`).join("<br/>") : esc(uv.verdictSummary || "未满足买点条件，点击查看完整检查项")}</div>
       </div>`
     : "";
+  // V53.5 一眼看懂：五维场景加权得分拆解条（为什么打 XX 分）
+  const _dims5BarHtml = (Array.isArray(sc.dims5) && sc.dims5.length)
+    ? `<div style="margin-bottom:7px;padding:7px 9px;border-radius:8px;background:rgba(15,23,42,0.58);border:1px solid var(--border-sub);">
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:10.8px;margin-bottom:5px;">
+          <span style="font-weight:900;color:var(--gold);">🔬 为什么给 ${sc.score} 分（${esc(sc.scoreModeLabel || "五维权重")}）</span>
+          <span style="color:var(--txt-3);">满100 · S≥85 / A≥74 / B≥60</span>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:6px;">
+          ${sc.dims5.map(dm => {
+            const pct = dm.max > 0 ? Math.max(4, Math.min(100, Math.round(dm.val / dm.max * 100))) : 0;
+            const bc = pct >= 75 ? "#22e58b" : (pct >= 50 ? "#f8cf5c" : "#ff6b78");
+            return `<div style="font-size:10.4px;">
+              <div style="display:flex;justify-content:space-between;margin-bottom:2px;">
+                <span style="color:var(--txt-2);">${esc(dm.name)}</span>
+                <b style="color:${bc};">${dm.val}/${dm.max}</b>
+              </div>
+              <div style="height:5px;border-radius:99px;background:rgba(148,163,184,0.18);overflow:hidden;">
+                <div style="width:${pct}%;height:100%;background:${bc};border-radius:99px;"></div>
+              </div>
+            </div>`;
+          }).join("")}
+        </div>
+      </div>`
+    : "";
   document.getElementById("rdPlain3Sentences").innerHTML = `
+    ${_dims5BarHtml}
     <div class="v3-line">${sc.line1Flow}</div>
     <div class="v3-line">${sc.line2Space}</div>
     <div class="v3-line">${sc.line3Action}</div>
@@ -11677,6 +11767,81 @@ function openSettingsModal() {
   document.getElementById("cfgPatStatusTxt").textContent = getPat() ? "✅ 已绑定 GitHub 云端同步钥匙（三账本双向同步已激活）" : "⚠️ 尚未绑定钥匙（当前仅保存在本机浏览器）";
   document.getElementById("cfgPushPlusInp").value = localStorage.getItem(KEY_PP_TOKEN_V453) || "";
   openModal("settingsToolboxModal");
+  if (typeof runSystemHealthCheckV535 === "function") runSystemHealthCheckV535(false);
+}
+
+async function runSystemHealthCheckV535(manual = false) {
+  const box = document.getElementById("v535HealthLightsBox");
+  if (!box) return;
+  const pat = getPat();
+  const pp = String(localStorage.getItem(KEY_PP_TOKEN_V453) || "").trim();
+  const renderCard = (title, ok, detail) => {
+    const col = ok === true ? "#4ade80" : (ok === false ? "#fca5a5" : "#fde68a");
+    const bg = ok === true ? "rgba(34,197,94,0.12)" : (ok === false ? "rgba(239,68,68,0.12)" : "rgba(245,158,11,0.12)");
+    const bd = ok === true ? "rgba(34,197,94,0.38)" : (ok === false ? "rgba(239,68,68,0.42)" : "rgba(245,158,11,0.38)");
+    const ico = ok === true ? "🟢" : (ok === false ? "🔴" : "🟡");
+    return `<div style="padding:6px 8px;border-radius:8px;background:${bg};border:1px solid ${bd};">
+      <div style="font-weight:900;color:${col};">${ico} ${title}</div>
+      <div style="font-size:10.3px;color:var(--txt-2);margin-top:2px;line-height:1.35;">${detail}</div>
+    </div>`;
+  };
+
+  box.innerHTML = [
+    renderCard("新库联通", null, `检测 ${esc(REPO)}…`),
+    renderCard("6年库Release", null, "检测 market-data-6y-vault…"),
+    renderCard("PAT云端钥匙", Boolean(pat), pat ? "已填写，校验权限中…" : "未填（请填新库PAT）"),
+    renderCard("微信直推", Boolean(pp), pp ? "已填PushPlus Token" : "未填（点下方配置）")
+  ].join("");
+
+  const headers = pat ? { Authorization: `token ${pat}`, Accept: "application/vnd.github+json" } : { Accept: "application/vnd.github+json" };
+  let repoOk = false, repoMsg = `${REPO} 不可达`;
+  let vaultOk = false, vaultMsg = "未发现 6 年库 Release";
+  let patOk = Boolean(pat), patMsg = pat ? "已配置（等待校验）" : "未绑定（云端重选/同步不可用）";
+
+  try {
+    const r1 = await fetch(`https://api.github.com/repos/${REPO}`, { headers, cache: "no-store" });
+    if (r1.ok) {
+      const j1 = await r1.json();
+      repoOk = true;
+      repoMsg = `${esc(j1.full_name || REPO)} · ${j1.private ? "私有" : "公开"}正常`;
+      if (pat) {
+        const canPush = Boolean(j1.permissions && j1.permissions.push);
+        patOk = canPush;
+        patMsg = canPush ? "读写权限正常（可同步/编APK）" : "钥匙无写权限或已失效";
+      }
+    } else if (r1.status === 401 && pat) {
+      patOk = false;
+      patMsg = "HTTP 401 钥匙已失效，请换新PAT";
+      repoMsg = `鉴权失败(${r1.status})`;
+    } else {
+      repoMsg = `HTTP ${r1.status}`;
+    }
+  } catch (e) {
+    repoMsg = "网络超时/受限";
+  }
+
+  try {
+    const r2 = await fetch(`https://api.github.com/repos/${REPO}/releases/tags/market-data-6y-vault`, { headers, cache: "no-store" });
+    if (r2.ok) {
+      const j2 = await r2.json();
+      const cnt = Array.isArray(j2.assets) ? j2.assets.length : 0;
+      const dt = String(j2.published_at || j2.created_at || "").slice(0, 10);
+      vaultOk = cnt >= 10;
+      vaultMsg = `${cnt}个库文件 · 更新 ${dt || "--"}`;
+    } else {
+      vaultMsg = `缺失(HTTP ${r2.status})`;
+    }
+  } catch (_) {
+    vaultMsg = "网络查询失败";
+  }
+
+  box.innerHTML = [
+    renderCard("新库联通", repoOk, repoMsg),
+    renderCard("6年库Release", vaultOk, vaultMsg),
+    renderCard("PAT云端钥匙", patOk, patMsg),
+    renderCard("微信直推", Boolean(pp), pp ? "PushPlus 已就绪（可点测试）" : "未填（仅影响前端直推）")
+  ].join("");
+  if (manual) showToast(repoOk && vaultOk ? "✅ 系统 4 项健康体检完成" : "⚠️ 体检发现待处理项，请看设置顶部红/黄灯", repoOk && vaultOk ? "ok" : "warn", 2200);
 }
 
 function saveGithubPatV49() {
@@ -12092,9 +12257,12 @@ function renderHistoryVerifyPageV534() {
     const defTxt = sb.def_settled > 0
       ? `⚪防守拦截 ${sb.def_cnt} 只 · 躲坑率 <b style="color:#7dd3fc;">${sb.def_dodge_rate != null ? sb.def_dodge_rate + "%" : "--"}</b>${sb.def_avg_pnl != null ? ` (拦后均盈 ${sb.def_avg_pnl >= 0 ? "+" : ""}${sb.def_avg_pnl.toFixed(2)}%)` : ""}`
       : `⚪防守拦截 ${sb.def_cnt || 0} 只`;
+    const tierPill = sb.tier_cn
+      ? `<span style="font-size:9.8px;padding:1px 5px;border-radius:99px;font-weight:800;margin-left:4px;${sb.tier === "OBSERVE" ? "background:rgba(56,189,248,0.14);color:#7dd3fc;border:1px solid rgba(56,189,248,0.4);" : "background:rgba(248,207,92,0.16);color:#fde68a;border:1px solid rgba(248,207,92,0.42);"}">${esc(sb.tier_cn)}</span>`
+      : "";
     return `<div class="hv-sb-card ${act}" onclick="setHistoryVerifyFilterV534('${sb.key}', null, null)">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
-        <b style="color:${sb.color || "var(--gold)"};font-size:12.6px;">${esc(sb.name)}</b>
+        <b style="color:${sb.color || "var(--gold)"};font-size:12.6px;">${esc(sb.name)}${tierPill}</b>
         <span style="font-size:10.4px;color:var(--txt-3);font-weight:700;">共${sb.total || 0}只 · ${esc(sb.rating || "总览")}</span>
       </div>
       <div style="display:flex;justify-content:space-between;align-items:baseline;font-size:11.6px;margin-top:2px;">
@@ -12105,6 +12273,56 @@ function renderHistoryVerifyPageV534() {
       <div style="font-size:10.4px;color:var(--txt-3);border-top:1px dashed rgba(148,163,184,0.2);padding-top:4px;">${defTxt}</div>
     </div>`;
   }).join("");
+
+  // 1b) 🔬 V53.5 吃肉 vs 吃面 6维归因找错台 & 防过拟合样本成熟度
+  const attrEl = document.getElementById("hvAttributionBoxV535");
+  if (attrEl) {
+    const att = d.attribution || null;
+    if (!att || !Array.isArray(att.dims)) {
+      attrEl.innerHTML = "";
+    } else {
+      const mat = att.maturity || {};
+      const pctProg = Math.min(100, Math.round((Number(mat.days || 0) / Number(mat.target_evolve_days || 120)) * 100));
+      const insHtml = (att.insights || []).length
+        ? `<div style="display:flex;flex-direction:column;gap:4px;margin:7px 0;padding:7px 9px;border-radius:8px;background:rgba(15,23,42,0.72);border:1px solid rgba(248,207,92,0.26);font-size:11px;line-height:1.45;">
+            <div style="font-weight:900;color:var(--gold);">🎯 系统自动找错结论（实盘可买 ${att.settled_count || 0} 笔已结算）</div>
+            ${att.insights.map(x => `<div style="color:var(--txt-1);">${esc(x)}</div>`).join("")}
+          </div>`
+        : "";
+      const dimCardsHtml = att.dims.map((dm) => {
+        const rHtml = (dm.rows || []).map((row) => {
+          const lb = String(row.bucket || "").replace(/^\d+\./, "");
+          const vc = row.verdict === "sweet" ? "#4ade80" : (row.verdict === "danger" ? "#fca5a5" : "var(--txt-2)");
+          const bg = row.verdict === "sweet" ? "rgba(34,197,94,0.12)" : (row.verdict === "danger" ? "rgba(239,68,68,0.14)" : "rgba(148,163,184,0.08)");
+          const pnlC = row.avg_pnl > 0 ? "#ff6b78" : "#4ade80";
+          return `<div style="display:flex;justify-content:space-between;align-items:center;gap:4px;padding:3px 6px;border-radius:6px;background:${bg};font-size:10.6px;">
+            <span style="color:${vc};font-weight:700;">${esc(lb)} <span style="color:var(--txt-3);font-weight:500;">(${row.n}笔)</span></span>
+            <span>胜<b style="color:${vc};">${row.win_rate.toFixed(0)}%</b> · <b style="color:${pnlC};">${row.avg_pnl >= 0 ? "+" : ""}${row.avg_pnl.toFixed(1)}%</b></span>
+          </div>`;
+        }).join("");
+        return `<div style="background:rgba(15,23,42,0.68);border:1px solid var(--border-sub);border-radius:9px;padding:8px 9px;display:flex;flex-direction:column;gap:4px;">
+          <div style="font-size:11.6px;font-weight:900;color:var(--txt-1);">${esc(dm.name)}</div>
+          <div style="font-size:10px;color:var(--txt-3);margin-bottom:2px;">${esc(dm.tip || "")}</div>
+          ${rHtml || `<div style="font-size:10.4px;color:var(--txt-3);">暂无分档样本</div>`}
+        </div>`;
+      }).join("");
+      attrEl.innerHTML = `<div style="background:rgba(13,18,30,0.88);border:1px solid rgba(56,189,248,0.34);border-radius:11px;padding:10px 12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px;">
+          <span style="font-size:12px;font-weight:900;color:#7dd3fc;">🔬 一B、吃肉 vs 吃面 6 维自动归因找错台 &amp; 科学调参成熟度</span>
+          <span style="font-size:10.8px;font-weight:800;color:#fde68a;">${esc(mat.stage_cn || "体检期")}</span>
+        </div>
+        <div style="font-size:10.8px;color:var(--txt-2);line-height:1.45;margin-bottom:5px;">
+          进度 <b>${mat.days || 0} / ${mat.target_evolve_days || 120} 天</b>（弱市&lt;40% <b>${mat.weak_days || 0}天</b> · 震荡 <b>${mat.mid_days || 0}天</b> · 强市≥50% <b>${mat.strong_days || 0}天</b> · 实采09:25委比 <b>${att.live_weibi_count || 0}笔</b>）<br>
+          <span style="color:var(--txt-3);">💡 ${esc(mat.advice || "")}</span>
+        </div>
+        <div style="height:6px;border-radius:99px;background:rgba(148,163,184,0.18);overflow:hidden;margin-bottom:7px;">
+          <div style="width:${pctProg}%;height:100%;background:linear-gradient(90deg,#38bdf8,#34d399,#f8cf5c);border-radius:99px;"></div>
+        </div>
+        ${insHtml}
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:7px;">${dimCardsHtml}</div>
+      </div>`;
+    }
+  }
 
   // 2) 📅 日期时间轴
   if (dtEl) {

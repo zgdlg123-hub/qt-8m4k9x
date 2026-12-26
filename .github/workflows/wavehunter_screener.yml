@@ -75,7 +75,7 @@ jobs:
               raise SystemExit(0)
           status = os.environ.get("JOB_STATUS", "unknown")
           title = "Wavehunter 选股更新完成" if status == "success" else f"Wavehunter 选股运行状态: {status}"
-          url = "https://zgdlg123-hub.github.io/D-WatchList/wavehunter/"
+          url = "https://zgdlg123-hub.github.io/qt-8m4k9x/wavehunter/"
           lines = [f"状态: {status}", f"看板链接: {url}"]
           try:
               data = json.load(open("docs/wavehunter/results.json", encoding="utf-8"))
