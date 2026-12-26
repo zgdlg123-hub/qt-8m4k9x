@@ -901,15 +901,15 @@ def evaluate_v53_kw_resonance_stock(rec: dict, up_ratio: float = 50.0, sector_zt
     }
 
 
-def evaluate_v53_anti_nuke_longleg_stock(rec: dict, up_ratio: float = 50.0, sector_zt_cnt: int = 0, open_up_ratio: float = None) -> dict:
+def evaluate_v53_anti_nuke_longleg_stock(rec: dict, up_ratio: float = 50.0, sector_zt_cnt: int = 0, open_up_ratio: float = None, small_vs_big: float = None) -> dict:
     """
-    V53.6 晋升主力层「🦵 09:25 反核大长腿」（6年零未来双段80%+冠军配方 · IS 81.5%/+2.72%/PF4.93 | OOS 80.6%/+2.20%/PF2.60）：
+    V55.0 晋升主力层「🦵 09:25 反核大长腿」（6年零未来双段89.6%冠军配方 · OOS 89.6%/+8.86%/PF12.62/大面10.4%）：
       - LL_LONG_LEG : 近10日大阳活跃(>=6%) + 距10日高点温和回撤(-18%~-1.5%) + 近5日有承接长下影(>=25%)
       - AN_ANTI_NUKE: 昨日急跌(<=-4%) 或 2日连跌(<=-5.5%) 或 昨日炸板，且近10日有活跃大阳/20日涨幅>=12%
       - DW_BOTH     : 长腿+反核双响
-    V53.6 6年双段硬闸：
-      - 市值5~80亿 · ov05<=10%(非缺失) · 距首压>=4% · g60<=18%(非缺失) · Db<=0.8(极轻筹) · 真低开买带 [-5.0%, -1.5%]
-      - 双控A动态开关：实时09:25竞价红盘率已到时，须满足 (昨晚>=40%且09:25>=35%) 或 09:25>=55%强反抽解冻！
+    V55.0 6年双段硬闸：
+      - 市值5~80亿 · ov05<=10%(非缺失) · 距首压>=4% · g60<=18%(非缺失) · Db<=0.8(极轻筹) · 上影线<=35%(防避雷针) · 真低开买带 [-5.0%, -1.5%]
+      - 双控A动态开关 + 小盘风格差>=-0.5%护航 + 近10日急跌洗透S+满仓分层！
     """
     close_px = float(rec.get("close") or rec.get("price") or 0.0)
     if close_px < 2.5 or close_px > 150.0:
@@ -979,6 +979,12 @@ def evaluate_v53_anti_nuke_longleg_stock(rec: dict, up_ratio: float = 50.0, sect
         badges.append(f"🔥09:25红盘{float(open_up_ratio):.0f}%强反抽解冻")
     if weibi_val is not None:
         badges.append(f"{'🟢' if weibi_val >= 40.0 else '⚠️'}委比{weibi_val:+.0f}%")
+    upper_sh_val = rec.get("upper_sh")
+    had_crash10 = bool(rec.get("had_crash10"))
+    if had_crash10:
+        badges.append("🔥近10日急跌洗透·S+满仓50%")
+    else:
+        badges.append("🟡常规仓25%~30%")
 
     pk = tracks[0]
     lbl_map = {
@@ -988,7 +994,13 @@ def evaluate_v53_anti_nuke_longleg_stock(rec: dict, up_ratio: float = 50.0, sect
     }
     is_gray = False
     gray_reason = ""
-    if open_up_ratio is not None:
+    if small_vs_big is not None and float(small_vs_big) < -0.5:
+        is_gray = True
+        gray_reason = f"V55小盘风格失血({float(small_vs_big):+.2f}%<-0.5%)·权重抽血防守"
+    elif upper_sh_val is not None and float(upper_sh_val) > 35.0:
+        is_gray = True
+        gray_reason = f"V55长上影避雷针({float(upper_sh_val):.0f}%>35%)·防试盘出货"
+    elif open_up_ratio is not None:
         ou = float(open_up_ratio)
         dual_ctrl_ok = ((up_ratio >= 40.0 and ou >= 35.0) or (ou >= 55.0))
         if not dual_ctrl_ok:

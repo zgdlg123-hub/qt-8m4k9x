@@ -12580,6 +12580,9 @@ function renderHistoryVerifyPageV534() {
     const defNote = r.is_defense && r.defense_reason
       ? `<span class="sc2-tag" style="background:rgba(148,163,184,0.15);color:#cbd5e1;border:1px solid rgba(148,163,184,0.36);">⚪${esc(r.defense_reason)}</span>`
       : "";
+    const posTierPill = (!r.is_defense && r.pos_tier)
+      ? `<span class="sc2-tag" style="${r.had_crash10 ? "background:rgba(249,115,22,0.18);color:#fdba74;border:1px solid rgba(249,115,22,0.5);" : "background:rgba(234,179,8,0.12);color:#fef08a;border:1px solid rgba(234,179,8,0.35);"}font-weight:800;">${esc(r.pos_tier)}</span>`
+      : "";
     return `<div class="hv-rec-card ${cardTone}">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
         <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
@@ -12587,6 +12590,7 @@ function renderHistoryVerifyPageV534() {
           <span style="font-size:11px;color:var(--txt-3);">${esc(r.code)} · ${esc(r.ind || "A股")}</span>
           <span class="sc2-tag cond">${esc(r.track || r.strategy)}</span>
           <span class="sc2-tag" style="${jBg}font-weight:900;">${esc(r.judge_cn || "--")}</span>
+          ${posTierPill}
           ${defNote}
         </div>
         <div style="display:flex;align-items:center;gap:8px;">
