@@ -1013,7 +1013,7 @@ def evaluate_v53_anti_nuke_longleg_stock(rec: dict, up_ratio: float = 50.0, sect
         is_gray = True
         gray_reason = f"09:25委比{weibi_val:+.0f}%<40%·承接不足观望"
 
-    b_lo, b_hi = -5.0, -1.5
+    b_lo, b_hi = (-5.0, 3.0) if (open_up_ratio is not None and float(open_up_ratio) >= 55.0) else (-5.0, -1.5)
     buy_lo_px = round(close_px * (1.0 + b_lo / 100.0), 2)
     buy_hi_px = round(close_px * (1.0 + b_hi / 100.0), 2)
     ref_px = round(close_px * (1.0 - 0.028), 2)
@@ -1028,7 +1028,7 @@ def evaluate_v53_anti_nuke_longleg_stock(rec: dict, up_ratio: float = 50.0, sect
         "buy_lo_px": buy_lo_px,
         "buy_hi_px": buy_hi_px,
         "ref_buy_px": ref_px,
-        "buy_band": "-5.0%~-1.5%",
+        "buy_band": f"{b_lo:+.1f}%~{b_hi:+.1f}%",
         "exit_code": "SW3",
         "stop_px": round(ref_px * 0.935, 2),
         "half_px": round(ref_px * 1.040, 2),
