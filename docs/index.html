@@ -1888,7 +1888,7 @@
 </div>
 <script>
 /* ==================== D-WatchList V49.0 四页合一超级主驾驶舱 · 核心引擎 Part 1 ==================== */
-const _RAW_INJECTED_REPO = "zgdlg123-hub/qt-8m4k9x";
+const _RAW_INJECTED_REPO = "__REPO_FULL_NAME__";
 const REPO = (() => {
   try {
     const h = String((typeof window !== "undefined" && window.location && window.location.hostname) || "");
@@ -12849,11 +12849,27 @@ async function mergeLatestHistoryVerifyIntoHomePoolsV556(forceReload = false) {
       const c = normalizeCode6(r && r.code);
       if (!c) return;
       if (r.strategy === "ANTI_NUKE_LONGLEG" && !V49.antiNukeLongLegMap[c]) {
-        V49.antiNukeLongLegMap[c] = toPoolItem(r, "ANTI_NUKE_LONGLEG");
+        const it = toPoolItem(r, "ANTI_NUKE_LONGLEG");
+        V49.antiNukeLongLegMap[c] = it;
+        if (STATE) {
+          STATE.anti_nuke_longleg_pool = Array.isArray(STATE.anti_nuke_longleg_pool) ? STATE.anti_nuke_longleg_pool : [];
+          if (!STATE.anti_nuke_longleg_pool.some((x) => normalizeCode6(x && x.code) === c)) STATE.anti_nuke_longleg_pool.push(it);
+        }
       } else if (r.strategy === "KW_RESONANCE" && !V49.kwResonanceMap[c]) {
-        V49.kwResonanceMap[c] = toPoolItem(r, "KW_RESONANCE");
+        const it = toPoolItem(r, "KW_RESONANCE");
+        V49.kwResonanceMap[c] = it;
+        if (STATE) {
+          STATE.kw_resonance_pool = Array.isArray(STATE.kw_resonance_pool) ? STATE.kw_resonance_pool : [];
+          if (!STATE.kw_resonance_pool.some((x) => normalizeCode6(x && x.code) === c)) STATE.kw_resonance_pool.push(it);
+        }
       } else if (r.strategy === "AUCTION_DUAL" && !V49.auctionDualMap[c]) {
-        V49.auctionDualMap[c] = toPoolItem(r, "AUCTION_DUAL");
+        const it = toPoolItem(r, "AUCTION_DUAL");
+        V49.auctionDualMap[c] = it;
+        if (STATE) {
+          STATE.auction_dual_core = (STATE.auction_dual_core && typeof STATE.auction_dual_core === "object") ? STATE.auction_dual_core : { items: [] };
+          STATE.auction_dual_core.items = Array.isArray(STATE.auction_dual_core.items) ? STATE.auction_dual_core.items : [];
+          if (!STATE.auction_dual_core.items.some((x) => normalizeCode6(x && x.code) === c)) STATE.auction_dual_core.items.push(it);
+        }
       }
     });
     if (typeof renderFilterCabinCountsV49 === "function") renderFilterCabinCountsV49();
