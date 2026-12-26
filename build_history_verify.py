@@ -714,8 +714,14 @@ def backfill_30d_from_vault():
                 "upper_sh": upper_sh, "had_crash10": had_crash10,
             }, up_ratio=up_r, sector_zt_cnt=sec_zt, open_up_ratio=next_ou_0925, small_vs_big=s_vs_b)
             if an_ev.get("hit"):
-                an_lo, an_hi = (-5.0, 3.0) if is_0925_unfreeze else (-5.0, -1.5)
-                add_rec("ANTI_NUKE_LONGLEG", an_ev["track_label"], an_lo, an_hi, an_ev["is_gray"], an_ev["gray_reason"], "SW3", score_est=90 if had_crash10 else 85, open_up_0925=next_ou_0925, trail_dd=0.065)
+                an_lo, an_hi = (-5.0, 1.0) if is_0925_unfreeze else (-5.0, -1.5)
+                an_op_pct = (fut[0]["o"] / c_now - 1.0) * 100.0 if fut else 0.0
+                an_is_gray = an_ev["is_gray"]
+                an_gray_rsn = an_ev["gray_reason"]
+                if (not an_is_gray) and s_vs_b > 1.5 and (next_ou_0925 is not None and next_ou_0925 >= 70.0) and an_op_pct > 0.5:
+                    an_is_gray = True
+                    an_gray_rsn = f"V55.3极阳一致高开兑现排雷(昨svb{s_vs_b:+.2f}%·今红{next_ou_0925:.0f}%·高开{an_op_pct:+.1f}%)"
+                add_rec("ANTI_NUKE_LONGLEG", an_ev["track_label"], an_lo, an_hi, an_is_gray, an_gray_rsn, "SW3", score_est=90 if had_crash10 else 85, open_up_0925=next_ou_0925, trail_dd=0.065)
 
             # ---- 2) 🔑 关键词共振 (V55.0: 上影<=35% + 上证MA5 + 小盘风格差>=-0.5% -> IS 92.1% / OOS 95.0%!) ----
             has_di_6d = bool(np.any(di_sig[max(0, i - 6) : i]))
@@ -838,11 +844,11 @@ def backfill_30d_from_vault():
     scoreboard, dates_list = summarize_records(capped, date_breadth_map)
     attribution = compute_attribution_v535(capped, dates_list)
     payload = {
-        "version": "V55.2",
+        "version": "V55.3",
         "updated_at": datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
         "window_days": len(target_dates),
         "date_range": f"{target_dates[0]} ~ {target_dates[-1]}",
-        "friction_note": "V55.2（强市弹性买带×修假踏空真账本）：09:25≥55%强市自动放宽反核(-5~+3%)/水下(-7~+3%)/P2&P3(-3.5~+1%) + 关键词死守低吸 + 修复72%未落带假踏空统计 + 补齐洗透S+仓位标签，扣0.80%摩擦。",
+        "friction_note": "V55.3（动态极阴转极阳×避高开兑现）：反核强市上限精准收至+1.0% + 昨失血今09:25≥65%自动解冻(IS 90.9%/PF19.2) + 极阳一致高开兑现排雷(躲58%大面) + 分歧双响降权 + 6.5%宽回撤止盈，扣0.80%摩擦。",
         "scoreboard": scoreboard,
         "attribution": attribution,
         "dates": dates_list,

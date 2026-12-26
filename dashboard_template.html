@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
-  <title>双核驾驶舱 V55.2 · 强市弹性买带 × 修假踏空真账本 × 6.5%宽回撤止盈</title>
+  <title>双核驾驶舱 V55.3 · 动态极阴转极阳 × 避高开兑现 × 6.5%宽回撤止盈</title>
   <meta name="theme-color" content="#131A29" id="v457ThemeColorMeta">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1101,7 +1101,7 @@
       <div class="brand-chip" onclick="showVersionToastV49()" title="D-WatchList × FlowRadar × StockDoctor × ForwardLedger 四页合一大一统主站">
         <img id="v457TopBrandImg" alt="" style="width:18px;height:18px;border-radius:4px;display:none;">
         <span>⚡ 双核驾驶舱</span>
-        <span class="brand-ver">V55.2</span>
+        <span class="brand-ver">V55.3</span>
       </div>
 
       <div class="status-pill ok num" id="clockStatusPill" onclick="pollWatchPoolNow(true)" title="点击立即手动刷新盘口">
@@ -1136,7 +1136,7 @@
 
   <!-- 1b. V52.5 今日作战气象条（主攻日/防守日 + 行业涨停>=4主线） -->
   <div id="v525DefenseBannerBar" style="display:none;margin:6px 0 4px;padding:7px 11px;border-radius:10px;font-size:12px;line-height:1.5;font-weight:700;border:1px solid rgba(148,163,184,0.32);background:rgba(15,23,42,0.72);color:#e2e8f0;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;">
-    <span id="v525DefenseBannerTxt">🛡️ V55.2 气象同步中…</span>
+    <span id="v525DefenseBannerTxt">🛡️ V55.3 气象同步中…</span>
     <span id="v525HotSectorsTxt" style="font-size:11px;font-weight:600;color:#fde68a;"></span>
   </div>
 
@@ -1900,7 +1900,7 @@ const REPO = (() => {
     : "zgdlg123-hub/qt-8m4k9x";
 })();
 const INITIAL_DATA = __INITIAL_DATA_JSON__;
-const EMBEDDED_TPL_VER_SHORT = "V55.2";
+const EMBEDDED_TPL_VER_SHORT = "V55.3";
 const DWL_RELEASE_BUNDLE_V1 = "V49.0_FOUR_IN_ONE_SUPER_COCKPIT";
 
 let UPGRADE_BUSY = false;
@@ -13150,7 +13150,7 @@ function buildExportTextV49(scope, mode) {
     return { lo, hi, pxRange, pctTag, winTxt, baseP };
   };
   const header = [
-    `【双核驾驶舱 V55.2 · ${meta.title}】`,
+    `【双核驾驶舱 V55.3 · ${meta.title}】`,
     `时间：${bj.full} ｜ ${meta.winInfo} ｜ 共 ${items.length} 只`,
     `大盘环境：${e3.label || "正常交易"} ｜ 纪律：早盘P1最晚10:15，P2/P3最晚10:30`
   ].join("\n");

@@ -964,11 +964,11 @@ def evaluate_v53_anti_nuke_longleg_stock(rec: dict, up_ratio: float = 50.0, sect
     badges = ["🏆6年双段80%+冠军(Db≤0.8·真低开[-5~-1.5%])"]
     if hit_ll and hit_an:
         tracks.append("DW_BOTH")
-        badges.append("👑长腿+反核双响")
-    if hit_ll:
+        badges.append("⚠️长腿+反核双响(剧烈分歧降权)")
+    elif hit_ll:
         tracks.append("LL_LONG_LEG")
         badges.append(f"🦵低吸大长腿(回撤{pb_10d:.1f}%)")
-    if hit_an:
+    else:
         tracks.append("AN_ANTI_NUKE")
         badges.append(f"💥急跌反核(昨{prev_pct:+.1f}%)")
     if ov05 <= 6.0 and db <= 0.6:
@@ -988,13 +988,19 @@ def evaluate_v53_anti_nuke_longleg_stock(rec: dict, up_ratio: float = 50.0, sect
 
     pk = tracks[0]
     lbl_map = {
-        "DW_BOTH": "👑长腿+反核双响",
+        "DW_BOTH": "⚠️分歧双响观望",
         "LL_LONG_LEG": "🦵低吸大长腿",
         "AN_ANTI_NUKE": "💥急跌反核标",
     }
+    is_extreme_reversal = (small_vs_big is not None and float(small_vs_big) < -0.5 and open_up_ratio is not None and float(open_up_ratio) >= 65.0)
+    if is_extreme_reversal:
+        badges.append(f"🔥极阴转极阳解冻(09:25红{float(open_up_ratio):.0f}%≥65%)")
     is_gray = False
     gray_reason = ""
-    if small_vs_big is not None and float(small_vs_big) < -0.5:
+    if pk == "DW_BOTH":
+        is_gray = True
+        gray_reason = "V55.3剧烈分歧双响降权观望(6年OOS 33.3%/-2.99%)"
+    elif small_vs_big is not None and float(small_vs_big) < -0.5 and not is_extreme_reversal:
         is_gray = True
         gray_reason = f"V55小盘风格失血({float(small_vs_big):+.2f}%<-0.5%)·权重抽血防守"
     elif upper_sh_val is not None and float(upper_sh_val) > 35.0:
@@ -1013,7 +1019,7 @@ def evaluate_v53_anti_nuke_longleg_stock(rec: dict, up_ratio: float = 50.0, sect
         is_gray = True
         gray_reason = f"09:25委比{weibi_val:+.0f}%<40%·承接不足观望"
 
-    b_lo, b_hi = (-5.0, 3.0) if (open_up_ratio is not None and float(open_up_ratio) >= 55.0) else (-5.0, -1.5)
+    b_lo, b_hi = (-5.0, 1.0) if (open_up_ratio is not None and float(open_up_ratio) >= 55.0) else (-5.0, -1.5)
     buy_lo_px = round(close_px * (1.0 + b_lo / 100.0), 2)
     buy_hi_px = round(close_px * (1.0 + b_hi / 100.0), 2)
     ref_px = round(close_px * (1.0 - 0.028), 2)
