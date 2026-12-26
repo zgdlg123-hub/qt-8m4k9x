@@ -318,7 +318,7 @@ def main():
 
     check(core_v98.DEFAULT_STRATEGY_RULES == sr, "后端 core_v98.DEFAULT_STRATEGY_RULES 与 strategy_rules.json 100% 一致")
     check(str(getattr(core_v98, "SYSTEM_VERSION", "")) == "V51.2", f"core_v98.SYSTEM_VERSION 同步为 V51.2 (actual={getattr(core_v98, 'SYSTEM_VERSION', '')})")
-    check(any((f'const EMBEDDED_TPL_VER_SHORT = "{v}";' in html_txt and f">{v}</span>" in html_txt) for v in ("V55.3", "V55.2", "V55.1", "V55.0", "V52.6", "V52.5", "V52.3", "V52.2", "V52.1", "V52.0", "V51.5", "V51.4", "V51.3", "V51.2")), "dashboard_template.html 模板版本号与顶栏标已同步(V55.3)")
+    check(any((f'const EMBEDDED_TPL_VER_SHORT = "{v}";' in html_txt and f">{v}</span>" in html_txt) for v in ("V55.4", "V55.3", "V55.2", "V55.1", "V55.0", "V52.6", "V52.5", "V52.3", "V52.2", "V52.1", "V52.0", "V51.5", "V51.4", "V51.3", "V51.2")), "dashboard_template.html 模板版本号与顶栏标已同步(V55.4)")
 
     # =========================================================================
     # [3/10] 后端实时加载 + 四池基准价/价格标尺/持仓尺/退出档案全链路一致性断言
