@@ -3,6 +3,7 @@
 > 这是本系统**唯一的最新真相说明书**。Gemini / Gems / Jules / Antigravity 等任何 AI 在回答或修改前，必须先读本文件。
 > 若与 `MAP.md`、`README.md`、旧聊天记忆或旧 Gemini「已保存的信息」冲突，**一律以本文件为准**（旧文档停留在 V51.2，仅作历史参考）。
 > 最后更新：2026-12-27 ｜ 版本：V55.6
+> 同步机制：云盘文档《选股器_AI同步手册（最新）》由 Apps Script（`scripts/apps_script_sync_agents_doc.gs`）每小时从本文件自动覆盖。**AI 升级系统时只需更新本文件**，不要直接改云盘文档。
 
 ---
 
