@@ -48,6 +48,7 @@ jobs:
       - name: 第一班：09:25 准点竞价秒报 + 09:30~09:45 每15秒实时落带哨兵
         env:
           PUSHPLUS_TOKEN: ${{ secrets.PUSHPLUS_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GITHUB_EVENT_NAME: ${{ github.event_name }}
         run: python3 .github/scripts/auction_brief_0926.py --mode sentinel_shift1
 
@@ -86,6 +87,7 @@ jobs:
       - name: 第二班：09:45~10:30 每20秒无缝接班实时落带哨兵
         env:
           PUSHPLUS_TOKEN: ${{ secrets.PUSHPLUS_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GITHUB_EVENT_NAME: ${{ github.event_name }}
         run: python3 .github/scripts/auction_brief_0926.py --mode sentinel_shift2
 
@@ -124,6 +126,7 @@ jobs:
           github.event_name == 'workflow_dispatch' && (github.event.inputs.task == 'auction_0926' || github.event.inputs.task == 'both')
         env:
           PUSHPLUS_TOKEN: ${{ secrets.PUSHPLUS_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GITHUB_EVENT_NAME: ${{ github.event_name }}
         run: python3 .github/scripts/auction_brief_0926.py --mode brief_now
 
@@ -133,6 +136,7 @@ jobs:
           (github.event_name == 'workflow_dispatch' && (github.event.inputs.task == 'review_1520' || github.event.inputs.task == 'both'))
         env:
           PUSHPLUS_TOKEN: ${{ secrets.PUSHPLUS_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GITHUB_EVENT_NAME: ${{ github.event_name }}
         run: python3 .github/scripts/daily_review_1520.py
 
@@ -140,7 +144,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          for f in docs/auction_brief_0926_latest.txt docs/daily_review_latest.json docs/daily_review_latest.txt docs/daily_review_history.json docs/intraday_buy_alert_state.json; do
+          for f in docs/auction_brief_0926_latest.txt docs/daily_review_latest.json docs/daily_review_latest.txt docs/daily_review_history.json docs/intraday_buy_alert_state.json docs/gemini_news_intel.json; do
             if [ -f "$f" ]; then
               git add -f "$f"
             fi

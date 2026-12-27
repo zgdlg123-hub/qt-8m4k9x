@@ -4717,6 +4717,16 @@ def render_outputs(state_obj, charts_map):
     attach_phase2_auction_dual_core_py(state_obj)
     attach_v525_s_tier_defense_py(state_obj)
     build_v53_kw_resonance_pool_py(state_obj)
+    # V56.0 Gemini 实时个股公告新闻排雷 × 硬催化智析（全9池+持仓，不删票仅挂牌）
+    try:
+        import gemini_news_intel as _gni
+        _force_ai = str(os.environ.get("FORCE_GEMINI_NEWS", "")).strip().lower() in ("1", "true", "yes")
+        _bj_hm = (datetime.now(timezone.utc) + timedelta(hours=8)).strftime("%H:%M")
+        if (not _force_ai) and (("09:15" <= _bj_hm <= "09:32") or ("15:00" <= _bj_hm <= "15:30")):
+            _force_ai = True
+        _gni.enrich_state_with_gemini_intel(state_obj, force=_force_ai, ttl_minutes=180)
+    except Exception as _gni_e:
+        print(f"⚠️ [V56.0 Gemini资讯排雷] 跳过: {_gni_e}", flush=True)
     state_obj.pop("_anchor_v526_map", None)
     # V26.2 全站界面文案彻底去“老王”净化（含第三方模块返回的提示文案，确保界面0出现“老王”）
     state_obj = scrub_ui_laowang_deep_py(state_obj)

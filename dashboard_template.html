@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
-  <title>双核驾驶舱 V55.6 · 全端1比1九宫格同步 × 历史验真与主页永久联动</title>
+  <title>双核驾驶舱 V56.0 · Gemini实时公告新闻排雷 × 硬催化智析 × 全端九宫格联动</title>
   <meta name="theme-color" content="#131A29" id="v457ThemeColorMeta">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1104,7 +1104,7 @@
       <div class="brand-chip" onclick="showVersionToastV49()" title="qt-8m4k9x × FlowRadar × StockDoctor × ForwardLedger 四页合一大一统主站">
         <img id="v457TopBrandImg" alt="" style="width:18px;height:18px;border-radius:4px;display:none;">
         <span>⚡ 双核驾驶舱</span>
-        <span class="brand-ver">V55.6</span>
+        <span class="brand-ver">V56.0</span>
       </div>
 
       <div class="status-pill ok num" id="clockStatusPill" onclick="pollWatchPoolNow(true)" title="点击立即手动刷新盘口">
@@ -1139,7 +1139,7 @@
 
   <!-- 1b. V52.5 今日作战气象条（主攻日/防守日 + 行业涨停>=4主线） -->
   <div id="v525DefenseBannerBar" style="display:none;margin:6px 0 4px;padding:7px 11px;border-radius:10px;font-size:12px;line-height:1.5;font-weight:700;border:1px solid rgba(148,163,184,0.32);background:rgba(15,23,42,0.72);color:#e2e8f0;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;">
-    <span id="v525DefenseBannerTxt">🛡️ V55.6 气象同步中…</span>
+    <span id="v525DefenseBannerTxt">🛡️ V56.0 气象同步中…</span>
     <span id="v525HotSectorsTxt" style="font-size:11px;font-weight:600;color:#fde68a;"></span>
   </div>
 
@@ -1184,9 +1184,10 @@
     <aside class="left-pool-pane" id="leftPoolPane">
       <div class="lp-head num">
         <span id="leftPoolTitle" style="font-weight:900;color:var(--txt-1);">🌐 全站总池 (0)</span>
-        <div style="display:flex;gap:3px;align-items:center;margin-left:auto;">
+        <div style="display:flex;gap:3px;align-items:center;margin-left:auto;flex-wrap:wrap;justify-content:flex-end;">
           <button type="button" class="pill-btn" id="btnToggleHideGrayV532" onclick="toggleHideGrayV532()" title="一键隐藏所有灰显/防守/排雷不可买标的，只保留优先可买与观察票">🙈只看可买</button>
           <button type="button" class="pill-btn gold-act" id="btnLeftSyncCyqV526" onclick="batchRefreshPoolCyqV526()" title="按最新实时现价一键重算当前池全部股票筹码并同步评分、压力位与双尺结论">🔄刷筹码</button>
+          <button type="button" class="pill-btn" id="btnCopyPoolGeminiV56" onclick="copyAllPoolForGeminiV56()" style="border-color:rgba(99,102,241,0.58);color:#c7d2fe;background:rgba(99,102,241,0.14);" title="把当前池全部股票数据+公告打包复制，直接粘贴进手机Gemini选股器助手深析">🤖全池问Gemini</button>
           <button type="button" class="pill-btn gold-act" id="btnLeftCopy4" onclick="openShareExportModalV49('pool','text_detail')" title="4模式导出当前条件池全部股票文字">📋复制</button>
           <button type="button" class="pill-btn gold-act" id="btnLeftSnap4" onclick="openShareExportModalV49('pool','img_detail')" title="生成当前条件池2x高清黑金战报图/名片图">📸截图</button>
           <button type="button" class="pill-btn" id="btnClearDiagPool" style="display:none;padding:2px 5px;font-size:10px;" onclick="clearDiagPoolV49()">🧹清</button>
@@ -1354,6 +1355,7 @@
             <div class="risk9-wrap" id="rdRisk9Wrap"></div>
           </div>
           <div id="rdPlainRuleDynamic" style="margin-top:8px;padding:9px 11px;border-radius:10px;background:rgba(15,23,42,0.72);border:1px solid rgba(148,163,184,0.22);font-size:11.6px;line-height:1.68;color:#cbd5e1;"></div>
+          <div id="rdGeminiIntelBoxV56" style="margin-top:8px;"></div>
           <div id="rdPhasePanoramaCardV513" style="margin-top:8px;"></div>
         </div>
       </div>
@@ -1762,6 +1764,17 @@
         <div style="font-size:10.5px;color:var(--txt-3);margin-top:4px;">同股当日冷却防刷屏，同轮多只自动合并1条微信；深水撬板默认静默不推微信。</div>
       </div>
 
+      <!-- 3.5 V56.0 本地 Gemini 实时个股分析 Key（可选，仅存本机浏览器） -->
+      <div style="background:var(--inset);padding:10px;border-radius:10px;border:1px solid rgba(99,102,241,0.38);">
+        <div style="font-weight:900;color:#c7d2fe;margin-bottom:5px;">🤖 本地 Gemini API Key（可选 · 仅存本机浏览器，不上传云端）</div>
+        <div style="display:flex;gap:6px;">
+          <input type="password" id="cfgGeminiKeyInpV56" class="f-inp" placeholder="选填：粘贴 Google AI Studio Key，支持详情页 1 秒现场直连重扫单股">
+          <button type="button" class="btn btn-blue" style="white-space:nowrap;" onclick="saveLocalGeminiKeyV56()">保存</button>
+          <button type="button" class="btn btn-gray" style="white-space:nowrap;" onclick="clearLocalGeminiKeyV56()">清空</button>
+        </div>
+        <div style="font-size:10.5px;color:var(--txt-3);margin-top:4px;" id="cfgGeminiKeyStatV56">云端 09:25 竞价与 15:20 盘后已自动用你 GitHub 密钥分析全池并展示；这里不填也能看全部自动研判，仅当你想盘中对任意单股现场直连重扫时才需填写。</div>
+      </div>
+
       <!-- 4. 相册换图标编 APK & 手动触发云端选股 -->
       <div style="background:var(--inset);padding:10px;border-radius:10px;border:1px solid var(--border-sub);">
         <div style="font-weight:900;color:var(--blue);margin-bottom:6px;">📱 原生安卓 APP 图标定制 & 云端任务遥控</div>
@@ -1903,7 +1916,7 @@ const REPO = (() => {
     : "zgdlg123-hub/qt-8m4k9x";
 })();
 const INITIAL_DATA = __INITIAL_DATA_JSON__;
-const EMBEDDED_TPL_VER_SHORT = "V55.6";
+const EMBEDDED_TPL_VER_SHORT = "V56.0";
 const DWL_RELEASE_BUNDLE_V1 = "V49.0_FOUR_IN_ONE_SUPER_COCKPIT";
 
 let UPGRADE_BUSY = false;
@@ -7836,6 +7849,7 @@ function renderFilterCabinCountsV49() {
     <button type="button" class="f-pill ${V49.masterPool === "STAR" ? "active" : ""}" onclick="setMasterFilterV49('STAR')">⭐自选(${cntStar})</button>
     <button type="button" class="f-pill ${V49.masterPool === "DIAG" ? "active" : ""}" onclick="setMasterFilterV49('DIAG')">🩺新诊(${cntDiag})</button>
     <button type="button" class="pill-btn gold-act" id="btnRefreshAllPoolsV517" onclick="refreshAllPoolsV517()" style="border-color:rgba(248,207,92,0.85);background:rgba(248,207,92,0.18);color:#fde68a;font-weight:900;">${V49.allRefreshing ? "⏳全池刷新中…" : "⚡一键全刷新"}</button>
+    <button type="button" class="pill-btn" id="btnRefreshGeminiNewsV56" onclick="triggerGeminiNewsIntelRefreshV56()" style="border-color:rgba(99,102,241,0.72);background:rgba(99,102,241,0.16);color:#c7d2fe;font-weight:900;">${V49.geminiRefreshing ? "⏳AI扫新闻中…" : "🤖AI扫新闻"}</button>
     <button type="button" class="pill-btn gold-act" id="btnRefreshThreeLine" onclick="refreshAllPoolsV517()" style="display:none;">🔄刷新双核</button>
     <button type="button" class="pill-btn gold-act" id="btnCloudRescreenV5121" onclick="triggerCloudWorkflowV49('screen_and_watch')" style="border-color:rgba(168,85,247,0.65);color:#d8b4fe;">🚀云端重选全池</button>
   `;
@@ -9577,6 +9591,7 @@ function renderLeftPoolCardsV49(autoSelectFirst = false) {
             ${sr.buy_band ? ` ｜ 09:25开盘 <b>${esc(sr.buy_band)}</b>` : ""}${pxBand ? ` ｜ ${pxBand}` : ""}
           </div>`;
         })() : ""}
+        ${typeof buildGeminiIntelCardStripV56 === "function" ? buildGeminiIntelCardStripV56(it.code) : ""}
         ${buildV496CardExtraStripHtml(it.code, _isBlockedCardV532)}
       </div>
       <div class="v50-card-actions">
@@ -9587,6 +9602,7 @@ function renderLeftPoolCardsV49(autoSelectFirst = false) {
             : ((!it.isHold && (_ti.tier === 7 || (it.uv && it.uv.verdictTone === "defense")))
               ? `<button type="button" class="card-act-btn" onclick="openRiskAuditDetailModalV50(event,'${it.code}')" style="background:rgba(148,163,184,0.16);border-color:rgba(148,163,184,0.42);color:#cbd5e1;font-weight:800;" title="大盘或环境防守观望，暂不下单，点看明细">👀观望</button>`
               : `<button type="button" class="card-act-btn buy" onclick="quickBuyStockFromCardV50(event,'${it.code}')">${it.isHold ? "💼改仓" : "🟢买入"}</button>`))}
+        <button type="button" class="card-act-btn" onclick="copyStockForGeminiV56(event,'${it.code}')" style="background:rgba(99,102,241,0.14);border-color:rgba(99,102,241,0.48);color:#c7d2fe;" title="复制该股全部量化指标+公告给手机Gemini深析">🤖问Gemini</button>
         <button type="button" class="card-act-btn broker-ths" onclick="openBrokerAppWithCodeV50(event,'${it.code}','ths')" title="复制代码并前往同花顺下单">📈同花顺</button>
         <button type="button" class="card-act-btn broker-tdx" onclick="openBrokerAppWithCodeV50(event,'${it.code}','tdx')" title="复制代码并前往通达信下单">💹通达信</button>
         <button type="button" class="card-act-btn star ${inStar ? "starred" : ""}" onclick="toggleStarFromCardV50(event,'${it.code}')">${inStar ? "⭐已自选" : "⭐加自选"}</button>
@@ -10317,6 +10333,7 @@ function refreshRightCabinLiveHeaderAndOb5V49() {
   const passSummaryHtml = `<span class="rk-chip audit-click" onclick="openRiskAuditDetailModalV50(event,'${c}')" title="点击查看全部排雷与买点明细" style="color:var(--dn);border-color:rgba(34,229,139,0.32);background:rgba(34,229,139,0.08);">✅ ${hitRisks.length === 0 ? `${passCount}项排雷全通过 · 点看明细` : `其余${passCount}项排雷通过 · 点看明细`}</span>`;
   const r9El = document.getElementById("rdRisk9Wrap");
   if (r9El) r9El.innerHTML = v521ResChip + hitHtml + passSummaryHtml;
+  if (typeof renderDetailGeminiIntelBoxV56 === "function") renderDetailGeminiIntelBoxV56(c);
   // 动态计算当前股票的「具体价格 + 实时盘中状态」大白话买卖卡
   const dynRuleEl = document.getElementById("rdPlainRuleDynamic");
   if (dynRuleEl) {
@@ -12831,8 +12848,9 @@ async function hydrateAnchorLiteAndLatestDataV49() {
     }
   } catch (_) {}
 
-  // 3) V55.6 前端兜底自动合并：将 history_verify.json 最新交易日的待验备战票无缝合入主页池，永不脱节！
+  // 3) V56.0 前端兜底自动合并：将 history_verify.json 最新交易日的待验备战票无缝合入主页池 + 加载 Gemini 实时资讯排雷！
   await mergeLatestHistoryVerifyIntoHomePoolsV556(false);
+  if (typeof loadGeminiNewsIntelJsonV56 === "function") await loadGeminiNewsIntelJsonV56(false);
 }
 
 async function mergeLatestHistoryVerifyIntoHomePoolsV556(forceReload = false) {
@@ -12880,7 +12898,7 @@ async function mergeLatestHistoryVerifyIntoHomePoolsV556(forceReload = false) {
         stop_px: px > 0 ? Number((px * 0.935).toFixed(2)) : 0,
         half_px: px > 0 ? Number((px * 1.04).toFixed(2)) : 0,
         full_px: px > 0 ? Number((px * 1.07).toFixed(2)) : 0,
-        sell_rule: "V55.6留半不封顶 · +4%卖半抬+0.3%保本 / 反核&水下回撤6.5%移动止盈",
+        sell_rule: "V56.0留半不封顶 · +4%卖半抬+0.3%保本 / 反核&水下回撤6.5%移动止盈",
         badges: [String(r.pos_tier || "🟡常规轻仓25%"), "⏳待次日09:25验真(红盘≥65%极阴转极阳自动解冻)"],
         is_gray: Boolean(r.is_defense), gray_reason: String(r.defense_reason || ""),
         signal_date: latDt, side: sk === "AUCTION_DUAL" ? "under" : undefined,
@@ -13388,7 +13406,7 @@ function buildExportTextV49(scope, mode) {
     return { lo, hi, pxRange, pctTag, winTxt, baseP };
   };
   const header = [
-    `【双核驾驶舱 V55.6 · ${meta.title}】`,
+    `【双核驾驶舱 V56.0 · ${meta.title}】`,
     `时间：${bj.full} ｜ ${meta.winInfo} ｜ 共 ${items.length} 只`,
     `大盘环境：${e3.label || "正常交易"} ｜ 纪律：早盘P1最晚10:15，P2/P3最晚10:30`
   ].join("\n");
@@ -17892,6 +17910,284 @@ function maybeAutoPushNextDayPoolV50() {
   pushStockPoolToTopic001V49(true);
 }
 setTimeout(handleIncomingViewRouteV49, 80);
+
+/* ==================== V56.0 Gemini 实时公告新闻排雷 × 硬催化 × 一键问 Gemini 引擎 ==================== */
+const GEMINI_LOCAL_KEY_LS_V56 = "dwl_v56_local_gemini_api_key";
+
+function getGeminiIntelForCodeV56(code) {
+  const c = normalizeCode6(code);
+  if (!c) return null;
+  if (V49.geminiIntelMap && V49.geminiIntelMap[c]) return V49.geminiIntelMap[c];
+  if (STATE && STATE.gemini_intel_map && STATE.gemini_intel_map[c]) return STATE.gemini_intel_map[c];
+  const r = findRowByCodeV49(c);
+  if (r && r.gemini_intel) return r.gemini_intel;
+  if (V49.antiNukeLongLegMap && V49.antiNukeLongLegMap[c] && V49.antiNukeLongLegMap[c].gemini_intel) return V49.antiNukeLongLegMap[c].gemini_intel;
+  if (V49.auctionDualMap && V49.auctionDualMap[c] && V49.auctionDualMap[c].gemini_intel) return V49.auctionDualMap[c].gemini_intel;
+  if (V49.kwResonanceMap && V49.kwResonanceMap[c] && V49.kwResonanceMap[c].gemini_intel) return V49.kwResonanceMap[c].gemini_intel;
+  return null;
+}
+
+async function loadGeminiNewsIntelJsonV56(force = false) {
+  try {
+    V49.geminiIntelMap = V49.geminiIntelMap || {};
+    if (STATE && STATE.gemini_intel_map && typeof STATE.gemini_intel_map === "object") {
+      Object.assign(V49.geminiIntelMap, STATE.gemini_intel_map);
+    }
+    const resp = await fetchWithTimeoutV5124(`./gemini_news_intel.json?_=${Date.now()}`, { cache: "no-store" }, 4500);
+    if (resp && resp.ok) {
+      const data = await resp.json();
+      if (data && data.items && typeof data.items === "object") {
+        Object.assign(V49.geminiIntelMap, data.items);
+        V49.geminiIntelMeta = { updated_at: data.updated_at || "", model: data.model || "", mode: data.mode || "", search_grounded: Boolean(data.search_grounded) };
+        if (STATE) STATE.gemini_intel_map = Object.assign({}, STATE.gemini_intel_map || {}, data.items);
+      }
+    }
+    if (typeof renderLeftPoolCardsV49 === "function") renderLeftPoolCardsV49(false);
+    if (V49.focusCode && typeof renderDetailGeminiIntelBoxV56 === "function") renderDetailGeminiIntelBoxV56(V49.focusCode);
+  } catch (_) {}
+}
+
+function buildGeminiIntelCardStripV56(code) {
+  const g = getGeminiIntelForCodeV56(code);
+  if (!g || !g.verdict) return "";
+  const v = String(g.verdict);
+  let bg = "rgba(148,163,184,0.08)", bd = "rgba(148,163,184,0.32)", tc = "#cbd5e1";
+  if (v === "RED_BLACK_SWAN") {
+    bg = "rgba(239,68,68,0.16)"; bd = "rgba(239,68,68,0.62)"; tc = "#fca5a5";
+  } else if (v === "YELLOW_CAUTION") {
+    bg = "rgba(245,158,11,0.14)"; bd = "rgba(245,158,11,0.52)"; tc = "#fde68a";
+  } else if (v === "GOLD_CATALYST") {
+    bg = "rgba(16,185,129,0.15)"; bd = "rgba(52,211,153,0.58)"; tc = "#6ee7b7";
+  } else {
+    bg = "rgba(99,102,241,0.10)"; bd = "rgba(99,102,241,0.34)"; tc = "#c7d2fe";
+  }
+  const srcTag = g.source_mode === "gemini_api"
+    ? `🤖 Gemini${g.search_grounded ? "·联网" : ""}`
+    : "🤖 公告排雷";
+  const ts = g.analyzed_at ? ` · ${String(g.analyzed_at).slice(5, 16)}` : "";
+  const hintLine = (v !== "NEUTRAL" && g.action_hint) ? `<div style="margin-top:2px;font-size:10.4px;color:var(--txt-3);">👉 ${esc(g.action_hint)}</div>` : "";
+  return `<div style="margin-top:6px;padding:6px 8px;border-radius:7px;background:${bg};border:1px solid ${bd};font-size:11px;color:var(--txt-2);line-height:1.48;text-align:left;">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
+      <b style="color:${tc};">${esc(g.badge || "🤖AI资讯体检")}</b>
+      <span style="font-size:10px;color:var(--txt-3);">${srcTag}${esc(ts)}</span>
+    </div>
+    <div style="margin-top:2px;">${esc(g.summary || "")}</div>
+    ${hintLine}
+  </div>`;
+}
+
+function renderDetailGeminiIntelBoxV56(code) {
+  const box = document.getElementById("rdGeminiIntelBoxV56");
+  if (!box) return;
+  const c = normalizeCode6(code);
+  const g = getGeminiIntelForCodeV56(c);
+  const hasLocalKey = Boolean((() => { try { return localStorage.getItem(GEMINI_LOCAL_KEY_LS_V56); } catch (_) { return ""; } })());
+  if (!g) {
+    box.innerHTML = `<div style="padding:9px 11px;border-radius:10px;background:rgba(99,102,241,0.08);border:1px solid rgba(99,102,241,0.34);font-size:11.4px;color:#cbd5e1;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+      <span>🤖 <b>Gemini 实时公告新闻排雷</b>：该股暂未纳入今日云端批次缓存</span>
+      <span style="display:flex;gap:5px;flex-wrap:wrap;">
+        <button type="button" class="pill-btn" style="border-color:rgba(99,102,241,0.6);color:#c7d2fe;" onclick="copyStockForGeminiV56(event,'${c}')">📋 复制问手机Gemini</button>
+        <button type="button" class="pill-btn gold-act" onclick="liveRescanStockWithGeminiV56('${c}')">${hasLocalKey ? "⚡ 现场调Gemini分析" : "🔄 同步云端AI结果"}</button>
+      </span>
+    </div>`;
+    return;
+  }
+  const v = String(g.verdict || "NEUTRAL");
+  let bg = "rgba(99,102,241,0.10)", bd = "rgba(99,102,241,0.40)", tc = "#c7d2fe";
+  if (v === "RED_BLACK_SWAN") { bg = "rgba(239,68,68,0.16)"; bd = "rgba(239,68,68,0.65)"; tc = "#fca5a5"; }
+  else if (v === "YELLOW_CAUTION") { bg = "rgba(245,158,11,0.14)"; bd = "rgba(245,158,11,0.52)"; tc = "#fde68a"; }
+  else if (v === "GOLD_CATALYST") { bg = "rgba(16,185,129,0.15)"; bd = "rgba(52,211,153,0.58)"; tc = "#6ee7b7"; }
+  const risksHtml = (Array.isArray(g.risks) && g.risks.length)
+    ? `<div style="margin-top:4px;color:#fca5a5;">⚠️ <b>风险核查</b>：${g.risks.map(x => esc(x)).join(" ｜ ")}</div>` : "";
+  const catsHtml = (Array.isArray(g.catalysts) && g.catalysts.length)
+    ? `<div style="margin-top:4px;color:#6ee7b7;">🔥 <b>利好催化</b>：${g.catalysts.map(x => esc(x)).join(" ｜ ")}</div>` : "";
+  const anns = Array.isArray(g.announcements) ? g.announcements.slice(0, 4) : [];
+  const news = Array.isArray(g.news) ? g.news.slice(0, 3) : [];
+  const rawDetailsHtml = (anns.length || news.length)
+    ? `<details style="margin-top:6px;font-size:10.8px;color:var(--txt-3);">
+        <summary style="cursor:pointer;color:var(--txt-2);font-weight:700;">📄 展开原文依据（近期公告 ${anns.length} 条 · 个股新闻 ${news.length} 条 ▾）</summary>
+        <div style="margin-top:4px;padding-left:6px;border-left:2px solid rgba(148,163,184,0.28);line-height:1.58;">
+          ${anns.map(a => `<div>[公告 ${esc(a.date || "")}] ${esc(a.title || "")}</div>`).join("")}
+          ${news.map(n => `<div>[资讯 ${esc(String(n.date || "").slice(5, 16))}] ${esc(n.title || "")}${n.media ? ` (${esc(n.media)})` : ""}</div>`).join("")}
+        </div>
+      </details>` : "";
+  box.innerHTML = `<div style="padding:10px 12px;border-radius:10px;background:${bg};border:1px solid ${bd};font-size:11.6px;line-height:1.62;color:#e2e8f0;">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+      <span style="font-weight:900;color:${tc};">🤖 Gemini 实时公告新闻研判 · ${esc(g.badge || "")}</span>
+      <span style="font-size:10.4px;color:var(--txt-3);">${esc(g.model || "Gemini")}${g.search_grounded ? " · 已联网" : ""} · ${esc(g.analyzed_at || "")}</span>
+    </div>
+    <div><b>结论</b>：${esc(g.summary || "")}</div>
+    ${risksHtml}
+    ${catsHtml}
+    ${g.action_hint ? `<div style="margin-top:3px;color:#fde68a;">👉 <b>实战提示</b>：${esc(g.action_hint)}</div>` : ""}
+    ${rawDetailsHtml}
+    <div style="margin-top:7px;display:flex;gap:6px;flex-wrap:wrap;">
+      <button type="button" class="pill-btn" style="border-color:rgba(99,102,241,0.62);color:#c7d2fe;background:rgba(99,102,241,0.16);" onclick="copyStockForGeminiV56(event,'${c}')">📋 复制喂给手机Gemini深析</button>
+      <button type="button" class="pill-btn gold-act" onclick="liveRescanStockWithGeminiV56('${c}')">${hasLocalKey ? "⚡ 现场直连Gemini重扫" : "🔄 同步最新AI研判"}</button>
+    </div>
+  </div>`;
+}
+
+function buildGeminiPromptForStockV56(code) {
+  const c = normalizeCode6(code);
+  const row = findRowByCodeV49(c) || {};
+  const qt = (V49.liveQt && V49.liveQt[c]) || {};
+  const an = (V49.antiNukeLongLegMap && V49.antiNukeLongLegMap[c]) || null;
+  const ad = (V49.auctionDualMap && V49.auctionDualMap[c]) || null;
+  const kw = (V49.kwResonanceMap && V49.kwResonanceMap[c]) || null;
+  const g = getGeminiIntelForCodeV56(c);
+  const nm = qt.name || row.name || (an && an.name) || (ad && ad.name) || (kw && kw.name) || c;
+  const ind = row.real_industry || row.hy_name || (an && an.ind) || (ad && ad.ind) || (kw && kw.ind) || "A股";
+  const px = Number(qt.price || row.price || (an && an.price) || (ad && ad.price) || (kw && kw.price) || 0);
+  const pools = [];
+  if (kw) pools.push(`关键词共振(买带${kw.buy_band || "-5%~-1.5%"})`);
+  if (an) pools.push(`${an.track_key === "LL_LONG_LEG" || an.track_key === "DW_BOTH" ? "低吸大长腿" : "急跌反核"}(买带${an.buy_band || ""})`);
+  if (ad) pools.push(`竞价双核(买带${ad.buy_band || ""})`);
+  if (row.four_lines && Array.isArray(row.four_lines.hits) && row.four_lines.hits.length) pools.push(row.four_lines.hits.join("/"));
+  const dbVal = Number((an && an.d_break) ?? (ad && ad.d_break) ?? (kw && kw.d_break) ?? row.d_break ?? 0);
+  const annsTxt = (g && Array.isArray(g.announcements) && g.announcements.length)
+    ? g.announcements.slice(0, 4).map(a => `${a.date} ${a.title}`).join("；")
+    : "暂未抓到近端公告，请联网帮我查最新公告";
+  return [
+    `请帮我联网深度核查 A 股【${nm} (${c}) · ${ind}】的最新公告、突发新闻、板块主线和潜在黑天鹅：`,
+    `- 所属策略池：${pools.join(" + ") || "个股诊股"} ｜ 最新价：${px > 0 ? px.toFixed(2) : "--"}元 ｜ 筹码Db：${dbVal > 0 ? dbVal.toFixed(2) + "天" : "--"}`,
+    `- 系统已抓取的近端公告：${annsTxt}`,
+    g ? `- 系统当前AI初评：${g.badge}（${g.summary}）` : "",
+    `请用大白话分 3 点回答：① 有没有真黑天鹅（退市/净资产为负/立案/大额减持/业绩暴雷，注意区分澄清公告）？② 有没有真催化/主线大肉逻辑？③ 结合我们 V56.0 规则，明日 09:25 竞价最该盯什么？`
+  ].filter(Boolean).join("\n");
+}
+
+function copyStockForGeminiV56(ev, code) {
+  if (ev && ev.stopPropagation) ev.stopPropagation();
+  const txt = buildGeminiPromptForStockV56(code);
+  copyTextV49(txt, `【${code}】Gemini 深度分析提示词（直接粘贴到手机Gemini发送）`);
+}
+
+function copyAllPoolForGeminiV56() {
+  const codes = filterCodesByActiveCabinV49(V49.masterPool, V49.subCond, V49.threeLineCohort);
+  if (!codes.length) {
+    showToast("当前池为空，暂无可复制的股票", "warn", 2000);
+    return;
+  }
+  const lines = [
+    `请帮我联网批量核查以下 ${Math.min(codes.length, 15)} 只 A 股备战标的的【近7天官方公告 + 昨夜今晨突发新闻 + 黑天鹅排雷 + 硬催化排序】（按《选股器_AI同步手册（最新）》纪律，不乱删高胜率量化票，只做避雷与大肉催化分级）：`,
+    ""
+  ];
+  codes.slice(0, 15).forEach((c, i) => {
+    const g = getGeminiIntelForCodeV56(c);
+    const nm = getStockDisplayNameV51(c);
+    const ind = getStockDisplayIndV51(c);
+    const gStr = g ? ` ｜ 系统初评:${g.badge}(${g.summary})` : "";
+    lines.push(`${i + 1}. ${nm}(${c} · ${ind})${gStr}`);
+  });
+  lines.push("", "请按【🔴坚决避开的硬雷 / 🔥最有硬催化的前3只 / 🟡需结合09:25承接观察 / ⚪无重大消息】四档极简输出。");
+  copyTextV49(lines.join("\n"), `当前池 ${Math.min(codes.length, 15)} 只股票 Gemini 批量排雷提示词`);
+}
+
+function saveLocalGeminiKeyV56() {
+  const inp = document.getElementById("cfgGeminiKeyInpV56");
+  const k = String((inp && inp.value) || "").trim();
+  if (!k) { showToast("请输入 Gemini API Key", "warn", 2000); return; }
+  try { localStorage.setItem(GEMINI_LOCAL_KEY_LS_V56, k); } catch (_) {}
+  if (inp) inp.value = "";
+  const st = document.getElementById("cfgGeminiKeyStatV56");
+  if (st) st.innerHTML = `<span style="color:#6ee7b7;">✅ 已在本机浏览器安全保存（不上传云端），详情页已解锁「⚡现场直连Gemini重扫」。</span>`;
+  showToast("✅ 本机 Gemini API Key 已保存", "ok", 2200);
+}
+
+function clearLocalGeminiKeyV56() {
+  try { localStorage.removeItem(GEMINI_LOCAL_KEY_LS_V56); } catch (_) {}
+  const st = document.getElementById("cfgGeminiKeyStatV56");
+  if (st) st.textContent = "已清空本机保存的 Gemini API Key（不影响云端 GitHub 定时自动分析）。";
+  showToast("已清空本机 Gemini Key", "info", 1800);
+}
+
+async function liveRescanStockWithGeminiV56(code) {
+  const c = normalizeCode6(code);
+  let localKey = "";
+  try { localKey = localStorage.getItem(GEMINI_LOCAL_KEY_LS_V56) || ""; } catch (_) {}
+  if (!localKey) {
+    await loadGeminiNewsIntelJsonV56(true);
+    showToast("🔄 已拉取云端最新 Gemini 研判（如需手机端单股现场直连，可在 ⚙️设置 中选填本机 Key）", "info", 3200);
+    return;
+  }
+  const box = document.getElementById("rdGeminiIntelBoxV56");
+  if (box) box.innerHTML = `<div style="padding:10px;border-radius:10px;background:rgba(99,102,241,0.12);border:1px solid rgba(99,102,241,0.45);font-size:11.6px;color:#c7d2fe;">⏳ 正在直连 Gemini 联网检索【${esc(getStockDisplayNameV51(c))}(${c})】最新公告与突发新闻…</div>`;
+  try {
+    const nm = getStockDisplayNameV51(c);
+    const ind = getStockDisplayIndV51(c);
+    const schema = {
+      type: "object",
+      properties: {
+        verdict: { type: "string", enum: ["RED_BLACK_SWAN", "YELLOW_CAUTION", "NEUTRAL", "GOLD_CATALYST"] },
+        badge: { type: "string" },
+        summary: { type: "string" },
+        risks: { type: "array", items: { type: "string" } },
+        catalysts: { type: "array", items: { type: "string" } },
+        action_hint: { type: "string" }
+      },
+      required: ["verdict", "badge", "summary", "risks", "catalysts", "action_hint"]
+    };
+    const resp = await fetch("https://generativelanguage.googleapis.com/v1/interactions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-goog-api-key": localKey },
+      body: JSON.stringify({
+        model: "gemini-helium",
+        store: false,
+        tools: [{ type: "google_search" }],
+        system_instruction: "你是A股主板超短线风控排雷官。联网核查该股近14天公告(减持/解禁/立案/净资产为负/业绩预亏/异动)及近48小时新闻催化，严格区分否定澄清与真雷，绝不编造，大白话中文输出JSON。",
+        input: `当前时间：${getBjNow().ymd} ${getBjNow().hm}。请联网核查 A股 ${nm}(${c} · ${ind}) 的最新公告与实时新闻，输出4档研判 JSON。`,
+        response_format: { type: "text", mime_type: "application/json", schema }
+      })
+    });
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    const j = await resp.json();
+    let txt = "";
+    for (const st of (j.steps || [])) {
+      if (st && st.type === "model_output") {
+        for (const p of (st.content || [])) { if (p && p.type === "text" && p.text) txt += p.text; }
+      }
+    }
+    const parsed = JSON.parse(String(txt || "").replace(/^```(?:json)?\s*|\s*```$/g, "").trim());
+    const oldG = getGeminiIntelForCodeV56(c) || {};
+    const merged = Object.assign({}, oldG, parsed, {
+      code: c, name: nm, source_mode: "gemini_api", search_grounded: true,
+      model: "gemini-helium", analyzed_at: `${getBjNow().ymd} ${getBjNow().hm}`
+    });
+    V49.geminiIntelMap = V49.geminiIntelMap || {};
+    V49.geminiIntelMap[c] = merged;
+    renderDetailGeminiIntelBoxV56(c);
+    if (typeof renderLeftPoolCardsV49 === "function") renderLeftPoolCardsV49(false);
+    showToast(`✅ 【${nm}】Gemini 现场联网排雷完成：${merged.badge}`, "ok", 2800);
+  } catch (e) {
+    renderDetailGeminiIntelBoxV56(c);
+    showToast(`⚠️ 现场直连失败(${esc(e.message)})，可点「复制问手机Gemini」`, "err", 3200);
+  }
+}
+
+async function triggerGeminiNewsIntelRefreshV56() {
+  if (V49.geminiRefreshing) return;
+  V49.geminiRefreshing = true;
+  renderFilterCabinCountsV49();
+  try {
+    await loadGeminiNewsIntelJsonV56(true);
+    const hasPat = Boolean((() => { try { return localStorage.getItem("dwl_gh_pat"); } catch (_) { return ""; } })());
+    if (hasPat) {
+      try {
+        await ghReq("actions/workflows/system.yml/dispatches", "POST", { ref: "main", inputs: { run_mode: "watch_only", force_gemini_news: true } });
+        showToast("🤖 已同步最新 AI 公告研判，并已触发云端强制重扫全池新闻（约 1 分钟后自动更新）", "ok", 4200);
+      } catch (_) {
+        showToast("🤖 已拉取最新云端 Gemini 公告新闻研判结果", "ok", 2600);
+      }
+    } else {
+      const cnt = Object.keys(V49.geminiIntelMap || {}).length;
+      showToast(`🤖 已同步最新云端 Gemini 公告新闻研判（覆盖 ${cnt} 只标的）`, "ok", 2600);
+    }
+  } finally {
+    V49.geminiRefreshing = false;
+    renderFilterCabinCountsV49();
+  }
+}
 
 window.runV49SuperCockpitSelfCheck = function () {
   const reqIds = [

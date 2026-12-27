@@ -1593,6 +1593,29 @@ def run_auction_brief() -> int:
     except Exception:
         pass
 
+    # V56.0 09:25 隔夜突发公告与新闻 Gemini 极速复扫（针对当日命中池 + 在持）
+    try:
+        _root_dir = str(Path(__file__).resolve().parents[2])
+        if _root_dir not in sys.path:
+            sys.path.insert(0, _root_dir)
+        import gemini_news_intel as _gni
+        _focus_stocks = []
+        for _lst in (t1_list if "t1_list" in locals() else [], t2_list if "t2_list" in locals() else [], t3_list if "t3_list" in locals() else []):
+            for _it in (_lst or []):
+                if isinstance(_it, dict) and _it.get("code"):
+                    _focus_stocks.append({"code": _it.get("code"), "name": _it.get("name") or _it.get("code"), "ind": _it.get("ind") or "", "pools": [_it.get("pool") or "09:25入带"], "price": _it.get("open") or _it.get("price") or 0})
+        _d_tmp = load_json_safe(Path("docs/data.json"), {})
+        if not _focus_stocks and isinstance(_d_tmp, dict):
+            _focus_stocks = _gni.collect_active_stocks_from_state(_d_tmp)[:12]
+        if _focus_stocks:
+            _imap, _ = _gni.analyze_stocks_intel(_focus_stocks, force=False, ttl_minutes=45)
+            _gmd = _gni.format_gemini_intel_wechat_md(_imap, [x["code"] for x in _focus_stocks], max_lines=8)
+            if _gmd:
+                md_parts.append(_gmd)
+                md_parts.append("")
+    except Exception as _ab_gni_e:
+        print(f"[auction_brief][warn] Gemini 隔夜复扫跳过: {_ab_gni_e}", flush=True)
+
     report_md = "\n".join(md_parts) + "\n"
 
     dry_run = os.environ.get("AUCTION_DRY_RUN", "").strip().lower() in ("1", "true", "yes")

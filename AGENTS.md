@@ -1,9 +1,9 @@
-# 选股器 AI 同步手册（AGENTS.md）· 当前版本 V55.6
+# 选股器 AI 同步手册（AGENTS.md）· 当前版本 V56.0
 
 > 这是本系统**唯一的最新真相说明书**。Gemini / Gems / Jules / Antigravity 等任何 AI 在回答或修改前，必须先读本文件。
 > 若与 `MAP.md`、`README.md`、旧聊天记忆或旧 Gemini「已保存的信息」冲突，**一律以本文件为准**（旧文档停留在 V51.2，仅作历史参考）。
-> 最后更新：2026-12-27 ｜ 版本：V55.6
-> 同步机制：云盘文档《选股器_AI同步手册（最新）》由 Apps Script（`scripts/apps_script_sync_agents_doc.gs`）每小时从本文件自动覆盖。**AI 升级系统时只需更新本文件**，不要直接改云盘文档。
+> 最后更新：2026-12-27 ｜ 版本：V56.0
+> 同步机制：云盘文档《选股器_AI同步手册（最新）》由 Apps Script（`scripts/apps_script_sync_agents_doc.gs`）每 5 分钟从本文件自动覆盖。**AI 升级系统时只需更新本文件**，不要直接改云盘文档。
 
 ---
 
@@ -51,7 +51,10 @@
 ## 5. 已被 6 年数据否决的想法（**不要再提、不要再加**）
 `bomb_rate<40%`、`weak_streak==2 解冻`、`RS5≥-8%`、`main_net_pct>0`、严苛追击快刀出场、固定止盈 +5.5%/+6%、严苛追击豁免昨日 svb、反核 `Db≤0.20` 弱市赦免、`昨普涨≥70%+今09:25<35%` 解冻。
 
-## 6. 关键文件
+## 6. 关键文件与 V56.0 Gemini 实时资讯排雷引擎
+- `gemini_news_intel.py` → `docs/gemini_news_intel.json`：**V56.0 实时个股新闻公告排雷 × 硬催化引擎**（纯标准库，使用 GitHub Secret `GEMINI_API_KEY` 调用 `gemini-helium` + Google Search 联网检索 + 东财官方公告/个股新闻/财联社电报）。
+  - 严格输出 4 档（🔴硬黑天鹅 / 🟡警惕偏空 / ⚪无重大消息 / 🔥硬催化），**绝不删票**，仅挂牌于主页卡片、详情页与 09:25/15:20 微信战报，防黑天鹅且不漏大肉。
+  - 前端同时支持「🤖问Gemini」/「🤖全池问Gemini」一键复制提示词给手机 Gemini 深析，以及可选本机 Key 现场直连重扫。
 - `strategy_rules.json`：策略参数单一真源（SSOT）。
 - `watch_dashboard.py`：选股+盯盘主引擎 → 生成 `docs/data.json` 并编译网页。
 - `dashboard_template.html`：网页源码。**只改它**，`docs/index.html` 是编译产物。

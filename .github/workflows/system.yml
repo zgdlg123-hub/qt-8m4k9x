@@ -9,6 +9,7 @@ on:
       - 'audit_ssot.py'
       - 'dashboard_template.html'
       - 'watch_dashboard.py'
+      - 'gemini_news_intel.py'
       - 'radar_rules_v1.json'
       - 'strategy_rules.json'
       - '.github/workflows/system.yml'
@@ -45,6 +46,11 @@ on:
         type: string
       force_full_recalc:
         description: '🔄 强制全池重算所有老票（默认关闭，平时走增量极速缓存）'
+        required: false
+        default: false
+        type: boolean
+      force_gemini_news:
+        description: '🤖 强制刷新 Gemini 实时新闻公告排雷（忽略3小时缓存）'
         required: false
         default: false
         type: boolean
@@ -209,6 +215,8 @@ jobs:
           USE_SYS3: ${{ github.event_name == 'schedule' && 'true' || github.event.inputs.use_sys3 }}
           RISK_MODE: ${{ github.event_name == 'schedule' && 'conservative' || github.event.inputs.risk_mode }}
           CLEAR_OLD_AUTO: ${{ github.event_name == 'schedule' && env.EFF_CLEAR_OLD_AUTO || github.event.inputs.clear_old_auto }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          FORCE_GEMINI_NEWS: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.force_gemini_news || 'false' }}
         run: |
           .venv/bin/python watch_dashboard.py
 

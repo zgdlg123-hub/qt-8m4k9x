@@ -621,6 +621,20 @@ def run_daily_review() -> int:
             lines.append(f"- **💥🦵 明日急跌反核 & 低吸大长腿（{len(anll_all)} 只 · 强市-5%~+1% / 普市-5%~-1.5%）**：{anll_str}")
         else:
             lines.append("- **💥🦵 明日急跌反核 & 低吸大长腿**：暂无合规标的。")
+
+        # V56.0 Gemini 实时个股公告新闻排雷 × 硬催化附报
+        try:
+            _root_dir = str(Path(__file__).resolve().parents[2])
+            if _root_dir not in sys.path:
+                sys.path.insert(0, _root_dir)
+            import gemini_news_intel as _gni
+            _gni.enrich_state_with_gemini_intel(data, force=(event_name != "push"), ttl_minutes=120)
+            _gni_md = _gni.format_gemini_intel_wechat_md(data.get("gemini_intel_map") or {}, max_lines=10)
+            if _gni_md:
+                lines.append("")
+                lines.append(_gni_md)
+        except Exception as _gni_e:
+            lines.append(f"- ⚠️ Gemini 资讯排雷跳过: {_gni_e}")
     except Exception as _tmrw_err:
         lines.append(f"- ⚠️ 明日全池备战预告组装跳过: {_tmrw_err}")
 
