@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-qt-8m4k9x V55.6 交易日 09:26 竞价微信秒报 (纯09:25竞价主战 × M1+情绪总闸 × P1高开接力 × 五档压单墙体检)
+qt-8m4k9x V56.2 交易日 09:26 竞价微信秒报 (纯09:25竞价主战 × M1+情绪总闸 × Gemini终审掐尖1/2/3仓 × 五档压单墙体检)
 - 纯 Python 标准库，0 外部依赖，~2 秒完成
 - 1) 对齐 V51.2 统一作战 SSOT：纯 09:25 竞价低吸直入带为主战，暖市/强市同步开放 P1 合法高开接力窗（+1%~+5.5%）
 - 2) 接入 M1+ 科学情绪总闸（仅拦连续 3 日高潮第 3 天与跌停>=30 家极端股灾，弱市分歧照常低吸）
@@ -1123,6 +1123,489 @@ def scan_shallow_low_open_gold_0926(
     return [x[2] for x in hits[:3]]
 
 
+def _collect_eligible_final_pick_cands(
+    t1_list: list[dict],
+    t2_list: list[dict],
+    t3_list: list[dict],
+    v525_code_map: dict[str, dict],
+    max_cands: int = 5,
+) -> list[dict]:
+    """V56.2: 仅收集真正落带、非灰显、非埋伏、非防守观望、非硬雷拦截的 Top 3~5 候选票"""
+    out: list[dict] = []
+    seen: set[str] = set()
+    for tier_lbl, arr in (("T1首选", t1_list), ("T2主力", t2_list), ("T3浅水金矿", t3_list)):
+        for it in arr or []:
+            if not isinstance(it, dict):
+                continue
+            if it.get("is_ambush"):
+                continue
+            c = str(it.get("code") or "").strip().zfill(6)
+            if not c or len(c) != 6 or c in seen:
+                continue
+            v5 = v525_code_map.get(c)
+            if v5 and (not v5.get("v525_is_s") or v5.get("v525_is_gray")):
+                continue
+            seen.add(c)
+            rec = dict(it)
+            rec["code"] = c
+            rec["tier_lbl"] = tier_lbl
+            out.append(rec)
+            if len(out) >= max_cands:
+                return out
+    return out
+
+
+def _enrich_final_pick_candidates(
+    cands: list[dict],
+    data_obj: dict | None,
+    base_quotes: dict[str, dict] | None,
+    intel_map: dict[str, dict] | None,
+    telegraphs: list[dict] | None,
+    sec_zt_map: dict[str, int] | None = None,
+) -> list[dict]:
+    """为 Top 3~5 候选票统一补齐实时五档委比、卖一二压单墙、筹码 Db/ov05 与新闻摘要"""
+    if not cands:
+        return []
+    q_map = dict(base_quotes or {})
+    need_q = [str(x.get("code") or "").strip().zfill(6) for x in cands if str(x.get("code") or "").strip().zfill(6) not in q_map]
+    if need_q:
+        try:
+            q_map.update(fetch_tx_quotes(need_q))
+        except Exception:
+            pass
+
+    state_meta: dict[str, dict] = {}
+    if isinstance(data_obj, dict):
+        for pool_arr in (
+            data_obj.get("rows") or [],
+            (data_obj.get("auction_dual_core") or {}).get("items") or [],
+            data_obj.get("shallow_gold_pool") or [],
+            data_obj.get("kw_resonance_pool") or [],
+            data_obj.get("anti_nuke_longleg_pool") or [],
+            data_obj.get("dark_inflow_pool") or [],
+        ):
+            for it in pool_arr or []:
+                if not isinstance(it, dict):
+                    continue
+                c6 = str(it.get("code") or "").strip().zfill(6)
+                if not c6:
+                    continue
+                cur = state_meta.setdefault(c6, {})
+                for k_src, k_dst in (
+                    ("d_break", "d_break"),
+                    ("ov05", "ov05"),
+                    ("ov05_pct", "ov05"),
+                    ("ov05_v2", "ov05"),
+                    ("gain60", "g60"),
+                    ("g60", "g60"),
+                    ("dyn_mv_yi", "float_mv"),
+                    ("float_mv", "float_mv"),
+                    ("real_industry", "ind"),
+                    ("ind", "ind"),
+                    ("industry", "ind"),
+                    ("hy_name", "ind"),
+                    ("sector_zt_cnt", "sector_zt_cnt"),
+                    ("raw_amt_wan", "prev_amt_wan"),
+                    ("amt_wan", "prev_amt_wan"),
+                ):
+                    v = it.get(k_src)
+                    if v not in (None, "", 0, 0.0) and k_dst not in cur:
+                        cur[k_dst] = v
+                da = it.get("deep_audit") if isinstance(it.get("deep_audit"), dict) else {}
+                if da.get("ov_0_5_pct") not in (None, "") and "ov05" not in cur:
+                    cur["ov05"] = da.get("ov_0_5_pct")
+
+    anchor_obj = load_json_safe(Path("docs/daily_anchor_lite.json"), {})
+    anc_map = anchor_obj.get("map") if isinstance(anchor_obj, dict) else {}
+    anc_fields = anchor_obj.get("fields") if isinstance(anchor_obj, dict) else []
+    fidx = {k: i for i, k in enumerate(anc_fields)} if isinstance(anc_fields, list) else {}
+
+    def _anc_val(arr, key, default=None):
+        idx = fidx.get(key)
+        if not isinstance(arr, list) or idx is None or idx >= len(arr):
+            return default
+        return arr[idx]
+
+    imap = intel_map if isinstance(intel_map, dict) else {}
+    szt_map = sec_zt_map if isinstance(sec_zt_map, dict) else {}
+    teles = telegraphs if isinstance(telegraphs, list) else []
+
+    enriched: list[dict] = []
+    for raw in cands:
+        c = str(raw.get("code") or "").strip().zfill(6)
+        q = q_map.get(c) or {}
+        sm = state_meta.get(c) or {}
+        anc = anc_map.get(c) if isinstance(anc_map, dict) else None
+        nm = str(raw.get("name") or q.get("name") or c).strip()
+        ind = str(raw.get("ind") or raw.get("industry") or sm.get("ind") or _anc_val(anc, "ind", "") or "").strip()
+
+        b5 = _sf(q.get("bid5_vol"), 0.0)
+        a5 = _sf(q.get("ask5_vol"), 0.0)
+        weibi_pct = round((b5 - a5) / (b5 + a5) * 100.0, 1) if (b5 + a5) > 0 else None
+        bid12 = int(_sf(q.get("bid1_vol"), 0.0) + _sf(q.get("bid2_vol"), 0.0))
+        ask12 = int(_sf(q.get("ask1_vol"), 0.0) + _sf(q.get("ask2_vol"), 0.0))
+        wall_ratio = round(ask12 / max(bid12, 1), 2) if (ask12 > 0 or bid12 > 0) else 0.0
+        prev_amt_wan = _sf(sm.get("prev_amt_wan"), _sf(_anc_val(anc, "amt20", 0.0), 0.0))
+        ob_diag, ob_red = diagnose_auction_orderbook(q if q else None, prev_amt_wan)
+        if ask12 >= 2000 and wall_ratio >= 3.0:
+            wall_tag = f"卖1~2巨墙({ask12}手/{wall_ratio:.1f}倍)"
+        elif ask12 >= 1000 and wall_ratio >= 2.0:
+            wall_tag = f"卖盘偏重({ask12}手/{wall_ratio:.1f}倍)"
+        elif bid12 > 0 or ask12 > 0:
+            wall_tag = f"无压墙(买1~2:{bid12}手/卖1~2:{ask12}手)"
+        else:
+            wall_tag = "盘口待撮合"
+
+        d_break = _sf(raw.get("d_break"), _sf(sm.get("d_break"), _sf(_anc_val(anc, "d_brk", 0.0), 0.0)))
+        ov05 = _sf(raw.get("ov05"), _sf(sm.get("ov05"), _sf(_anc_val(anc, "ov05", 0.0), 0.0)))
+        g60 = _sf(raw.get("g60"), _sf(sm.get("g60"), _sf(_anc_val(anc, "g60", 0.0), 0.0)))
+        float_mv = _sf(raw.get("float_mv"), _sf(sm.get("float_mv"), _sf(_anc_val(anc, "mv", 0.0), 0.0)))
+        sec_zt = int(_sf(sm.get("sector_zt_cnt"), szt_map.get(ind, 0)))
+
+        gi = imap.get(c) if isinstance(imap.get(c), dict) else {}
+        nv = eval_news_for_stock_0926(c, nm, ind, teles) if teles else {}
+        news_verdict = str(gi.get("verdict") or "NEUTRAL")
+        news_badge = str(gi.get("badge") or (nv.get("pos_badge") if nv.get("pos_hit") else "⚪无重大雷"))
+        news_summary = str(gi.get("summary") or (nv.get("pos_title") if nv.get("pos_hit") else "近端公告与电报未见硬雷")).strip()
+        theme_core = str(gi.get("theme_core") or ("真主线" if sec_zt >= 4 else ("分支" if sec_zt >= 2 else "常规")))
+        catalyst_stage = str(gi.get("catalyst_stage") or "无")
+
+        rec = dict(raw)
+        rec.update(
+            {
+                "code": c,
+                "name": nm,
+                "ind": ind,
+                "sector_zt_cnt": sec_zt,
+                "weibi_pct": weibi_pct,
+                "bid12_vol": bid12,
+                "ask12_vol": ask12,
+                "wall_ratio": wall_ratio,
+                "wall_tag": wall_tag,
+                "ob_diag": ob_diag,
+                "ob_red": bool(ob_red),
+                "auc_amt_wan": round(_sf(q.get("amt_wan"), 0.0), 1),
+                "d_break": round(d_break, 2),
+                "ov05": round(ov05, 1),
+                "g60": round(g60, 1),
+                "float_mv": round(float_mv, 1),
+                "news_verdict": news_verdict,
+                "news_badge": news_badge,
+                "news_summary": news_summary[:72],
+                "theme_core": theme_core,
+                "catalyst_stage": catalyst_stage,
+                "news_risks": list(gi.get("risks") or [])[:2],
+                "news_catalysts": list(gi.get("catalysts") or [])[:2],
+            }
+        )
+        enriched.append(rec)
+    return enriched
+
+
+def _fallback_rank_0925_picks(cands: list[dict], max_slots: int = 3) -> dict:
+    """无 API Key 或接口超时时的确定性极速兜底掐尖排序（零阻塞 09:25 秒报）"""
+    tier_bonus = {"T1首选": 18.0, "T2主力": 10.0, "T3浅水金矿": 4.0}
+    scored: list[tuple[float, int, dict]] = []
+    for idx, it in enumerate(cands):
+        sc = tier_bonus.get(str(it.get("tier_lbl") or ""), 6.0)
+        wb = it.get("weibi_pct")
+        if wb is not None:
+            sc += max(-15.0, min(20.0, float(wb) * 0.25))
+        if it.get("ob_red") or (int(it.get("ask12_vol") or 0) >= 2000 and float(it.get("wall_ratio") or 0.0) >= 3.0):
+            sc -= 25.0
+        elif int(it.get("ask12_vol") or 0) >= 1000 and float(it.get("wall_ratio") or 0.0) >= 2.0:
+            sc -= 8.0
+        else:
+            sc += 6.0
+        db = float(it.get("d_break") or 0.0)
+        if 0.0 < db <= 0.6:
+            sc += 14.0
+        elif 0.6 < db <= 1.0:
+            sc += 8.0
+        elif db > 1.4:
+            sc -= 6.0
+        nv = str(it.get("news_verdict") or "NEUTRAL")
+        if nv == "GOLD_CATALYST":
+            sc += 14.0
+        elif nv == "YELLOW_CAUTION":
+            sc -= 12.0
+        tc = str(it.get("theme_core") or "")
+        if tc == "真主线":
+            sc += 8.0
+        elif tc == "分支":
+            sc += 3.0
+        scored.append((sc, -idx, it))
+
+    scored.sort(key=lambda x: (x[0], x[1]), reverse=True)
+    # 轻度同板块分散：优先不同行业，不删票
+    chosen: list[dict] = []
+    used_inds: set[str] = set()
+    deferred: list[dict] = []
+    for _, _, it in scored:
+        ik = norm_industry_key_0926(it.get("ind") or "")
+        if ik and ik in used_inds and len(scored) > max_slots:
+            deferred.append(it)
+            continue
+        if ik:
+            used_inds.add(ik)
+        chosen.append(it)
+        if len(chosen) >= max_slots:
+            break
+    for it in deferred:
+        if len(chosen) >= max_slots:
+            break
+        chosen.append(it)
+
+    picks = []
+    for slot_i, it in enumerate(chosen, 1):
+        wb = it.get("weibi_pct")
+        wb_s = f"委比{wb:+.0f}%" if wb is not None else "盘口平稳"
+        wall_s = "警惕压墙" if (it.get("ob_red") or (int(it.get("ask12_vol") or 0) >= 2000 and float(it.get("wall_ratio") or 0.0) >= 3.0)) else "无巨压墙"
+        db = float(it.get("d_break") or 0.0)
+        db_s = f"Db{db:.2f}天" if db > 0 else "筹码达标"
+        nb = str(it.get("news_badge") or "无硬雷")
+        picks.append(
+            {
+                "slot": slot_i,
+                "code": it["code"],
+                "name": it["name"],
+                "reason": f"{it.get('tier_lbl', '')}·{wb_s}且{wall_s}，{db_s}轻阻力，资讯{nb}"[:42],
+            }
+        )
+    return {
+        "picks": picks,
+        "source": "local_fallback",
+        "model": "local_rule",
+        "elapsed_s": 0.0,
+        "overall_tip": "按1/2/3仓顺序挂限价单，避开开盘砸破下沿标的",
+    }
+
+
+def run_gemini_0925_final_pick(
+    cands: list[dict],
+    market_context: dict | None = None,
+    market_one_line: str = "",
+    max_slots: int = 3,
+    timeout_sec: float = 12.0,
+) -> dict:
+    """
+    V56.2 Gemini 09:25 竞价终审掐尖模块：
+    仅对真正落带且非灰显的 Top 3~5 候选票，结合竞价委比、压单墙、筹码 Db 与新闻摘要做 1 次极速排序，
+    输出推荐 1/2/3 仓与一句话理由；任何异常/超时自动秒退本地规则排序，绝不阻塞 09:25 微信秒报。
+    """
+    if not cands:
+        return {"picks": [], "source": "skip", "model": "", "elapsed_s": 0.0, "overall_tip": ""}
+
+    top_cands = cands[:5]
+    want_n = min(max(1, int(max_slots)), len(top_cands))
+    api_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    if not api_key:
+        return _fallback_rank_0925_picks(top_cands, max_slots=want_n)
+
+    t0 = time.time()
+    cand_map = {str(x["code"]).zfill(6): x for x in top_cands}
+    compact_cands = []
+    for idx, it in enumerate(top_cands, 1):
+        compact_cands.append(
+            {
+                "orig_rank": idx,
+                "code": it["code"],
+                "name": it["name"],
+                "tier": it.get("tier_lbl", ""),
+                "industry": it.get("ind", ""),
+                "sector_zt_cnt": int(it.get("sector_zt_cnt") or 0),
+                "open_pct": round(float(it.get("open_pct") or 0.0), 2),
+                "ceil_px": round(float(it.get("ceil_px") or 0.0), 2),
+                "metric": str(it.get("metric") or ""),
+                "weibi_pct": it.get("weibi_pct"),
+                "bid12_vol": int(it.get("bid12_vol") or 0),
+                "ask12_vol": int(it.get("ask12_vol") or 0),
+                "wall_ratio": float(it.get("wall_ratio") or 0.0),
+                "ob_diag": str(it.get("ob_diag") or ""),
+                "ob_red": bool(it.get("ob_red", False)),
+                "d_break": float(it.get("d_break") or 0.0),
+                "ov05": float(it.get("ov05") or 0.0),
+                "g60": float(it.get("g60") or 0.0),
+                "float_mv": float(it.get("float_mv") or 0.0),
+                "news_verdict": str(it.get("news_verdict") or "NEUTRAL"),
+                "news_badge": str(it.get("news_badge") or ""),
+                "theme_core": str(it.get("theme_core") or ""),
+                "catalyst_stage": str(it.get("catalyst_stage") or "无"),
+                "news_summary": str(it.get("news_summary") or ""),
+                "news_risks": it.get("news_risks") or [],
+                "news_catalysts": it.get("news_catalysts") or [],
+            }
+        )
+
+    mkt_brief = {
+        "market_status": market_one_line,
+        "up_ratio": (market_context or {}).get("up_ratio"),
+        "zt_cnt": (market_context or {}).get("zt_cnt"),
+        "dt_cnt": (market_context or {}).get("dt_cnt"),
+        "hot_sectors": ((market_context or {}).get("hot_sectors") or [])[:6],
+    }
+
+    schema = {
+        "type": "object",
+        "properties": {
+            "picks": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        "slot": {"type": "integer", "description": "推荐仓位序号 1/2/3"},
+                        "code": {"type": "string", "description": "6位A股代码，必须严格来自输入候选"},
+                        "reason": {"type": "string", "description": "一句话极简排序理由(18~36字)，点明委比/压单墙/筹码Db与新闻核心优势"},
+                    },
+                    "required": ["slot", "code", "reason"],
+                },
+            },
+            "overall_tip": {"type": "string", "description": "一句09:25挂单执行总提醒(≤26字)"},
+        },
+        "required": ["picks", "overall_tip"],
+    }
+
+    system_inst = (
+        "你是A股主板09:25集合竞价终审掐尖官，负责对已通过量化落带与非灰显门禁的Top 3~5候选票做1次极速实战排序。\n"
+        "排序核心四维标准：\n"
+        "1. 竞价委比(weibi_pct)：正委比越高、买盘越扎实越优；负委比或盘口红警(ob_red=true)降权。\n"
+        "2. 压单墙(ask12_vol/wall_ratio)：无巨额压单优先；卖1~2≥2000手且wall_ratio≥3倍属于重压墙，显著降权。\n"
+        "3. 筹码阻力(d_break/ov05)：Db越小(如≤0.6天)、浅套ov05越轻，拉升阻力越小越优先。\n"
+        "4. 新闻摘要与主线：GOLD_CATALYST硬催化或真主线优先，NEUTRAL次之，YELLOW_CAUTION警惕偏空降权；在质量接近时优先分散不同行业防团灭。\n"
+        "铁律：只能从输入候选的code中选出前" + str(want_n) + "只排为1/2/3仓，严禁编造代码或未提供的消息，用大白话极简输出JSON。"
+    )
+    user_prompt = (
+        f"当前时间：{bj_now().strftime('%Y-%m-%d %H:%M:%S CST')}。\n"
+        f"请从以下 {len(compact_cands)} 只真正落带且非灰显的候选票中，掐尖排序出推荐 1~{want_n} 仓，并为每只给出1句核心理由(18~36字)。\n"
+        + json.dumps({"market": mkt_brief, "candidates": compact_cands}, ensure_ascii=False)
+    )
+
+    models_try = ("gemini-3.5-flash-lite", "gemini-helium", "gemini-3.1-flash-lite")
+    endpoint = "https://generativelanguage.googleapis.com/v1/interactions"
+
+    for m_name in models_try:
+        body = {
+            "model": m_name,
+            "system_instruction": system_inst,
+            "input": user_prompt,
+            "store": False,
+            "generation_config": {"thinking_level": "minimal"},
+            "response_format": {
+                "type": "text",
+                "mime_type": "application/json",
+                "schema": schema,
+            },
+        }
+        req = urllib.request.Request(
+            endpoint,
+            data=json.dumps(body, ensure_ascii=False).encode("utf-8"),
+            headers={"Content-Type": "application/json", "x-goog-api-key": api_key},
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=timeout_sec) as resp:
+                resp_obj = json.loads(resp.read().decode("utf-8", errors="replace"))
+            texts: list[str] = []
+            for st in resp_obj.get("steps") or []:
+                if isinstance(st, dict) and st.get("type") == "model_output":
+                    for part in st.get("content") or []:
+                        if isinstance(part, dict) and part.get("type") == "text" and part.get("text"):
+                            texts.append(str(part["text"]))
+            raw_txt = "\n".join(texts).strip() or str(resp_obj.get("output_text") or "").strip()
+            cleaned = re.sub(r"^```(?:json)?\s*|\s*```$", "", raw_txt, flags=re.S)
+            parsed = None
+            try:
+                parsed = json.loads(cleaned)
+            except Exception:
+                jm = re.search(r"\{[\s\S]*\}", cleaned)
+                if jm:
+                    parsed = json.loads(jm.group(0))
+            if not isinstance(parsed, dict) or not isinstance(parsed.get("picks"), list):
+                continue
+
+            valid_picks: list[dict] = []
+            seen_c: set[str] = set()
+            for item in parsed.get("picks") or []:
+                if not isinstance(item, dict):
+                    continue
+                c6 = re.sub(r"\D", "", str(item.get("code") or ""))[-6:]
+                if c6 in cand_map and c6 not in seen_c:
+                    seen_c.add(c6)
+                    valid_picks.append(
+                        {
+                            "slot": len(valid_picks) + 1,
+                            "code": c6,
+                            "name": cand_map[c6]["name"],
+                            "reason": str(item.get("reason") or "综合竞价委比、筹码与资讯占优").strip()[:48],
+                        }
+                    )
+                if len(valid_picks) >= want_n:
+                    break
+
+            if valid_picks:
+                elapsed = round(time.time() - t0, 1)
+                print(
+                    f"[auction_brief][V56.2 Gemini终审掐尖] 完成({len(top_cands)}选{len(valid_picks)} · model={m_name} · {elapsed:.1f}s)",
+                    flush=True,
+                )
+                return {
+                    "picks": valid_picks,
+                    "source": "gemini_api",
+                    "model": m_name,
+                    "elapsed_s": elapsed,
+                    "overall_tip": str(parsed.get("overall_tip") or "").strip()[:36],
+                }
+        except urllib.error.HTTPError as he:
+            print(f"[auction_brief][warn] V56.2 终审掐尖 HTTP_{he.code}({m_name})", flush=True)
+            if he.code in (401, 403):
+                break
+        except Exception as exc:
+            print(f"[auction_brief][warn] V56.2 终审掐尖异常({m_name}): {str(exc)[:80]}", flush=True)
+
+    return _fallback_rank_0925_picks(top_cands, max_slots=want_n)
+
+
+def format_gemini_0925_final_pick_md(final_pick: dict, cands: list[dict]) -> str:
+    """将 Gemini 09:25 竞价终审掐尖结果格式化为微信秒报置顶推荐 1/2/3 仓模块"""
+    picks = (final_pick or {}).get("picks") or []
+    if not picks:
+        return ""
+    cmap = {str(x.get("code") or "").zfill(6): x for x in cands}
+    slot_icons = {1: "🥇 1仓首选", 2: "🥈 2仓次选", 3: "🥉 3仓备选"}
+    src_lbl = (
+        f"`{final_pick.get('model') or 'Gemini'}·{float(final_pick.get('elapsed_s') or 0.0):.1f}s`"
+        if final_pick.get("source") == "gemini_api"
+        else "`量化兜底排序`"
+    )
+    lines = [
+        f"#### 🤖 Gemini 09:25 竞价终审掐尖（入围{len(cands)}只→推荐{len(picks)}仓 · {src_lbl}）"
+    ]
+    for p in picks:
+        c = str(p.get("code") or "").zfill(6)
+        it = cmap.get(c) or {}
+        s_tag = slot_icons.get(int(p.get("slot") or 0), f"🎯 {p.get('slot')}仓")
+        wb = it.get("weibi_pct")
+        wb_s = f"委比{wb:+.0f}%" if wb is not None else "委比--"
+        db = float(it.get("d_break") or 0.0)
+        db_s = f"Db{db:.2f}天" if db > 0 else "Db--"
+        wall_s = (
+            f"压墙{float(it.get('wall_ratio') or 0.0):.1f}x"
+            if (int(it.get("ask12_vol") or 0) >= 1000 and float(it.get("wall_ratio") or 0.0) >= 2.0)
+            else "无压墙"
+        )
+        nb = str(it.get("news_badge") or "⚪无雷")
+        ceil_px = float(it.get("ceil_px") or it.get("open_px") or 0.0)
+        lines.append(
+            f"{p.get('slot')}. **{s_tag}：{p.get('name') or it.get('name') or c} (`{c}`)**"
+            f" [{it.get('tier_lbl', '')}] ｜ 限价买 【{ceil_px:.2f}】 ｜ {wb_s}·{wall_s}·{db_s}·{nb}"
+        )
+        lines.append(f"   👉 理由：{p.get('reason', '')}")
+    tip = str(final_pick.get("overall_tip") or "").strip()
+    if tip:
+        lines.append(f"> 💡 终审提示：{tip}")
+    return "\n".join(lines)
+
+
 def run_auction_brief() -> int:
     now_dt = bj_now()
     today_str = now_dt.strftime("%Y-%m-%d")
@@ -1615,6 +2098,32 @@ def run_auction_brief() -> int:
         total_buyable = len(t1_list) + len(t2_list) + len(t3_list)
         dual_is_res = bool(dual_is_res and len(t1_list) >= 4)
 
+    # V56.2 Gemini 09:25 竞价终审掐尖：仅对真正落带且非灰显的 Top 3~5 候选票做 1 次极速排序（输出推荐 1/2/3 仓）
+    gemini_final_pick_md = ""
+    if bool(e3_gate.get("allow_buy", True)) and gate_level != "RED" and total_buyable > 0:
+        try:
+            _fp_raw_cands = _collect_eligible_final_pick_cands(t1_list, t2_list, t3_list, _v525_code_map, max_cands=5)
+            if _fp_raw_cands:
+                _fp_enriched = _enrich_final_pick_candidates(
+                    _fp_raw_cands,
+                    data_obj=data if isinstance(data, dict) else None,
+                    base_quotes=live_quotes,
+                    intel_map=_gni_imap_pre,
+                    telegraphs=telegraphs,
+                    sec_zt_map=(_mkt_ctx_0926.get("sector_zt_map") if isinstance(_mkt_ctx_0926, dict) else None),
+                )
+                _fp_slots = min(3, max(1, int(v31_ssot.get("default_slots", 3))))
+                _fp_res = run_gemini_0925_final_pick(
+                    _fp_enriched,
+                    market_context=_mkt_ctx_0926,
+                    market_one_line=market_one_line,
+                    max_slots=_fp_slots,
+                    timeout_sec=12.0,
+                )
+                gemini_final_pick_md = format_gemini_0925_final_pick_md(_fp_res, _fp_enriched)
+        except Exception as _fp_err:
+            print(f"[auction_brief][warn] V56.2 竞价终审掐尖跳过: {_fp_err}", flush=True)
+
     def _fmt_2line_items(arr: list[dict], start_idx: int = 1) -> list[str]:
         out_l = []
         for i_row, it_r in enumerate(arr, start_idx):
@@ -1661,6 +2170,9 @@ def run_auction_brief() -> int:
             *([_v525_line] if _v525_line else []),
             "",
         ]
+        if gemini_final_pick_md:
+            md_parts.append(gemini_final_pick_md)
+            md_parts.append("")
         seq_no = 1
         if t1_list:
             res_hdr = " · 🔥多票共振日" if dual_is_res else ""
