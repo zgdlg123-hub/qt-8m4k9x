@@ -183,6 +183,9 @@ jobs:
           fi
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "${FILES[@]}" --clobber
+            if ls market_data_vault/fund_flow_daily_*.parquet >/dev/null 2>&1 && [ ! -f market_data_vault/fund_flow_daily.parquet ]; then
+              gh release delete-asset "$TAG" fund_flow_daily.parquet --yes || true
+            fi
             gh release edit "$TAG" --notes-file docs/vault_health_report.txt || true
           else
             gh release create "$TAG" "${FILES[@]}" --title "🗄️ D-WatchList V3.0 全维度6年真实量化数据库 (K线+基本面+指标+龙虎榜+资金流+竞价五档+行业梯队)" --notes-file docs/vault_health_report.txt

@@ -4822,6 +4822,23 @@ def _inject_saved_custom_app_icon_html(page_html: str) -> str:
         separators=(",", ":"),
     ).replace("</", "<\/")
     page_html = page_html.replace("/*__V457_SERVER_CUSTOM_ICON__*/null", inline_meta, 1)
+    if fav64:
+        page_html = page_html.replace('/*__V457_DEFAULT_FAV_64__*/""', json.dumps(fav64, ensure_ascii=False), 1)
+    if pwa180:
+        page_html = page_html.replace('/*__V457_DEFAULT_PWA_180__*/""', json.dumps(pwa180, ensure_ascii=False), 1)
+    if pngs:
+        _gold_keys = (
+            "fg_xxxhdpi", "fg_xxhdpi", "fg_xhdpi", "fg_hdpi", "fg_mdpi",
+            "ic_xxxhdpi", "ic_xxhdpi", "ic_xhdpi", "ic_hdpi", "ic_mdpi",
+            "rd_xxxhdpi", "rd_xxhdpi", "rd_xhdpi", "rd_hdpi", "rd_mdpi",
+        )
+        _gold_payload = {k: str(pngs.get(k) or "") for k in _gold_keys if pngs.get(k)}
+        if _gold_payload:
+            page_html = page_html.replace(
+                "/*__V457_DEFAULT_GOLD_PNGS__*/{}",
+                json.dumps(_gold_payload, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/"),
+                1,
+            )
     return page_html
 
 

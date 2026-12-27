@@ -11,8 +11,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="双核驾驶舱">
-  <link id="v457FaviconLink" rel="icon" type="image/png" sizes="64x64" href="data:image/png;base64,[MIRROR_BASE64_OMITTED_6762_CHARS]">
-  <link id="v457AppleTouchLink" rel="apple-touch-icon" sizes="180x180" href="data:image/png;base64,[MIRROR_BASE64_OMITTED_28338_CHARS]">
+  <link id="v457FaviconLink" rel="icon" type="image/png" sizes="64x64" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=">
+  <link id="v457AppleTouchLink" rel="apple-touch-icon" sizes="180x180" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=">
   <script src="https://registry.npmmirror.com/echarts/5.5.0/files/dist/echarts.min.js"></script>
   <script>
     (function fallbackEcharts(urls, idx) {
@@ -3834,7 +3834,8 @@ async function fetchTencentL1Batch(codes) {
           open,
           high,
           low,
-          chg: Number(p[32] != null ? p[32] : (prevClose > 0 ? ((price - prevClose) / prevClose) * 100 : 0)),
+          chg: (() => { const _r = (p[32] !== undefined && p[32] !== null && String(p[32]).trim() !== "") ? Number(p[32]) : NaN; return Number.isFinite(_r) ? _r : (prevClose > 0 && price > 0 ? ((price - prevClose) / prevClose) * 100 : 0); })(),
+          isSuspended: price <= 0 && volHands <= 0,
           volHands,
           outerHands,
           innerHands,
@@ -5788,9 +5789,9 @@ let APK_ICON_PATCH_BUSY = false;
 let APK_BUILD_TRACK_TIMER = null;
 const KEY_LOCAL_CUSTOM_ICON = "DWL_CUSTOM_APP_ICON_V457";
 const V457_SERVER_CUSTOM_ICON = /*__V457_SERVER_CUSTOM_ICON__*/null;
-const V457_DEFAULT_FAV_64 = "[MIRROR_LONG_BLOB_OMITTED_6740_CHARS]";
-const V457_DEFAULT_PWA_180 = "[MIRROR_LONG_BLOB_OMITTED_28316_CHARS]";
-const V457_DEFAULT_GOLD_PNGS = {"fg_xxxhdpi": "[MIRROR_LONG_BLOB_OMITTED_65544_CHARS]", "fg_xxhdpi": "[MIRROR_LONG_BLOB_OMITTED_38472_CHARS]", "fg_xhdpi": "[MIRROR_LONG_BLOB_OMITTED_18428_CHARS]", "fg_hdpi": "[MIRROR_LONG_BLOB_OMITTED_11100_CHARS]", "fg_mdpi": "[MIRROR_LONG_BLOB_OMITTED_5588_CHARS]", "ic_xxxhdpi": "[MIRROR_LONG_BLOB_OMITTED_41964_CHARS]", "ic_xxhdpi": "[MIRROR_LONG_BLOB_OMITTED_25692_CHARS]", "ic_xhdpi": "[MIRROR_LONG_BLOB_OMITTED_13248_CHARS]", "ic_hdpi": "[MIRROR_LONG_BLOB_OMITTED_8032_CHARS]", "ic_mdpi": "[MIRROR_LONG_BLOB_OMITTED_4372_CHARS]", "rd_xxxhdpi": "[MIRROR_LONG_BLOB_OMITTED_44452_CHARS]", "rd_xxhdpi": "[MIRROR_LONG_BLOB_OMITTED_27232_CHARS]", "rd_xhdpi": "[MIRROR_LONG_BLOB_OMITTED_14080_CHARS]", "rd_hdpi": "[MIRROR_LONG_BLOB_OMITTED_8640_CHARS]", "rd_mdpi": "[MIRROR_LONG_BLOB_OMITTED_4628_CHARS]"};
+const V457_DEFAULT_FAV_64 = /*__V457_DEFAULT_FAV_64__*/"";
+const V457_DEFAULT_PWA_180 = /*__V457_DEFAULT_PWA_180__*/"";
+const V457_DEFAULT_GOLD_PNGS = /*__V457_DEFAULT_GOLD_PNGS__*/{};
 const V457_LEGACY_PY_HOOK_TEMPLATE = "# === BEGIN_V456_24K_GOLD_ICON_HOOK ===\nimport atexit as _v456_atexit, base64 as _v456_b64, os as _v456_os, re as _v456_re\n_V456_ICON_DONE = False\n_V456_PNG_B64 = __V456_PNG_B64_DICT__\n_V456_BG_XML = (\n    '<?xml version=\"1.0\" encoding=\"utf-8\"?>\\n'\n    '<shape xmlns:android=\"http://schemas.android.com/apk/res/android\" android:shape=\"rectangle\">\\n'\n    '    <solid android:color=\"#131A29\"/>\\n'\n    '</shape>\\n'\n)\n_V456_ADAPT_XML = (\n    '<?xml version=\"1.0\" encoding=\"utf-8\"?>\\n'\n    '<adaptive-icon xmlns:android=\"http://schemas.android.com/apk/res/android\">\\n'\n    '    <background android:drawable=\"@drawable/ic_v456_gold_bg\"/>\\n'\n    '    <foreground android:drawable=\"@mipmap/ic_v456_gold_fg\"/>\\n'\n    '</adaptive-icon>\\n'\n)\n\ndef _v456_apply_24k_gold_icons():\n    global _V456_ICON_DONE\n    if _V456_ICON_DONE:\n        return\n    _V456_ICON_DONE = True\n    roots = []\n    for _cand in (_v456_os.getcwd(), _v456_os.path.dirname(_v456_os.path.abspath(__file__))):\n        if _cand and _cand not in roots:\n            roots.append(_cand)\n    manifests = []\n    for _rt in roots:\n        for _cur, _dirs, _files in _v456_os.walk(_rt):\n            _dirs[:] = [d for d in _dirs if d not in ('.git', 'build', '.gradle', '__pycache__', 'node_modules', 'docs')]\n            if 'AndroidManifest.xml' in _files and _v456_os.path.isdir(_v456_os.path.join(_cur, 'res')):\n                _mp = _v456_os.path.abspath(_v456_os.path.join(_cur, 'AndroidManifest.xml'))\n                if _mp not in manifests:\n                    manifests.append(_mp)\n    for _mp in manifests:\n        _res = _v456_os.path.join(_v456_os.path.dirname(_mp), 'res')\n        try:\n            _mtxt = open(_mp, 'r', encoding='utf-8').read()\n        except Exception:\n            _mtxt = ''\n        _m_ic = _v456_re.search(r'android:icon=\"@(mipmap|drawable)/([A-Za-z0-9_]+)\"', _mtxt)\n        _ic_type = _m_ic.group(1) if _m_ic else 'mipmap'\n        _ic_name = _m_ic.group(2) if _m_ic else 'ic_launcher'\n        _m_rd = _v456_re.search(r'android:roundIcon=\"@(mipmap|drawable)/([A-Za-z0-9_]+)\"', _mtxt)\n        _rd_type = _m_rd.group(1) if _m_rd else 'mipmap'\n        _rd_name = _m_rd.group(2) if _m_rd else 'ic_launcher_round'\n        _dw_dir = _v456_os.path.join(_res, 'drawable')\n        _v456_os.makedirs(_dw_dir, exist_ok=True)\n        with open(_v456_os.path.join(_dw_dir, 'ic_v456_gold_bg.xml'), 'w', encoding='utf-8') as _f:\n            _f.write(_V456_BG_XML)\n        for _den in ('mdpi', 'hdpi', 'xhdpi', 'xxhdpi', 'xxxhdpi'):\n            _mdir = _v456_os.path.join(_res, f'mipmap-{_den}')\n            _v456_os.makedirs(_mdir, exist_ok=True)\n            with open(_v456_os.path.join(_mdir, 'ic_v456_gold_fg.png'), 'wb') as _f:\n                _f.write(_v456_b64.b64decode(_V456_PNG_B64[f'fg_{_den}']))\n            for _t_type, _t_name, _px_prefix in ((_ic_type, _ic_name, 'ic'), (_rd_type, _rd_name, 'rd')):\n                _tdir = _v456_os.path.join(_res, f'{_t_type}-{_den}')\n                _v456_os.makedirs(_tdir, exist_ok=True)\n                for _ext in ('.xml', '.webp', '.jpg', '.jpeg'):\n                    _old_p = _v456_os.path.join(_tdir, _t_name + _ext)\n                    if _v456_os.path.isfile(_old_p):\n                        try:\n                            _v456_os.remove(_old_p)\n                        except Exception:\n                            pass\n                with open(_v456_os.path.join(_tdir, _t_name + '.png'), 'wb') as _f:\n                    _f.write(_v456_b64.b64decode(_V456_PNG_B64[f'{_px_prefix}_{_den}']))\n            if _ic_type == 'drawable':\n                _base_dw = _v456_os.path.join(_res, 'drawable')\n                for _ext in ('.xml', '.webp', '.jpg', '.jpeg'):\n                    _old_d = _v456_os.path.join(_base_dw, _ic_name + _ext)\n                    if _v456_os.path.isfile(_old_d):\n                        try:\n                            _v456_os.remove(_old_d)\n                        except Exception:\n                            pass\n                with open(_v456_os.path.join(_base_dw, _ic_name + '.png'), 'wb') as _f:\n                    _f.write(_v456_b64.b64decode(_V456_PNG_B64['ic_xxxhdpi']))\n        for _t_type, _t_name in sorted(set(((_ic_type, _ic_name), (_rd_type, _rd_name)))):\n            _any_dir = _v456_os.path.join(_res, f'{_t_type}-anydpi-v26')\n            _v456_os.makedirs(_any_dir, exist_ok=True)\n            for _ext in ('.png', '.webp', '.jpg', '.jpeg'):\n                _old_a = _v456_os.path.join(_any_dir, _t_name + _ext)\n                if _v456_os.path.isfile(_old_a):\n                    try:\n                        _v456_os.remove(_old_a)\n                    except Exception:\n                        pass\n            with open(_v456_os.path.join(_any_dir, _t_name + '.xml'), 'w', encoding='utf-8') as _f:\n                _f.write(_V456_ADAPT_XML)\n        print(f'[V45.6-24K-Gold-Icon] Applied 24K Gold Adaptive+Legacy Icons to {_res} (icon=@{_ic_type}/{_ic_name})')\n\n_v456_atexit.register(_v456_apply_24k_gold_icons)\n__V456_DIRECT_CALL__\n# === END_V456_24K_GOLD_ICON_HOOK ===";
 
 let V457_EDITOR = {
@@ -7847,9 +7848,9 @@ function renderFilterCabinCountsV49() {
       const anClean = Number(anMeta.clean_cnt ?? Object.values(V49.antiNukeLongLegMap || {}).filter(x => !x.is_gray).length);
       const anResDay = Boolean(anMeta.is_resonance_day || anClean >= 2);
       const anTiers = [
-        { k: "DW_BOTH", lbl: "👑长腿+反核双响", tip: "同时满足低吸大长腿与急跌反核 + CYQ_V2 Db≤1.8", st: "border-color:rgba(248,207,92,0.72);color:#fde68a;" },
-        { k: "LL_LONG_LEG", lbl: "🦵低吸大长腿", tip: "近10日大阳活跃 + 温和回撤(-18%~-1.5%) + 承接长下影 + 极轻套ov05≤12%", st: "border-color:rgba(249,115,22,0.65);color:#fdba74;" },
-        { k: "AN_ANTI_NUKE", lbl: "💥急跌反核标", tip: "昨急跌≤-4%或2日连跌≤-5.5% + 09:25低开承接(委比≥40%优先) + Db≤1.8", st: "border-color:rgba(56,189,248,0.62);color:#7dd3fc;" }
+        { k: "DW_BOTH", lbl: "⚠️分歧双响(观望)", tip: "同时满足大长腿与急跌反核=剧烈分歧(6年OOS 33.3%/-2.99%)，V55.3已降级观望不主动买", st: "border-color:rgba(148,163,184,0.45);color:#94a3b8;" },
+        { k: "LL_LONG_LEG", lbl: "🦵低吸大长腿", tip: "近10日大阳活跃 + 回撤(-18%~-1.5%) + 承接下影≥25% + Db≤0.8", st: "border-color:rgba(249,115,22,0.65);color:#fdba74;" },
+        { k: "AN_ANTI_NUKE", lbl: "💥急跌反核标", tip: "昨急跌≤-4%或2日连跌≤-5.5% + 上影≤35% + 极阴转极阳解冻 + 极阳兑现排雷", st: "border-color:rgba(56,189,248,0.62);color:#7dd3fc;" }
       ];
       const anBtns = anTiers.map((t) => {
         const cnt = filterCodesByActiveCabinV49("ANTI_NUKE_LONGLEG", t.k, "ALL").length;
@@ -7860,7 +7861,7 @@ function renderFilterCabinCountsV49() {
         ? `<span class="v50-res-banner">🔥 共振日(高亮${anClean}只≥2 · 2槽×50%)</span>`
         : `<span class="f-pill" style="border-color:rgba(148,163,184,0.4);color:#94a3b8;cursor:default;">⚪ ${anClean === 1 ? "孤立日(仅1只·观望)" : "防守观望(广度<40%暂不买)"}</span>`;
       r2.innerHTML = `
-        <span class="sub-lbl" style="color:#fdba74;font-weight:800;">[🦵反核大长腿 · 09:25低开-6.5%~-0.3%]</span>
+        <span class="sub-lbl" style="color:#fdba74;font-weight:800;">[🦵反核大长腿 · 09:25强市-5%~+1.0% / 普市-5%~-1.5%]</span>
         ${anBanner}
         <button type="button" class="f-pill ${V49.subCond === "NONE" ? "active" : ""}" onclick="setMasterFilterV49('ANTI_NUKE_LONGLEG')">全部(${cntAnll})</button>
         ${anBtns}
@@ -9443,7 +9444,7 @@ function renderLeftPoolCardsV49(autoSelectFirst = false) {
         ${(!it.isHold && !_isBlockedCardV532 && typeof buildFoolproofOrderGuideV537 === "function") ? (() => {
           const og = buildFoolproofOrderGuideV537(it.code);
           if (!og || !og.orderPx) return "";
-          return `<div onclick="event.stopPropagation();copyTextV49('${og.orderPx.toFixed(2)}','挂单上限价 ${og.orderPx.toFixed(2)} 元')" title="点击一键复制挂单价格到同花顺" style="margin-top:6px;padding:5px 8px;border-radius:7px;background:rgba(248,207,92,0.11);border:1px solid rgba(248,207,92,0.42);font-size:10.8px;color:#fde68a;line-height:1.45;text-align:left;cursor:pointer;">
+          return `<div onclick="event.stopPropagation();copyText('${og.orderPx.toFixed(2)}','挂单上限价 ${og.orderPx.toFixed(2)} 元')" title="点击一键复制挂单价格到同花顺" style="margin-top:6px;padding:5px 8px;border-radius:7px;background:rgba(248,207,92,0.11);border:1px solid rgba(248,207,92,0.42);font-size:10.8px;color:#fde68a;line-height:1.45;text-align:left;cursor:pointer;">
             ${esc(og.shortTip)} <span style="display:inline-block;margin-left:4px;padding:0 5px;border-radius:4px;background:rgba(248,207,92,0.22);color:#fff;font-weight:900;">点此复制 ${og.orderPx.toFixed(2)}</span>
           </div>`;
         })() : ""}
@@ -10264,7 +10265,7 @@ function refreshRightCabinLiveHeaderAndOb5V49() {
     ? `<div style="margin-bottom:7px;padding:8px 10px;border-radius:9px;background:linear-gradient(135deg,rgba(248,207,92,0.12),rgba(16,185,129,0.08));border:1px solid rgba(248,207,92,0.48);font-size:11.3px;line-height:1.55;">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:4px;">
           <b style="color:#fde68a;">📱 同花顺傻瓜挂单指南（怎么稳买到、绝不买贵）</b>
-          <button type="button" class="pill-btn gold-act" style="padding:2px 8px;font-size:10.8px;" onclick="copyTextV49('${_ogDet.orderPx.toFixed(2)}','挂单上限价 ${_ogDet.orderPx.toFixed(2)} 元')">📋 一键复制挂单价 ${_ogDet.orderPx.toFixed(2)} 元</button>
+          <button type="button" class="pill-btn gold-act" style="padding:2px 8px;font-size:10.8px;" onclick="copyText('${_ogDet.orderPx.toFixed(2)}','挂单上限价 ${_ogDet.orderPx.toFixed(2)} 元')">📋 一键复制挂单价 ${_ogDet.orderPx.toFixed(2)} 元</button>
         </div>
         ${(_ogDet.detailSteps || []).map(s => `<div style="color:var(--txt-1);">${s}</div>`).join("")}
       </div>`

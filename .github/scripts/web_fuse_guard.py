@@ -56,6 +56,10 @@ def main() -> int:
             for marker, label in required_markers:
                 if marker not in html_text:
                     errors.append(f"docs/index.html 缺少核心组件 {label} ({marker})")
+            if "[MIRROR_" in html_text:
+                errors.append("docs/index.html 含非法镜像脱敏占位符 [MIRROR_...，图标/资源已损坏")
+            if "copyTextV49(" in html_text:
+                errors.append("docs/index.html 含未定义悬空函数调用 copyTextV49(")
 
     # 2. 校验 docs/data.json 合法性与数据量
     if not data_path.exists():

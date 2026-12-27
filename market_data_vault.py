@@ -2481,7 +2481,8 @@ def sync_v30_fund_flow_daily(vault_dir: Path, backfill_120d: bool = False, worke
     today_ymd = bj_now().strftime("%Y-%m-%d")
     rows = []
 
-    if backfill_120d or (not ff_path.is_file()):
+    has_any_ff = ff_path.is_file() or bool(list(vault_dir.glob("fund_flow_daily_*.parquet")))
+    if backfill_120d or (not has_any_ff):
         meta_df = read_table_safe(vault_dir / "stock_meta.parquet")
         codes = [str(c).strip()[:6] for c in (meta_df["code"].tolist() if (meta_df is not None and not meta_df.empty and "code" in meta_df.columns) else []) if is_mainboard_code(str(c))]
         def _fetch_120d(c: str):
