@@ -4721,7 +4721,7 @@ def render_outputs(state_obj, charts_map):
     try:
         import gemini_news_intel as _gni
         _force_ai = str(os.environ.get("FORCE_GEMINI_NEWS", "")).strip().lower() in ("1", "true", "yes")
-        _bj_hm = (datetime.now(timezone.utc) + timedelta(hours=8)).strftime("%H:%M")
+        _bj_hm = _gni.bj_now().strftime("%H:%M")
         if (not _force_ai) and (("09:15" <= _bj_hm <= "09:32") or ("15:00" <= _bj_hm <= "15:30")):
             _force_ai = True
         _gni.enrich_state_with_gemini_intel(state_obj, force=_force_ai, ttl_minutes=180)
