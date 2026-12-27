@@ -10,7 +10,8 @@
 import json
 import os
 import urllib.request
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
+_BJ_TZ = timezone(timedelta(hours=8))
 from typing import Dict, List
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -24,7 +25,7 @@ def _default_ledger(initial_cash: float = 100000.0) -> Dict:
     return {
         "initial_cash": initial_cash,
         "cash": initial_cash,
-        "updated_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+        "updated_at": datetime.now(_BJ_TZ).strftime("%Y-%m-%d %H:%M:%S"),
         "next_id": 1,
         "positions": [],
         "closed_trades": [],
@@ -43,7 +44,7 @@ def load_ledger() -> Dict:
 
 def save_ledger(data: Dict) -> None:
     os.makedirs(os.path.dirname(LEDGER_PATH), exist_ok=True)
-    data["updated_at"] = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    data["updated_at"] = datetime.now(_BJ_TZ).strftime("%Y-%m-%d %H:%M:%S")
     with open(LEDGER_PATH, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
 
@@ -98,8 +99,8 @@ def paper_buy(
         "id": tid,
         "code": code.strip(),
         "name": name.strip(),
-        "buy_date": datetime.now().strftime("%Y-%m-%d"),
-        "buy_time": datetime.now().strftime("%H:%M:%S"),
+        "buy_date": datetime.now(_BJ_TZ).strftime("%Y-%m-%d"),
+        "buy_time": datetime.now(_BJ_TZ).strftime("%H:%M:%S"),
         "buy_price": price,
         "shares": shares,
         "cost": cost,
@@ -144,8 +145,8 @@ def paper_sell(trade_id: int, sell_price: float, reason: str = "SW3机械平仓"
     ledger["cash"] = round(ledger["cash"] + net_in, 2)
     closed = {
         **target,
-        "sell_date": datetime.now().strftime("%Y-%m-%d"),
-        "sell_time": datetime.now().strftime("%H:%M:%S"),
+        "sell_date": datetime.now(_BJ_TZ).strftime("%Y-%m-%d"),
+        "sell_time": datetime.now(_BJ_TZ).strftime("%H:%M:%S"),
         "sell_price": sell_price,
         "sell_fee": sell_fee,
         "pnl": pnl,

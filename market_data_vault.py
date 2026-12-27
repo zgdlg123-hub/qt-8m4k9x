@@ -1484,7 +1484,7 @@ def verify_vault_integrity(vault_dir: Path, write_report: bool = True) -> tuple[
     v30_globs = [
         "lhb_daily.parquet", "lhb_org.parquet",
         "events_unlock_reduce.parquet", "news_telegraph_daily.parquet",
-        "fund_flow_daily.parquet", "fund_flow_sina_*.parquet", "auction_0925_daily.parquet",
+        "fund_flow_daily_*.parquet", "fund_flow_daily.parquet", "fund_flow_sina_*.parquet", "auction_0925_daily.parquet",
         "popularity_daily.parquet",
         "bars5m_*.parquet", "kline_5m_*.parquet", "zt_quality_daily.parquet",
         "cb_risk_daily.parquet", "signal_slippage_journal.parquet",
@@ -2541,10 +2541,31 @@ def sync_v30_fund_flow_daily(vault_dir: Path, backfill_120d: bool = False, worke
             except Exception:
                 break
 
-    n_ff = _v30_merge_dedup_parquet(ff_path, pd.DataFrame(rows), ["trade_date", "code"], ["trade_date", "code"]) if rows else 0
-    if n_ff > 0:
-        _v30_mark_changed(vault_dir)
-    print(f"💰 [V3.0 主力资金流] fund_flow_daily={n_ff}行", flush=True)
+    # V55.6 按年拆分 fund_flow_daily_YYYY.parquet（单文件<25MB，满足云盘48MB上限）
+    all_frames = []
+    if ff_path.is_file():
+        legacy_df = read_table_safe(ff_path)
+        if legacy_df is not None and not legacy_df.empty:
+            all_frames.append(legacy_df)
+    if rows:
+        all_frames.append(pd.DataFrame(rows))
+    n_ff = 0
+    if all_frames:
+        merged_ff = pd.concat(all_frames, ignore_index=True)
+        merged_ff["_yr"] = merged_ff["trade_date"].astype(str).str.slice(0, 4)
+        for yr, grp in merged_ff.groupby("_yr"):
+            if not str(yr).isdigit():
+                continue
+            yr_path = vault_dir / f"fund_flow_daily_{yr}.parquet"
+            n_ff += _v30_merge_dedup_parquet(yr_path, grp.drop(columns=["_yr"]), ["trade_date", "code"], ["trade_date", "code"])
+        if ff_path.is_file() and n_ff > 0:
+            try:
+                ff_path.unlink()
+            except Exception:
+                pass
+        if n_ff > 0:
+            _v30_mark_changed(vault_dir)
+    print(f"💰 [V3.0 主力资金流·按年分片] fund_flow_daily_YYYY 合计={n_ff}行", flush=True)
     return n_ff
 
 

@@ -7,7 +7,8 @@
 """
 
 import math
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
+_BJ_TZ = timezone(timedelta(hours=8))
 from typing import Dict, List, Optional, Tuple
 from config import CFG
 
@@ -270,7 +271,7 @@ def score_plan_a(
     当多票共振日出现 2~10 只达标票时，结合【引擎纯度 + ov05极轻套 + 微盘优势 + 09:25 实时委比抢筹】挑出前 2 名锁进黄金 1~2 仓！
     """
     if weekday is None:
-        weekday = datetime.now().isoweekday()
+        weekday = datetime.now(_BJ_TZ).isoweekday()
 
     score = 62.0
     if len(hits) >= 2:

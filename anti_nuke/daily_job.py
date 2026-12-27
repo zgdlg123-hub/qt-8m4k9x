@@ -137,7 +137,7 @@ def fetch_bars_concurrent(tx_symbols: List[str], max_workers: int = 16) -> Dict[
 
 def run_snapshot(slot: str) -> None:
     init_db()
-    today = datetime.now().strftime("%Y-%m-%d")
+    today = datetime.now(_BJ_TZ).strftime("%Y-%m-%d")
     rows, sec = scan_market_tencent()
     saved = save_snapshots(today, slot, rows)
     print(f"[SNAP {slot}] 已抓取并落库 {saved} 只主板股票，耗时 {sec}s")
@@ -145,7 +145,7 @@ def run_snapshot(slot: str) -> None:
 
 def run_morning() -> None:
     init_db()
-    today = datetime.now().strftime("%Y-%m-%d")
+    today = datetime.now(_BJ_TZ).strftime("%Y-%m-%d")
     rows, sec = scan_market_tencent()
     save_snapshots(today, "0925", rows)
 
@@ -207,7 +207,7 @@ def run_morning() -> None:
                 pass
 
     # 若本地 SQLite 存在但最后一条记录早于 3 天前，刷新一次潜在命中股以防日 K 滞后
-    today_wd = datetime.now().isoweekday()
+    today_wd = datetime.now(_BJ_TZ).isoweekday()
     items: List[Dict] = []
 
     for c in candidates:
@@ -305,7 +305,7 @@ def run_morning() -> None:
 
     market = {
         "date": today,
-        "scanned_at": datetime.now().strftime("%H:%M:%S"),
+        "scanned_at": datetime.now(_BJ_TZ).strftime("%H:%M:%S"),
         "mode": f"方案A · 腾讯全市场 ({sec}s)",
         "plan_name": CFG["plan_name"],
         "total_stocks": total,
@@ -346,7 +346,7 @@ def build_tomorrow_watch() -> int:
     利用盘后 2.3s 腾讯全市场快照，把所有今日收阳/跳空且市值<=80亿的潜在 P2/P3 股票拉好 80 日 K 存盘，
     让次日 09:25 云端扫描 0 遗漏、1 秒完成！
     """
-    today = datetime.now().strftime("%Y-%m-%d")
+    today = datetime.now(_BJ_TZ).strftime("%Y-%m-%d")
     rows, sec = scan_market_tencent()
     # P2 要求昨日强收阳且非涨停(市值<=80亿)；P3 要求昨日涨3.6~8.8%且市值<=25亿
     watch_cands = []

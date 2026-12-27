@@ -783,18 +783,19 @@ def evaluate_holding_v262(h_item, pool_item, row_meta, qt, wash, news_swan, hold
             }
         return None
 
-    if pnl >= mech_full_tp_pct:
+    # V55.6 退出铁律：+4% 卖半抬 +0.3% 保本、余半不封顶；已卖半/触及卖半后峰值回撤 >=6.5% 触发移动止盈
+    if (half_sold or peak_pnl >= split_half_pct) and (peak_pnl - pnl) >= 6.5:
         return {
-            "code": "SW3_MECH_FULL_TP_7", "prio": 93, "pnl": pnl,
-            "headline": f"💰 [{line_cn}] 触及+{mech_full_tp_pct:.1f}%机械全清落袋线({pnl:+.1f}%) · 立即全仓落袋！",
-            "body": f"现价 **{price:.2f}** 已触及机械全清线 {mech_tp_px:.2f}（浮盈 **{pnl:+.1f}%**，未封死涨停）｜ {flow_line} ｜ 按 {exit_code} 铁律立即全仓挂单落袋防坐电梯（封死涨停自动豁免锁仓）！{sell_tail}",
+            "code": "V556_TRAIL_DD_65", "prio": 93, "pnl": pnl,
+            "headline": f"🛡️ [{line_cn}] 余半峰值回撤{peak_pnl - pnl:.1f}%≥6.5% · 触发V55.6移动止盈({pnl:+.1f}%)",
+            "body": f"曾最高浮盈 +{peak_pnl:.1f}%，现回落至 **{price:.2f}**（{pnl:+.1f}%，回撤≥6.5%）｜ {flow_line} ｜ 按 V55.6 纪律余半止盈落袋！{sell_tail}",
         }
 
     if (not half_sold) and pnl >= split_half_pct:
         return {
             "code": "SW3_SPLIT_HALF_SSOT", "prio": 91, "pnl": pnl,
             "headline": f"🎯 [{line_cn}] 触及+{split_half_pct:.1f}%卖半锁利线(+{pnl:.1f}%) · 卖半抬保本",
-            "body": f"现价 **{price:.2f}** 已达卖半线 {split_px:.2f} ｜ {flow_line} ｜ 立刻卖出一半锁定利润，余半防守线上移至保本价 **{be_px:.2f}**(+{be_px_pct:.1f}%)顺5日线骑龙（冲 {mech_tp_px:.2f}/+{mech_full_tp_pct:.1f}% 机械全清落袋）！{sell_tail}",
+            "body": f"现价 **{price:.2f}** 已达卖半线 {split_px:.2f} ｜ {flow_line} ｜ 立刻卖出一半锁定利润，余半防守线上移至保本价 **{be_px:.2f}**(+{be_px_pct:.1f}%)、余半不封顶（峰值回撤6.5%移动止盈）！{sell_tail}",
         }
 
     ma5_px = v98.to_float((row_meta or {}).get("ma5") or (pool_item or {}).get("ma5"), 0.0)

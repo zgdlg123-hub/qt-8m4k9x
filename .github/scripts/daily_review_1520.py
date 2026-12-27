@@ -576,8 +576,16 @@ def run_daily_review() -> int:
                 ir_s = "·🔴铁板灰" if (it_x.get("d_break_is_iron") or db_x > 1.8) else (f"·Db{db_x:.2f}" if db_x > 0 else "")
                 q_s = f"·{it_x.get('q_cn')}" if it_x.get("q_cn") else ""
                 return f"{ir_s}{b1_s}{q_s}"
+            def _sg_band_str(it_x):
+                px_x = _sf(it_x.get("price"), 0.0)
+                lo_x = _sf(it_x.get("buy_lo_px"), 0.0)
+                hi_x = _sf(it_x.get("buy_hi_px"), 0.0)
+                if px_x > 0 and (lo_x <= 0 or hi_x <= 0 or hi_x > px_x * 1.002 or lo_x > hi_x):
+                    lo_x = round(px_x * 0.970, 2)
+                    hi_x = round(px_x * 0.997, 2)
+                return f"{lo_x:.2f}~{hi_x:.2f}"
             sg_str = " ｜ ".join(
-                f"{it.get('name', it.get('code'))}(`{str(it.get('code') or '').zfill(6)}`·收{_sf(it.get('price'), 0):.2f}·带{_sf(it.get('buy_lo_px'), 0):.2f}~{_sf(it.get('buy_hi_px'), 0):.2f}{_dr_v526_tag(it)})"
+                f"{it.get('name', it.get('code'))}(`{str(it.get('code') or '').zfill(6)}`·收{_sf(it.get('price'), 0):.2f}·带{_sg_band_str(it)}{_dr_v526_tag(it)})"
                 for it in sg_all[:10]
             )
             lines.append(f"- **🌊 明日浅水低开金矿（前 {min(len(sg_all), 10)}/{len(sg_all)} 只 · -3.0%~-0.3% · 含B1止跌闸）**：{sg_str}")
@@ -593,6 +601,26 @@ def run_daily_review() -> int:
             lines.append(f"- **🧲 明日水下暗吸优选（前 {min(len(dk_all), 8)}/{len(dk_all)} 只）**：{dk_str}")
         else:
             lines.append("- **🧲 明日水下暗吸优选**：暂无合规标的。")
+
+        kw_all = data.get("kw_resonance_pool") or []
+        if kw_all:
+            kw_str = " ｜ ".join(
+                f"{it.get('name', it.get('code'))}(`{str(it.get('code') or '').zfill(6)}`·收{_sf(it.get('price'), 0):.2f}·带{_sf(it.get('price'), 0)*0.950:.2f}~{_sf(it.get('price'), 0)*0.985:.2f}{'·⚪防守' if it.get('is_gray') else ''})"
+                for it in kw_all[:8]
+            )
+            lines.append(f"- **🔑 明日关键词共振·真低开提纯（{len(kw_all)} 只 · -5.0%~-1.5%）**：{kw_str}")
+        else:
+            lines.append("- **🔑 明日关键词共振·真低开提纯**：暂无合规标的。")
+
+        anll_all = data.get("anti_nuke_longleg_pool") or []
+        if anll_all:
+            anll_str = " ｜ ".join(
+                f"{it.get('name', it.get('code'))}(`{str(it.get('code') or '').zfill(6)}`·{it.get('track_label', '反核/长腿')}·收{_sf(it.get('price'), 0):.2f}{'·⚪防守' if it.get('is_gray') else ''})"
+                for it in anll_all[:8]
+            )
+            lines.append(f"- **💥🦵 明日急跌反核 & 低吸大长腿（{len(anll_all)} 只 · 强市-5%~+1% / 普市-5%~-1.5%）**：{anll_str}")
+        else:
+            lines.append("- **💥🦵 明日急跌反核 & 低吸大长腿**：暂无合规标的。")
     except Exception as _tmrw_err:
         lines.append(f"- ⚠️ 明日全池备战预告组装跳过: {_tmrw_err}")
 

@@ -7,7 +7,8 @@
 import argparse
 import json
 import os
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
+_BJ_TZ = timezone(timedelta(hours=8))
 from typing import Dict, List
 
 from config import CFG
@@ -28,8 +29,8 @@ def run_demo_data() -> Dict:
     展示 黄金1仓(50%) + 黄金2仓(50%) + 替补#3 + 精确 SW3 条件单价位。
     """
     market = {
-        "date": datetime.now().strftime("%Y-%m-%d"),
-        "scanned_at": datetime.now().strftime("%H:%M:%S"),
+        "date": datetime.now(_BJ_TZ).strftime("%Y-%m-%d"),
+        "scanned_at": datetime.now(_BJ_TZ).strftime("%H:%M:%S"),
         "mode": "演示预览 · 方案A共振日",
         "plan_name": CFG["plan_name"],
         "total_stocks": 3052,
