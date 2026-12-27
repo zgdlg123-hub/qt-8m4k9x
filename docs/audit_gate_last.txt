@@ -15,7 +15,7 @@
   [PASS] 前端内置兜底 DEFAULT_STRATEGY_RULES 与 strategy_rules.json 100% 一致
   [PASS] 后端 core_v98.DEFAULT_STRATEGY_RULES 与 strategy_rules.json 100% 一致
   [PASS] core_v98.SYSTEM_VERSION 同步为 V51.2 (actual=V51.2)
-  [PASS] dashboard_template.html 模板版本号与顶栏标已同步(V56.2)
+  [PASS] dashboard_template.html 模板版本号与顶栏标已同步(V56.3)
   [PASS] [默认SSOT] S1A(LOW_QI) 标尺/持仓尺/退出档案 0.00 元对齐 (lo=9.65, hi=10.1, stop=9.7, hold_stop=9.7)
   [PASS] [默认SSOT] S1B(ORTHO_QI) 标尺/持仓尺/退出档案 0.00 元对齐 (lo=9.65, lim=9.88, hi=9.92, stop=9.58, hold_stop=9.7)
   [PASS] [热改参] S1A 上限联动 +1.2% -> 10.12
@@ -68,7 +68,7 @@
   [PASS] 浅水低开金矿已补齐 min_price>=3.0 与 min_avg_amt20_wan>=5000.0 排雷硬闸（全链路对齐）
   [PASS] 三端微信推送(auction_brief / daily_review / hold_monitor)已升级 001群+个人双通道保底送达
   [PASS] 09:25准点秒报 + 09:30~10:30双班实时落带哨兵 + 同花顺傻瓜限价挂单 + amt_wan修复已全栈就绪
-  [PASS] 15:20 盘后自动复盘已补齐【明日 09:25 全池备战预告】合一推送
+  [PASS] 15:20 盘后自动复盘已补齐【AI大白话复盘+明日09:25全池备战预告】合一推送
   [PASS] dashboard_template.html 已物理清零黑盒 momProfitScore 并上线 8 级同源梯队与限价买单引擎
   [PASS] auction_brief_0926.py 已升级极简瘦身同序版式、盘前串天防倒挂与3行实时落带秒推
   [PASS] v521_vacuum_reswall_ssot 三端字节级同步（真真空≥12%置顶 / 共振强墙<1.0ATR软沉底-15分·零删票）
