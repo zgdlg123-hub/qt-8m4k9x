@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-27 19:10",
-  "model": "gemini-helium",
+  "updated_at": "2026-12-27 20:50",
+  "model": "gemini-3.5-flash-lite",
   "mode": "gemini_api",
   "items": {
     "000890": {
@@ -8,13 +8,15 @@
       "name": "法尔胜",
       "verdict": "RED_BLACK_SWAN",
       "badge": "🔴净资产为负雷",
-      "summary": "2026-10-28提示三季度期末净资产为负，临近年报披露期存在退市风险警示(*ST)硬雷。",
+      "theme_core": "杂毛",
+      "catalyst_stage": "无",
+      "summary": "法尔胜三季报期末净资产为负且面临多起异动监管，存在严重基本面硬雷风险。",
       "risks": [
-        "2026-10-28公告三季度期末净资产为负，临近年报窗口风险极高",
-        "2026-12-25发布股票交易异常波动公告，短期炒作过热"
+        "2026-10-28披露第三季度期末净资产为负风险提示",
+        "近期多次触及股票交易异常波动公告"
       ],
       "catalysts": [],
-      "action_hint": "硬黑天鹅一票否决，放弃反核，严防年报*ST暴雷",
+      "action_hint": "基本面持续恶化，坚决回避，严禁盲目抄底。",
       "announcements": [
         {
           "date": "2026-12-25",
@@ -49,19 +51,9 @@
       ],
       "news": [
         {
-          "date": "2026-12-25 17:26",
-          "title": "7609.50万元主力资金今日抢筹环保板块",
-          "media": "证券时报网"
-        },
-        {
           "date": "2026-12-24 16:27",
           "title": "法尔胜(000890)龙虎榜数据(12-24)",
           "media": "东方财富Choice数据"
-        },
-        {
-          "date": "2026-12-17 22:18",
-          "title": "12月17日龙虎榜，机构青睐这14股",
-          "media": "证券时报网"
         },
         {
           "date": "2026-12-17 16:26",
@@ -71,55 +63,40 @@
       ],
       "source_mode": "gemini_api",
       "search_grounded": false,
-      "model": "gemini-helium",
-      "analyzed_at": "2026-12-27 19:10"
+      "model": "gemini-3.5-flash-lite",
+      "analyzed_at": "2026-12-27 20:50"
     },
     "002682": {
       "code": "002682",
       "name": "龙洲股份",
       "verdict": "NEUTRAL",
       "badge": "⚪近期无硬雷",
-      "summary": "近期无新公告，2026-12-25交通运输板块获主力资金抢筹，属纯技术面资金博弈。",
+      "theme_core": "杂毛",
+      "catalyst_stage": "无",
+      "summary": "龙洲股份近期暂无重大公告及突发利空利好，处于常规交易波动阶段。",
       "risks": [],
       "catalysts": [],
-      "action_hint": "无重大公告干扰，严格按买点区间纪律低吸",
+      "action_hint": "无实质催化，按量化技术面跟随短线客流。",
       "announcements": [],
-      "news": [
-        {
-          "date": "2026-12-25 17:26",
-          "title": "2.13亿元主力资金今日抢筹交通运输板块",
-          "media": "证券时报网"
-        },
-        {
-          "date": "2026-12-21 20:51",
-          "title": "94股每笔成交量增长超50%",
-          "media": "证券时报网"
-        },
-        {
-          "date": "2026-12-18 22:04",
-          "title": "78股每笔成交量增长超50%",
-          "media": "证券时报网"
-        },
-        {
-          "date": "2026-12-18 17:36",
-          "title": "航运概念涨0.78%，主力资金净流入41股",
-          "media": "证券时报网"
-        }
-      ],
+      "news": [],
       "source_mode": "gemini_api",
       "search_grounded": false,
-      "model": "gemini-helium",
-      "analyzed_at": "2026-12-27 19:10"
+      "model": "gemini-3.5-flash-lite",
+      "analyzed_at": "2026-12-27 20:50"
     },
     "600408": {
       "code": "600408",
       "name": "安泰集团",
       "verdict": "NEUTRAL",
-      "badge": "⚪近期无硬雷",
-      "summary": "2026-12-23公告均为日常关联交易、担保及股东会等常规事项，无实质性黑天鹅。",
-      "risks": [],
+      "badge": "⚪常规关联交易",
+      "theme_core": "杂毛",
+      "catalyst_stage": "无",
+      "summary": "安泰集团近期发布临时股东会及年度日常关联交易预计公告，无实质基本面反转利好。",
+      "risks": [
+        "2026-12-22煤炭行业资金流出居前"
+      ],
       "catalysts": [],
-      "action_hint": "常规公告无硬雷，留意煤炭板块资金流出压力",
+      "action_hint": "属于周期杂毛，注意资金流出风险，谨慎观望。",
       "announcements": [
         {
           "date": "2026-12-23",
@@ -154,43 +131,35 @@
       ],
       "news": [
         {
-          "date": "2026-12-24 15:19",
-          "title": "A股三大股指小幅收涨：机器人产业链全天领跑，两市成交11983亿元",
-          "media": "澎湃新闻"
-        },
-        {
-          "date": "2026-12-23 17:07",
-          "title": "5.35亿元资金今日流出煤炭股",
-          "media": "证券时报网"
-        },
-        {
           "date": "2026-12-22 16:59",
           "title": "煤炭行业资金流出榜：大有能源、安泰集团等净流出资金居前",
           "media": "证券时报网"
         },
         {
-          "date": "2026-12-21 16:53",
-          "title": "煤炭行业今日净流出资金8241.90万元，陕西煤业等6股净流出资金超千万元",
-          "media": "证券时报网"
+          "date": "2026-12-14 14:36",
+          "title": "午后，直线拉升！600408，涨停炸板，又涨停又炸板",
+          "media": "中国基金报"
         }
       ],
       "source_mode": "gemini_api",
       "search_grounded": false,
-      "model": "gemini-helium",
-      "analyzed_at": "2026-12-27 19:10"
+      "model": "gemini-3.5-flash-lite",
+      "analyzed_at": "2026-12-27 20:50"
     },
     "603657": {
       "code": "603657",
       "name": "春光科技",
       "verdict": "YELLOW_CAUTION",
-      "badge": "🟡定增终止+诉讼",
-      "summary": "2026-12-19确认定增终止审核，且12-18媒体曝出受追觅风波牵连待开庭，情绪偏空。",
+      "badge": "🟡定增终止警惕",
+      "theme_core": "杂毛",
+      "catalyst_stage": "见光死预警",
+      "summary": "春光科技于2026年12月中旬正式公告终止定增并撤回申请，叠加外部供应链风波。",
       "risks": [
-        "2026-12-19上交所终止对公司向特定对象发行股票的审核",
-        "2026-12-18媒体报道受追觅风波外溢影响待开庭，应收账款存隐忧"
+        "2026-12-19公告终止向特定对象发行股票审核",
+        "面临追觅风波外溢及相关应收账款关注"
       ],
       "catalysts": [],
-      "action_hint": "再融资失败叠加诉讼舆情，谨慎控制仓位或放弃",
+      "action_hint": "再融资受挫短期压制情绪，注意防范震荡风险。",
       "announcements": [
         {
           "date": "2026-12-19",
@@ -225,11 +194,6 @@
       ],
       "news": [
         {
-          "date": "2026-12-21 19:45",
-          "title": "退展CES、诉讼缠身、股权冻结、欠薪，追觅遭遇多重危机，押注的地方国资何去何从",
-          "media": "时代财经"
-        },
-        {
           "date": "2026-12-18 21:19",
           "title": "追觅风波外溢资本市场：春光科技待开庭，嘉美包装再“割席”，多公司千万应收计提比例低",
           "media": "蓝鲸财经"
@@ -240,25 +204,29 @@
           "media": "南方财经网"
         },
         {
-          "date": "2026-12-14 19:32",
-          "title": "12月14日晚间沪深上市公司重大事项公告最新快递",
-          "media": "东方财富Choice数据"
+          "date": "2026-12-14 17:53",
+          "title": "春光科技：终止2025年度向特定对象发行股票事项并撤回申请文件",
+          "media": "财联社"
         }
       ],
       "source_mode": "gemini_api",
       "search_grounded": false,
-      "model": "gemini-helium",
-      "analyzed_at": "2026-12-27 19:10"
+      "model": "gemini-3.5-flash-lite",
+      "analyzed_at": "2026-12-27 20:50"
     },
     "002490": {
       "code": "002490",
       "name": "山东墨龙",
-      "verdict": "NEUTRAL",
-      "badge": "⚪近期无硬雷",
-      "summary": "近期无重大公告雷，2026-12-23盘中直线涨停后炸板，属于短期资金博弈异动。",
-      "risks": [],
+      "verdict": "YELLOW_CAUTION",
+      "badge": "🟡前三季度亏损",
+      "theme_core": "杂毛",
+      "catalyst_stage": "无",
+      "summary": "山东墨龙前三季度继续录得亏损，尽管盘中偶有脉冲异动但缺乏实质主线支撑。",
+      "risks": [
+        "2026-10-27公告前三季度亏损9518万元"
+      ],
       "catalysts": [],
-      "action_hint": "无实质利空，按低吸大长腿纪律快进快出",
+      "action_hint": "业绩缺乏支撑，短线快进快出切勿恋战。",
       "announcements": [
         {
           "date": "2026-12-09",
@@ -275,40 +243,39 @@
       ],
       "news": [
         {
-          "date": "2026-12-23 17:08",
-          "title": "机械设备行业12月23日资金流向日报",
-          "media": "证券时报网"
-        },
-        {
-          "date": "2026-12-23 14:44",
-          "title": "今日184只个股突破五日均线",
-          "media": "证券时报网"
-        },
-        {
           "date": "2026-12-23 10:44",
           "title": "突发异动！002490、603719，直线涨停、炸板",
           "media": "证券时报网"
         },
         {
-          "date": "2026-12-23 10:23",
-          "title": "股价巨震！000795，炸板、涨停！",
-          "media": "证券时报"
+          "date": "2026-10-27 21:26",
+          "title": "山东墨龙前三季度亏损9518万元，营收同比增长48.1%",
+          "media": "财中社"
+        },
+        {
+          "date": "2026-10-08 17:23",
+          "title": "尾盘异动！002490，涨停！芯片股全线下跌",
+          "media": "证券时报网"
         }
       ],
       "source_mode": "gemini_api",
       "search_grounded": false,
-      "model": "gemini-helium",
-      "analyzed_at": "2026-12-27 19:10"
+      "model": "gemini-3.5-flash-lite",
+      "analyzed_at": "2026-12-27 20:50"
     },
     "000955": {
       "code": "000955",
       "name": "欣龙控股",
-      "verdict": "NEUTRAL",
-      "badge": "⚪近期无硬雷",
-      "summary": "2026-12-23公告拟223万元出售亏损子公司股权谋减亏，属常规剥离动作，无硬雷。",
-      "risks": [],
+      "verdict": "YELLOW_CAUTION",
+      "badge": "🟡出售资产减亏",
+      "theme_core": "杂毛",
+      "catalyst_stage": "无",
+      "summary": "欣龙控股持续承压，于2026年12月23日公告拟出售子公司股权以谋求减亏。",
+      "risks": [
+        "2026-12-22媒体报道业绩持续承压剥离资产"
+      ],
       "catalysts": [],
-      "action_hint": "小额资产剥离无大碍，按急跌反核纪律执行",
+      "action_hint": "依靠出售资产缓解业绩压力，主业疲软宜多看少动。",
       "announcements": [
         {
           "date": "2026-12-23",
@@ -325,40 +292,27 @@
       ],
       "news": [
         {
-          "date": "2026-12-24 16:38",
-          "title": "海南自贸区概念下跌2.42%，10股主力资金净流出超千万元",
-          "media": "证券时报网"
-        },
-        {
-          "date": "2026-12-23 08:43",
-          "title": "财闻早知道丨英伟达与Anthropic领跌美科技股 黄仁勋称已启动接班人计划",
-          "media": "财闻"
-        },
-        {
           "date": "2026-12-22 23:56",
           "title": "业绩持续承压下，欣龙控股及子公司拟223万元“脱手”广东聚元堂谋减亏",
           "media": "深圳商报·读创"
-        },
-        {
-          "date": "2026-12-22 16:28",
-          "title": "自由贸易港概念涨0.23%，主力资金净流入20股",
-          "media": "证券时报网"
         }
       ],
       "source_mode": "gemini_api",
       "search_grounded": false,
-      "model": "gemini-helium",
-      "analyzed_at": "2026-12-27 19:10"
+      "model": "gemini-3.5-flash-lite",
+      "analyzed_at": "2026-12-27 20:50"
     },
     "600802": {
       "code": "600802",
       "name": "福建水泥",
       "verdict": "NEUTRAL",
       "badge": "⚪近期无硬雷",
-      "summary": "2026-12-16仅为临时股东会决议及法律意见书，近期无突发重大利好或利空。",
+      "theme_core": "杂毛",
+      "catalyst_stage": "无",
+      "summary": "福建水泥近期仅披露常规临时股东会及法律意见书，盘面跟随行业板块波动。",
       "risks": [],
       "catalysts": [],
-      "action_hint": "消息面平淡，严格依托竞价买点纪律操作",
+      "action_hint": "无新催化，纯靠板块情绪投机，注意控制仓位。",
       "announcements": [
         {
           "date": "2026-12-16",
@@ -375,40 +329,29 @@
       ],
       "news": [
         {
-          "date": "2026-12-15 10:38",
-          "title": "【数据揭秘】融资客看好个股一览",
-          "media": "证券时报网"
-        },
-        {
-          "date": "2026-12-10 16:21",
-          "title": "62只A股筹码大换手（12月10日）",
-          "media": "证券时报网"
-        },
-        {
-          "date": "2026-12-09 20:43",
-          "title": "龙虎榜动向：2股获机构及北向资金集体净买入",
-          "media": "证券时报网"
-        },
-        {
-          "date": "2026-12-09 17:44",
-          "title": "6.29亿元主力资金今日撤离建筑材料板块",
+          "date": "2026-12-09 17:41",
+          "title": "福建水泥龙虎榜数据（12月9日）",
           "media": "证券时报网"
         }
       ],
       "source_mode": "gemini_api",
       "search_grounded": false,
-      "model": "gemini-helium",
-      "analyzed_at": "2026-12-27 19:10"
+      "model": "gemini-3.5-flash-lite",
+      "analyzed_at": "2026-12-27 20:50"
     },
     "601091": {
       "code": "601091",
       "name": "沈鼓集团",
       "verdict": "NEUTRAL",
-      "badge": "⚪近期无硬雷",
-      "summary": "2026-12-18股东会资料及12-08募集资金使用均为次新股常规动作，无重大风险。",
-      "risks": [],
+      "badge": "⚪次新募资调整",
+      "theme_core": "分支",
+      "catalyst_stage": "无",
+      "summary": "沈鼓集团近期披露募集资金投资项目调整及向子公司增资公告，属于日常资本运作。",
+      "risks": [
+        "2026-12-04龙虎榜显示遭机构或主力净卖出3259万元"
+      ],
       "catalysts": [],
-      "action_hint": "无硬雷，留意次新股高波动特征，严格止损",
+      "action_hint": "次新属性博弈，关注盘中资金回流力度。",
       "announcements": [
         {
           "date": "2026-12-18",
@@ -443,40 +386,30 @@
       ],
       "news": [
         {
-          "date": "2026-12-24 09:36",
-          "title": "C优邦上市首日获融资买入5428.50万元，占成交额的3.42%",
-          "media": "证券时报网"
-        },
-        {
-          "date": "2026-12-23 16:17",
-          "title": "今年以来新股发行募资2372.17亿元，科创板占比46.29%",
-          "media": "证券时报网"
-        },
-        {
-          "date": "2026-12-22 16:06",
-          "title": "今年以来新股发行募资2364.85亿元，科创板占比46.43%",
-          "media": "证券时报网"
-        },
-        {
-          "date": "2026-12-21 09:29",
-          "title": "泓毅股份上市首日获融资买入688.68万元，占成交额的0.95%",
+          "date": "2026-12-04 22:22",
+          "title": "沈鼓集团换手率23.59%，上榜营业部合计净卖出3259.90万元",
           "media": "证券时报网"
         }
       ],
       "source_mode": "gemini_api",
       "search_grounded": false,
-      "model": "gemini-helium",
-      "analyzed_at": "2026-12-27 19:10"
+      "model": "gemini-3.5-flash-lite",
+      "analyzed_at": "2026-12-27 20:50"
     },
     "605287": {
       "code": "605287",
       "name": "德才股份",
-      "verdict": "NEUTRAL",
-      "badge": "⚪近期无硬雷",
-      "summary": "2026-12-22为子公司提供担保进展属日常经营，11-12半年报问询函已回复完毕。",
-      "risks": [],
+      "verdict": "YELLOW_CAUTION",
+      "badge": "🟡问询担保交织",
+      "theme_core": "杂毛",
+      "catalyst_stage": "无",
+      "summary": "德才股份近期频繁发布为子公司提供担保进展，前期曾受半年报监管问询函困扰。",
+      "risks": [
+        "2026-12月连续发布多条对外担保进展公告",
+        "前期回复半年报信息披露监管问询函"
+      ],
       "catalysts": [],
-      "action_hint": "近期无新雷，按竞价双核买点区间执行",
+      "action_hint": "担保额度较大，关注现金流与应收账款安全。",
       "announcements": [
         {
           "date": "2026-12-22",
@@ -511,40 +444,32 @@
       ],
       "news": [
         {
-          "date": "2026-12-14 16:53",
-          "title": "建筑装饰行业今日净流入资金9.05亿元，中国电建等7股净流入资金超5000万元",
-          "media": "证券时报网"
+          "date": "2026-11-17 14:57",
+          "title": "德才股份前三季度业绩说明会披露",
+          "media": "经济参考网"
         },
         {
-          "date": "2026-11-30 16:58",
-          "title": "涨停股复盘：42股封单超亿元",
-          "media": "证券时报网"
-        },
-        {
-          "date": "2026-11-23 16:44",
-          "title": "建筑装饰行业今日净流出资金1.50亿元，郑中设计等10股净流出资金超千万元",
-          "media": "证券时报网"
-        },
-        {
-          "date": "2026-11-23 16:44",
-          "title": "152只股涨停 最大封单资金2.52亿元",
+          "date": "2026-11-12 18:45",
+          "title": "德才股份跌9.16%，3机构现身龙虎榜",
           "media": "证券时报网"
         }
       ],
       "source_mode": "gemini_api",
       "search_grounded": false,
-      "model": "gemini-helium",
-      "analyzed_at": "2026-12-27 19:10"
+      "model": "gemini-3.5-flash-lite",
+      "analyzed_at": "2026-12-27 20:50"
     },
     "605058": {
       "code": "605058",
       "name": "澳弘电子",
       "verdict": "NEUTRAL",
-      "badge": "⚪近期无硬雷",
-      "summary": "2026-12-18控股股东可转债持有比例变动属常规事项，近期无重大黑天鹅。",
+      "badge": "⚪可转债变动",
+      "theme_core": "分支",
+      "catalyst_stage": "无",
+      "summary": "澳弘电子公告控股股东及其一致行动人可转债持有比例变动达10%，属常规披露。",
       "risks": [],
       "catalysts": [],
-      "action_hint": "公告面无硬雷，留意CPO概念近期资金流出",
+      "action_hint": "电子元器件分支，配合技术支撑位低吸顺势操作。",
       "announcements": [
         {
           "date": "2026-12-18",
@@ -573,43 +498,30 @@
       ],
       "news": [
         {
-          "date": "2026-12-24 16:38",
-          "title": "人形机器人概念涨3.30%，主力资金净流入这些股",
-          "media": "证券时报网"
-        },
-        {
-          "date": "2026-12-23 16:52",
-          "title": "共封装光学(CPO)概念下跌4.25%，主力资金净流出187股",
-          "media": "证券时报网"
-        },
-        {
-          "date": "2026-12-22 16:32",
-          "title": "共封装光学(CPO)概念下跌4.49%，主力资金净流出184股",
-          "media": "证券时报网"
-        },
-        {
-          "date": "2026-12-16 17:33",
-          "title": "共封装光学(CPO)概念涨1.31%，主力资金净流入这些股",
-          "media": "证券时报网"
+          "date": "2026-11-27 15:59",
+          "title": "澳弘电子：以438万元置换“泰国生产基地建设项目”",
+          "media": "财中社"
         }
       ],
       "source_mode": "gemini_api",
       "search_grounded": false,
-      "model": "gemini-helium",
-      "analyzed_at": "2026-12-27 19:10"
+      "model": "gemini-3.5-flash-lite",
+      "analyzed_at": "2026-12-27 20:50"
     },
     "600156": {
       "code": "600156",
       "name": "华升股份",
-      "verdict": "YELLOW_CAUTION",
-      "badge": "🟡跨界并购终止",
-      "summary": "2026-12-15上交所终止其跨界“智算”并购重组审核，此前曾引发一字跌停，短期情绪偏空。",
+      "verdict": "RED_BLACK_SWAN",
+      "badge": "🔴跨界并购终止雷",
+      "theme_core": "杂毛",
+      "catalyst_stage": "见光死预警",
+      "summary": "华升股份智算跨界收购于2026年12月中旬宣告终止并遭上交所终止审核，一字跌停风险释放中。",
       "risks": [
-        "2026-12-15收到终止发行股份购买资产并募集配套资金审核决定",
-        "2026-12-16发布股票交易异常波动公告，筹码博弈剧烈"
+        "2026-12-15公告终止智算跨界发行股份购买资产审核",
+        "前期跨界并购遭媒体质疑机柜上架率及业绩兑现"
       ],
       "catalysts": [],
-      "action_hint": "重组失败逻辑受损，谨防反抽乏力，谨慎参与",
+      "action_hint": "重组大热倒灶，硬黑天鹅形态，严格回避避免踩雷一字跌停。",
       "announcements": [
         {
           "date": "2026-12-18",
@@ -644,11 +556,6 @@
       ],
       "news": [
         {
-          "date": "2026-12-16 21:33",
-          "title": "39股每笔成交量增长超50%",
-          "media": "证券时报网"
-        },
-        {
           "date": "2026-12-15 19:19",
           "title": "老纺织厂6.62亿“智算”并购一年半后终止：华升股份未回应“海口480个机柜仅16个上架” 称最新数据不便披露",
           "media": "蓝鲸财经"
@@ -662,13 +569,19 @@
           "date": "2026-12-14 18:59",
           "title": "600156，终止跨界收购！39万手封“一字”跌停！",
           "media": "大众证券报"
+        },
+        {
+          "date": "2026-12-14 18:05",
+          "title": "华升股份：上交所终止公司发行股份购买资产审核",
+          "media": "财联社"
         }
       ],
       "source_mode": "gemini_api",
       "search_grounded": false,
-      "model": "gemini-helium",
-      "analyzed_at": "2026-12-27 19:10"
+      "model": "gemini-3.5-flash-lite",
+      "analyzed_at": "2026-12-27 20:50"
     }
   },
-  "search_grounded": false
+  "search_grounded": false,
+  "degrade_reason": "HTTP_429:gemini-helium(search=True):{\"error\":{\"message\":\"You exceeded your current quota, please check your plan and billing details. Fo; HTTP_503:gemini-helium(search=False):{\"error\":{\"message\":\"gemini-helium is currently experiencing high demand, spikes in d"
 }
