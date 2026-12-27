@@ -33,40 +33,41 @@ def load_stock_meta(vault_dir: str) -> dict[str, str]:
 
 
 def iter_daily_bars(vault_dir: str, limit: int = 500):
-    """按 Parquet 分片逐只股票产出 (code, DataFrame)。
+    """合并近3年 Parquet 分片并按股票代码去重产出 (code, DataFrame)，避免跨年重复扫描。
 
     统一输出列: ['date', 'open', 'high', 'low', 'close', 'volume', 'amount', 'turnover']
     """
-    files = sorted(glob.glob(str(Path(vault_dir) / "kline_*.parquet")))
-    print(f"[kline_*.parquet] found {len(files)} files: {[Path(f).name for f in files]}")
+    all_kline = sorted(
+        f for f in glob.glob(str(Path(vault_dir) / "kline_*.parquet"))
+        if not Path(f).name.startswith("kline_5m_")
+    )
+    # 仅取最近3年分片（约720个交易日 >= limit=500），彻底消除8年重复计数
+    files = all_kline[-3:] if len(all_kline) > 3 else all_kline
+    print(f"[kline_*.parquet] using {len(files)}/{len(all_kline)} files: {[Path(f).name for f in files]}")
     if not files:
         all_files = sorted(str(Path(f).name) for f in Path(vault_dir).glob("*"))
         print(f"[vault_dir] all files: {all_files}")
         return
 
+    candidates = {
+        "code": ("code", "stock_code", "ts_code", "symbol", "secid", "ticker"),
+        "date": ("date", "trade_date", "dt", "day", "time", "datetime"),
+        "open": ("open", "open_qfq", "qfq_open", "o"),
+        "high": ("high", "high_qfq", "qfq_high", "h"),
+        "low": ("low", "low_qfq", "qfq_low", "l"),
+        "close": ("close", "close_qfq", "qfq_close", "adj_close", "c"),
+        "volume": ("volume", "vol", "v"),
+        "amount": ("amount", "amt", "money"),
+        "turnover": ("turnover", "turnover_rate", "turn"),
+    }
+    keep_cols = ["code", "date", "open", "high", "low", "close", "volume", "amount", "turnover"]
+    frames = []
     for idx, fp in enumerate(files):
         df = pd.read_parquet(fp)
-        if idx == 0:
-            print(f"[{Path(fp).name}] rows={len(df)}, cols={list(df.columns)}")
-            if not df.empty:
-                print(f"[{Path(fp).name}] sample row: {df.iloc[0].to_dict()}")
         if df.empty:
             continue
-
-        # 大小写不敏感匹配常见列名
         lower_to_orig = {str(c).lower(): c for c in df.columns}
         col_map = {}
-        candidates = {
-            "code": ("code", "stock_code", "ts_code", "symbol", "secid", "ticker"),
-            "date": ("date", "trade_date", "dt", "day", "time", "datetime"),
-            "open": ("open", "open_qfq", "qfq_open", "o"),
-            "high": ("high", "high_qfq", "qfq_high", "h"),
-            "low": ("low", "low_qfq", "qfq_low", "l"),
-            "close": ("close", "close_qfq", "qfq_close", "adj_close", "c"),
-            "volume": ("volume", "vol", "v"),
-            "amount": ("amount", "amt", "money"),
-            "turnover": ("turnover", "turnover_rate", "turn"),
-        }
         for target, cands in candidates.items():
             for cand in cands:
                 if cand in lower_to_orig:
@@ -74,10 +75,8 @@ def iter_daily_bars(vault_dir: str, limit: int = 500):
                     if orig != target:
                         col_map[orig] = target
                     break
-
         df = df.rename(columns=col_map)
         if "code" not in df.columns:
-            # 某些 Parquet 可能把 code 或 date 放在 index 里
             df = df.reset_index()
             lower_to_orig = {str(c).lower(): c for c in df.columns}
             for target, cands in (("code", candidates["code"]), ("date", candidates["date"])):
@@ -86,13 +85,21 @@ def iter_daily_bars(vault_dir: str, limit: int = 500):
                         if cand in lower_to_orig:
                             df = df.rename(columns={lower_to_orig[cand]: target})
                             break
-
         if "code" not in df.columns or "date" not in df.columns or "close" not in df.columns:
             print(f"[SKIP {Path(fp).name}] missing required cols, got: {list(df.columns)}")
             continue
+        present = [c for c in keep_cols if c in df.columns]
+        frames.append(df[present])
 
-        for code, g in df.groupby("code", sort=False):
-            g = g.sort_values("date")
-            if limit and len(g) > limit:
-                g = g.iloc[-limit:]
-            yield str(code), g.reset_index(drop=True)
+    if not frames:
+        return
+    merged = pd.concat(frames, ignore_index=True)
+    merged["code"] = merged["code"].astype(str)
+    merged["date"] = merged["date"].astype(str).str.slice(0, 10)
+    merged = merged.drop_duplicates(subset=["code", "date"], keep="last")
+
+    for code, g in merged.groupby("code", sort=False):
+        g = g.sort_values("date")
+        if limit and len(g) > limit:
+            g = g.iloc[-limit:]
+        yield str(code), g.reset_index(drop=True)

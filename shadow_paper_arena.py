@@ -51,7 +51,7 @@ def send_pushplus(title: str, content: str) -> str:
     if not token:
         return "SKIP(no token)"
     try:
-        body = json.dumps({"token": token, "title": title, "content": content, "template": "txt"}).encode("utf-8")
+        body = json.dumps({"token": token, "title": title, "content": content, "template": "markdown"}, ensure_ascii=False).encode("utf-8")
         req = urllib.request.Request(
             "https://www.pushplus.plus/send",
             data=body,
@@ -927,7 +927,21 @@ def main():
     plt.savefig(args.out_chart, dpi=140, facecolor="#0d1117")
     plt.close(fig)
 
-    pp = send_pushplus(f"⚔️ 盈利影子·双击起爆+竞价双核日报({state_obj['last_date']})", report_txt[:3500])
+    # 微信精简播报：直接列股票名字 + 简短介绍，不写任何网址
+    pp_lines = [f"### ⚔️ 明日精选候选 ({state_obj['last_date']})"]
+    has_cand = False
+    for acc in accounts:
+        wl = acc["tomorrow_watchlist"]
+        if not wl:
+            continue
+        has_cand = True
+        pp_lines.append(f"\n**{acc['name']}**（共 {len(wl)} 只）：")
+        for x in wl[:6]:
+            pp_lines.append(f"- **{x['name']}（{x['code']}）**：当日 {x['pct']:+.1f}%，命中「{acc['name']}」形态，明日竞价留意承接。")
+    if not has_cand:
+        pp_lines.append("\n今日无达标候选，空仓等待。")
+    pp_msg = "\n".join(pp_lines)
+    pp = send_pushplus(f"⚔️ 每日精选候选 ({state_obj['last_date']})", pp_msg[:3500])
     print(f"✅ 完成: {args.out_json} ({Path(args.out_json).stat().st_size} B) | PushPlus={pp}", flush=True)
 
 

@@ -200,8 +200,7 @@ def build_message() -> tuple[bool, str, str]:
         f"{extra_block}\n\n"
         f"> 👉 {action_tip}\n"
     )
-    if wf_url:
-        content += f"\n[查看 GitHub 运行详情]({wf_url})\n"
+    # 按用户偏好：微信推送不附带任何网址/地址
 
     return True, title, content
 

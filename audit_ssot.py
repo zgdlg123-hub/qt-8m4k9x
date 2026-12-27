@@ -1106,6 +1106,14 @@ def main():
         and 'PUSHPLUS_TOPIC = os.environ.get("PUSHPLUS_TOPIC", "001")' in _an_push,
         "CI/CD 个人账本防覆盖 + 零 git push || true 吞错 + anti_nuke 双通道001推送",
     )
+    _wh_yml = read_text(os.path.join(BASE_DIR, ".github/workflows/wavehunter_screener.yml")) if os.path.exists(os.path.join(BASE_DIR, ".github/workflows/wavehunter_screener.yml")) else ""
+    check(
+        (not os.path.exists(os.path.join(BASE_DIR, "quick_lab_6y.py")))
+        and (not os.path.exists(os.path.join(BASE_DIR, ".github/workflows/quick_lab_6y.yml")))
+        and "github.io" not in _an_push
+        and "github.io" not in _wh_yml,
+        "已物理删除停用旧实验(quick_lab_6y) + 微信推送零网址外露",
+    )
     if FAILS:
         print(f"❌ Gate-V55.6 门禁拦截！共发现 {len(FAILS)} 项不一致/违规，禁止上线！")
         for idx, item in enumerate(FAILS, 1):

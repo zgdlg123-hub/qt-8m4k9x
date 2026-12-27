@@ -13,8 +13,6 @@ import urllib.request
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DEFAULT_JSON = os.path.join(BASE_DIR, "output", "latest.json")
-MOBILE_URL = "https://zgdlg123-hub.github.io/qt-8m4k9x/anti_nuke/"
-DW_URL = "https://zgdlg123-hub.github.io/qt-8m4k9x/"
 PUSHPLUS_TOPIC = os.environ.get("PUSHPLUS_TOPIC", "001").strip()
 
 
@@ -130,13 +128,7 @@ def send_pushplus(json_path: str = DEFAULT_JSON) -> None:
             f"</div></div>"
         )
 
-    footer = (
-        f"<p style='margin-top:12px;'>"
-        f"📱 <a href='{MOBILE_URL}'>打开三星 Fold 8 Ultra 方案A双屏作战台（含 K 线 + SW3 模拟盘）</a><br>"
-        f"🔬 <a href='{DW_URL}'>打开 qt-8m4k9x V55.6 超级驾驶舱</a>"
-        f"</p>"
-    )
-    html_body = header + "".join(cards) + footer
+    html_body = header + "".join(cards)
 
     tokens = [t.strip() for t in token.replace(";", ",").split(",") if t.strip()]
     for tok in tokens:

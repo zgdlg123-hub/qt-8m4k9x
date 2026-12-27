@@ -1,12 +1,6 @@
 name: Wavehunter 独立选股页面自动更新
 
 on:
-  push:
-    branches:
-      - main
-    paths:
-      - 'wavehunter/**'
-      - '.github/workflows/wavehunter_screener.yml'
   workflow_dispatch:
 
 permissions:
@@ -83,21 +77,35 @@ jobs:
           if not token:
               print("未配置 PUSHPLUS_TOKEN，跳过微信提醒")
               raise SystemExit(0)
-          status = os.environ.get("JOB_STATUS", "unknown")
-          title = "Wavehunter 选股更新完成" if status == "success" else f"Wavehunter 选股运行状态: {status}"
-          url = "https://zgdlg123-hub.github.io/qt-8m4k9x/wavehunter/"
-          lines = [f"状态: {status}", f"看板链接: {url}"]
-          try:
-              data = json.load(open("docs/wavehunter/results.json", encoding="utf-8"))
-              c = data.get("counts", {})
-              lines.insert(0, f"最新数据日期: {data.get('latest_trade_date', '')} | 扫描: {data.get('total_scanned', 0)} 只")
-              lines.append(
-                  f"命中 -> 强趋势:{c.get('strong',0)} | 稳健:{c.get('steady',0)} | 观察:{c.get('watch',0)} | "
-                  f"妖股:{c.get('yaogu',0)} | 涨停:{c.get('zt_pool',0)} | 潮汐:{c.get('tidal',0)} | 周线RS:{c.get('weekly_rs',0)}"
-              )
-          except Exception as e:
-              lines.append(f"读取汇总失败: {e}")
-          payload = json.dumps({"token": token, "title": title, "content": "<br>".join(lines), "template": "html"}).encode("utf-8")
+          data = json.load(open("docs/wavehunter/results.json", encoding="utf-8"))
+          dt = data.get("latest_trade_date", "")
+          tabs = data.get("tabs", {})
+          sections = [
+              ("strong", "强趋势（多头延续）"),
+              ("steady", "稳健波段（二浪蓄势）"),
+              ("tidal", "潮汐转强（低位启动）"),
+              ("yaogu", "活跃妖股（短线强势）"),
+          ]
+          lines = [f"### Wavehunter 每日精选 ({dt})", f"全主板实扫 {data.get('total_scanned', 0)} 只，精选名单如下："]
+          any_pick = False
+          for key, label in sections:
+              arr = tabs.get(key) or []
+              if not arr:
+                  continue
+              any_pick = True
+              lines.append(f"\n**{label}**（共 {len(arr)} 只，前 5 只）：")
+              for it in arr[:5]:
+                  nm = it.get("name") or it.get("code", "")
+                  cd = it.get("code", "")
+                  px = it.get("close", it.get("price", ""))
+                  chg = it.get("pct_chg", it.get("chg_pct", None))
+                  chg_s = f"{float(chg):+.1f}%" if chg is not None else ""
+                  reason = it.get("reason") or it.get("tag") or label
+                  lines.append(f"- **{nm}（{cd}）**：现价 {px}（{chg_s}），{reason}")
+          if not any_pick:
+              lines.append("\n今日无达标精选标的，安心观望。")
+          title = f"Wavehunter 精选名单 ({dt})"
+          payload = json.dumps({"token": token, "title": title, "content": "\n".join(lines), "template": "markdown"}, ensure_ascii=False).encode("utf-8")
           req = urllib.request.Request("https://www.pushplus.plus/send", data=payload, headers={"Content-Type": "application/json"})
           with urllib.request.urlopen(req, timeout=15) as resp:
               print("PushPlus 响应:", resp.read().decode("utf-8", errors="ignore"))
