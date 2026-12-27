@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-qt-8m4k9x V55.6 交易日 15:20 自动盘后复盘结算引擎 (对齐V55.6统一作战SSOT × V3.1提纯 × M1+情绪总闸)
+qt-8m4k9x V56.3 交易日 15:20 自动盘后复盘结算引擎 (对齐V56.3 AI大白话复盘 × V3.1提纯 × M1+情绪总闸)
 - 纯 Python 标准库，~2 秒完成
 - 仅将「✅纯竞价命中」（09:25 一步到位落入买带）计入实盘纪律胜率；盘中回踩标为「⚪盘中回踩(不入场)」
 - 腾讯行情升级 https 双节点自动重试 + 正则清洗日期（防指数时间戳格式差异误判非交易日）
@@ -622,14 +622,35 @@ def run_daily_review() -> int:
         else:
             lines.append("- **💥🦵 明日急跌反核 & 低吸大长腿**：暂无合规标的。")
 
-        # V56.0 Gemini 实时个股公告新闻排雷 × 硬催化附报
+        # V56.3 Gemini 时效净噪公告排雷 × 15:20大白话盘后总复盘与明日剧本
         try:
             _root_dir = str(Path(__file__).resolve().parents[2])
             if _root_dir not in sys.path:
                 sys.path.insert(0, _root_dir)
             import gemini_news_intel as _gni
             _gni.enrich_state_with_gemini_intel(data, force=(event_name != "push"), ttl_minutes=120)
-            _gni_md = _gni.format_gemini_intel_wechat_md(data.get("gemini_intel_map") or {}, max_lines=10)
+            _gni_imap = data.get("gemini_intel_map") or {}
+            _h_for_brief = load_json_safe(Path("holdings.json"), {})
+            _ai_brief = _gni.generate_daily_ai_evening_brief(
+                data,
+                review_summary=payload.get("summary"),
+                intel_map=_gni_imap,
+                holdings_obj=_h_for_brief if isinstance(_h_for_brief, dict) else {},
+            )
+            if isinstance(_ai_brief, dict) and _ai_brief.get("brief_text"):
+                payload["ai_evening_brief"] = _ai_brief
+                try:
+                    latest_json.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+                except Exception:
+                    pass
+                _b_src = f"`{_ai_brief.get('model', 'Gemini')}`" if _ai_brief.get("source") == "gemini_api" else "`规则摘要`"
+                _brief_block = (
+                    f"\n#### 🤖 AI 15:20 大白话盘后复盘 & 明日剧本 ({_b_src})\n"
+                    f"{_ai_brief['brief_text']}\n"
+                    f"> 🎯 **明日09:25盯盘口令**：{_ai_brief.get('tomorrow_mantra', '')}"
+                )
+                lines.insert(3, _brief_block)
+            _gni_md = _gni.format_gemini_intel_wechat_md(_gni_imap, max_lines=10)
             if _gni_md:
                 lines.append("")
                 lines.append(_gni_md)

@@ -1302,7 +1302,22 @@ def main():
                 sent_map[f"H_{c}_{res['code']}_{now_hm}"] = now_ts
                 nm = str(h_item.get("name") or qt.get("name") or c)
                 pierce_tag = f"🚨[亏损加深{cur_pnl - prev_pnl:.1f}%穿透追报] " if is_loss_pierce else ""
-                pending_msgs.append((max(res["prio"], 97 if is_loss_pierce else res["prio"]), f"💼 {pierce_tag}{nm}({c}) {res['headline']}", res["body"]))
+                res_body = str(res.get("body") or "")
+                # V56.3: 持仓触发急跌/破均/逃顶告警时 8s 极速 AI 解因（突发利空 vs 情绪假摔）
+                if res["code"] not in ("SW3_ZT_DRAGON_LOCK", "SW3_SPLIT_HALF_SSOT") and os.environ.get("GEMINI_API_KEY", "").strip():
+                    try:
+                        import gemini_news_intel as _gni_hm_ex
+                        _ind_hm = str(rm.get("real_industry") or rm.get("hy_name") or pi.get("ind") or "")
+                        _prev_c_hm = float(qt.get("prev_close") or 0.0)
+                        _chg_hm = ((float(qt.get("close") or 0.0) - _prev_c_hm) / _prev_c_hm * 100.0) if _prev_c_hm > 0 else 0.0
+                        _ai_why = _gni_hm_ex.explain_holding_move_fast(
+                            c, nm, _ind_hm, cur_pnl, _chg_hm, res["headline"], raw_news=raw_news, timeout_sec=8.0
+                        )
+                        if _ai_why:
+                            res_body += f"\n- **🤖 AI异动解因**：{_ai_why}"
+                    except Exception:
+                        pass
+                pending_msgs.append((max(res["prio"], 97 if is_loss_pierce else res["prio"]), f"💼 {pierce_tag}{nm}({c}) {res['headline']}", res_body))
         else:
             # V52.6 持仓底峰5日留存骤降预警（ret5 < 55% 每日最多触发1次）
             try:

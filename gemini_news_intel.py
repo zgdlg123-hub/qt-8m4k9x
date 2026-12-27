@@ -1,11 +1,17 @@
 #!/usr/bin/env python3
 """
-V56.1 Gemini 实时个股新闻公告排雷 × 硬催化智析引擎 (gemini_news_intel.py)
-- 纯 Python 标准库实现（零额外 pip 依赖，watch_dashboard / auction_brief / daily_review 均可直调）
-- 第一层：并发抓取每只备战股/持仓股的【东财官方公告(近21天+近120天重大风险公告) + 近30天高危/催化公告正文摘要 + 东财个股新闻 + 财联社/东财7x24电报 + 当日大盘/主线涨停梯队】
-- 第二层：分级联网调用 Gemini Interactions API（高优持仓/主攻/高危/盲区股优先走 Google Search 联网且不混用 JSON schema，常规股走无 Search + 严格 JSON schema，内置 429/503 退避重试与多模型降级）
-- 铁律：绝不擅自删除任何高胜率量化选股池标的；仅输出 4 档分级研判（🔴硬黑天鹅 / 🟡警惕偏空 / ⚪无重大消息 / 🔥硬催化）
-  挂牌展示于网页卡片、详情页与微信战报，辅助避雷且不漏大肉。
+V56.3 Gemini 实时个股新闻公告排雷 × 时效净噪 × 15:20大白话复盘 × 持仓异动解因引擎 (gemini_news_intel.py)
+- 纯 Python 标准库实现（零额外 pip 依赖，watch_dashboard / auction_brief / daily_review / hold_monitor 均可直调）
+- 第一层（严苛时效净噪）：
+  1) 东财官方公告：常规公告只看近 10 天；唯有持续性硬雷（净资产为负/退市/ST/立案/留置/重整/并购定增终止/大额减持/解禁/预亏）允许回溯 90 天，彻底清零已回复完结的陈旧问询函；
+  2) 东财个股新闻：短线龙虎榜/异动/炸板/资金流类旧闻硬卡 <= 5 天，普通新闻 <= 14 天，持续性硬雷新闻 <= 45 天，彻底消灭 23~45 天前旧龙虎榜噪音；
+  3) 三源 7x24 快讯（财联社 + 东财 + 新浪财经）+ 当日 docs/data.json 最新 lhb_mines_map 龙虎榜净卖真源 + 当日主线涨停梯队；
+- 第二层（零 429 高速推理）：
+  - 默认直走免费层高额度、严格 JSON Schema 极速模式（gemini-helium -> gemini-3.5-flash-lite -> gemini-3.1-flash-lite），避免免费 API 开 google_search 必撞 HTTP 429 拖慢速度；若后续升级付费 API，配环境变量 GEMINI_ENABLE_SEARCH=1 即可秒开联网；
+- 第三层（全天候 AI 赋能）：
+  - generate_daily_ai_evening_brief(): 15:20 盘后 300 字大白话总复盘 + 明日核心盯盘剧本；
+  - explain_holding_move_fast(): 盘中持仓急跌/破均/逃顶告警时 8 秒极速给出「突发利空 vs 情绪假摔」一句话解因。
+- 铁律：绝不擅自删除任何高胜率量化选股池标的；仅输出 4 档分级研判（🔴硬黑天鹅 / 🟡警惕偏空 / ⚪无重大消息 / 🔥硬催化）。
 """
 
 from __future__ import annotations
@@ -24,7 +30,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
-INTEL_VERSION = "V56.1"
+INTEL_VERSION = "V56.3"
 INTEL_CACHE_PATH = Path("docs/gemini_news_intel.json")
 DEFAULT_MODELS = ("gemini-helium", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-4-hydrogen")
 SEARCH_MODELS = ("gemini-helium", "gemini-3.5-flash-lite")
@@ -33,9 +39,17 @@ INTERACTIONS_ENDPOINTS = (
     "https://generativelanguage.googleapis.com/v1beta/interactions",
 )
 
-MAJOR_RISK_ANN_RE = re.compile(
-    r"净资产为负|退市|风险提示|立案|调查|ST|\*ST|减持|解禁|亏损|预亏|问询|监管|处罚|违规|质押|冻结|留置|重整|破产|仲裁|诉讼|商誉减值|终止上市"
+# 仅持续生效的重大基本面/股权硬风险允许回溯 90 天（剔除已办结的旧问询函回复、旧日常担保）
+PERSISTENT_RISK_ANN_RE = re.compile(
+    r"净资产为负|退市|风险警示|立案|调查|实施ST|\*ST|减持计划|拟减持|限售股上市流通|解禁|大额亏损|预亏|首亏|处罚|留置|重整|破产|终止上市|增发终止|终止.*发行|终止.*收购|终止.*重组|商誉减值|财务造假"
 )
+MAJOR_RISK_ANN_RE = re.compile(
+    r"净资产为负|退市|风险提示|立案|调查|ST|\*ST|减持|解禁|亏损|预亏|问询|监管|处罚|违规|质押|冻结|留置|重整|破产|仲裁|诉讼|商誉减值|终止上市|终止.*发行|终止.*收购"
+)
+STALE_TACTICAL_NEWS_RE = re.compile(
+    r"龙虎榜|异动|炸板|涨停|跌停|换手率|资金流出|资金流入|大宗交易|营业部|午后|尾盘|直线拉升|闪崩"
+)
+ANSWERED_INQUIRY_RE = re.compile(r"问询函.*回复|回复.*问询函|关注函.*回复")
 NEGATION_GUARD_RE = re.compile(
     r"不存在|未涉及|不构成|终止减持|取消减持|未收到|辟谣|澄清.*不实|不实传闻|提前终止减持|完成减持|撤销.*风险警示"
 )
@@ -43,7 +57,7 @@ HARD_SWAN_RE = re.compile(
     r"立案调查|涉嫌违法违规|退市风险警示|终止上市|净资产为负|实控人.*留置|董事长.*留置|破产重整|财务造假|业绩.*大额亏损|预亏"
 )
 CAUTION_RE = re.compile(
-    r"减持计划|拟减持|限售股上市流通|股票交易异常波动|严重异常波动|监管工作函|关注函|问询函|业绩预减|商誉减值|澄清公告"
+    r"减持计划|拟减持|限售股上市流通|股票交易异常波动|严重异常波动|监管工作函|关注函|问询函|业绩预减|商誉减值|澄清公告|终止.*发行|终止.*收购"
 )
 CATALYST_RE = re.compile(
     r"业绩预增|扭亏为盈|重大合同|中标|回购股份|增持计划|战略合作|获得.*订单|涨价|资产注入|并购重组|拟收购|获批|定点通知"
@@ -57,6 +71,17 @@ def bj_now() -> datetime:
 def _norm_code(code: Any) -> str:
     s = re.sub(r"\D", "", str(code or ""))
     return s[-6:] if len(s) >= 6 else s.zfill(6) if s else ""
+
+
+def _parse_age_days(date_str: str, today_date=None) -> int:
+    s = str(date_str or "").strip()[:10]
+    if len(s) < 10:
+        return 999
+    ref = today_date or bj_now().date()
+    try:
+        return max(0, (ref - datetime.strptime(s, "%Y-%m-%d").date()).days)
+    except Exception:
+        return 999
 
 
 def _http_get_json(url: str, headers: dict[str, str] | None = None, timeout: float = 5.0) -> Any:
@@ -93,8 +118,36 @@ def fetch_announcement_excerpt(art_code: str, max_chars: int = 380) -> str:
         return ""
 
 
+def _filter_announcement_fresh(title: str, age_days: int) -> bool:
+    """V56.3 公告时效净噪门禁：常规<=10天，已回复问询函<=14天，持续性硬风险<=90天"""
+    if not title:
+        return False
+    if ANSWERED_INQUIRY_RE.search(title):
+        return age_days <= 14
+    if age_days <= 10:
+        return True
+    if age_days <= 21 and (CAUTION_RE.search(title) or CATALYST_RE.search(title)):
+        return True
+    if age_days <= 90 and PERSISTENT_RISK_ANN_RE.search(title) and not NEGATION_GUARD_RE.search(title):
+        return True
+    return False
+
+
+def _filter_news_fresh(title: str, age_days: int) -> bool:
+    """V56.3 个股新闻时效净噪门禁：龙虎榜/异动/炸板等短线噪音<=5天，普通<=14天，持续性硬雷<=45天"""
+    if not title:
+        return False
+    if STALE_TACTICAL_NEWS_RE.search(title):
+        return age_days <= 5
+    if age_days <= 14:
+        return True
+    if age_days <= 45 and PERSISTENT_RISK_ANN_RE.search(title) and not NEGATION_GUARD_RE.search(title):
+        return True
+    return False
+
+
 def fetch_stock_announcements(code: str, max_items: int = 8) -> list[dict[str, str]]:
-    """拉取东财个股最新公告（近21天全部 + 近120天重大风险 + 近30天高危/催化公告前2篇正文摘要）"""
+    """拉取东财个股最新公告（V56.3 时效净噪 + 近21天高危/催化公告前2篇正文摘要）"""
     c = _norm_code(code)
     if not c:
         return []
@@ -117,29 +170,26 @@ def fetch_stock_announcements(code: str, max_items: int = 8) -> list[dict[str, s
             title = str(it.get("title") or "").strip()
             if not title:
                 continue
-            age_days = 999
-            try:
-                age_days = (now_dt - datetime.strptime(dt_s, "%Y-%m-%d").date()).days
-            except Exception:
-                pass
+            age_days = _parse_age_days(dt_s, now_dt)
+            if not _filter_announcement_fresh(title, age_days):
+                continue
             is_major_risk = bool(MAJOR_RISK_ANN_RE.search(title))
             is_cat = bool(CATALYST_RE.search(title))
-            if age_days <= 21 or (age_days <= 120 and is_major_risk):
-                cols = it.get("columns") or []
-                col_name = str(cols[0].get("column_name") or "") if cols and isinstance(cols[0], dict) else ""
-                rec: dict[str, str] = {
-                    "date": dt_s,
-                    "title": title[:90],
-                    "category": col_name[:24],
-                    "age_days": str(age_days),
-                }
-                art_code = str(it.get("art_code") or "").strip()
-                if art_code and excerpt_cnt < 2 and age_days <= 30 and (is_major_risk or is_cat):
-                    excerpt = fetch_announcement_excerpt(art_code, max_chars=380)
-                    if excerpt:
-                        rec["excerpt"] = excerpt
-                        excerpt_cnt += 1
-                out.append(rec)
+            cols = it.get("columns") or []
+            col_name = str(cols[0].get("column_name") or "") if cols and isinstance(cols[0], dict) else ""
+            rec: dict[str, str] = {
+                "date": dt_s,
+                "title": title[:90],
+                "category": col_name[:24],
+                "age_days": str(age_days),
+            }
+            art_code = str(it.get("art_code") or "").strip()
+            if art_code and excerpt_cnt < 2 and age_days <= 21 and (is_major_risk or is_cat):
+                excerpt = fetch_announcement_excerpt(art_code, max_chars=380)
+                if excerpt:
+                    rec["excerpt"] = excerpt
+                    excerpt_cnt += 1
+            out.append(rec)
             if len(out) >= max_items:
                 break
     except Exception:
@@ -148,7 +198,7 @@ def fetch_stock_announcements(code: str, max_items: int = 8) -> list[dict[str, s
 
 
 def fetch_stock_news(code: str, name: str = "", max_items: int = 5) -> list[dict[str, str]]:
-    """拉取东财个股最新新闻资讯（按股票简称或6位代码强匹配过滤，剔除无关新股/宏观噪音）"""
+    """拉取东财个股最新新闻资讯（V56.3 强匹配 + 严苛时效过滤，彻底清零过期龙虎榜/旧闻噪音）"""
     c = _norm_code(code)
     if not c:
         return []
@@ -168,7 +218,7 @@ def fetch_stock_news(code: str, name: str = "", max_items: int = 5) -> list[dict
                     "searchScope": "default",
                     "sort": "time",
                     "pageIndex": 1,
-                    "pageSize": 12,
+                    "pageSize": 15,
                     "preTag": "",
                     "postTag": "",
                 }
@@ -178,6 +228,7 @@ def fetch_stock_news(code: str, name: str = "", max_items: int = 5) -> list[dict
     )
     url = "https://search-api-web.eastmoney.com/search/jsonp?cb=&param=" + urllib.parse.quote(param)
     out: list[dict[str, str]] = []
+    now_dt = bj_now().date()
     try:
         data = _http_get_json(
             url,
@@ -195,7 +246,10 @@ def fetch_stock_news(code: str, name: str = "", max_items: int = 5) -> list[dict
             hit_name = len(nm_clean) >= 2 and nm_clean in title
             if not (hit_code or hit_name):
                 continue
-            out.append({"date": dt_s, "title": title[:86], "media": media[:18]})
+            age_days = _parse_age_days(dt_s, now_dt)
+            if not _filter_news_fresh(title, age_days):
+                continue
+            out.append({"date": dt_s, "title": title[:86], "media": media[:18], "age_days": str(age_days)})
             if len(out) >= max_items:
                 break
     except Exception:
@@ -203,9 +257,18 @@ def fetch_stock_news(code: str, name: str = "", max_items: int = 5) -> list[dict
     return out
 
 
-def fetch_market_telegraphs(max_items: int = 60) -> list[dict[str, str]]:
-    """抓取财联社 + 东财 7x24 最新电报"""
+def fetch_market_telegraphs(max_items: int = 80) -> list[dict[str, str]]:
+    """V56.3: 三源实时快讯抓取（财联社 7x24 + 东财 7x24 + 新浪财经 7x24），纯免费零依赖"""
     items: list[dict[str, str]] = []
+    seen_fp: set[str] = set()
+
+    def _push(src: str, title: str, text: str, dt_s: str = ""):
+        fp = re.sub(r"[\s【】\[\]（）()，。！？：:,.!?]+", "", title or text)[:22]
+        if not fp or fp in seen_fp:
+            return
+        seen_fp.add(fp)
+        items.append({"src": src, "date": dt_s[:16], "title": title[:72], "text": text[:260]})
+
     try:
         d1 = _http_get_json(
             "https://www.cls.cn/nodeapi/updateTelegraphList?app=CailianpressWeb&os=web&rn=35",
@@ -217,7 +280,7 @@ def fetch_market_telegraphs(max_items: int = 60) -> list[dict[str, str]]:
             body = str(x.get("content") or x.get("brief") or "").strip()
             txt = (title + " " + body).strip()
             if txt:
-                items.append({"src": "财联社", "title": (title or body[:42])[:72], "text": txt[:260]})
+                _push("财联社", title or body[:42], txt)
     except Exception:
         pass
     try:
@@ -232,14 +295,30 @@ def fetch_market_telegraphs(max_items: int = 60) -> list[dict[str, str]]:
             body = str(x.get("summary") or "").strip()
             txt = (title + " " + body).strip()
             if txt:
-                items.append({"src": "东财7x24", "title": (title or body[:42])[:72], "text": txt[:260]})
+                _push("东财7x24", title or body[:42], txt, str(x.get("showTime") or ""))
+    except Exception:
+        pass
+    try:
+        d3 = _http_get_json(
+            "https://zhibo.sina.com.cn/api/zhibo/feed?page=1&page_size=30&zhibo_id=152&tag_id=0&dire=f&dpc=1",
+            headers={"User-Agent": "Mozilla/5.0", "Referer": "https://finance.sina.com.cn/"},
+            timeout=4.0,
+        )
+        flist = ((((d3 or {}).get("result") or {}).get("data") or {}).get("feed") or {}).get("list") or []
+        for x in flist:
+            txt = re.sub(r"<[^>]+>", "", str(x.get("rich_text") or "")).strip()
+            if not txt:
+                continue
+            m_t = re.match(r"^【([^】]{2,50})】", txt)
+            title = m_t.group(1) if m_t else txt[:42]
+            _push("新浪7x24", title, txt, str(x.get("create_time") or ""))
     except Exception:
         pass
     return items[:max_items]
 
 
 def extract_market_theme_context(state_obj: dict[str, Any] | None = None) -> dict[str, Any]:
-    """从 state_obj 或 docs/data.json 提取当日大盘广度与主线涨停梯队，供 Gemini 精准定标真主线/分支/杂毛"""
+    """从 state_obj 或 docs/data.json 提取当日大盘广度、主线涨停梯队与最新龙虎榜净卖排雷真源"""
     src = state_obj if isinstance(state_obj, dict) else None
     if src is None:
         dp = Path("docs/data.json")
@@ -284,6 +363,13 @@ def extract_market_theme_context(state_obj: dict[str, Any] | None = None) -> dic
         {"industry": k, "zt_cnt": v}
         for k, v in sorted(sec_zt_map.items(), key=lambda x: (-x[1], x[0]))[:8]
     ]
+    lhb_raw = src.get("lhb_mines_map") if isinstance(src.get("lhb_mines_map"), dict) else {}
+    lhb_mines_map: dict[str, dict[str, Any]] = {}
+    for lc, lv in lhb_raw.items():
+        c6 = _norm_code(lc)
+        if c6 and isinstance(lv, dict):
+            lhb_mines_map[c6] = lv
+
     return {
         "trade_date": str(src.get("trade_date") or "")[:10],
         "up_ratio": mb.get("up_ratio", e3.get("up_ratio")),
@@ -292,6 +378,7 @@ def extract_market_theme_context(state_obj: dict[str, Any] | None = None) -> dic
         "e3_regime": str(e3.get("regime") or ""),
         "hot_sectors": hot_sectors,
         "sector_zt_map": sec_zt_map,
+        "lhb_mines_map": lhb_mines_map,
     }
 
 
@@ -307,17 +394,26 @@ def _lookup_sector_zt_cnt(ind: str, sec_zt_map: dict[str, int]) -> int:
     return 0
 
 
-def _collect_local_risk_facts(code: str, stock: dict[str, Any] | None = None) -> dict[str, Any]:
-    """交叉读取龙虎榜/解禁/可转债风险事实（优先取 stock 透出字段 + 可选本地缓存，缺失不报错）"""
+def _collect_local_risk_facts(
+    code: str,
+    stock: dict[str, Any] | None = None,
+    lhb_mines_map: dict[str, dict[str, Any]] | None = None,
+) -> dict[str, Any]:
+    """交叉读取当日新鲜龙虎榜(data.json lhb_mines_map) / 解禁 / 可转债风险事实"""
     facts: dict[str, Any] = {}
     if isinstance(stock, dict):
-        for k in ("lhb_mine", "lhb_net_sell", "lhb_tag", "unlock_30d", "unlock_days", "unlock_ratio", "cb_risk", "cb_flag", "has_cb"):
+        for k in ("lhb_mine", "lhb_net_sell", "lhb_tag", "unlock_30d", "unlock_days", "unlock_ratio", "cb_risk", "cb_flag", "has_cb", "track_key"):
             v = stock.get(k)
             if v not in (None, "", False, 0, 0.0):
                 facts[k] = v
     c = _norm_code(code)
     if not c:
         return facts
+    if isinstance(lhb_mines_map, dict) and c in lhb_mines_map:
+        lv = lhb_mines_map[c]
+        if isinstance(lv, dict):
+            facts["latest_lhb_mine"] = str(lv.get("badge") or f"龙虎榜净卖({lv.get('net_wan', 0)}万)")
+            facts["latest_lhb_date"] = str(lv.get("date") or "")
     for fp in (Path("docs/risk_facts.json"), Path("docs/lhb_mines_latest.json")):
         if fp.exists():
             try:
@@ -338,8 +434,9 @@ def fetch_stock_news_bundle(
     stock: dict[str, Any],
     telegraphs: list[dict[str, str]],
     sec_zt_map: dict[str, int] | None = None,
+    lhb_mines_map: dict[str, dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
-    """为单只股票聚合近端官方公告(含高危正文摘要) + 个股新闻 + 强匹配电报 + 风险事实 + 板块涨停数"""
+    """为单只股票聚合近端官方公告(含高危正文摘要) + 净噪新鲜个股新闻 + 三源强匹配电报 + 当日龙虎榜事实"""
     code = _norm_code(stock.get("code"))
     name = str(stock.get("name") or code).strip()
     ind = str(stock.get("ind") or stock.get("real_industry") or stock.get("hy_name") or "").strip()
@@ -357,7 +454,7 @@ def fetch_stock_news_bundle(
             if len(tele_hits) >= 4:
                 break
 
-    risk_facts = _collect_local_risk_facts(code, stock)
+    risk_facts = _collect_local_risk_facts(code, stock, lhb_mines_map=lhb_mines_map)
     sec_zt_cnt = stock.get("sector_zt_cnt")
     if sec_zt_cnt is None and sec_zt_map:
         sec_zt_cnt = _lookup_sector_zt_cnt(ind, sec_zt_map)
@@ -368,6 +465,7 @@ def fetch_stock_news_bundle(
         "ind": ind,
         "sector_zt_cnt": int(sec_zt_cnt or 0),
         "pools": stock.get("pools") or [],
+        "track_key": str(stock.get("track_key") or ""),
         "price": stock.get("price", 0),
         "buy_band": stock.get("buy_band", ""),
         "d_break": stock.get("d_break", 0),
@@ -381,7 +479,7 @@ def fetch_stock_news_bundle(
 
 
 def _needs_live_search(bundle: dict[str, Any]) -> bool:
-    """分级联网路由：持仓股 / 非灰显主攻股 / 命中高危或催化线索 / 无公告信息盲区股优先走 Google Search"""
+    """分级联网路由（仅当环境变量 GEMINI_ENABLE_SEARCH=1 开启时生效）"""
     pools = [str(p) for p in (bundle.get("pools") or [])]
     if any(k in p for p in pools for k in ("持仓", "T1", "T2", "主战", "首选", "主力")):
         return True
@@ -391,28 +489,23 @@ def _needs_live_search(bundle: dict[str, Any]) -> bool:
     news = bundle.get("news") or []
     if not anns and not news:
         return True
-    for a in anns[:5]:
-        title = str(a.get("title") or "")
-        try:
-            age = int(a.get("age_days") or 99)
-        except Exception:
-            age = 99
-        if age <= 14 and (MAJOR_RISK_ANN_RE.search(title) or CAUTION_RE.search(title) or CATALYST_RE.search(title)):
-            return True
-    if bundle.get("risk_facts"):
-        return True
     return False
 
 
 def rule_fallback_verdict(bundle: dict[str, Any]) -> dict[str, Any]:
-    """无 API Key 或接口异常时的本地语义兜底研判（含否定词豁免）"""
+    """无 API Key 或接口异常时的本地语义兜底研判（含否定词豁免与最新龙虎榜事实）"""
     code = bundle["code"]
     anns = bundle.get("announcements") or []
     news = bundle.get("news") or []
     teles = bundle.get("telegraphs") or []
+    rf = bundle.get("risk_facts") or {}
     risks: list[str] = []
     catalysts: list[str] = []
     verdict = "NEUTRAL"
+
+    if rf.get("latest_lhb_mine"):
+        verdict = "YELLOW_CAUTION"
+        risks.append(f"{rf.get('latest_lhb_date', '近日')} {rf['latest_lhb_mine']}")
 
     for a in anns:
         t = a.get("title") or ""
@@ -459,8 +552,8 @@ def rule_fallback_verdict(bundle: dict[str, Any]) -> dict[str, Any]:
         badge = "⚪近期无重大雷"
         cnt_a = len(anns)
         cnt_n = len(news) + len(teles)
-        summary = f"已核查近端{cnt_a}条公告/{cnt_n}条资讯，未见实质硬黑天鹅"
-        hint = "纯技术/筹码博弈，严格按 V56.1 量化买带与防守规则执行"
+        summary = f"已核查近端{cnt_a}条公告/{cnt_n}条新鲜资讯，未见实质硬黑天鹅"
+        hint = "纯技术/筹码博弈，严格按 V56.3 量化买带与防守规则执行"
 
     szt = int(bundle.get("sector_zt_cnt") or 0)
     theme_core = "真主线" if szt >= 4 else ("分支" if (szt >= 2 or catalysts) else "杂毛")
@@ -510,7 +603,7 @@ def _extract_interaction_text(resp_obj: dict[str, Any]) -> tuple[str, bool]:
 
 
 def _extract_json_object(raw_txt: str) -> dict[str, Any] | None:
-    """稳健提取模型返回的 JSON 对象（兼容 markdown 代码块或 search 模式下的附加文字）"""
+    """稳健提取模型返回的 JSON 对象"""
     cleaned = re.sub(r"^```(?:json)?\s*|\s*```$", "", (raw_txt or "").strip(), flags=re.S)
     try:
         obj = json.loads(cleaned)
@@ -532,10 +625,10 @@ def _extract_json_object(raw_txt: str) -> dict[str, Any] | None:
 def _call_gemini_batch(
     bundles: list[dict[str, Any]],
     api_key: str,
-    use_search: bool = True,
+    use_search: bool = False,
     market_context: dict[str, Any] | None = None,
 ) -> tuple[dict[str, dict[str, Any]], str, bool, str]:
-    """通过 Gemini Interactions REST API 批量研判一组个股（内置 429/503 退避重试 + 联网/无网分离，返回 map, model, search_grounded, degrade_reason）"""
+    """通过 Gemini Interactions REST API 批量研判一组个股（内置 429/503 退避重试，默认零429高速模式）"""
     if not bundles or not api_key:
         return {}, "", False, "no_api_key" if not api_key else "empty_bundles"
 
@@ -553,7 +646,7 @@ def _call_gemini_batch(
                             "type": "string",
                             "enum": ["RED_BLACK_SWAN", "YELLOW_CAUTION", "NEUTRAL", "GOLD_CATALYST"],
                         },
-                        "badge": {"type": "string", "description": "4~10字极简中文标签，带emoji，如🔴净资产为负雷/🟡异动减持警惕/⚪近期无硬雷/🔥业绩大单催化"},
+                        "badge": {"type": "string", "description": "4~10字极简中文标签，带emoji，如🔴净资产为负雷/🟡定增终止警惕/⚪近期无硬雷/🔥业绩大单催化"},
                         "theme_core": {"type": "string", "enum": ["真主线", "分支", "杂毛"], "description": "题材核心度定位"},
                         "catalyst_stage": {"type": "string", "enum": ["新催化", "见光死预警", "无"], "description": "催化阶段判断"},
                         "summary": {"type": "string", "description": "一句话大白话研判(20~56字)，点明核心利好或利空、比例金额及日期"},
@@ -570,14 +663,12 @@ def _call_gemini_batch(
 
     system_inst = (
         "你是资深A股主板超短线风控官与资讯排雷专家，服务于一套6年实证量化选股系统。\n"
-        "你的唯一职责是：结合我给你的【当日全市场主线涨停梯队 + 个股公告(含高危公告正文摘要excerpt) + 个股新闻 + 龙虎榜/解禁/可转债风险事实】"
-        "以及必要时调用 Google Search 联网核查昨夜今晨突发消息，对每只票做出精准、克制、不瞎夸大、不乱误杀的 4 档研判：\n"
-        "1. RED_BLACK_SWAN（🔴硬黑天鹅）：实锤立案调查、退市/*ST风险、净资产为负风险提示(临近年报)、实控人留置、大额亏损暴雷、大股东清仓/大额减持窗口(如≥2%)、财务造假。\n"
-        "2. YELLOW_CAUTION（🟡警惕偏空）：股票交易异常波动/严重异动监管、小额减持(<1%)、问询函、解禁临近、龙虎榜大幅净卖、澄清‘尚未形成收入’、短期利空兑现。\n"
-        "3. NEUTRAL（⚪无重大消息）：常规股东会/日常关联交易/无实质利好利空，或‘不存在立案/终止减持/完成减持’等否定式利空（严禁把否定句误判为黑天鹅！）。\n"
-        "4. GOLD_CATALYST（🔥硬催化/防漏大肉）：业绩超预期预增/扭亏、签署核心大单(请结合excerpt核对金额)、所属行业为当日涨停≥4家主线核心龙头、大股东增持/回购。\n"
-        "同时参考当日主线梯队(hot_sectors)与本股 sector_zt_cnt 精准定位 theme_core（真主线/分支/杂毛）与 catalyst_stage（新催化/见光死预警/无）。\n"
-        '严格纪律：绝不编造未查证的消息；优先引用公告正文excerpt中的真实比例/金额；只用大白话中文；按输入股票逐只输出完整 JSON（{"items": [...]}）。'
+        "你的唯一职责是：结合【当日全市场主线涨停梯队 + 时效净噪后的个股公告(含高危正文excerpt) + 近5~14天新鲜新闻 + 当日龙虎榜净卖事实】对每只票做出精准、克制、不误杀、不拿旧闻瞎凑数的 4 档研判：\n"
+        "1. RED_BLACK_SWAN（🔴硬黑天鹅）：实锤立案调查、退市/*ST风险、净资产为负风险提示(临近年报)、实控人留置、大额亏损暴雷、大股东清仓/大额减持窗口(≥2%)、财务造假。\n"
+        "2. YELLOW_CAUTION（🟡警惕偏空）：近10天内股票交易异常波动/严重异动监管、并购/定增终止、近5天龙虎榜大幅净卖(latest_lhb_mine)、小额减持、解禁临近、未完结问询函。超过14天的已回复旧问询或旧龙虎榜不得作为警报依据！\n"
+        "3. NEUTRAL（⚪无重大消息）：常规股东会/日常关联交易/无近端实质利好利空，或‘不存在立案/终止减持/完成减持’等否定式利空（严禁把否定句误判为黑天鹅！）。\n"
+        "4. GOLD_CATALYST（🔥硬催化/防漏大肉）：仅在近14天内有明确业绩预增/扭亏/核心大单/回购增持/重磅政策直接点名时才可给 GOLD_CATALYST；若标的 track_key 为 DW_BOTH（分歧双响）或无近端实质利好仅靠行业泛涨停，禁止打 GOLD_CATALYST！\n"
+        "严格纪律：绝不编造未查证的消息；优先引用公告正文excerpt中的真实比例/金额与具体日期；只用大白话中文；按输入股票逐只输出完整 JSON。"
     )
 
     compact_stocks = []
@@ -588,6 +679,7 @@ def _call_gemini_batch(
             "industry": b["ind"],
             "sector_zt_cnt": int(b.get("sector_zt_cnt") or 0),
             "pools": b["pools"],
+            "track_key": b.get("track_key", ""),
             "price": b["price"],
             "buy_band": b["buy_band"],
             "announcements": b["announcements"][:6],
@@ -615,13 +707,8 @@ def _call_gemini_batch(
     }
     user_prompt = (
         f"当前北京时间：{today_str}。\n"
-        "请结合当日大盘主线梯队(market_context)与每只股票的最新公告(含高危正文excerpt)/新闻/电报，逐只做实时排雷与硬催化研判"
-        + (
-            "（如需核查近48小时突发公告/重磅新闻请调用 Google Search 联网检索）。\n"
-            if use_search
-            else "（请直接基于以下全量公告摘要与主线梯队做精准语义研判）。\n"
-        )
-        + '仅输出合法 JSON 对象，格式：{"items":[{"code":"6位代码","verdict":"RED_BLACK_SWAN|YELLOW_CAUTION|NEUTRAL|GOLD_CATALYST","badge":"带emoji短标签","theme_core":"真主线|分支|杂毛","catalyst_stage":"新催化|见光死预警|无","summary":"20-56字研判","risks":[],"catalysts":[],"action_hint":"≤28字建议"}]}。\n'
+        "请结合当日大盘主线梯队(market_context)与每只股票的最新公告(含高危正文excerpt)/新鲜新闻/三源电报/当日龙虎榜事实，逐只做实时排雷与硬催化研判。\n"
+        '仅输出合法 JSON 对象：{"items":[{"code":"6位代码","verdict":"RED_BLACK_SWAN|YELLOW_CAUTION|NEUTRAL|GOLD_CATALYST","badge":"带emoji短标签","theme_core":"真主线|分支|杂毛","catalyst_stage":"新催化|见光死预警|无","summary":"20-56字研判","risks":[],"catalysts":[],"action_hint":"≤28字建议"}]}。\n'
         + json.dumps(payload_input, ensure_ascii=False)
     )
 
@@ -645,7 +732,6 @@ def _call_gemini_batch(
             "generation_config": {"thinking_level": think_lv},
         }
         if with_search:
-            # 铁律：启用 google_search 时严禁混用 response_format.schema，防止 Interactions API 冲突拒收
             body["tools"] = [{"type": "google_search"}]
         else:
             body["response_format"] = {
@@ -666,7 +752,7 @@ def _call_gemini_batch(
                 method="POST",
             )
             try:
-                with urllib.request.urlopen(req, timeout=38) as resp:
+                with urllib.request.urlopen(req, timeout=35) as resp:
                     resp_obj = json.loads(resp.read().decode("utf-8", errors="replace"))
                 raw_txt, grounded = _extract_interaction_text(resp_obj)
                 if not raw_txt:
@@ -685,40 +771,31 @@ def _call_gemini_batch(
                     if c:
                         out_map[c] = it
                 if out_map:
-                    reason = ""
-                    if use_search and not grounded:
-                        reason = "; ".join(degrade_reasons) if degrade_reasons else f"search_not_invoked:{model_name}"
+                    reason = "; ".join(degrade_reasons) if (use_search and not grounded and degrade_reasons) else ""
                     return out_map, model_name, grounded, reason
                 break
             except urllib.error.HTTPError as he:
                 err_body = ""
                 try:
-                    err_body = he.read().decode("utf-8", errors="replace")[:200]
+                    err_body = he.read().decode("utf-8", errors="replace")[:180]
                 except Exception:
                     pass
-                r_msg = f"HTTP_{he.code}:{model_name}(search={with_search}):{err_body[:90]}"
+                r_msg = f"HTTP_{he.code}:{model_name}(search={with_search}):{err_body[:80]}"
                 print(f"[gemini_intel][warn] {r_msg} (try={retry_idx + 1}/2)", flush=True)
                 if he.code in (401, 403):
                     degrade_reasons.append(r_msg)
                     auth_failed = True
                     break
-                if he.code in (429, 503) and retry_idx == 0:
-                    ra = he.headers.get("Retry-After") if he.headers else None
-                    wait_s = 2.5
-                    if ra:
-                        try:
-                            wait_s = min(6.0, max(1.5, float(ra)))
-                        except Exception:
-                            wait_s = 2.5
-                    time.sleep(wait_s)
+                if he.code in (429, 503) and retry_idx == 0 and not with_search:
+                    time.sleep(2.0)
                     continue
                 degrade_reasons.append(r_msg)
                 break
             except Exception as exc:
-                r_msg = f"{type(exc).__name__}:{model_name}(search={with_search}):{str(exc)[:90]}"
+                r_msg = f"{type(exc).__name__}:{model_name}(search={with_search}):{str(exc)[:80]}"
                 print(f"[gemini_intel][warn] {r_msg} (try={retry_idx + 1}/2)", flush=True)
                 if retry_idx == 0:
-                    time.sleep(1.5)
+                    time.sleep(1.2)
                     continue
                 degrade_reasons.append(r_msg)
                 break
@@ -763,17 +840,20 @@ def analyze_stocks_intel(
     stocks: list[dict[str, Any]],
     force: bool = False,
     ttl_minutes: int = 180,
-    use_search: bool = True,
+    use_search: bool | None = None,
     market_context: dict[str, Any] | None = None,
 ) -> tuple[dict[str, dict[str, Any]], dict[str, Any]]:
     """
-    核心入口：为一组去重后的备战/持仓股票生成实时公告(含高危正文摘要)+主线上下文 + Gemini 研判结果，并更新 docs/gemini_news_intel.json
+    核心入口：为一组去重后的备战/持仓股票生成时效净噪公告+三源电报+最新龙虎榜 + Gemini 研判结果，并更新 docs/gemini_news_intel.json
     """
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    if use_search is None:
+        use_search = os.environ.get("GEMINI_ENABLE_SEARCH", "").strip().lower() in ("1", "true", "yes")
     cache = load_intel_cache()
     cached_items: dict[str, dict[str, Any]] = cache.get("items") or {}
     mkt_ctx = market_context if isinstance(market_context, dict) and market_context else extract_market_theme_context(None)
     sec_zt_map = mkt_ctx.get("sector_zt_map") if isinstance(mkt_ctx.get("sector_zt_map"), dict) else {}
+    lhb_mines_map = mkt_ctx.get("lhb_mines_map") if isinstance(mkt_ctx.get("lhb_mines_map"), dict) else {}
 
     dedup: dict[str, dict[str, Any]] = {}
     for s in stocks:
@@ -814,10 +894,13 @@ def analyze_stocks_intel(
 
     if need_codes:
         t0 = time.time()
-        telegraphs = fetch_market_telegraphs(max_items=60)
+        telegraphs = fetch_market_telegraphs(max_items=80)
         bundles: list[dict[str, Any]] = []
         with concurrent.futures.ThreadPoolExecutor(max_workers=min(8, max(1, len(need_codes)))) as ex:
-            futs = {ex.submit(fetch_stock_news_bundle, dedup[c], telegraphs, sec_zt_map): c for c in need_codes}
+            futs = {
+                ex.submit(fetch_stock_news_bundle, dedup[c], telegraphs, sec_zt_map, lhb_mines_map): c
+                for c in need_codes
+            }
             for fut in concurrent.futures.as_completed(futs):
                 try:
                     bundles.append(fut.result())
@@ -830,6 +913,7 @@ def analyze_stocks_intel(
                             "ind": "",
                             "sector_zt_cnt": 0,
                             "pools": [],
+                            "track_key": "",
                             "price": 0,
                             "buy_band": "",
                             "is_gray": False,
@@ -844,7 +928,6 @@ def analyze_stocks_intel(
         b_map = {b["code"]: b for b in bundles}
         ordered_bundles = [b_map[c] for c in need_codes if c in b_map]
 
-        # 分级联网分流：高优持仓/主攻/高危/盲区股最多前12只走 Google Search（每批6只），其余走无Search高速Schema批
         gemini_out: dict[str, dict[str, Any]] = {}
         code_meta: dict[str, tuple[str, bool]] = {}
         if api_key and ordered_bundles:
@@ -868,7 +951,7 @@ def analyze_stocks_intel(
 
             for idx_call, (ch, want_search) in enumerate(call_plan):
                 if idx_call > 0:
-                    time.sleep(1.2)
+                    time.sleep(1.0)
                 try:
                     part_map, m_name, grounded, d_reason = _call_gemini_batch(ch, api_key, want_search, market_context=mkt_ctx)
                     for k_c, v_c in part_map.items():
@@ -945,8 +1028,7 @@ def analyze_stocks_intel(
         save_intel_cache(cache)
         print(
             f"🤖 [{INTEL_VERSION} Gemini资讯排雷] 完成 {len(ordered_bundles)} 只"
-            f"（Gemini命中 {len(gemini_out)} 只 · 模型={cache['model']} · 联网={grounded_cnt}/{len(ordered_bundles)}"
-            f" · 降级原因={cache['degrade_reason'] or '无'} · 耗时 {time.time() - t0:.1f}s）",
+            f"（Gemini命中 {len(gemini_out)} 只 · 模型={cache['model']} · 降级={cache['degrade_reason'] or '无'} · 耗时 {time.time() - t0:.1f}s）",
             flush=True,
         )
 
@@ -970,6 +1052,205 @@ def analyze_stocks_intel(
     return result_map, meta
 
 
+def generate_daily_ai_evening_brief(
+    state_obj: dict[str, Any] | None,
+    review_summary: dict[str, Any] | None = None,
+    intel_map: dict[str, dict[str, Any]] | None = None,
+    holdings_obj: dict[str, Any] | None = None,
+    timeout_sec: float = 18.0,
+) -> dict[str, Any]:
+    """
+    V56.3: 15:20 盘后 300 字大白话总复盘 + 明日核心盯盘剧本
+    把当日大盘情绪、主线梯队、在持股与明日备战池浓缩成老手口吻的极简晚报，超时/无 Key 秒退本地摘要。
+    """
+    mkt = extract_market_theme_context(state_obj)
+    imap = intel_map if isinstance(intel_map, dict) else ((state_obj or {}).get("gemini_intel_map") or {})
+    rsum = review_summary if isinstance(review_summary, dict) else {}
+    h_map = holdings_obj if isinstance(holdings_obj, dict) else {}
+
+    reds = [v for v in imap.values() if isinstance(v, dict) and v.get("verdict") == "RED_BLACK_SWAN"]
+    golds = [v for v in imap.values() if isinstance(v, dict) and v.get("verdict") == "GOLD_CATALYST"]
+    yels = [v for v in imap.values() if isinstance(v, dict) and v.get("verdict") == "YELLOW_CAUTION"]
+
+    active_holds = [
+        {"code": _norm_code(v.get("code") or k), "name": str(v.get("name") or k), "cost": v.get("hold_cost")}
+        for k, v in h_map.items()
+        if isinstance(v, dict) and not v.get("sold") and float(v.get("hold_cost") or 0) > 0
+    ]
+
+    hot_str = "、".join(f"{x['industry']}({x['zt_cnt']}板)" for x in (mkt.get("hot_sectors") or [])[:4]) or "暂无集中主线"
+    up_r = mkt.get("up_ratio")
+    dt_c = mkt.get("dt_cnt")
+    zt_c = mkt.get("zt_cnt")
+    fb_text = (
+        f"今日市场广度 {up_r if up_r is not None else '--'}%（涨停 {zt_c or 0} / 跌停 {dt_c or 0}），主线集中在【{hot_str}】。"
+        + (f"明日备战池检出硬雷 {len(reds)} 只（{'、'.join(x.get('name', x['code']) for x in reds[:3])}），切忌碰雷；" if reds else "明日备战池暂未检出硬黑天鹅；")
+        + (f"硬催化关注 {'、'.join(x.get('name', x['code']) for x in golds[:3])}。" if golds else "明日按 09:25 竞价红盘率与委比承接决定是否开火，无共振管住手。")
+    )
+    fb_res = {
+        "brief_text": fb_text,
+        "tomorrow_mantra": "盯09:25红盘率与Db≤0.6轻筹前排，硬雷坚决不碰",
+        "source": "local_fallback",
+        "model": "local_rule",
+    }
+
+    api_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    if not api_key:
+        return fb_res
+
+    compact_pool = []
+    for c, v in list(imap.items())[:14]:
+        if not isinstance(v, dict):
+            continue
+        compact_pool.append({
+            "code": c,
+            "name": v.get("name", c),
+            "verdict": v.get("verdict"),
+            "badge": v.get("badge"),
+            "theme_core": v.get("theme_core"),
+            "summary": v.get("summary"),
+        })
+
+    schema = {
+        "type": "object",
+        "properties": {
+            "brief_text": {"type": "string", "description": "180~280字大白话盘后总复盘，分3句话讲清：①今日大盘情绪与赚钱主线；②实盘持仓与明日池排雷/催化重点；③明日09:25开盘具体应对策略"},
+            "tomorrow_mantra": {"type": "string", "description": "明日09:25一句话核心盯盘口令(≤28字)"},
+        },
+        "required": ["brief_text", "tomorrow_mantra"],
+    }
+    sys_inst = (
+        "你是A股超短线交易老手，正在给战友写15:20盘后微信晚报。\n"
+        "严禁官话套话、严禁编造数据、必须紧扣输入的大盘涨跌家数/涨停梯队/复盘统计/持仓和AI排雷明细。\n"
+        "用接地气的大白话写出180~280字总结，帮战友20秒看懂今天怎么回事、明天09:25盯什么、躲什么。"
+    )
+    prompt = json.dumps(
+        {
+            "trade_date": mkt.get("trade_date", bj_now().strftime("%Y-%m-%d")),
+            "market": {
+                "up_ratio": up_r,
+                "zt_cnt": zt_c,
+                "dt_cnt": dt_c,
+                "regime": mkt.get("e3_regime", ""),
+                "hot_sectors": (mkt.get("hot_sectors") or [])[:6],
+            },
+            "today_review": {
+                "tracked": rsum.get("total_tracked", 0),
+                "hits": rsum.get("hit_count", 0),
+                "win_rate": rsum.get("win_rate_pct", 0),
+                "avg_pnl": rsum.get("avg_pnl_pct", 0),
+            },
+            "holdings": active_holds[:5],
+            "tomorrow_pool_intel": compact_pool,
+        },
+        ensure_ascii=False,
+    )
+
+    for m_name in ("gemini-3.5-flash-lite", "gemini-helium"):
+        body = {
+            "model": m_name,
+            "system_instruction": sys_inst,
+            "input": f"请根据以下今日盘后真源数据生成晚报 JSON：\n{prompt}",
+            "store": False,
+            "generation_config": {"thinking_level": "minimal"},
+            "response_format": {"type": "text", "mime_type": "application/json", "schema": schema},
+        }
+        req = urllib.request.Request(
+            INTERACTIONS_ENDPOINTS[0],
+            data=json.dumps(body, ensure_ascii=False).encode("utf-8"),
+            headers={"Content-Type": "application/json", "x-goog-api-key": api_key},
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=timeout_sec) as resp:
+                resp_obj = json.loads(resp.read().decode("utf-8", errors="replace"))
+            raw_txt, _ = _extract_interaction_text(resp_obj)
+            parsed = _extract_json_object(raw_txt)
+            if isinstance(parsed, dict) and str(parsed.get("brief_text") or "").strip():
+                return {
+                    "brief_text": str(parsed["brief_text"]).strip()[:340],
+                    "tomorrow_mantra": str(parsed.get("tomorrow_mantra") or fb_res["tomorrow_mantra"]).strip()[:42],
+                    "source": "gemini_api",
+                    "model": m_name,
+                }
+        except Exception as exc:
+            print(f"[gemini_intel][warn] 15:20 AI晚报生成异常({m_name}): {str(exc)[:70]}", flush=True)
+    return fb_res
+
+
+def explain_holding_move_fast(
+    code: str,
+    name: str,
+    ind: str,
+    pnl_pct: float,
+    chg_pct: float,
+    trigger_headline: str,
+    raw_news: list[dict[str, Any]] | None = None,
+    timeout_sec: float = 8.0,
+) -> str:
+    """
+    V56.3: 盘中持仓触发风险/急跌告警时的 8 秒极速 AI 解因（判断突发个股利空 vs 情绪假摔）
+    """
+    api_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    c = _norm_code(code)
+    if not api_key or not c:
+        return ""
+    nm = str(name or c).strip()
+    nm_clean = nm.replace("*", "").replace("ST", "").strip()
+    rel_tele = []
+    for it in (raw_news or []):
+        txt = f"{it.get('title', '')} {it.get('text', '')}"
+        if (c in txt) or (len(nm_clean) >= 2 and nm_clean in txt) or (len(str(ind or "")) >= 2 and str(ind) in txt):
+            rel_tele.append(str(it.get("title") or txt)[:72])
+            if len(rel_tele) >= 4:
+                break
+    anns = fetch_stock_announcements(c, max_items=3)
+    schema = {
+        "type": "object",
+        "properties": {
+            "cause_type": {"type": "string", "enum": ["个股突发利空", "板块情绪带崩", "技术洗盘波动", "无明显消息"]},
+            "one_line": {"type": "string", "description": "一句话大白话解因+应对提醒(≤42字)"},
+        },
+        "required": ["cause_type", "one_line"],
+    }
+    prompt = json.dumps(
+        {
+            "stock": f"{nm}({c})",
+            "industry": ind,
+            "chg_pct": round(float(chg_pct or 0.0), 2),
+            "hold_pnl_pct": round(float(pnl_pct or 0.0), 2),
+            "trigger": str(trigger_headline or "")[:60],
+            "recent_announcements": [{k: v for k, v in a.items() if k != "excerpt"} for a in anns],
+            "intraday_telegraphs": rel_tele,
+        },
+        ensure_ascii=False,
+    )
+    body = {
+        "model": "gemini-3.5-flash-lite",
+        "system_instruction": "你是A股盘中持仓风控助手。基于给定公告与盘中电报，用一句话区分是【个股突发利空】还是【板块情绪带崩/无明显消息】，绝不编造消息，只输出JSON。",
+        "input": f"请极速解因持仓异动：\n{prompt}",
+        "store": False,
+        "generation_config": {"thinking_level": "minimal"},
+        "response_format": {"type": "text", "mime_type": "application/json", "schema": schema},
+    }
+    req = urllib.request.Request(
+        INTERACTIONS_ENDPOINTS[0],
+        data=json.dumps(body, ensure_ascii=False).encode("utf-8"),
+        headers={"Content-Type": "application/json", "x-goog-api-key": api_key},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=timeout_sec) as resp:
+            resp_obj = json.loads(resp.read().decode("utf-8", errors="replace"))
+        raw_txt, _ = _extract_interaction_text(resp_obj)
+        parsed = _extract_json_object(raw_txt)
+        if isinstance(parsed, dict) and parsed.get("one_line"):
+            return f"[{parsed.get('cause_type', 'AI解因')}] {str(parsed['one_line']).strip()[:48]}"
+    except Exception:
+        pass
+    return ""
+
+
 def collect_active_stocks_from_state(state_obj: dict[str, Any], holdings_path: str = "holdings.json") -> list[dict[str, Any]]:
     """从 state_obj 全部 9 大池与实盘持仓提取待体检股票列表（去重，上限 24 只）"""
     stocks: list[dict[str, Any]] = []
@@ -985,6 +1266,7 @@ def collect_active_stocks_from_state(state_obj: dict[str, Any], holdings_path: s
                 "ind": str(it.get("ind") or it.get("real_industry") or it.get("hy_name") or ""),
                 "sector_zt_cnt": it.get("sector_zt_cnt"),
                 "pools": [pool_cn],
+                "track_key": str(it.get("track_key") or ""),
                 "price": it.get("price") or it.get("prev_close") or 0,
                 "buy_band": str(it.get("buy_band") or ""),
                 "d_break": it.get("d_break") or 0,
@@ -1040,6 +1322,8 @@ def collect_active_stocks_from_state(state_obj: dict[str, Any], holdings_path: s
             merged[c]["pools"] = list(dict.fromkeys(merged[c]["pools"] + s["pools"]))
             if not merged[c].get("ind") and s.get("ind"):
                 merged[c]["ind"] = s["ind"]
+            if not merged[c].get("track_key") and s.get("track_key"):
+                merged[c]["track_key"] = s["track_key"]
             if merged[c].get("is_gray") and not s.get("is_gray"):
                 merged[c]["is_gray"] = False
     return list(merged.values())
@@ -1117,8 +1401,8 @@ def format_gemini_intel_wechat_md(intel_map: dict[str, dict[str, Any]], codes: l
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="V56.1 Gemini 实时个股新闻公告排雷引擎")
-    parser.add_argument("--force", action="store_true", help="强制忽略缓存重新调用 Gemini 联网分析")
+    parser = argparse.ArgumentParser(description="V56.3 Gemini 实时个股新闻公告排雷与大白话复盘引擎")
+    parser.add_argument("--force", action="store_true", help="强制忽略缓存重新调用 Gemini 分析")
     parser.add_argument("--codes", default="", help="可选：逗号分隔的6位股票代码（默认读取 docs/data.json 全池）")
     parser.add_argument("--write-data", action="store_true", help="将结果回写至 docs/data.json")
     args = parser.parse_args()
