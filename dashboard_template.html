@@ -17596,161 +17596,185 @@ function pushStockPoolToTopic001V49(isAuto = false) {
   const topic = "001";
   const bj = getBjNow();
   const sch = getPickAndPrepScheduleV51(bj);
-  const rows = (window.STATE && Array.isArray(window.STATE.rows)) ? window.STATE.rows : [];
-  const buyNowLines = [];
-  const tomorrowLines = [];
+  const minsNow = Number(bj.minutesOfDay || 0);
+  const isTailWindow = Boolean(sch.isTodayTrade && minsNow >= 885 && minsNow <= 896);
+  const tierCtx = { bj, sch, isTailWindow, todayYmd: bj.ymd };
+
+  if (typeof syncSafePoolsFromStateV515 === "function") syncSafePoolsFromStateV515();
+  const rawCodes = (typeof filterCodesByActiveCabinV49 === "function")
+    ? filterCodesByActiveCabinV49("ALL", "NONE", "ALL", false)
+    : [];
+  const codes = Array.from(new Set(rawCodes.map(normalizeCode6).filter(Boolean)));
+
+  const buildPoolTagsV556 = (c, row, adRec, kwRec, anRec, sgRec, diRec, hRec, lineKey) => {
+    const tags = [];
+    if (lineKey === "P1_ZT_LOW") tags.push("P1首板");
+    else if (lineKey === "P2_GAP_K3") tags.push("P2跳空");
+    else if (lineKey === "P4_QUAD_K3") tags.push("P3微盘");
+    if (kwRec) tags.push("关键词共振");
+    if (anRec) {
+      const tk = String(anRec.track_key || "");
+      const tl = String(anRec.track_label || "");
+      const hasLL = tk === "LL_LONG_LEG" || tk === "DW_BOTH" || (Array.isArray(anRec.tracks) && anRec.tracks.includes("LL_LONG_LEG")) || tl.includes("大长腿");
+      const hasAN = tk === "AN_ANTI_NUKE" || (Array.isArray(anRec.tracks) && anRec.tracks.includes("AN_ANTI_NUKE")) || tl.includes("急跌反核");
+      if (hasAN) tags.push("急跌反核");
+      if (hasLL) tags.push("低吸大长腿");
+      if (!hasAN && !hasLL) tags.push("反核低吸");
+    }
+    if (adRec) tags.push("竞价双核");
+    if (diRec) tags.push("水下暗吸");
+    if (sgRec) tags.push("浅水金矿");
+    if (hRec) tags.push("严苛追击");
+    return tags.length ? Array.from(new Set(tags)).join("/") : "选股池";
+  };
+
+  const items = codes.map((c) => {
+    const row = findRowByCodeV49(c) || {};
+    const qt = V49.liveQt[c] || {};
+    const anc = ANCHOR_MAP[c] || {};
+    const h = (V49.holdingsMap[c] && !V49.holdingsMap[c].sold) ? V49.holdingsMap[c] : null;
+    const hRec = (V49.hunterArchive && V49.hunterArchive[c]) || null;
+    const sc = computeUnifiedScore100(c);
+    const adRec = (V49.auctionDualMap && V49.auctionDualMap[c]) || null;
+    const kwRec = (V49.kwResonanceMap && V49.kwResonanceMap[c]) || null;
+    const anRec = (V49.antiNukeLongLegMap && V49.antiNukeLongLegMap[c]) || null;
+    const smRec = (V49.shadowMap && V49.shadowMap[c]) || null;
+    const sgRec = (V49.shallowGoldMap && V49.shallowGoldMap[c]) || null;
+    const diRec = (V49.darkInflowMap && V49.darkInflowMap[c]) || null;
+    const px = Number(qt.price || row.price || (kwRec && kwRec.price) || (anRec && anRec.price) || (diRec && diRec.price) || (sgRec && sgRec.price) || anc.c || (adRec && adRec.prev_close) || (smRec && smRec.prev_close) || 0);
+    const prevC = Number(qt.prevClose || row.prev_close || (kwRec && kwRec.prev_close) || (anRec && anRec.prev_close) || (diRec && diRec.prev_close) || (sgRec && sgRec.prev_close) || anc.c || (adRec && adRec.prev_close) || (smRec && smRec.prev_close) || px);
+    const vwap = Number(qt.vwap || row.live_vwap || px);
+    const chg = prevC > 0 && px > 0 ? ((px - prevC) / prevC) * 100 : Number(qt.chg || row.change_pct || (anRec && anRec.pct) || (adRec && adRec.pct) || 0);
+    const lineKey = detectThreeLineKeyV49(row);
+    const _uc = getUnifiedChipAndResV51(c);
+    const uv = evalUnifiedBuyVerdictV51(c);
+    const hsl = Number(qt.hsl ?? row.turnover ?? row.hsl ?? 0);
+    const cohort = detectCohortV49(row);
+    const lineRank = lineKey === "P2_GAP_K3" ? 3 : (lineKey === "P4_QUAD_K3" ? 2 : (lineKey === "P1_ZT_LOW" ? 1 : 0));
+    const od = (!h && lineKey) ? getOpenDecisionBreakdown(c, row, qt) : null;
+    const _da = diRec ? calcDarkAlphaScoreV518(c, row, qt, diRec, px, vwap, chg, hsl, _uc.ov05, _uc.distResPct, _uc.g60, sc.score) : null;
+    const it = {
+      code: c,
+      name: getStockDisplayNameV51(c, row, qt, anc),
+      ind: String(getStockDisplayIndV51(c, row, qt, anc) || "").replace(/（精准）|\(精准\)/g, "").trim(),
+      row, qt, holdObj: h, hRec, adRec, kwRec, anRec, sgRec, diRec, od, lineKey,
+      px, prevC, chg, g60: _uc.g60,
+      isHold: Boolean(h),
+      cohort,
+      trigTs: (hRec && hRec.lastTs) || 0,
+      flowW: Number(qt.calDarkWan ?? (row.lw_3layer && row.lw_3layer.ap_wan) ?? 0),
+      lineRank,
+      hunterGradeRank: getHunterGradeRankV52(hRec),
+      ov05: _uc.ov05,
+      distRes: _uc.distResPct,
+      resPx: _uc.resPx,
+      res2Px: _uc.res2Px,
+      distResAtr: _uc.distResAtr,
+      res1Type: _uc.res1Type,
+      isTrueVacuum: _uc.isTrueVacuum,
+      isResonanceWall: _uc.isResonanceWall,
+      dBreak: _uc.dBreak, dBreakGrade: _uc.dBreakGrade, dBreakIsIron: _uc.dBreakIsIron,
+      sup1Px: _uc.sup1Px, supA: _uc.supA, b1Stop: _uc.b1Stop, falseStop: _uc.falseStop, qTag: _uc.qTag, qCn: _uc.qCn,
+      effScoreV521: sc.score,
+      isLightTrap: _uc.ov05 <= 15.0,
+      darkAlpha: _da,
+      darkAlphaScore: _da ? _da.total : -1,
+      qualTier: uv.qualTier,
+      hsl,
+      uv,
+      sc,
+      poolTag: buildPoolTagsV556(c, row, adRec, kwRec, anRec, sgRec, diRec, hRec, lineKey)
+    };
+    it.tierInfo = (typeof classifyUnifiedTierV52 === "function")
+      ? classifyUnifiedTierV52(it, tierCtx)
+      : { tier: 6, prioBucket: uv.canBuyNow ? 0 : 2, badge: uv.canBuyNow ? "🟢可买" : "⚪防守观望" };
+    return it;
+  });
+
+  if (typeof comparePoolItemsV52 === "function") {
+    items.sort((a, b) => comparePoolItemsV52(a, b, "ALL", "SMART"));
+  }
+
+  const buyableLines = [];
+  const watchLines = [];
+  const defenseLines = [];
   const holdLines = [];
 
-  rows.forEach((r) => {
-    const c = normalizeCode6(r && r.code);
-    if (!c) return;
-    if (V49.dismissedTodaySet && V49.dismissedTodaySet.has(c)) return;
-    if (isExpiredT1PickV50(r)) return;
-    const h = (V49.holdingsMap[c] && !V49.holdingsMap[c].sold) ? V49.holdingsMap[c] : null;
-    if (h) return;
-    const lk = detectThreeLineKeyV49(r);
-    if (!lk) return;
-    const qt = V49.liveQt[c] || {};
-    const uv = evalUnifiedBuyVerdictV51(c);
-    const rul = getEffectiveRulerForStock(c);
-    const nm = getStockDisplayNameV51(c, r, qt, ANCHOR_MAP[c]);
-    const px = Number(qt.price || r.price || 0);
-    const chg = Number(qt.chg || 0);
-    const rowEx = String(r.exec_date || "").slice(0, 10);
-    const isPrepRow = (detectCohortV49(r) === "T0_NEXT") || (sch.isPreOpenWorkday && rowEx === sch.prepYmd);
-    if (isPrepRow) {
-      const planTxt = buildNextDayBuyPlanTextV51(c, r, rul, sch);
-      const _ptP = classifyPosTierV51(uv.chip.g60);
-      tomorrowLines.push(`- **${nm}(${c})** [${sch.pickWd}严选 · ${lk === "P2_GAP_K3" ? "P2跳空" : (lk === "P1_ZT_LOW" ? "P1首板" : "P3起势")} · ${_ptP.badge}] ｜ ${planTxt}`);
-    } else if (!sch.isAfterCloseOrOffDay && uv.canBuyNow) {
-      const exS = formatExitTrackShortV50(getRecommendedExitTrackV50(c));
-      buyNowLines.push(`- **${nm}(${c})** [${uv.verdictBadge}] ｜ 现价 ${px > 0 ? px.toFixed(2) : "--"}(${chg >= 0 ? "+" : ""}${chg.toFixed(1)}%) ｜ 参考买价 **${rul.anchorPx}** (${rul.anchorSub}) ｜ 止损 ${rul.stopPx} ｜ ${exS}`);
-    }
-  });
+  items.forEach((it) => {
+    const c = it.code;
+    const indStr = (it.ind && it.ind !== "A股" && it.ind !== "未知" && it.ind !== "待识别") ? it.ind : "";
+    const chgStr = Number.isFinite(it.chg) ? `${it.chg >= 0 ? "+" : ""}${it.chg.toFixed(2)}%` : "";
+    const metaBrief = [indStr, it.px > 0 ? `${it.px.toFixed(2)}元` : "", chgStr].filter(Boolean).join(" ");
+    const pb = it.tierInfo ? it.tierInfo.prioBucket : 2;
+    const rawBadge = String((it.tierInfo && it.tierInfo.badge) || "").replace(/\s+/g, " ").trim();
 
-  if (!sch.isAfterCloseOrOffDay) {
-    Object.keys(V49.hunterArchive || {}).forEach((c) => {
-      const hRec = V49.hunterArchive[c];
-      if (!hRec) return;
-      const uv = evalUnifiedBuyVerdictV51(c);
-      if (!uv.canBuyNow) return;
+    if (it.isHold) {
+      const hg = evalHoldingGuardV278(c, it.holdObj, it.qt, it.row);
+      holdLines.push(`- **${it.name}(${c})** ｜ 成本 ${it.holdObj.hold_cost} ｜ 浮盈 ${hg.pnlPct >= 0 ? "+" : ""}${hg.pnlPct.toFixed(2)}% ｜ ${hg.badge}`);
+      return;
+    }
+
+    if (pb === 0) {
       const rul = getEffectiveRulerForStock(c);
-      const exS = formatExitTrackShortV50(getRecommendedExitTrackV50(c));
-      const hb = HUNTER_6Y_BENCHMARKS_SSOT[hRec.primaryKey] || {};
-      const nm = getStockDisplayNameV51(c);
-      buyNowLines.push(`- **${nm}(${c})** [⚡今选·今买 · ${hb.shortCn || hRec.primaryKey}] ｜ 参考买价 **${rul.anchorPx}** (${rul.anchorSub}) ｜ 止损 ${rul.stopPx} ｜ ${exS}`);
-    });
-  }
-
-  Object.keys(V49.holdingsMap || {}).forEach((c) => {
-    const h = V49.holdingsMap[c];
-    if (!h || h.sold || !(Number(h.hold_cost) > 0)) return;
-    const qt = V49.liveQt[c] || {};
-    const hg = evalHoldingGuardV278(c, h, qt, findRowByCodeV49(c));
-    holdLines.push(`- **${getStockDisplayNameV51(c)}(${c})** ｜ 成本 ${h.hold_cost} ｜ 浮盈 ${hg.pnlPct >= 0 ? "+" : ""}${hg.pnlPct.toFixed(2)}% ｜ ${hg.badge}`);
+      const pxPlan = (rul && rul.stopPx) ? `止损 ${rul.stopPx} / 卖半 ${rul.halfPx || "--"}` : "按盘中纪律执行";
+      buyableLines.push(`- **${it.name}(${c})** [${it.poolTag}] ｜ ${metaBrief} ｜ ${rawBadge || "可买"} · ${pxPlan}`);
+    } else if (pb === 1) {
+      watchLines.push(`- **${it.name}(${c})** [${it.poolTag}] ｜ ${metaBrief} ｜ ${rawBadge || "备选观察"}（等回踩/信号确认）`);
+    } else {
+      const isBlocked = rawBadge.includes("排雷") || rawBadge.includes("禁买") || rawBadge.includes("不买");
+      const statusTag = isBlocked ? "⛔排雷不买" : "⚪防守观望";
+      const briefReason = isBlocked ? "触发风控拦截，暂不买入" : "弱市防守观望，暂不买入";
+      defenseLines.push(`- **${it.name}(${c})** [${it.poolTag} · ${statusTag}] ｜ ${metaBrief} ｜ ${briefReason}`);
+    }
   });
 
-  // V51.16 全模块补齐：09:25 竞价双核 + 水下暗吸(零预警≥60分) + 浅水低开金矿 + 盈利影子主仓
-  if (typeof syncSafePoolsFromStateV515 === "function") syncSafePoolsFromStateV515();
-  const auctionDualLines = [];
-  const adCodes = (typeof filterCodesByActiveCabinV49 === "function")
-    ? filterCodesByActiveCabinV49("AUCTION_DUAL", "NONE", "ALL", false)
-    : Object.keys(V49.auctionDualMap || {});
-  adCodes.slice(0, 8).forEach((c) => {
-    const ad = (V49.auctionDualMap && V49.auctionDualMap[c]) || {};
-    const qt = V49.liveQt[c] || {};
-    const rul = getEffectiveRulerForStock(c);
-    const nm = getStockDisplayNameV51(c, findRowByCodeV49(c), qt, ANCHOR_MAP[c]);
-    const tiers = Array.isArray(ad.tier_labels) ? ad.tier_labels.join("/") : (Array.isArray(ad.tier_keys) ? ad.tier_keys.join("/") : "竞价双核");
-    const refPx = Number(qt.prevClose || ad.prev_close || qt.price || 0);
-    const isAbv = Array.isArray(ad.tier_keys) && (ad.tier_keys.includes("ABOVE_CHAMP") || ad.tier_keys.includes("ABOVE_ALLROUND"));
-    const bandS = isAbv
-      ? (refPx > 0 ? `水上+1.5%~+5.5%(${(refPx * 1.015).toFixed(2)}~${(refPx * 1.055).toFixed(2)}元)` : "水上+1.5%~+5.5%")
-      : (refPx > 0 ? `水下-7%~-3%(${(refPx * 0.93).toFixed(2)}~${(refPx * 0.97).toFixed(2)}元)` : "水下-7%~-3%");
-    auctionDualLines.push(`- **${nm}(${c})** [${tiers}] ｜ 09:25买带 ${bandS} ｜ 止损 ${rul.stopPx || "--"} ｜ 卖半 ${rul.halfPx || "--"}`);
-  });
-
-  const darkInflowLines = [];
-  const darkCodes = (typeof filterCodesByActiveCabinV49 === "function")
-    ? filterCodesByActiveCabinV49("DARK_INFLOW", "NONE", "ALL", false)
-    : Object.keys(V49.darkInflowMap || {});
-  const darkRanked = darkCodes.map((c) => {
-    const di = (V49.darkInflowMap && V49.darkInflowMap[c]) || {};
-    const qt = V49.liveQt[c] || {};
-    const qRes = (typeof isDarkInflowQualifiedStrictV5111 === "function") ? isDarkInflowQualifiedStrictV5111(c) : { score: Number(di.alpha_score || 60) };
-    return { c, di, qt, score: Number(qRes.score || di.alpha_score || 60) };
-  }).sort((a, b) => b.score - a.score);
-  darkRanked.slice(0, 8).forEach(({ c, di, qt, score }) => {
-    const rul = getEffectiveRulerForStock(c);
-    const nm = getStockDisplayNameV51(c, findRowByCodeV49(c), qt, ANCHOR_MAP[c]);
-    const px = Number(qt.price || di.price || 0);
-    const chg = Number(qt.chg != null ? qt.chg : (di.pct != null ? di.pct : 0));
-    const mingW = Number(qt.mingWan || qt.mainNetWan || di.ming_wan || 0);
-    const darkW = Number(qt.calDarkWan || di.an_wan || 0);
-    darkInflowLines.push(`- **${nm}(${c})** [优选**${score.toFixed(0)}分**·零预警] ｜ 价 ${px > 0 ? px.toFixed(2) : "--"}(${chg >= 0 ? "+" : ""}${chg.toFixed(2)}%) ｜ 明${mingW >= 0 ? "+" : ""}${Math.round(mingW)}万/暗${darkW >= 0 ? "+" : ""}${Math.round(darkW)}万 ｜ 止损 ${rul.stopPx || "--"}`);
-  });
-
-  const shallowGoldLines = [];
-  const sgCodes = Object.keys(V49.shallowGoldMap || {});
-  sgCodes.slice(0, 6).forEach((c) => {
-    const sg = V49.shallowGoldMap[c] || {};
-    const qt = V49.liveQt[c] || {};
-    const nm = getStockDisplayNameV51(c, findRowByCodeV49(c), qt, ANCHOR_MAP[c]);
-    const px = Number(qt.price || sg.price || 0);
-    const mv = sg.float_mv != null ? Number(sg.float_mv).toFixed(1) : "--";
-    const ov = sg.ov05 != null ? Number(sg.ov05).toFixed(1) : "--";
-    shallowGoldLines.push(`- **${nm}(${c})** [浅水金矿·-3%~-0.3%] ｜ 现价 ${px > 0 ? px.toFixed(2) : "--"} ｜ 市值 ${mv}亿 ｜ ov05 ${ov}%`);
-  });
-
-  const shadowBurstLines = [];
-  try {
-    const stC = window.__SHADOW_ARENA_CACHE;
-    const burstArr = (stC && stC.shadow_pools && Array.isArray(stC.shadow_pools.burst)) ? stC.shadow_pools.burst : [];
-    burstArr.slice(0, 5).forEach((b) => {
-      const c = normalizeCode6(b && b.code);
-      if (!c) return;
-      const nm = getStockDisplayNameV51(c, null, V49.liveQt[c], ANCHOR_MAP[c]);
-      shadowBurstLines.push(`- **${nm}(${c})** [💥双击起爆] ｜ ${b.note || "低位+BIAS买入+量多头"}`);
-    });
-  } catch (_) {}
-
-  const extraPoolCnt = auctionDualLines.length + darkInflowLines.length + shallowGoldLines.length;
+  const totalCnt = buyableLines.length + watchLines.length + defenseLines.length;
   const phaseTagV5116 = sch.isPreOpenWorkday ? `盘前昨收(${sch.pickYmd.slice(5)})` : (sch.isAfterCloseOrOffDay ? `${sch.pickLabel}收盘` : `盘中实时 ${bj.hm}`);
-  let sections = [];
   let titleStr = "";
-  let totalCnt = 0;
-  if (sch.isAfterCloseOrOffDay) {
-    totalCnt = tomorrowLines.length + extraPoolCnt;
-    titleStr = `📋 ${phaseTagV5116}全池战报(群${topic})：三线${tomorrowLines.length} / 竞价双核${auctionDualLines.length} / 暗吸${darkInflowLines.length} / 浅水金矿${shallowGoldLines.length}`;
-    sections = [`### ${titleStr}`, `> 生成时间：${bj.full} ｜ 口径：${phaseTagV5116}`];
-    sections.push(`\n#### 📋 一、纯三线严选 · ${sch.prepLabel}备战 (${tomorrowLines.length}只)`);
-    sections.push(tomorrowLines.length ? tomorrowLines.slice(0, 10).join("\n") : `- 暂无${sch.prepLabel}三线备战标。`);
+  const sections = [];
+
+  if (buyableLines.length === 0 && watchLines.length === 0 && defenseLines.length > 0) {
+    titleStr = `🛡️ ${phaseTagV5116}选股战报(群${topic})：防守日建议空仓（全池${defenseLines.length}只均观望）`;
+    sections.push(`### ${titleStr}`);
+    sections.push(`> 生成时间：${bj.full} ｜ 口径：${phaseTagV5116}`);
+    sections.push(`\n> ⚠️ **今日属于防守日，选股池 ${defenseLines.length} 只标的均处于防守观望或风控拦截区，建议空仓休息、管住手不买！**`);
+    sections.push(`\n#### 🛡️ 今日选出名单 · 仅复盘观察不买入 (${defenseLines.length}只)`);
+    sections.push(defenseLines.join("\n"));
+  } else if (buyableLines.length === 0) {
+    titleStr = `🟡 ${phaseTagV5116}选股战报(群${topic})：偏防守建议谨慎（观察${watchLines.length} / 防守${defenseLines.length}）`;
+    sections.push(`### ${titleStr}`);
+    sections.push(`> 生成时间：${bj.full} ｜ 口径：${phaseTagV5116}`);
+    sections.push(`\n> ⚠️ **当前暂无直接可买主攻标的，整体偏防守，建议空仓等待或仅小仓观察。**`);
+    if (watchLines.length) {
+      sections.push(`\n#### ⭐ 备选观察 (${watchLines.length}只)`);
+      sections.push(watchLines.join("\n"));
+    }
+    if (defenseLines.length) {
+      sections.push(`\n#### 🛡️ 防守观望 / 排雷不买 (${defenseLines.length}只)`);
+      sections.push(defenseLines.join("\n"));
+    }
   } else {
-    totalCnt = buyNowLines.length + tomorrowLines.length + extraPoolCnt;
-    titleStr = `🚀 盘中全池战报(群${topic})：可买${buyNowLines.length} / 竞价${auctionDualLines.length} / 暗吸${darkInflowLines.length} / 浅水金矿${shallowGoldLines.length}`;
-    sections = [`### qt-8m4k9x V55.6 全池实时战报 (${bj.full})`];
-    sections.push(`\n#### 🟢 一、三线 & 猎手盘中合规可买 (${buyNowLines.length}只)`);
-    sections.push(buyNowLines.length ? buyNowLines.slice(0, 8).join("\n") : "- 当前暂无三线/猎手合规可买标，管住手不硬上。");
-    if (tomorrowLines.length) {
-      sections.push(`\n#### 🔒 二、${sch.pickLabel}严选 · ${sch.prepLabel}备战 (${tomorrowLines.length}只)`);
-      sections.push(tomorrowLines.slice(0, 8).join("\n"));
+    titleStr = `🟢 ${phaseTagV5116}选股战报(群${topic})：可买${buyableLines.length}只（观察${watchLines.length} / 防守${defenseLines.length}）`;
+    sections.push(`### ${titleStr}`);
+    sections.push(`> 生成时间：${bj.full} ｜ 口径：${phaseTagV5116}`);
+    sections.push(`\n#### 🟢 优先可买主攻 (${buyableLines.length}只)`);
+    sections.push(buyableLines.join("\n"));
+    if (watchLines.length) {
+      sections.push(`\n#### ⭐ 备选观察 (${watchLines.length}只)`);
+      sections.push(watchLines.join("\n"));
+    }
+    if (defenseLines.length) {
+      sections.push(`\n#### 🛡️ 防守观望 / 排雷不买 (${defenseLines.length}只)`);
+      sections.push(defenseLines.join("\n"));
     }
   }
-  sections.push(`\n#### ⚡ 09:25 竞价双核·6年冠军 (${auctionDualLines.length}只)`);
-  sections.push(auctionDualLines.length ? auctionDualLines.join("\n") : "- 当前无有效竞价双核标的。");
-  sections.push(`\n#### 🧲 水下暗吸·零预警≥60分 (${darkInflowLines.length}只)`);
-  sections.push(darkInflowLines.length ? darkInflowLines.join("\n") : "- 当前无满足零预警且≥60分的暗吸标的。");
-  sections.push(`\n#### 🌊 浅水低开金矿·09:25直买 (${shallowGoldLines.length}只)`);
-  sections.push(shallowGoldLines.length ? shallowGoldLines.join("\n") : "- 当前无浅水低开金矿标的。");
-  if (shadowBurstLines.length) {
-    sections.push(`\n#### ⚔️ 盈利影子主仓·双击起爆 (${shadowBurstLines.length}只)`);
-    sections.push(shadowBurstLines.join("\n"));
-  }
+
   if (holdLines.length) {
     sections.push(`\n#### 💼 实盘在持监控 (${holdLines.length}只)`);
     sections.push(holdLines.join("\n"));
   }
-  const mdContent = sections.join("\n");
+
+  const mdContent = sections.join("\n").replace(/https?:\/\/\S+/g, "");
   if (isAuto && totalCnt === 0 && holdLines.length === 0) return;
   const payload = {
     topic,
@@ -17760,6 +17784,33 @@ function pushStockPoolToTopic001V49(isAuto = false) {
     content: mdContent
   };
   try { localStorage.setItem("DWL_STOCK_PUSH_TOPIC_001_LAST", JSON.stringify({ ts: Date.now(), payload })); } catch (_) {}
+
+  // 优先走 GitHub 云端安全中转推送（彻底隐藏本机IP与归属地）
+  const hasGhRelay = (typeof getPat === "function" && Boolean(getPat()) && typeof ghReq === "function");
+  if (hasGhRelay) {
+    ghReq("actions/workflows/push_pool_wechat.yml/dispatches", "POST", {
+      ref: "main",
+      inputs: { topic, title: payload.title, content: mdContent }
+    }).then(() => {
+      if (!isAuto && typeof showToast === "function") showToast(`☁️ 已通过云端安全代发至群组 ${topic}(${totalCnt}只，不暴露本机归属地)，约10秒送达`, "success", 3600);
+    }).catch(() => {
+      const tokFb = (localStorage.getItem(KEY_PP_TOKEN_V453) || localStorage.getItem("DWL_PUSHPLUS_TOKEN") || localStorage.getItem("PUSHPLUS_TOKEN") || "").trim();
+      if (tokFb && typeof fetch === "function") {
+        const firstTok = tokFb.split(/[,;\s]+/)[0];
+        fetch("https://www.pushplus.plus/send", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ token: firstTok, topic, title: payload.title, content: mdContent, template: "markdown" })
+        }).then(r => r.json()).then(d => {
+          if (!isAuto && typeof showToast === "function") showToast(d && d.code === 200 ? `✅ 已推送至群组 ${topic}(${totalCnt}只)` : `PushPlus返回:${(d && d.msg) || "失败"}`, d && d.code === 200 ? "success" : "warn", 3200);
+        }).catch(() => {});
+      } else if (!isAuto && typeof showToast === "function") {
+        showToast("⚠️ 云端中转触发失败，请检查 GitHub 钥匙权限", "warn", 3200);
+      }
+    });
+    return;
+  }
+
   const tok = (localStorage.getItem(KEY_PP_TOKEN_V453) || localStorage.getItem("DWL_PUSHPLUS_TOKEN") || localStorage.getItem("PUSHPLUS_TOKEN") || "").trim();
   if (tok && typeof fetch === "function") {
     const firstTok = tok.split(/[,;\s]+/)[0];
@@ -17775,10 +17826,10 @@ function pushStockPoolToTopic001V49(isAuto = false) {
     if (typeof openWechatPushQuickModalV49 === "function") {
       try { openWechatPushQuickModalV49(payload); } catch (_) { openWechatPushQuickModalV49(); }
     }
-    if (typeof showToast === "function") showToast("⚠️ 请先在上方填写并保存 PushPlus Token", "warn", 2600);
+    if (typeof showToast === "function") showToast("⚠️ 请先绑定 GitHub 钥匙（云端安全发，不露归属地）或填写 PushPlus Token", "warn", 3200);
     return;
   }
-  if (!isAuto && typeof showToast === "function") showToast(`📤 已发送群组 ${topic} 新条件战报(${totalCnt}只)`, "info", 2600);
+  if (!isAuto && typeof showToast === "function") showToast(`📤 已发送群组 ${topic} 战报(${totalCnt}只)`, "info", 2600);
 }
 function maybeAutoPushNextDayPoolV50() {
   if (!isWechatPushMasterEnabledV49() || !isWechatCatEnabledV49("NEXT_DAY_T0_POOL")) return;

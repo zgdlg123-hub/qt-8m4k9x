@@ -1,0 +1,62 @@
+name: Cloud Relay WeChat Pool Push
+
+on:
+  workflow_dispatch:
+    inputs:
+      topic:
+        description: 'PushPlus group topic (e.g. 001, empty for personal)'
+        required: false
+        default: '001'
+      title:
+        description: 'WeChat push title'
+        required: true
+      content:
+        description: 'WeChat push markdown content'
+        required: true
+
+jobs:
+  relay_push:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Send PushPlus via Cloud Relay
+        env:
+          PUSHPLUS_TOKEN: ${{ secrets.PUSHPLUS_TOKEN }}
+          PP_TOPIC: ${{ inputs.topic }}
+          PP_TITLE: ${{ inputs.title }}
+          PP_CONTENT: ${{ inputs.content }}
+        run: |
+          python3 - << 'PYEOF'
+          import json, os, re, sys, urllib.request
+
+          tok_raw = os.environ.get("PUSHPLUS_TOKEN", "").strip()
+          if not tok_raw:
+              print("ERROR: PUSHPLUS_TOKEN secret is empty", file=sys.stderr)
+              sys.exit(1)
+          token = re.split(r"[,;\s]+", tok_raw)[0].strip()
+          topic = os.environ.get("PP_TOPIC", "001").strip()
+          title = re.sub(r"https?://\S+", "", os.environ.get("PP_TITLE", "")).strip()[:95]
+          content = re.sub(r"https?://\S+", "", os.environ.get("PP_CONTENT", "")).strip()
+
+          payload = {
+              "token": token,
+              "title": title,
+              "content": content,
+              "template": "markdown",
+          }
+          if topic:
+              payload["topic"] = topic
+
+          req = urllib.request.Request(
+              "https://www.pushplus.plus/send",
+              data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
+              headers={"Content-Type": "application/json; charset=utf-8"},
+              method="POST",
+          )
+          with urllib.request.urlopen(req, timeout=15) as resp:
+              body = resp.read().decode("utf-8", errors="replace")
+              print("PushPlus response:", body)
+              res = json.loads(body)
+              if res.get("code") != 200:
+                  sys.exit(1)
+          PYEOF
