@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
-  <title>双核驾驶舱 V56.4 · 持仓全入口记删 × Gemini时效净噪 × 09:25终审掐尖</title>
+  <title>双核驾驶舱 V56.5 · 实盘作战账本 × 0ms记持仓 × Gemini时效净噪</title>
   <meta name="theme-color" content="#131A29" id="v457ThemeColorMeta">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1104,7 +1104,7 @@
       <div class="brand-chip" onclick="showVersionToastV49()" title="qt-8m4k9x × FlowRadar × StockDoctor × ForwardLedger 四页合一大一统主站">
         <img id="v457TopBrandImg" alt="" style="width:18px;height:18px;border-radius:4px;display:none;">
         <span>⚡ 双核驾驶舱</span>
-        <span class="brand-ver">V56.4</span>
+        <span class="brand-ver">V56.5</span>
       </div>
 
       <div class="status-pill ok num" id="clockStatusPill" onclick="pollWatchPoolNow(true)" title="点击立即手动刷新盘口">
@@ -1563,7 +1563,7 @@
       <h3 id="holdModalTitle">💼 记持仓 / 改成本 / 平仓结算</h3>
       <button class="modal-x" onclick="closeModal('holdEditModal')">✕</button>
     </div>
-    <div id="holdStockPickRow" style="margin-bottom:9px;background:var(--inset);padding:8px 9px;border-radius:9px;border:1px solid var(--border-sub);"><label style="display:block;font-size:11.2px;font-weight:800;color:var(--gold);margin-bottom:4px;">持仓股票（输入 6 位代码或股票名，任意 A 股均可录入）*</label><div style="display:flex;gap:6px;align-items:center;"><input type="text" id="holdStockInput" class="f-inp num" autocomplete="off" placeholder="例如 600519 或 贵州茅台" onkeydown="if(event.key==='Enter'){event.preventDefault();lookupHoldModalStockV564();}"><button type="button" class="btn btn-blue" style="white-space:nowrap;padding:6px 10px;" onclick="lookupHoldModalStockV564()">🔍 查现价</button></div><div id="holdStockResolvedHint" style="font-size:10.8px;color:var(--txt-3);margin-top:4px;">输入代码或名称后点「🔍查现价」自动填入名称与现价，也可直接填成本保存</div></div><div style="margin-bottom:9px;"><label style="font-size:11.2px;font-weight:800;color:var(--txt-2);">买入日期 (区分 T+0 锁仓 / T+1 卖点)</label><input type="date" id="holdDateInp" class="f-inp num"></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:9px;">
+    <div id="holdStockPickRow" style="margin-bottom:9px;background:var(--inset);padding:8px 9px;border-radius:9px;border:1px solid var(--border-sub);"><label style="display:block;font-size:11.2px;font-weight:800;color:var(--gold);margin-bottom:4px;">持仓股票（输入 6 位代码或股票名，任意 A 股均可录入）*</label><div style="display:flex;gap:6px;align-items:center;"><input type="text" id="holdStockInput" class="f-inp num" autocomplete="off" placeholder="例如 600519 或 贵州茅台" onkeydown="if(event.key==='Enter'){event.preventDefault();lookupHoldModalStockV564();}"><button type="button" class="btn btn-blue" style="white-space:nowrap;padding:6px 10px;" onclick="lookupHoldModalStockV564()">🔍 查现价</button></div><div id="holdStockResolvedHint" style="font-size:10.8px;color:var(--txt-3);margin-top:4px;">输入代码或名称后点「🔍查现价」自动填入名称与现价，也可直接填成本保存</div></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:9px;"><div><label style="font-size:11.2px;font-weight:800;color:var(--txt-2);">买入日期 (区分T+0锁仓)</label><input type="date" id="holdDateInp" class="f-inp num"></div><div><label style="font-size:11.2px;font-weight:800;color:var(--txt-2);">持股股数 (选填 · 算盈亏金额)</label><input type="number" step="100" id="holdSharesInp" class="f-inp num" placeholder="如 1000 股，可留空"></div></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:9px;">
       <div>
         <label style="font-size:11.2px;font-weight:800;color:var(--txt-2);">买入成本价 (元) *</label>
         <input type="number" step="0.001" id="holdCostInp" class="f-inp num" placeholder="例如 12.35">
@@ -1656,32 +1656,32 @@
 <div class="modal-bg" id="ledgerDrawerModal" onclick="if(event.target===this) closeModal('ledgerDrawerModal')">
   <div class="modal-card wide" onclick="event.stopPropagation()">
     <div class="modal-hd">
-      <h3>📒 实盘永久账本 · 昨选4时段&猎手结算 · 精品5日追踪</h3>
+      <h3>📒 实盘作战账本 · 在持盯盘 × 交割复盘 × AI盘后剧本</h3>
       <div style="display:flex;gap:6px;align-items:center;">
-        <button type="button" class="pill-btn" onclick="syncCloudHoldingsAndLedger(true)">🔄 同步云端</button>
+        <button type="button" class="pill-btn" style="border-color:rgba(52,211,153,0.55);color:#6ee7b7;" onclick="closeModal('ledgerDrawerModal');openHistoryVerifyPageV534('ALL')">📊历史验真</button><button type="button" class="pill-btn" onclick="syncCloudHoldingsAndLedger(true)">🔄 同步云端</button>
         <button class="modal-x" onclick="closeModal('ledgerDrawerModal')">✕</button>
       </div>
     </div>
     <div class="ldg3-tabs">
-      <button type="button" class="m4-tab active" data-ldgtab="journal" onclick="switchLedgerTabV49('journal')">💼 实盘永久账本</button>
-      <button type="button" class="m4-tab" data-ldgtab="settlement" onclick="switchLedgerTabV49('settlement')">📊 昨选4时段&猎手结算</button>
-      <button type="button" class="m4-tab" data-ldgtab="watch5d" onclick="switchLedgerTabV49('watch5d')">🎯 精品D1~D5五日追踪</button>
-      <button type="button" class="m4-tab" data-ldgtab="observe" onclick="closeModal('ledgerDrawerModal');setMasterFilterV49('HUNTER')">👀 观察池/实验室</button>
+      <button type="button" class="m4-tab active" data-ldgtab="journal" onclick="switchLedgerTabV49('journal')">💼 在持盯盘</button>
+      <button type="button" class="m4-tab" data-ldgtab="closed" onclick="switchLedgerTabV49('closed')">📜 交割复盘</button>
+      <button type="button" class="m4-tab" data-ldgtab="brief" onclick="switchLedgerTabV49('brief')">🤖 AI盘后与明日</button>
+      
     </div>
 
     <!-- Tab 1: 实盘持仓与交割永久账本 -->
     <div id="ldgPaneJournal">
-      <div id="ledgerKpiSummary" class="num" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-bottom:10px;"></div>
+      <div id="ledgerSyncStatusBarV565" style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;padding:6px 9px;border-radius:8px;background:var(--inset);border:1px solid var(--border-sub);font-size:11px;margin-bottom:8px;"></div><div id="ledgerKpiSummary" class="num" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-bottom:10px;"></div>
       <div style="margin-bottom:10px;">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px;"><span style="font-size:12px;font-weight:900;color:var(--blue);">💼 当前在持仓位（点股名0秒切图 · 可随时改成本/平仓/删除）</span><button type="button" class="pill-btn gold-act" onclick="closeModal('ledgerDrawerModal');openAddHoldingModalV564(event)">➕ 录入新持仓</button></div>
-        <div id="ledgerOpenHoldBox" class="num"></div>
+        <div id="ledgerOpenHoldBox" class="num"></div><div id="ledgerRecentClosedMiniV565" class="num" style="margin-top:10px;"></div>
       </div>
       <div>
         <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
-          <span style="font-size:12px;font-weight:900;color:var(--gold);">📜 已平仓实盘交割明细（支持改价重算与清理测试单）</span>
+          <span style="display:none;"></span>
           <div style="display:flex;gap:5px;">
-            <button type="button" class="pill-btn" onclick="purgeAllTestLedgerItemsV49()">🧹清测试单</button>
-            <button type="button" class="pill-btn gold-act" onclick="toggleManualLedgerAddBox()">＋补录一笔</button>
+            
+            
           </div>
         </div>
         <div id="manualLedgerAddBox" style="display:none;background:var(--inset);padding:9px;border-radius:9px;margin-bottom:8px;">
@@ -1694,7 +1694,7 @@
           </div>
           <button type="button" class="btn btn-gold" onclick="submitManualLedgerEntry()">💾 写入账本并同步云端</button>
         </div>
-        <div id="ledgerClosedListBox" class="num" style="max-height:42vh;overflow-y:auto;"></div>
+        <div id="ledgerClosedListBox" class="num" style="display:none;"></div>
       </div>
     </div>
 
@@ -1916,7 +1916,7 @@ const REPO = (() => {
     : "zgdlg123-hub/qt-8m4k9x";
 })();
 const INITIAL_DATA = __INITIAL_DATA_JSON__;
-const EMBEDDED_TPL_VER_SHORT = "V56.4";
+const EMBEDDED_TPL_VER_SHORT = "V56.5";
 const DWL_RELEASE_BUNDLE_V1 = "V49.0_FOUR_IN_ONE_SUPER_COCKPIT";
 
 let UPGRADE_BUSY = false;
@@ -12851,6 +12851,7 @@ async function hydrateAnchorLiteAndLatestDataV49() {
   // 3) V56.0 前端兜底自动合并：将 history_verify.json 最新交易日的待验备战票无缝合入主页池 + 加载 Gemini 实时资讯排雷！
   await mergeLatestHistoryVerifyIntoHomePoolsV556(false);
   if (typeof loadGeminiNewsIntelJsonV56 === "function") await loadGeminiNewsIntelJsonV56(false);
+  if (typeof hydrateForwardLedgerPublicV565 === "function") await hydrateForwardLedgerPublicV565(false);
 }
 
 async function mergeLatestHistoryVerifyIntoHomePoolsV556(forceReload = false) {
@@ -13093,7 +13094,7 @@ async function bootV49SuperCockpit() {
 }
 
 /* ==================== V51.14 永久防旧缓存四重引擎（交易日自动清临时缓存 + 实时优先判定 + 顶部新鲜度状态灯 + 新版网页自动热检） ==================== */
-const DWL_APP_BUILD_VER_V5114 = "V56.4";
+const DWL_APP_BUILD_VER_V5114 = "V56.5";
 const DWL_LAST_TRADING_YMD_KEY_V5114 = "DWL_V5114_LAST_TRADING_YMD";
 let _lastVerCheckTsV5114 = 0;
 
@@ -18519,6 +18520,802 @@ deleteStockFromCardV50 = function (ev, code) {
   const h = (c && V49.holdingsMap[c] && !V49.holdingsMap[c].sold) ? V49.holdingsMap[c] : null;
   if (h) return deleteHoldingDirectlyV564(ev, c, false);
   return _origDeleteStockFromCardV50_V564(ev, code);
+};
+
+
+/* ==================== V56.5 实盘作战账本重构（0ms瞬时记持仓 × 自动同步14笔历史交割 × 盯盘生死线卡 × AI盘后剧本） ==================== */
+const KEY_LEDGER_DEL_TOMBS_V565 = "DWL_V565_LEDGER_DEL_TOMBS";
+V49.ledgerClosedFilter = "ALL";
+V49.ledgerDelTombs = (() => {
+  try { return JSON.parse(localStorage.getItem(KEY_LEDGER_DEL_TOMBS_V565) || "{}") || {}; } catch (_) { return {}; }
+})();
+
+function _saveLedgerDelTombsV565() {
+  try { localStorage.setItem(KEY_LEDGER_DEL_TOMBS_V565, JSON.stringify(V49.ledgerDelTombs || {})); } catch (_) {}
+}
+
+function _calcHoldDaysV565(buyDateStr, todayYmd) {
+  const bd = String(buyDateStr || "").slice(0, 10);
+  const td = String(todayYmd || getBjNow().ymd).slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(bd) || !/^\d{4}-\d{2}-\d{2}$/.test(td)) return 0;
+  if (bd >= td) return 0;
+  let cnt = 0;
+  const cur = new Date(`${bd}T00:00:00Z`);
+  const end = new Date(`${td}T00:00:00Z`);
+  while (cur < end && cnt < 60) {
+    cur.setUTCDate(cur.getUTCDate() + 1);
+    const wd = cur.getUTCDay();
+    if (wd !== 0 && wd !== 6) cnt++;
+  }
+  return cnt;
+}
+
+async function hydrateForwardLedgerPublicV565(force = false) {
+  try {
+    if (!V49.forwardPayloadCache || force) {
+      const r = await fetchWithTimeoutV5124(`./forward_payload.json?_=${Date.now()}`, { cache: "no-store" }, 5000);
+      if (r && r.ok) V49.forwardPayloadCache = await r.json();
+    }
+    const fp = V49.forwardPayloadCache;
+    if (!fp || typeof fp !== "object") return 0;
+    const remoteTrades = Array.isArray(fp.trade_ledger)
+      ? fp.trade_ledger
+      : ((fp.journal && Array.isArray(fp.journal.records))
+        ? fp.journal.records.filter(x => x && x.status === "CLOSED")
+        : []);
+    let added = 0;
+    const existIds = new Set((V49.ledgerList || []).map(x => String((x && x.id) || "")));
+    const existSig = new Set((V49.ledgerList || []).map(x => `${normalizeCode6(x && x.code)}|${x && x.buy_date}|${x && x.sell_date}|${Number((x && x.sell_price) || 0).toFixed(2)}`));
+    remoteTrades.forEach((rt) => {
+      if (!rt) return;
+      const c = normalizeCode6(rt.code);
+      if (!c) return;
+      const rid = String(rt.id || `TRD_CLOUD_${rt.buy_date || ""}_${c}`);
+      if (V49.ledgerDelTombs && V49.ledgerDelTombs[rid]) return;
+      const sig = `${c}|${rt.buy_date || ""}|${rt.sell_date || ""}|${Number(rt.sell_price || 0).toFixed(2)}`;
+      if (existIds.has(rid) || existSig.has(sig)) return;
+      existIds.add(rid);
+      existSig.add(sig);
+      const bp = Number(rt.buy_price || 0);
+      const sp = Number(rt.sell_price || 0);
+      const gross = rt.gross_pct != null ? Number(rt.gross_pct) : (bp > 0 && sp > 0 ? Number((((sp - bp) / bp) * 100).toFixed(2)) : 0);
+      const net = rt.net_pct != null ? Number(rt.net_pct) : Number((gross - 0.20).toFixed(2));
+      V49.ledgerList.push({
+        id: rid,
+        code: c,
+        name: String(rt.name || getStockDisplayNameV51(c) || c).trim(),
+        buy_date: String(rt.buy_date || ""),
+        buy_price: bp,
+        sell_date: String(rt.sell_date || ""),
+        sell_price: sp,
+        shares: Number(rt.shares || 0) || 0,
+        gross_pct: gross,
+        net_pct: net,
+        is_test: Boolean(rt.is_test),
+        note: String(rt.note || "实盘交割"),
+        closed_at: String(rt.closed_at || rt.updated_at || "")
+      });
+      added++;
+    });
+    if (added > 0) {
+      V49.ledgerList.sort((a, b) => String(b.sell_date || b.closed_at || "").localeCompare(String(a.sell_date || a.closed_at || "")));
+      persistLocalHoldingsAndLedgerV49();
+    }
+    return added;
+  } catch (_) {
+    return 0;
+  }
+}
+
+const _origSyncCloudLedgerV565 = (typeof syncCloudHoldingsAndLedger === "function") ? syncCloudHoldingsAndLedger : null;
+syncCloudHoldingsAndLedger = async function (showTip = true) {
+  const addedPub = await hydrateForwardLedgerPublicV565(true);
+  const openCodes = Object.keys(V49.holdingsMap || {}).filter(c => V49.holdingsMap[c] && !V49.holdingsMap[c].sold);
+  if (openCodes.length && typeof fetchTencentL1Batch === "function") {
+    try {
+      const l1 = await fetchTencentL1Batch(openCodes);
+      openCodes.forEach((c) => { if (l1 && l1[c]) mergeFourSourceQuoteV49(c, l1[c], null); });
+    } catch (_) {}
+  }
+  if (getPat() && REPO && REPO.indexOf("/") !== -1 && _origSyncCloudLedgerV565) {
+    await _origSyncCloudLedgerV565(showTip);
+  } else if (showTip) {
+    showToast(`🔄 已同步云端公开交割(${addedPub > 0 ? `补入${addedPub}笔` : `共${(V49.ledgerList || []).length}笔`})并刷新行情（绑GitHub钥匙可跨设备同步持仓）`, "info", 3200);
+  }
+  renderAllV49();
+  if (V49.ledgerTab === "journal") renderLedgerDrawerBodyV49();
+  else if (V49.ledgerTab === "closed") renderClosedLedgerTabV565();
+  else if (V49.ledgerTab === "brief") renderAiBriefTomorrowTabV565();
+};
+
+function markHoldingHalfSoldQuickV565(ev, code) {
+  if (ev && typeof ev.stopPropagation === "function") ev.stopPropagation();
+  const c = normalizeCode6(code);
+  const h = c && V49.holdingsMap[c];
+  if (!c || !h || h.sold) return showToast("该股当前不在实盘持仓中", "warn", 1800);
+  const qt = V49.liveQt[c] || {};
+  const row = findRowByCodeV49(c) || {};
+  const curPx = Number(qt.price || row.price || (h.hold_cost * 1.04));
+  const raw = window.prompt(`确认标记【${h.name || c}】已卖出一半并把余半止损抬至 +0.3% 保本(${(Number(h.hold_cost) * 1.003).toFixed(2)}元)？\n请输入卖半成交价：`, curPx > 0 ? curPx.toFixed(2) : "");
+  if (raw === null) return;
+  const px = Number(raw);
+  if (!(px > 0)) return showToast("⚠️ 卖半价必须大于 0", "warn", 1800);
+  h.hold_half_sell_px = Number(px.toFixed(3));
+  h.hold_peak = Math.max(Number(h.hold_peak || 0), px, Number(h.hold_cost || 0));
+  h.updated_at = getBjNow().full;
+  persistLocalHoldingsAndLedgerV49();
+  renderAllV49();
+  renderLedgerDrawerBodyV49();
+  const hasPat = Boolean(getPat() && REPO && REPO.indexOf("/") !== -1);
+  showToast(`✅ 【${esc(h.name || c)}】已标记卖半 @ ${px.toFixed(2)}，余半自动抬至 +0.3% 保本线！`, "ok", 3000);
+  if (hasPat) atomicPushThreeLedgersToGithubV49(`chore(hold): 标记已卖半 ${c} @ ${px.toFixed(2)}`);
+}
+
+function exportHoldingsBackupV565() {
+  const openH = {};
+  Object.keys(V49.holdingsMap || {}).forEach((k) => {
+    const h = V49.holdingsMap[k];
+    if (h && !h.sold && Number(h.hold_cost) > 0) openH[k] = h;
+  });
+  const snap = {
+    schema: "DWL_LEDGER_BACKUP_V565",
+    exported_at: getBjNow().full,
+    holdings: openH,
+    trade_ledger: V49.ledgerList || []
+  };
+  const jsonStr = JSON.stringify(snap, null, 2);
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(jsonStr)
+      .then(() => showToast(`✅ 已复制持仓(${Object.keys(openH).length}只)与交割(${snap.trade_ledger.length}笔)备份到剪贴板`, "ok", 3000))
+      .catch(() => copyText(jsonStr, "持仓与账本JSON备份"));
+  } else {
+    copyText(jsonStr, "持仓与账本JSON备份");
+  }
+}
+
+function importHoldingsBackupV565() {
+  const raw = window.prompt("请粘贴之前导出的持仓与账本备份 JSON（会自动合并，不丢原数据）：", "");
+  if (!raw || !raw.trim()) return;
+  try {
+    const obj = JSON.parse(raw.trim());
+    let hCnt = 0, lCnt = 0;
+    const hSrc = obj.holdings && typeof obj.holdings === "object" ? obj.holdings : {};
+    Object.keys(hSrc).forEach((k) => {
+      const c = normalizeCode6(k);
+      const it = hSrc[k];
+      if (!c || !it || !(Number(it.hold_cost) > 0) || it.sold) return;
+      delete V49.soldTombs[c];
+      V49.holdingsMap[c] = Object.assign({}, it, { code: c, sold: false });
+      hCnt++;
+    });
+    const lSrc = Array.isArray(obj.trade_ledger) ? obj.trade_ledger : [];
+    const existIds = new Set((V49.ledgerList || []).map(x => String((x && x.id) || "")));
+    lSrc.forEach((tr) => {
+      if (!tr || !tr.code) return;
+      const id = String(tr.id || `TRD_IMP_${Date.now()}_${tr.code}`);
+      if (existIds.has(id)) return;
+      existIds.add(id);
+      V49.ledgerList.push(Object.assign({}, tr, { id, code: normalizeCode6(tr.code) }));
+      lCnt++;
+    });
+    V49.ledgerList.sort((a, b) => String(b.sell_date || b.closed_at || "").localeCompare(String(a.sell_date || a.closed_at || "")));
+    persistLocalHoldingsAndLedgerV49();
+    renderAllV49();
+    renderLedgerDrawerBodyV49();
+    renderClosedLedgerTabV565();
+    showToast(`✅ 恢复成功：导入持仓 ${hCnt} 只 + 交割 ${lCnt} 笔`, "ok", 3200);
+    if (getPat() && REPO && REPO.indexOf("/") !== -1) atomicPushThreeLedgersToGithubV49(`chore(backup): 导入恢复持仓${hCnt}只与交割${lCnt}笔`);
+  } catch (e) {
+    showToast(`❌ 备份格式解析失败：${esc(e.message)}`, "err", 3000);
+  }
+}
+
+function copyLedgerForGeminiReviewV565() {
+  const openCodes = Object.keys(V49.holdingsMap || {}).filter(c => V49.holdingsMap[c] && !V49.holdingsMap[c].sold);
+  const realTrades = (V49.ledgerList || []).filter(t => !t.is_test);
+  const wins = realTrades.filter(t => Number(t.net_pct || 0) > 0);
+  const losses = realTrades.filter(t => Number(t.net_pct || 0) <= 0);
+  const wr = realTrades.length ? ((wins.length / realTrades.length) * 100).toFixed(1) : "0.0";
+  const avgWin = wins.length ? (wins.reduce((s, t) => s + Number(t.net_pct || 0), 0) / wins.length).toFixed(2) : "0.00";
+  const avgLoss = losses.length ? (losses.reduce((s, t) => s + Number(t.net_pct || 0), 0) / losses.length).toFixed(2) : "0.00";
+  const sumNet = realTrades.reduce((s, t) => s + Number(t.net_pct || 0), 0).toFixed(2);
+  const lines = [
+    "请帮我做一次 A 股短线实盘交割体检与改进建议（基于我的真实在持与历史交割账本）：",
+    `- 实盘统计：有效 ${realTrades.length} 笔 ｜ 胜率 ${wr}% (${wins.length}胜/${losses.length}负) ｜ 均赚 +${avgWin}% vs 均亏 ${avgLoss}% ｜ 累计净收益 ${Number(sumNet) >= 0 ? "+" : ""}${sumNet}%`,
+    ""
+  ];
+  if (openCodes.length) {
+    lines.push(`【当前在持 (${openCodes.length}只)】`);
+    openCodes.forEach((c) => {
+      const h = V49.holdingsMap[c];
+      const hg = evalHoldingGuardV278(c, h, V49.liveQt[c], findRowByCodeV49(c)) || { pnlPct: 0, badge: "" };
+      lines.push(`- ${h.name || c}(${c})：买日 ${h.hold_date || "--"} · 成本 ${h.hold_cost} · 当前浮盈 ${hg.pnlPct >= 0 ? "+" : ""}${hg.pnlPct.toFixed(2)}% · ${hg.badge}`);
+    });
+    lines.push("");
+  }
+  lines.push(`【最近实盘交割明细 (近${Math.min(20, realTrades.length)}笔)】`);
+  realTrades.slice(0, 20).forEach((t, i) => {
+    const net = Number(t.net_pct || 0);
+    lines.push(`${i + 1}. ${t.name || t.code}(${t.code}) | ${t.buy_date || ""} 买${t.buy_price} -> ${t.sell_date || ""} 卖${t.sell_price} | 净${net >= 0 ? "+" : ""}${net.toFixed(2)}% | ${t.note || ""}`);
+  });
+  lines.push("", "请直接指出：① 我目前最大的亏钱/少赚痛点是什么（是止损不果断、卖飞，还是逆势出手）？② 结合 V55.6 留半不封顶纪律，下一阶段最该死守的 2 条实盘铁律？");
+  if (typeof _copyPromptCleanV56 === "function") {
+    _copyPromptCleanV56(lines.join("\n"), `实盘账本(${realTrades.length}笔)AI体检提示词`);
+  } else {
+    copyText(lines.join("\n"), "实盘账本AI体检提示词");
+  }
+}
+
+function setLedgerClosedFilterV565(flt) {
+  V49.ledgerClosedFilter = flt || "ALL";
+  renderClosedLedgerTabV565();
+}
+
+openLedgerDrawer = async function (defaultTab) {
+  const mapOld = { settlement: "closed", watch5d: "brief" };
+  const target = mapOld[defaultTab] || defaultTab;
+  if (target && ["journal", "closed", "brief"].includes(target)) {
+    V49.ledgerTab = target;
+  } else if (!["journal", "closed", "brief"].includes(V49.ledgerTab)) {
+    V49.ledgerTab = "journal";
+  }
+  openModal("ledgerDrawerModal");
+  await switchLedgerTabV49(V49.ledgerTab);
+  const added = await hydrateForwardLedgerPublicV565(false);
+  const openCodes = Object.keys(V49.holdingsMap || {}).filter(c => V49.holdingsMap[c] && !V49.holdingsMap[c].sold);
+  if (openCodes.length && typeof fetchTencentL1Batch === "function") {
+    try {
+      const l1 = await fetchTencentL1Batch(openCodes);
+      openCodes.forEach((c) => { if (l1 && l1[c]) mergeFourSourceQuoteV49(c, l1[c], null); });
+    } catch (_) {}
+  }
+  if (added > 0 || openCodes.length > 0) {
+    if (V49.ledgerTab === "journal") renderLedgerDrawerBodyV49();
+    else if (V49.ledgerTab === "closed") renderClosedLedgerTabV565();
+  }
+};
+
+switchLedgerTabV49 = async function (tab) {
+  const mapOld = { settlement: "closed", watch5d: "brief" };
+  const t = mapOld[tab] || tab;
+  V49.ledgerTab = ["journal", "closed", "brief"].includes(t) ? t : "journal";
+  document.querySelectorAll("#ledgerDrawerModal [data-ldgtab]").forEach((b) => {
+    b.classList.toggle("active", b.getAttribute("data-ldgtab") === V49.ledgerTab);
+  });
+  const p1 = document.getElementById("ldgPaneJournal");
+  const p2 = document.getElementById("ldgPaneSettlement");
+  const p3 = document.getElementById("ldgPaneWatch5d");
+  if (p1) p1.style.display = V49.ledgerTab === "journal" ? "block" : "none";
+  if (p2) p2.style.display = V49.ledgerTab === "closed" ? "block" : "none";
+  if (p3) p3.style.display = V49.ledgerTab === "brief" ? "block" : "none";
+
+  if (V49.ledgerTab === "journal") {
+    renderLedgerDrawerBodyV49();
+  } else if (V49.ledgerTab === "closed") {
+    await hydrateForwardLedgerPublicV565(false);
+    renderClosedLedgerTabV565();
+  } else if (V49.ledgerTab === "brief") {
+    await renderAiBriefTomorrowTabV565();
+  }
+};
+
+renderLedgerDrawerBodyV49 = function () {
+  const syncBar = document.getElementById("ledgerSyncStatusBarV565");
+  const kpiEl = document.getElementById("ledgerKpiSummary");
+  const openEl = document.getElementById("ledgerOpenHoldBox");
+  const miniClosedEl = document.getElementById("ledgerRecentClosedMiniV565");
+  if (!kpiEl || !openEl) return;
+
+  const hasPat = Boolean(getPat() && REPO && REPO.indexOf("/") !== -1);
+  if (syncBar) {
+    syncBar.innerHTML = `
+      <span style="color:${hasPat ? "#6ee7b7" : "#fde68a"};font-weight:800;">
+        ${hasPat ? "☁️ 云端三账本自动双向同步中（换设备不丢）" : "📱 当前仅存本机浏览器（未绑GitHub钥匙 · 换浏览器看不到）"}
+      </span>
+      <span style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">
+        ${!hasPat ? `<button type="button" class="pill-btn gold-act" onclick="closeModal('ledgerDrawerModal');openSettingsModal()">🔑绑云端钥匙</button>` : ""}
+        <button type="button" class="pill-btn" onclick="exportHoldingsBackupV565()" title="一键复制持仓+交割备份">📤备份</button>
+        <button type="button" class="pill-btn" onclick="importHoldingsBackupV565()" title="粘贴备份JSON一键恢复">📥恢复</button>
+      </span>
+    `;
+  }
+
+  const realTrades = (V49.ledgerList || []).filter(t => !t.is_test);
+  const testCnt = (V49.ledgerList || []).length - realTrades.length;
+  const winList = realTrades.filter(t => Number(t.net_pct || 0) > 0);
+  const lossList = realTrades.filter(t => Number(t.net_pct || 0) <= 0);
+  const winRate = realTrades.length ? ((winList.length / realTrades.length) * 100).toFixed(1) : "0.0";
+  const sumNet = realTrades.reduce((s, t) => s + Number(t.net_pct || 0), 0);
+  const avgWin = winList.length ? (winList.reduce((s, t) => s + Number(t.net_pct || 0), 0) / winList.length) : 0;
+  const avgLoss = lossList.length ? Math.abs(lossList.reduce((s, t) => s + Number(t.net_pct || 0), 0) / lossList.length) : 0;
+  const plrStr = (avgWin > 0 && avgLoss > 0) ? (avgWin / avgLoss).toFixed(2) : "--";
+
+  const bj = getBjNow();
+  const openCodes = Object.keys(V49.holdingsMap || {}).filter(c => V49.holdingsMap[c] && !V49.holdingsMap[c].sold);
+
+  let openPnlSum = 0, openMoneyPnl = 0, hasAnyShares = false;
+  const openDetails = openCodes.map((c) => {
+    const h = V49.holdingsMap[c];
+    const qt = V49.liveQt[c] || {};
+    const row = findRowByCodeV49(c) || {};
+    const hg = evalHoldingGuardV278(c, h, qt, row) || { pnlPct: 0, badge: "🛡️持仓跟踪", actionCn: "", stopPx: 0, halfPx: 0, fullPx: 0, level: "HOLD_SAFE" };
+    const px = Number(qt.price || row.price || h.hold_cost || 0);
+    const cost = Number(h.hold_cost || 0);
+    const shares = Number(h.shares || 0);
+    const mPnl = (shares > 0 && px > 0 && cost > 0) ? (px - cost) * shares : null;
+    if (mPnl !== null) { hasAnyShares = true; openMoneyPnl += mPnl; }
+    openPnlSum += Number(hg.pnlPct || 0);
+    return { c, h, qt, row, hg, px, cost, shares, mPnl };
+  });
+  const avgOpenPnl = openCodes.length ? (openPnlSum / openCodes.length) : 0;
+
+  kpiEl.innerHTML = `
+    <div class="d5-item">
+      <div style="font-size:10px;color:var(--txt-3);">当前在持 / 上限</div>
+      <div style="font-size:15px;font-weight:900;color:${openCodes.length > 3 ? "#fca5a5" : "var(--blue)"};">${openCodes.length} / 3 只</div>
+    </div>
+    <div class="d5-item">
+      <div style="font-size:10px;color:var(--txt-3);">在持实时浮盈</div>
+      <div class="${avgOpenPnl >= 0 ? "up" : "dn"}" style="font-size:14px;font-weight:900;">${openCodes.length ? `${avgOpenPnl >= 0 ? "+" : ""}${avgOpenPnl.toFixed(2)}%` : "空仓"}${hasAnyShares ? `<div style="font-size:10px;">${openMoneyPnl >= 0 ? "+" : ""}¥${Math.round(openMoneyPnl)}</div>` : ""}</div>
+    </div>
+    <div class="d5-item" onclick="switchLedgerTabV49('closed')" style="cursor:pointer;" title="点击查看全部交割复盘">
+      <div style="font-size:10px;color:var(--txt-3);">实盘胜率 (${realTrades.length}笔${testCnt > 0 ? `/剔${testCnt}测` : ""})</div>
+      <div style="font-size:15px;font-weight:900;color:var(--gold);">${winRate}%</div>
+    </div>
+    <div class="d5-item" onclick="switchLedgerTabV49('closed')" style="cursor:pointer;" title="点击查看全部交割复盘">
+      <div style="font-size:10px;color:var(--txt-3);">累计净收益 / 盈亏比</div>
+      <div class="${sumNet >= 0 ? "up" : "dn"}" style="font-size:13.5px;font-weight:900;">${sumNet >= 0 ? "+" : ""}${sumNet.toFixed(1)}% <span style="font-size:10.5px;color:var(--txt-3);">(${plrStr})</span></div>
+    </div>
+  `;
+
+  if (!openDetails.length) {
+    openEl.innerHTML = `
+      <div style="padding:16px 12px;color:var(--txt-2);font-size:12px;background:var(--inset);border:1px dashed rgba(248,207,92,0.38);border-radius:10px;text-align:center;line-height:1.7;">
+        <div style="font-weight:900;color:var(--gold);margin-bottom:4px;">当前空仓待机（未录入在持股票）</div>
+        <div style="font-size:11px;color:var(--txt-3);margin-bottom:9px;">买入任意 A 股后立刻录入，系统自动算出 V55.6 止损/卖半/保本/移动止盈价位，并叠加 Gemini 公告黑天鹅盯盘守护。</div>
+        <button type="button" class="btn btn-gold" onclick="closeModal('ledgerDrawerModal');openAddHoldingModalV564(event)">➕ 立即录入一笔持仓</button>
+      </div>
+    `;
+  } else {
+    openEl.innerHTML = openDetails.map(({ c, h, qt, row, hg, px, cost, shares, mPnl }) => {
+      const daysHeld = _calcHoldDaysV565(h.hold_date, bj.ymd);
+      const isT0 = Boolean(h.hold_date && h.hold_date === bj.ymd);
+      const halfDone = Number(h.hold_half_sell_px || 0) > 0;
+      const peakPx = Math.max(Number(h.hold_peak || 0), px, cost);
+      const trailPx = peakPx > 0 ? Number((peakPx * 0.955).toFixed(2)) : 0;
+      const gIntel = (typeof getGeminiIntelForCodeV56 === "function") ? getGeminiIntelForCodeV56(c) : null;
+      const gBadgeHtml = gIntel
+        ? `<span style="font-size:10.4px;padding:1.5px 6px;border-radius:5px;font-weight:800;${gIntel.verdict === "RED_BLACK_SWAN" ? "background:rgba(239,68,68,0.22);color:#fca5a5;border:1px solid rgba(239,68,68,0.55);" : (gIntel.verdict === "YELLOW_CAUTION" ? "background:rgba(245,158,11,0.18);color:#fde68a;border:1px solid rgba(245,158,11,0.45);" : "background:rgba(99,102,241,0.15);color:#c7d2fe;border:1px solid rgba(99,102,241,0.38);")}">${esc(gIntel.badge || "🤖AI体检")}</span>`
+        : "";
+      const isUrg = hg.level === "URGENT_SELL" || hg.level === "WARN_FLOW";
+      const bdCol = isUrg ? "rgba(255,77,90,0.62)" : (halfDone ? "rgba(34,229,139,0.45)" : "rgba(248,207,92,0.34)");
+      return `
+      <div style="padding:10px 11px;background:var(--inset);border:1px solid ${bdCol};border-radius:10px;margin-bottom:8px;display:flex;flex-direction:column;gap:7px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+          <div onclick="closeModal('ledgerDrawerModal');selectFocusStockV49('${c}',true)" style="cursor:pointer;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <b style="font-size:14.5px;color:var(--txt-1);">${esc(h.name || getStockDisplayNameV51(c))}</b>
+            <span style="font-size:11px;color:var(--txt-3);">${c}</span>
+            <span class="pill-btn" style="padding:1px 6px;font-size:10px;${isT0 ? "border-color:rgba(56,189,248,0.5);color:#7dd3fc;" : ""}">${isT0 ? "🔒T+0今日锁仓" : `已持${daysHeld}天(${String(h.hold_date || "").slice(5)})`}</span>
+            ${shares > 0 ? `<span style="font-size:10.5px;color:var(--txt-3);">${shares}股</span>` : ""}
+            ${h.is_test ? `<span style="font-size:10px;color:var(--warn);font-weight:900;">[🧪测试]</span>` : ""}
+            ${gBadgeHtml}
+          </div>
+          <div style="text-align:right;">
+            <span style="font-size:13px;color:var(--txt-2);margin-right:6px;">现价 <b>${px > 0 ? px.toFixed(2) : "--"}</b> <span style="font-size:10.5px;color:var(--txt-3);">(本${cost.toFixed(2)})</span></span>
+            <span class="${hg.pnlPct >= 0 ? "up" : "dn"}" style="font-size:15px;font-weight:900;">${hg.pnlPct >= 0 ? "+" : ""}${hg.pnlPct.toFixed(2)}%</span>
+            ${mPnl !== null ? `<span class="${mPnl >= 0 ? "up" : "dn"}" style="font-size:11.5px;font-weight:800;margin-left:4px;">(${mPnl >= 0 ? "+" : ""}¥${Math.round(mPnl)})</span>` : ""}
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;font-size:10.8px;">
+          <div onclick="copyText('${hg.stopPx > 0 ? hg.stopPx.toFixed(2) : ""}','${halfDone ? "+0.3%保本线" : "止损底线"}')" style="cursor:pointer;padding:5px 7px;border-radius:7px;background:rgba(239,68,68,0.10);border:1px solid rgba(239,68,68,0.34);text-align:center;">
+            <div style="color:var(--txt-3);font-size:9.8px;">${halfDone ? "🛡️+0.3%保本线" : "🔴盘中核损线"}</div>
+            <div style="font-weight:900;color:#fca5a5;font-size:12.5px;">${hg.stopPx > 0 ? hg.stopPx.toFixed(2) : "--"}</div>
+          </div>
+          <div onclick="copyText('${hg.halfPx > 0 ? hg.halfPx.toFixed(2) : ""}','+4.0%卖半价')" style="cursor:pointer;padding:5px 7px;border-radius:7px;background:${halfDone ? "rgba(34,229,139,0.12)" : "rgba(248,207,92,0.11)"};border:1px solid ${halfDone ? "rgba(34,229,139,0.42)" : "rgba(248,207,92,0.40)"};text-align:center;">
+            <div style="color:var(--txt-3);font-size:9.8px;">${halfDone ? "✅已卖半锁利" : "🟡+4%卖半价"}</div>
+            <div style="font-weight:900;color:${halfDone ? "#6ee7b7" : "#fde68a"};font-size:12.5px;">${halfDone ? Number(h.hold_half_sell_px).toFixed(2) : (hg.halfPx > 0 ? hg.halfPx.toFixed(2) : "--")}</div>
+          </div>
+          <div onclick="copyText('${trailPx > 0 ? trailPx.toFixed(2) : ""}','余半移动止盈参考价')" style="cursor:pointer;padding:5px 7px;border-radius:7px;background:rgba(56,189,248,0.10);border:1px solid rgba(56,189,248,0.36);text-align:center;">
+            <div style="color:var(--txt-3);font-size:9.8px;">🔵不封顶回撤线</div>
+            <div style="font-weight:900;color:#7dd3fc;font-size:12.5px;">${trailPx > 0 ? trailPx.toFixed(2) : "--"}</div>
+          </div>
+        </div>
+
+        <div style="font-size:11px;line-height:1.45;padding:5px 8px;border-radius:7px;background:rgba(15,23,42,0.62);color:var(--txt-2);">
+          <b style="color:${isUrg ? "#fca5a5" : "var(--gold)"};">${esc(hg.badge)}</b> · ${esc(hg.actionCn || "按 V55.6 留半不封顶纪律执行")}
+        </div>
+
+        <div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;">
+          <button type="button" class="pill-btn" onclick="closeModal('ledgerDrawerModal');selectFocusStockV49('${c}',true)">📈看K线</button>
+          ${!halfDone ? `<button type="button" class="pill-btn" style="border-color:rgba(34,229,139,0.5);color:#6ee7b7;" onclick="markHoldingHalfSoldQuickV565(event,'${c}')">✅标已卖半</button>` : ""}
+          <button type="button" class="pill-btn gold-act" onclick="closeModal('ledgerDrawerModal');openHoldEditModalForCurrent('${c}')">✏️改成本</button>
+          <button type="button" class="pill-btn" style="border-color:rgba(248,207,92,0.6);color:#fde68a;background:rgba(248,207,92,0.14);" onclick="closeModal('ledgerDrawerModal');openHoldSellQuickForCodeV564(event,'${c}')">💰平仓</button>
+          <button type="button" class="pill-btn" style="border-color:rgba(239,68,68,0.5);color:#fca5a5;" onclick="deleteHoldingDirectlyV564(event,'${c}',true)">🗑️删除</button>
+        </div>
+      </div>`;
+    }).join("");
+  }
+
+  if (miniClosedEl) {
+    const rec3 = (V49.ledgerList || []).slice(0, 3);
+    miniClosedEl.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:5px;">
+        <span style="font-size:11.6px;font-weight:900;color:var(--gold);">📜 最近实盘交割速览（共 ${(V49.ledgerList || []).length} 笔）</span>
+        <button type="button" class="pill-btn gold-act" onclick="switchLedgerTabV49('closed')">查看全部 & 盈亏复盘 ›</button>
+      </div>
+      ${rec3.length ? rec3.map((t) => {
+        const net = Number(t.net_pct || 0);
+        return `<div onclick="switchLedgerTabV49('closed')" style="cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:5px 8px;background:var(--inset);border:1px solid var(--border-sub);border-radius:7px;margin-bottom:4px;font-size:11.2px;">
+          <span><b>${esc(t.name || t.code)}</b> <span style="color:var(--txt-3);">${esc(t.code)} · ${esc(String(t.sell_date || "").slice(5))} · ${esc(String(t.note || "").slice(0, 14))}</span></span>
+          <b class="${net >= 0 ? "up" : "dn"}">${net >= 0 ? "+" : ""}${net.toFixed(2)}%</b>
+        </div>`;
+      }).join("") : `<div style="padding:8px;font-size:11px;color:var(--txt-3);background:var(--inset);border-radius:7px;text-align:center;">暂无平仓交割记录（点右上「🔄同步云端」可拉取历史记录）</div>`}
+    `;
+  }
+};
+
+function renderClosedLedgerTabV565() {
+  const box = document.getElementById("settlementBodyBox");
+  if (!box) return;
+  const all = V49.ledgerList || [];
+  const real = all.filter(t => !t.is_test);
+  const wins = real.filter(t => Number(t.net_pct || 0) > 0);
+  const losses = real.filter(t => Number(t.net_pct || 0) <= 0);
+  const wr = real.length ? ((wins.length / real.length) * 100).toFixed(1) : "0.0";
+  const sumNet = real.reduce((s, t) => s + Number(t.net_pct || 0), 0);
+  const avgWin = wins.length ? (wins.reduce((s, t) => s + Number(t.net_pct || 0), 0) / wins.length) : 0;
+  const avgLoss = losses.length ? (losses.reduce((s, t) => s + Number(t.net_pct || 0), 0) / losses.length) : 0;
+  const maxWin = real.length ? Math.max(...real.map(t => Number(t.net_pct || 0))) : 0;
+  const maxLoss = real.length ? Math.min(...real.map(t => Number(t.net_pct || 0))) : 0;
+  const plr = (avgWin > 0 && avgLoss < 0) ? (avgWin / Math.abs(avgLoss)).toFixed(2) : "--";
+
+  const flt = V49.ledgerClosedFilter || "ALL";
+  const shown = all.filter((t) => {
+    if (flt === "WIN") return !t.is_test && Number(t.net_pct || 0) > 0;
+    if (flt === "LOSS") return !t.is_test && Number(t.net_pct || 0) <= 0;
+    if (flt === "TEST") return Boolean(t.is_test);
+    return true;
+  });
+
+  const pills = [
+    { k: "ALL", lbl: `全部(${all.length})` },
+    { k: "WIN", lbl: `🥩吃肉(${wins.length})` },
+    { k: "LOSS", lbl: `🍜吃面(${losses.length})` },
+    { k: "TEST", lbl: `🧪测试(${all.length - real.length})` }
+  ].map(p => `<button type="button" class="pill-btn ${flt === p.k ? "gold-act" : ""}" onclick="setLedgerClosedFilterV565('${p.k}')">${p.lbl}</button>`).join("");
+
+  const listHtml = shown.length ? shown.map((t, idx) => {
+    const id = String(t.id || idx);
+    const net = Number(t.net_pct || 0);
+    const isEd = V49.editingLedgerId === id;
+    const holdD = _calcHoldDaysV565(t.buy_date, t.sell_date);
+    const editBox = isEd ? `
+      <div style="margin-top:7px;padding:8px;background:var(--card-2);border:1px solid var(--border);border-radius:8px;">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(95px,1fr));gap:6px;margin-bottom:6px;">
+          <div><div style="font-size:10px;color:var(--txt-3);">买入价</div><input type="number" step="0.001" id="edLdgBp" class="f-inp num" value="${Number(t.buy_price || 0)}"></div>
+          <div><div style="font-size:10px;color:var(--txt-3);">卖出价</div><input type="number" step="0.001" id="edLdgSp" class="f-inp num" value="${Number(t.sell_price || 0)}"></div>
+          <div><div style="font-size:10px;color:var(--txt-3);">买入日</div><input type="text" id="edLdgBd" class="f-inp num" value="${esc(t.buy_date || "")}"></div>
+          <div><div style="font-size:10px;color:var(--txt-3);">卖出日</div><input type="text" id="edLdgSd" class="f-inp num" value="${esc(t.sell_date || "")}"></div>
+        </div>
+        <input type="text" id="edLdgNt" class="f-inp" value="${esc(t.note || "")}" placeholder="交割复盘备注" style="margin-bottom:6px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+          <label style="display:inline-flex;align-items:center;gap:5px;font-size:11px;color:var(--warn);font-weight:800;cursor:pointer;">
+            <input type="checkbox" id="edLdgTest" ${t.is_test ? "checked" : ""}> 🧪 测试单(不计胜率)
+          </label>
+          <div style="display:flex;gap:5px;">
+            <button type="button" class="pill-btn" onclick="toggleEditLedgerItemV49('')">取消</button>
+            <button type="button" class="pill-btn gold-act" onclick="saveEditedLedgerItemV49('${esc(id)}')">💾 保存重算</button>
+          </div>
+        </div>
+      </div>` : "";
+
+    return `<div style="padding:8px 9px;background:var(--inset);border:1px solid ${net > 0 ? "rgba(255,77,90,0.28)" : "rgba(34,229,139,0.24)"};border-radius:8px;font-size:11.5px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+        <div onclick="closeModal('ledgerDrawerModal');selectFocusStockV49('${esc(t.code)}',true)" style="cursor:pointer;">
+          <b style="font-size:13px;">${esc(t.name || t.code)}</b> <span style="color:var(--txt-3);">${esc(t.code)}</span>
+          ${holdD > 0 ? `<span style="font-size:10px;color:var(--txt-3);margin-left:4px;">持${holdD}天</span>` : ""}
+          ${t.is_test ? `<span style="color:var(--warn);font-size:10px;font-weight:900;">[🧪测试]</span>` : ""}
+          <div style="font-size:10.5px;color:var(--txt-3);margin-top:2px;">${esc(t.buy_date || "")} 买${t.buy_price} → ${esc(t.sell_date || "")} 卖${t.sell_price} · ${esc(t.note || "")}</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <span class="${net >= 0 ? "up" : "dn"}" style="font-weight:900;font-size:14px;">${net >= 0 ? "+" : ""}${net.toFixed(2)}%</span>
+          <button type="button" class="pill-btn" onclick="toggleEditLedgerItemV49('${esc(id)}')">✏️改</button>
+          <button type="button" class="pill-btn" style="color:#fca5a5;" onclick="deleteSingleLedgerItemV49('${esc(id)}')" title="删除该记录">🗑️</button>
+        </div>
+      </div>
+      ${editBox}
+    </div>`;
+  }).join("") : `<div style="padding:20px;text-align:center;color:var(--txt-3);font-size:11.5px;">当前筛选条件下无交割记录</div>`;
+
+  box.innerHTML = `
+    <div style="padding:9px 10px;border-radius:9px;background:rgba(15,23,42,0.72);border:1px solid var(--border);font-size:11.2px;line-height:1.6;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:5px;">
+        <b style="color:var(--gold);">🩺 个人实盘交易体检（扣0.20%费用）</b>
+        <button type="button" class="pill-btn" style="border-color:rgba(99,102,241,0.6);color:#c7d2fe;background:rgba(99,102,241,0.16);" onclick="copyLedgerForGeminiReviewV565()">🤖 复制喂Gemini体检</button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px;">
+        <div class="d5-item"><div style="font-size:9.8px;color:var(--txt-3);">实盘胜率 / 累计</div><div style="font-weight:900;color:var(--gold);">${wr}% ｜ <span class="${sumNet >= 0 ? "up" : "dn"}">${sumNet >= 0 ? "+" : ""}${sumNet.toFixed(1)}%</span></div></div>
+        <div class="d5-item"><div style="font-size:9.8px;color:var(--txt-3);">均赚 vs 均亏 (盈亏比)</div><div style="font-weight:900;"><span class="up">+${avgWin.toFixed(2)}%</span> / <span class="dn">${avgLoss.toFixed(2)}%</span> (${plr})</div></div>
+        <div class="d5-item"><div style="font-size:9.8px;color:var(--txt-3);">最大单笔赚 / 亏</div><div style="font-weight:900;"><span class="up">+${maxWin.toFixed(2)}%</span> / <span class="dn">${maxLoss.toFixed(2)}%</span></div></div>
+      </div>
+    </div>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+      <div style="display:flex;gap:5px;flex-wrap:wrap;">${pills}</div>
+      <div style="display:flex;gap:5px;flex-wrap:wrap;">
+        <button type="button" class="pill-btn" onclick="purgeAllTestLedgerItemsV49()">🧹清测试单</button>
+        <button type="button" class="pill-btn gold-act" onclick="toggleManualLedgerAddBoxV565()">＋补录一笔</button>
+      </div>
+    </div>
+
+    <div id="manualLedgerAddBoxV565" style="display:none;background:var(--inset);padding:9px;border-radius:9px;border:1px solid var(--border);">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:6px;margin-bottom:7px;">
+        <input type="text" id="mlCodeInp565" class="f-inp num" placeholder="代码 如600519">
+        <input type="text" id="mlNameInp565" class="f-inp" placeholder="名称(选填)">
+        <input type="number" step="0.001" id="mlBuyPxInp565" class="f-inp num" placeholder="买入价">
+        <input type="number" step="0.001" id="mlSellPxInp565" class="f-inp num" placeholder="卖出价">
+        <input type="date" id="mlDateInp565" class="f-inp num" value="${getBjNow().ymd}">
+      </div>
+      <div style="display:flex;gap:6px;">
+        <input type="text" id="mlNoteInp565" class="f-inp" placeholder="备注（如：实盘止盈/止损）" style="flex:1;">
+        <button type="button" class="btn btn-gold" onclick="submitManualLedgerEntryV565()">💾 写入账本</button>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:6px;">${listHtml}</div>
+  `;
+}
+
+function toggleManualLedgerAddBoxV565() {
+  const b = document.getElementById("manualLedgerAddBoxV565");
+  if (b) b.style.display = b.style.display === "none" ? "block" : "none";
+}
+
+function submitManualLedgerEntryV565() {
+  const c = normalizeCode6(document.getElementById("mlCodeInp565").value);
+  const nm = String(document.getElementById("mlNameInp565").value || getStockDisplayNameV51(c) || c).trim();
+  const bp = Number(document.getElementById("mlBuyPxInp565").value);
+  const sp = Number(document.getElementById("mlSellPxInp565").value);
+  const dt = String(document.getElementById("mlDateInp565").value || getBjNow().ymd).trim();
+  const note = String(document.getElementById("mlNoteInp565").value || "手工补录交割").trim();
+  if (!c || !(bp > 0) || !(sp > 0)) return showToast("⚠️ 请填写 6 位代码、买入价与卖出价", "warn", 2200);
+  const gross = Number((((sp - bp) / bp) * 100).toFixed(2));
+  const net = Number((gross - 0.20).toFixed(2));
+  V49.ledgerList.unshift({
+    id: `TRD_${Date.now()}_${c}`, code: c, name: nm,
+    buy_date: dt, buy_price: Number(bp.toFixed(3)), sell_date: dt, sell_price: Number(sp.toFixed(3)),
+    gross_pct: gross, net_pct: net, is_test: false, note, closed_at: getBjNow().full
+  });
+  persistLocalHoldingsAndLedgerV49();
+  renderLedgerDrawerBodyV49();
+  renderClosedLedgerTabV565();
+  showToast(`✅ 已补录交割 ${esc(nm)}(${c})：净${net >= 0 ? "+" : ""}${net.toFixed(2)}%`, "ok", 2600);
+  if (getPat() && REPO && REPO.indexOf("/") !== -1) atomicPushThreeLedgersToGithubV49(`chore(ledger): 手工补录交割 ${c}`);
+}
+
+toggleEditLedgerItemV49 = function (id) {
+  V49.editingLedgerId = (V49.editingLedgerId === id) ? "" : String(id || "");
+  renderClosedLedgerTabV565();
+};
+
+saveEditedLedgerItemV49 = function (id) {
+  const item = (V49.ledgerList || []).find((t, idx) => String(t.id || idx) === String(id));
+  if (!item) return;
+  const bp = Number(document.getElementById("edLdgBp").value);
+  const sp = Number(document.getElementById("edLdgSp").value);
+  if (!(bp > 0) || !(sp > 0)) return showToast("⚠️ 买入价与卖出价必须大于0", "warn");
+  item.buy_price = Number(bp.toFixed(3));
+  item.sell_price = Number(sp.toFixed(3));
+  item.buy_date = String(document.getElementById("edLdgBd").value || item.buy_date || "").trim();
+  item.sell_date = String(document.getElementById("edLdgSd").value || item.sell_date || "").trim();
+  item.note = String(document.getElementById("edLdgNt").value || "").trim();
+  item.is_test = Boolean(document.getElementById("edLdgTest").checked);
+  const gross = Number((((item.sell_price - item.buy_price) / item.buy_price) * 100).toFixed(2));
+  item.gross_pct = gross;
+  item.net_pct = Number((gross - 0.20).toFixed(2));
+  V49.editingLedgerId = "";
+  persistLocalHoldingsAndLedgerV49();
+  renderLedgerDrawerBodyV49();
+  renderClosedLedgerTabV565();
+  showToast(`✅ 已重算 ${esc(item.name)} 净收益 ${item.net_pct >= 0 ? "+" : ""}${item.net_pct.toFixed(2)}%`, "ok", 2400);
+  if (getPat() && REPO && REPO.indexOf("/") !== -1) atomicPushThreeLedgersToGithubV49(`chore(ledger): 修正交割记录 ${item.code}`);
+};
+
+deleteSingleLedgerItemV49 = function (id) {
+  const before = (V49.ledgerList || []).length;
+  V49.ledgerDelTombs[String(id)] = Date.now();
+  _saveLedgerDelTombsV565();
+  V49.ledgerList = (V49.ledgerList || []).filter((t, idx) => String(t.id || idx) !== String(id));
+  if (V49.ledgerList.length === before) return;
+  persistLocalHoldingsAndLedgerV49();
+  renderLedgerDrawerBodyV49();
+  renderClosedLedgerTabV565();
+  showToast("🗑️ 已删除该条交割记录（不会再复活）", "info", 2200);
+  if (getPat() && REPO && REPO.indexOf("/") !== -1) atomicPushThreeLedgersToGithubV49("chore(ledger): 删除误录交割记录");
+};
+
+purgeAllTestLedgerItemsV49 = function () {
+  const tests = (V49.ledgerList || []).filter(t => Boolean(t.is_test));
+  if (!tests.length) return showToast("当前账本纯净，无测试单需清理", "info", 2000);
+  tests.forEach((t, idx) => { V49.ledgerDelTombs[String(t.id || idx)] = Date.now(); });
+  _saveLedgerDelTombsV565();
+  V49.ledgerList = (V49.ledgerList || []).filter(t => !t.is_test);
+  persistLocalHoldingsAndLedgerV49();
+  renderLedgerDrawerBodyV49();
+  renderClosedLedgerTabV565();
+  showToast(`🧹 已清理 ${tests.length} 笔测试单`, "ok", 2400);
+  if (getPat() && REPO && REPO.indexOf("/") !== -1) atomicPushThreeLedgersToGithubV49(`chore(ledger): 一键清理${tests.length}笔测试单`);
+};
+
+async function renderAiBriefTomorrowTabV565() {
+  const box = document.getElementById("watch5dBodyBox");
+  if (!box) return;
+  box.innerHTML = `<div style="padding:18px;text-align:center;color:var(--txt-3);font-size:12px;">⏳ 正在同步最新 15:20 AI 盘后复盘与明日备战清单…</div>`;
+  try {
+    const r = await fetchWithTimeoutV5124(`./daily_review_latest.json?_=${Date.now()}`, { cache: "no-store" }, 4500);
+    if (r && r.ok) V49.dailyReviewCache = await r.json();
+  } catch (_) {}
+
+  const dr = V49.dailyReviewCache || {};
+  const aiBrief = dr.ai_evening_brief || null;
+  const mb = (STATE && STATE.market_breadth) || {};
+  const e3 = (STATE && STATE.e3_emotion_gate) || {};
+  const sch = getPickAndPrepScheduleV51();
+
+  const aiHtml = aiBrief ? `
+    <div style="padding:10px 12px;border-radius:10px;background:rgba(99,102,241,0.10);border:1px solid rgba(99,102,241,0.42);font-size:11.6px;line-height:1.65;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:5px;">
+        <b style="color:#c7d2fe;">🤖 Gemini 15:20 盘后大白话总复盘 (${esc(dr.review_date || STATE.trade_date || "")})</b>
+        <span style="font-size:10px;color:var(--txt-3);">${esc(aiBrief.model || "Gemini")} · ${esc(dr.generated_at || "")}</span>
+      </div>
+      ${aiBrief.market_summary ? `<div>📌 <b>盘面定性</b>：${esc(aiBrief.market_summary)}</div>` : ""}
+      ${aiBrief.review_lesson ? `<div>🎯 <b>复盘总结</b>：${esc(aiBrief.review_lesson)}</div>` : ""}
+      ${aiBrief.tomorrow_plan ? `<div style="margin-top:4px;padding:6px 8px;border-radius:7px;background:rgba(248,207,92,0.12);border:1px solid rgba(248,207,92,0.38);color:#fde68a;"><b>⚡ ${esc(sch.prepLabel)} 09:25 行动口令</b>：${esc(aiBrief.tomorrow_plan)}</div>` : ""}
+      ${aiBrief.risk_alert ? `<div style="margin-top:4px;color:#fca5a5;">🚨 <b>风险红灯</b>：${esc(aiBrief.risk_alert)}</div>` : ""}
+    </div>
+  ` : `
+    <div style="padding:10px 12px;border-radius:10px;background:var(--inset);border:1px solid var(--border-sub);font-size:11.5px;line-height:1.6;">
+      <div style="font-weight:900;color:var(--gold);margin-bottom:4px;">🌡️ 最新市场气象 (${esc(STATE.trade_date || "--")})</div>
+      <div>全市场上涨广度 <b>${mb.up_ratio != null ? Number(mb.up_ratio).toFixed(1) + "%" : "--"}</b> ｜ 涨停 <b>${mb.zt_cnt ?? "--"}</b> 家 / 跌停 <b>${mb.dt_cnt ?? "--"}</b> 家 ｜ ${esc(e3.label || "正常")}</div>
+      <div style="font-size:10.8px;color:var(--txt-3);margin-top:3px;">下一个交易日 15:20 收盘后，此处会自动生成 Gemini 大白话盘后复盘与次日 09:25 盯盘口令。</div>
+    </div>
+  `;
+
+  const prepList = [];
+  const seenP = new Set();
+  const pushPrep = (c, nm, tag, band, isGray, grayRsn) => {
+    const code6 = normalizeCode6(c);
+    if (!code6 || seenP.has(code6)) return;
+    seenP.add(code6);
+    prepList.push({ code: code6, name: nm || getStockDisplayNameV51(code6), tag, band: band || "", isGray: Boolean(isGray), grayRsn: grayRsn || "" });
+  };
+  Object.values(V49.kwResonanceMap || {}).forEach(x => pushPrep(x.code, x.name, "🔑关键词共振", x.buy_band, x.is_gray, x.gray_reason));
+  Object.values(V49.antiNukeLongLegMap || {}).forEach(x => pushPrep(x.code, x.name, x.track_label || "🦵反核大长腿", x.buy_band, x.is_gray, x.gray_reason));
+  Object.values(V49.auctionDualMap || {}).forEach(x => pushPrep(x.code, x.name, x.track_label || "⚡竞价双核", x.buy_band, x.is_gray, x.gray_reason));
+  (STATE.rows || []).filter(r => r && detectThreeLineKeyV49(r)).forEach(r => pushPrep(r.code, r.name, detectThreeLineKeyV49(r), "", r.v525_is_gray, (r.v525_reasons || [])[0] || ""));
+
+  const prepHtml = prepList.length ? prepList.slice(0, 15).map((it) => {
+    const g = (typeof getGeminiIntelForCodeV56 === "function") ? getGeminiIntelForCodeV56(it.code) : null;
+    const gTag = g ? `<span style="font-size:10px;padding:1px 5px;border-radius:4px;font-weight:800;${g.verdict === "RED_BLACK_SWAN" ? "background:rgba(239,68,68,0.22);color:#fca5a5;" : (g.verdict === "YELLOW_CAUTION" ? "background:rgba(245,158,11,0.18);color:#fde68a;" : "background:rgba(99,102,241,0.14);color:#c7d2fe;")}">${esc(g.badge || "")}</span>` : "";
+    return `<div onclick="closeModal('ledgerDrawerModal');selectFocusStockV49('${it.code}',true)" style="cursor:pointer;padding:7px 9px;background:var(--inset);border:1px solid ${it.isGray ? "rgba(148,163,184,0.25)" : "rgba(248,207,92,0.36)"};border-radius:8px;display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;font-size:11.5px;">
+      <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+        <b>${esc(it.name)}</b> <span style="color:var(--txt-3);">${it.code}</span>
+        <span style="font-size:10.4px;color:var(--gold);">${esc(it.tag)}</span>
+        ${gTag}
+      </div>
+      <div style="font-size:10.8px;color:${it.isGray ? "var(--txt-3)" : "#6ee7b7"};">
+        ${it.band ? `买带 ${esc(it.band)}` : ""}${it.isGray ? ` · ⚪防守(${esc(it.grayRsn.slice(0, 12) || "观望")})` : " · 🟢主攻"}
+      </div>
+    </div>`;
+  }).join("") : `<div style="padding:14px;text-align:center;color:var(--txt-3);font-size:11.5px;background:var(--inset);border-radius:8px;">当前暂无明日备战池标的（弱市空仓也是策略）</div>`;
+
+  box.innerHTML = `
+    ${aiHtml}
+    <div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
+        <span style="font-size:12px;font-weight:900;color:var(--gold);">🎯 ${esc(sch.prepLabel)} 09:25 备战池速览（共 ${prepList.length} 只 · 含 AI 排雷标）</span>
+        <button type="button" class="pill-btn gold-act" onclick="closeModal('ledgerDrawerModal');openHistoryVerifyPageV534('ALL')">📊 打开 60 天策略历史验真 ›</button>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:5px;">${prepHtml}</div>
+    </div>
+  `;
+}
+
+const _origOpenAddV564 = openAddHoldingModalV564;
+openAddHoldingModalV564 = function (ev) {
+  _origOpenAddV564(ev);
+  const shInp = document.getElementById("holdSharesInp");
+  if (shInp) shInp.value = "";
+};
+
+const _origOpenEditV564 = openHoldEditModalForCurrent;
+openHoldEditModalForCurrent = function (optCode) {
+  _origOpenEditV564(optCode);
+  const c = normalizeCode6(optCode || V49._holdModalCode || V49.focusCode);
+  const h = (c && V49.holdingsMap[c] && !V49.holdingsMap[c].sold) ? V49.holdingsMap[c] : null;
+  const shInp = document.getElementById("holdSharesInp");
+  if (shInp) shInp.value = (h && Number(h.shares) > 0) ? String(h.shares) : "";
+};
+
+saveHoldingUnifiedV49 = async function () {
+  const stkInp = document.getElementById("holdStockInput");
+  const rawStk = stkInp ? stkInp.value.trim() : "";
+  let c = normalizeCode6(V49._holdModalCode || rawStk || V49.focusCode);
+  let resolvedName = "";
+  if (rawStk) {
+    const mIn = rawStk.match(/(\d{6})/);
+    if (!mIn || (V49._holdModalCode && mIn[1] !== V49._holdModalCode)) {
+      const hit = await resolveStockInputForHoldV564(rawStk);
+      if (hit && hit.code) { c = hit.code; resolvedName = hit.name || ""; }
+    } else if (mIn) {
+      c = mIn[1];
+    }
+  }
+  const cost = Number(document.getElementById("holdCostInp").value);
+  if (!c) return showToast("⚠️ 请先输入 6 位股票代码或股票名称", "warn", 2400);
+  if (!(cost > 0)) return showToast("⚠️ 请输入有效的买入成本价", "warn", 2200);
+  V49._holdModalCode = c;
+  V49.focusCode = c;
+
+  const qt = V49.liveQt[c] || {};
+  const row = findRowByCodeV49(c) || {};
+  const anc = ANCHOR_MAP[c] || {};
+  const bj = getBjNow();
+  const halfPx = Number(document.getElementById("holdHalfPxInp").value || 0);
+  const peakPx = Number(document.getElementById("holdPeakPxInp").value || qt.price || cost);
+  const sharesVal = Math.max(0, Math.round(Number((document.getElementById("holdSharesInp") && document.getElementById("holdSharesInp").value) || 0)));
+  const dtInp = document.getElementById("holdDateInp");
+  const holdDate = (dtInp && /^\d{4}-\d{2}-\d{2}$/.test(dtInp.value)) ? dtInp.value : ((V49.holdingsMap[c] && V49.holdingsMap[c].hold_date) || bj.ymd);
+  const finalName = resolvedName || getStockDisplayNameV51(c, row, qt, anc);
+
+  delete V49.soldTombs[c];
+  if (V49.unstarredTombs) delete V49.unstarredTombs[c];
+  if (V49.permDeletedSet) V49.permDeletedSet.delete(c);
+  if (V49.dismissedTodaySet) V49.dismissedTodaySet.delete(c);
+  try {
+    localStorage.setItem(KEY_UNSTAR_TOMBS_V50, JSON.stringify(V49.unstarredTombs || {}));
+    localStorage.setItem(KEY_PERM_DEL_V50, JSON.stringify(Array.from(V49.permDeletedSet || [])));
+    localStorage.setItem(`DWL_V50_DISMISSED_${bj.ymd}`, JSON.stringify(Array.from(V49.dismissedTodaySet || [])));
+  } catch (_) {}
+  V49.holdingsMap[c] = {
+    code: c,
+    name: finalName,
+    hold_cost: Number(cost.toFixed(3)),
+    shares: sharesVal,
+    hold_peak: Number(Math.max(cost, peakPx).toFixed(3)),
+    hold_half_sell_px: halfPx > 0 ? Number(halfPx.toFixed(3)) : null,
+    hold_date: holdDate,
+    exit_track: document.getElementById("holdExitTrackSel").value || "SW3_MA5_H35",
+    is_test: Boolean(document.getElementById("holdIsTestChk").checked),
+    sold: false,
+    updated_at: bj.full
+  };
+  if (row && row.code) row.hold_cost = Number(cost.toFixed(3));
+  saveStockNameCacheV51(c, finalName, getStockDisplayIndV51(c, row, qt, anc));
+  persistLocalHoldingsAndLedgerV49();
+  closeModal("holdEditModal");
+  renderAllV49();
+  if (typeof renderLedgerDrawerBodyV49 === "function") renderLedgerDrawerBodyV49();
+
+  const hasPat = Boolean(getPat() && REPO && REPO.indexOf("/") !== -1);
+  showToast(`✅ 已记入持仓 ${esc(finalName)}(${c}) · 成本 ${cost.toFixed(2)}元${sharesVal > 0 ? ` · ${sharesVal}股` : ""}${hasPat ? "（同步云端中…）" : "（已存本机；实盘账本已更新）"}`, "ok", 3200);
+  if (hasPat) atomicPushThreeLedgersToGithubV49(`chore(hold): 记持仓/改成本 ${c} @ ${cost}`);
+
+  if (!V49.liveQt[c] || !V49.liveQt[c].price || finalName === c) {
+    fetchTencentL1Batch([c]).then((l1) => {
+      if (l1 && l1[c]) {
+        mergeFourSourceQuoteV49(c, l1[c], null);
+        if (V49.holdingsMap[c] && !V49.holdingsMap[c].sold) {
+          if (l1[c].name) V49.holdingsMap[c].name = l1[c].name;
+          if (l1[c].price > 0) V49.holdingsMap[c].hold_peak = Math.max(Number(V49.holdingsMap[c].hold_peak || 0), Number(l1[c].price));
+          persistLocalHoldingsAndLedgerV49();
+          renderAllV49();
+          if (typeof renderLedgerDrawerBodyV49 === "function") renderLedgerDrawerBodyV49();
+        }
+      }
+    }).catch(() => {});
+  }
 };
 
 async function triggerGeminiNewsIntelRefreshV56() {
