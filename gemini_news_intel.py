@@ -30,7 +30,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
-INTEL_VERSION = "V56.6"
+INTEL_VERSION = "V56.7"
 INTEL_CACHE_PATH = Path("docs/gemini_news_intel.json")
 DEFAULT_MODELS = ("gemini-helium", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-4-hydrogen")
 SEARCH_MODELS = ("gemini-helium", "gemini-3.5-flash-lite")
@@ -1369,6 +1369,9 @@ def collect_active_stocks_from_state(state_obj: dict[str, Any], holdings_path: s
         if isinstance(it, dict):
             lbl = "低吸大长腿" if it.get("track_key") in ("LL_LONG_LEG", "DW_BOTH") else "急跌反核"
             _add(it, lbl)
+    for it in state_obj.get("xushi_tail_pool") or []:
+        if isinstance(it, dict):
+            _add(it, "14:50尾盘蓄势")
     for it in ((state_obj.get("auction_dual_core") or {}).get("items")) or []:
         if isinstance(it, dict):
             _add(it, "竞价双核")
@@ -1412,7 +1415,7 @@ def enrich_state_with_gemini_intel(state_obj: dict[str, Any], force: bool = Fals
         state_obj["gemini_intel_map"] = intel_map
         state_obj["gemini_intel_meta"] = meta
 
-        for list_key in ("rows", "kw_resonance_pool", "anti_nuke_longleg_pool", "dark_inflow_pool", "shallow_gold_pool"):
+        for list_key in ("rows", "kw_resonance_pool", "anti_nuke_longleg_pool", "xushi_tail_pool", "dark_inflow_pool", "shallow_gold_pool"):
             arr = state_obj.get(list_key)
             if isinstance(arr, list):
                 for it in arr:

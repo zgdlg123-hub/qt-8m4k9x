@@ -32,6 +32,7 @@ STRATEGY_META = {
     "P4_QUAD_K3": {"name": "🌱 P3·微盘双盾", "short": "P3微盘双盾", "exit": "SW3", "color": "#a855f7", "tier": "MAIN", "tier_cn": "🏆主力层"},
     "AUCTION_DUAL": {"name": "⚡ 竞价双核", "short": "竞价双核", "exit": "SW3", "color": "#f59e0b", "tier": "MAIN", "tier_cn": "🏆主力层"},
     "CHASE_STRICT": {"name": "👑 盘中严苛追击", "short": "严苛追击", "exit": "CHASE_STRICT", "color": "#eab308", "tier": "MAIN", "tier_cn": "🏆主力层"},
+    "XUSHI_TAIL": {"name": "🌊 14:50尾盘蓄势", "short": "尾盘蓄势", "exit": "T1_T2_TAIL", "color": "#06b6d4", "tier": "MAIN", "tier_cn": "🏆主力层"},
     "DARK_INFLOW": {"name": "🧲 水下暗吸", "short": "水下暗吸", "exit": "SW3", "color": "#38bdf8", "tier": "OBSERVE", "tier_cn": "🧪观察层"},
 }
 
@@ -55,16 +56,48 @@ def _sf_opt(v):
         return None
 
 
-def simulate_sw_exit(entry_px, fut_bars, exit_mode="SW3", friction=0.008, trail_dd=0.045):
+def simulate_sw_exit(entry_px, fut_bars, exit_mode="SW3", friction=0.008, trail_dd=0.045, buy_low_px=None):
     """
-    V55.1 留半不封顶滚大肉纪律（6年IS/OOS双段实证 · 支持分策略动态回撤 trail_dd）：
-      - 未卖半前：破-6.5%硬损 / 尾盘破-3.0%收砍 / 满2~3日未启动收盘清
-      - 触及 +4.0% 先卖半锁利，止损立刻抬至 +0.3% 保本；
-      - 余下那一半彻底取消 +7% 封顶：涨停绝不卖！自最高点回撤 trail_dd (常规4.5% / 反核&水下6.5%) 移动止盈（最多拿8天）！
-    严格扣除双边 0.80% 摩擦，遵守 A 股 T+1（买日 fut_bars[0] 不可卖，T+1=fut_bars[1] 起可卖）。
+    V55.1 留半不封顶滚大肉纪律（6年IS/OOS双段实证 · 支持分策略动态回撤 trail_dd）+ V56.7 尾盘蓄势 T1_T2_TAIL 纪律：
+      - T1_T2_TAIL(14:50尾盘买，fut_bars[0]=T+1，扣0.20%真实滑点佣金)：
+        T+1 冲+3.5% 高抛锁利；T+1 收破买日最低价或收跌<=-3.0%尾盘止损；
+        📌 T+1 未大涨且未破底 → 持有至 T+2 冲+3.5%锁利或 T+2 收盘卖！
+      - 其余 09:25 策略：严格扣除双边 0.80% 摩擦，遵守 A 股 T+1（买日 fut_bars[0] 不可卖，T+1=fut_bars[1] 起可卖）。
     """
     if entry_px <= 0 or not fut_bars:
-        return None, "待次日开盘验证", [], None, None
+        return None, ("14:50尾盘买 · 待T+1验证" if exit_mode == "T1_T2_TAIL" else "待次日开盘验证"), [], None, None
+
+    if exit_mode == "T1_T2_TAIL":
+        tail_fric = 0.002
+        daily_pcts_t = []
+        max_g_t, max_d_t = None, None
+        for idx_b, b in enumerate(fut_bars[:5], start=1):
+            c_p = (b["c"] / entry_px - 1.0) * 100.0
+            h_p = (b["h"] / entry_px - 1.0) * 100.0
+            l_p = (b["l"] / entry_px - 1.0) * 100.0
+            daily_pcts_t.append({"d": b["date"][5:], "t": f"T+{idx_b}", "pct": round(c_p, 2)})
+            if idx_b <= 2:
+                max_g_t = h_p if (max_g_t is None or h_p > max_g_t) else max_g_t
+                max_d_t = l_p if (max_d_t is None or l_p < max_d_t) else max_d_t
+        b1 = fut_bars[0]
+        rh1 = b1["h"] / entry_px - 1.0
+        rc1 = b1["c"] / entry_px - 1.0
+        broke_low = (buy_low_px is not None and buy_low_px > 0 and b1["c"] < buy_low_px and rc1 <= -0.025)
+        if rh1 >= 0.035:
+            net_t, rsn_t = 0.035 - tail_fric, "T+1冲高+3.5%高抛锁利"
+        elif broke_low or rc1 <= -0.030:
+            net_t, rsn_t = rc1 - tail_fric, "T+1破底/-3%尾盘止损"
+        elif len(fut_bars) < 2:
+            net_t, rsn_t = rc1 - tail_fric, "📌T+1未大涨未破底→持有至T+2高抛"
+        else:
+            b2 = fut_bars[1]
+            rh2 = b2["h"] / entry_px - 1.0
+            rc2 = b2["c"] / entry_px - 1.0
+            if rh2 >= 0.035:
+                net_t, rsn_t = 0.035 - tail_fric, "📌T+1持至T+2冲+3.5%锁利"
+            else:
+                net_t, rsn_t = rc2 - tail_fric, "📌T+1未破底→持至T+2收盘卖"
+        return round(net_t * 100.0, 2), rsn_t, daily_pcts_t, (round(max_g_t, 2) if max_g_t is not None else None), (round(max_d_t, 2) if max_d_t is not None else None)
 
     # Daily close returns relative to entry_px:
     # idx 0 = 买日 (buy day close, locked by A-share T+1), idx 1..4 = T+1..T+4 (sellable days!)
@@ -855,6 +888,200 @@ def backfill_30d_from_vault():
                             add_rec("CHASE_STRICT", "⚡轻筹主线起爆(+2.5%)", 2.5, 5.0, is_def_ch, rsn_ch, "CHASE_STRICT", score_est=89 if had_crash10 else 86, is_intraday_chase=True, trig_pct=2.5, rec_sec_zt=next_sec_zt, rec_sig_date=next_d, rec_up_ratio=next_up, open_up_0925=next_ou_c)
 
     # Cap per-day per-strategy to top 6 highest-quality picks (mirrors real dashboard top-N pool cap!)
+    # ---- 7) 🌊 V56.7 第10大策略池「14:50 尾盘蓄势(3模式实时动态切换 · B版)」60日同源回溯 ----
+    try:
+        bm_z1k = bm[bm["symbol"].astype(str).str.contains("000852")].sort_values("date").drop_duplicates("date").reset_index(drop=True)
+        bm_z1k["ma20"] = bm_z1k["close"].rolling(20, min_periods=20).mean()
+        bm_z1k["pct"] = bm_z1k["close"].pct_change() * 100.0
+        zz_bull_map = dict(zip(bm_z1k["date"], (bm_z1k["close"] > bm_z1k["ma20"]).astype(bool)))
+        zz_pct_map = dict(zip(bm_z1k["date"], bm_z1k["pct"].fillna(0.0).astype(float)))
+
+        lhb_5d_set = set()
+        lhb_fp = os.path.join(VAULT_DIR, "lhb_6y.parquet")
+        if os.path.exists(lhb_fp):
+            _lhb = pd.read_parquet(lhb_fp, columns=["code", "date"])
+            _lhb["code"] = _lhb["code"].astype(str).str.zfill(6)
+            _lhb["date"] = _lhb["date"].astype(str).str[:10]
+            _lhb = _lhb[_lhb["date"] >= "2026-08-01"]
+            _d_idx_map = {dd: ii for ii, dd in enumerate(all_dates)}
+            for _rc, _rd in zip(_lhb["code"].values, _lhb["date"].values):
+                _di = _d_idx_map.get(_rd)
+                if _di is not None:
+                    for _off in range(0, 5):
+                        if _di + _off < len(all_dates):
+                            lhb_5d_set.add((all_dates[_di + _off], _rc))
+
+        unlock_set = set()
+        ev_fp = os.path.join(VAULT_DIR, "events_unlock_reduce_6y.parquet")
+        if os.path.exists(ev_fp):
+            _ev = pd.read_parquet(ev_fp, columns=["code", "date"])
+            _ev["code"] = _ev["code"].astype(str).str.zfill(6)
+            _ev["date"] = _ev["date"].astype(str).str[:10]
+            _ev = _ev[_ev["date"] >= "2026-08-01"]
+            for _rc, _rd in zip(_ev["code"].values, _ev["date"].values):
+                unlock_set.add((_rd, _rc))
+
+        kl_full26 = pd.read_parquet(
+            os.path.join(VAULT_DIR, "kline_2026.parquet"),
+            columns=["code", "date", "open_qfq", "high_qfq", "low_qfq", "close_qfq", "close_raw", "vol", "amount", "is_zt", "is_st_day"],
+        )
+        kl_full26["code"] = kl_full26["code"].astype(str).str.zfill(6)
+        kl_full26["date"] = kl_full26["date"].astype(str).str[:10]
+        kl_full26 = kl_full26[kl_full26["code"].isin(meta_map)].sort_values(["code", "date"])
+
+        ind_ext = pd.read_parquet(
+            os.path.join(VAULT_DIR, "indicators_2026_H2.parquet"),
+            columns=["code", "date", "ma5", "ma20", "gain60", "vr5", "turn_pct", "ov05", "sup60", "scr", "winner", "eff_res_dist", "rs_peer", "atr_pct"],
+        )
+        ind_ext["code"] = ind_ext["code"].astype(str).str.zfill(6)
+        ind_ext["date"] = ind_ext["date"].astype(str).str[:10]
+        ind_ext_map = {}
+        for _ir in ind_ext.itertuples(index=False):
+            ind_ext_map[(_ir.date, _ir.code)] = _ir
+
+        # Precompute 3 extra warmup days before target_dates[0] for causal 3-day thermometer
+        t0_idx = all_dates.index(target_dates[0])
+        xs_scan_dates = all_dates[max(0, t0_idx - 3) :]
+        xs_scan_set = set(xs_scan_dates)
+        cands_by_date = {d: [] for d in xs_scan_dates}
+        fut_by_dc = {}
+
+        for _xc, _xg in kl_full26.groupby("code", sort=False):
+            _xn = len(_xg)
+            if _xn < 65:
+                continue
+            _xm = meta_map[_xc]
+            _xnm = str(_xm.get("name") or _xc)
+            if "ST" in _xnm.upper():
+                continue
+            _xind = str(_xm.get("industry") or "A股")
+            _xfmv = _sf(_xm.get("float_mv"), 0.0)
+            _xdates = _xg["date"].values
+            _xO = _xg["open_qfq"].values.astype(np.float64)
+            _xH = _xg["high_qfq"].values.astype(np.float64)
+            _xL = _xg["low_qfq"].values.astype(np.float64)
+            _xC = _xg["close_qfq"].values.astype(np.float64)
+            _xCraw = _xg["close_raw"].values.astype(np.float64)
+            _xvol = _xg["vol"].values.astype(np.float64)
+            _xamt = _xg["amount"].values.astype(np.float64)
+            _xzt = _xg["is_zt"].values.astype(np.int8)
+            _xst = _xg["is_st_day"].values.astype(np.int8)
+
+            _xout = v98.compute_xushi_tail_signal_arrays(_xO, _xH, _xL, _xC, close_raw=_xCraw)
+            _xpass = _xout["pass_mask"]
+            _xsc = _xout["xs_score"]
+            _xret = _xout["xs_ret"]
+
+            for _xi in range(60, _xn):
+                if not _xpass[_xi] or _xst[_xi] != 0:
+                    continue
+                _xd = str(_xdates[_xi])
+                if _xd not in xs_scan_set:
+                    continue
+                _ir = ind_ext_map.get((_xd, _xc))
+                if _ir is None:
+                    continue
+                _c_now = float(_xC[_xi])
+                _o_now = float(_xO[_xi])
+                _h_now = float(_xH[_xi])
+                _l_now = float(_xL[_xi])
+                _vwap_raw = (_xamt[_xi] / max(_xvol[_xi] * 100.0, 1e-6)) if _xvol[_xi] > 0 else _xCraw[_xi]
+                _qfq_fac = _c_now / max(float(_xCraw[_xi]), 1e-6)
+                _vwap_q = _vwap_raw * _qfq_fac if _vwap_raw > 0 else (_h_now + _l_now + _c_now) / 3.0
+                _rng = max(_h_now - _l_now, 1e-6)
+                _turn = _sf(_ir.turn_pct, 0.0)
+                _ov05 = _sf(_ir.ov05, 15.0)
+                _ma5_v = _sf(_ir.ma5, _c_now)
+                _ma20_v = _sf(_ir.ma20, _c_now)
+                _s_rp, _s_zt = sec_map.get((_xd, _xind), (50.0, 0))
+                _mb_d = mb_map.get(_xd) or {}
+                cands_by_date[_xd].append({
+                    "code": _xc, "name": _xnm, "ind": _xind,
+                    "price": _c_now, "low_px": _l_now, "float_mv": _xfmv,
+                    "xs_score": float(_xsc[_xi]), "xs_ret": float(_xret[_xi]),
+                    "c_vs_vwap": ((_c_now / _vwap_q) - 1.0) * 100.0 if _vwap_q > 0 else 0.0,
+                    "close_pos": (_c_now - _l_now) / _rng,
+                    "body_pct": ((_c_now - _o_now) / max(_o_now, 1e-6)) * 100.0,
+                    "lower_sh": ((min(_o_now, _c_now) - _l_now) / max(_c_now, 1e-6)) * 100.0,
+                    "upper_sh": ((_h_now - max(_o_now, _c_now)) / max(_c_now, 1e-6)) * 100.0,
+                    "turn_pct": _turn, "vr5": _sf(_ir.vr5, 1.0), "amt_yi": float(_xamt[_xi]) / 1e8,
+                    "had_zt_20d": int(np.sum(_xzt[max(0, _xi - 19) : _xi + 1])),
+                    "had_zt_5d": int(np.sum(_xzt[max(0, _xi - 4) : _xi + 1])),
+                    "gain60": _sf(_ir.gain60, 0.0), "atr_pct": _sf(_ir.atr_pct, 3.5),
+                    "dist_ma5": ((_c_now / _ma5_v) - 1.0) * 100.0 if _ma5_v > 0 else 0.0,
+                    "dist_ma20": ((_c_now / _ma20_v) - 1.0) * 100.0 if _ma20_v > 0 else 0.0,
+                    "ov05": _ov05, "d_break": round(_ov05 / max(_turn, 0.5), 2),
+                    "sup60": _sf(_ir.sup60, 60.0), "scr": _sf(_ir.scr, 11.0),
+                    "winner": _sf(_ir.winner, 65.0), "eff_res_dist": _sf(_ir.eff_res_dist, 5.5),
+                    "rs_peer": _sf(_ir.rs_peer, 2.0), "sec_avg_pct": 0.2, "sec_zt_cnt": _s_zt,
+                    "up_ratio_pct": _sf(_mb_d.get("up_ratio"), 50.0), "zt_cnt": _sf(_mb_d.get("zt_cnt"), 40.0),
+                    "small_vs_big_spread_pct": svb_map.get(_xd, 0.0), "prev_1b_big_loss_pct": 9.5,
+                    "zz1000_pct": zz_pct_map.get(_xd, 0.0),
+                    "lhb_5d_dir": -1 if (_xd, _xc) in lhb_5d_set else 0,
+                    "has_unlock_reduce": (_xd, _xc) in unlock_set,
+                })
+                _fut_x = []
+                for _xj in range(_xi + 1, min(_xn, _xi + 6)):
+                    _fut_x.append({"date": str(_xdates[_xj]), "o": float(_xO[_xj]), "h": float(_xH[_xj]), "l": float(_xL[_xj]), "c": float(_xC[_xj]), "zt": int(_xzt[_xj])})
+                fut_by_dc[(_xd, _xc)] = _fut_x
+
+        _th_hist = []
+        _latest_xs_pool, _latest_xs_meta = [], {}
+        for _xd in xs_scan_dates:
+            _mb_d = mb_map.get(_xd) or {}
+            _mkt_ctx = {
+                "trade_date": _xd,
+                "dt_cnt": int(_sf(_mb_d.get("dt_cnt"), 5)),
+                "zz1000_above_ma20": bool(zz_bull_map.get(_xd, True)),
+                "up_ratio": _sf(_mb_d.get("up_ratio"), 50.0),
+            }
+            _day_pool, _day_meta = v98.evaluate_v567_xushi_tail_pool(cands_by_date.get(_xd) or [], _mkt_ctx, thermo_hist=_th_hist)
+            _th_hist = _day_meta.get("thermometer_hist") or _th_hist
+            if _xd not in target_set:
+                continue
+            if _xd == target_dates[-1]:
+                _latest_xs_pool, _latest_xs_meta = _day_pool, _day_meta
+            for _it in _day_pool:
+                _fut_x = fut_by_dc.get((_xd, _it["code"])) or []
+                _is_def_x = bool(_it.get("is_gray"))
+                _ep_x = float(_it["price"])
+                _lpx_x = float(_it.get("low_px") or round(_ep_x * 0.97, 2))
+                if not _fut_x:
+                    _stt_x = "defense" if _is_def_x else "pending"
+                    _pnl_x, _ersn_x, _dp_x, _mg_x, _md_x = None, "14:50尾盘买 · 待T+1验证", [], None, None
+                    _is_pend_x = True
+                    _jcn_x, _jcls_x = ("⏳防守待验", "pending") if _is_def_x else ("⏳待T+1验证", "pending")
+                else:
+                    _pnl_x, _ersn_x, _dp_x, _mg_x, _md_x = simulate_sw_exit(_ep_x, _fut_x, exit_mode="T1_T2_TAIL", buy_low_px=_lpx_x)
+                    _stt_x = "defense" if _is_def_x else "buy_exec"
+                    _is_pend_x = (len(_fut_x) < 2 and "持有至T+2" in str(_ersn_x))
+                    _jcn_x, _jcls_x = classify_judge("pending" if _is_pend_x else _stt_x, _pnl_x)
+                records.append({
+                    "id": f"{_xd}_{_it['code']}_XUSHI_TAIL",
+                    "signal_date": _xd, "buy_date": _xd, "entry_mode": "当日14:50尾盘买",
+                    "code": _it["code"], "name": _it["name"], "ind": _it["ind"],
+                    "strategy": "XUSHI_TAIL", "track": _it["track_label"], "active_mode": _it["active_mode"],
+                    "up_ratio": round(_mkt_ctx["up_ratio"], 1), "open_up_ratio_0925": open_up_0925_map.get(_xd),
+                    "signal_close": _ep_x, "buy_low_px": _lpx_x, "d_break": _it["d_break"], "ov05": _it["ov05"],
+                    "g60": _it["gain60"], "float_mv": _it["float_mv"], "score": _it["score"],
+                    "turn_pct": _it["turn_pct"], "amt_yi": _it["amt_yi"], "xs_score": _it["xs_score"], "mf_score": _it["mf_score"],
+                    "xs_ret": _it["chg"], "dist_res1_pct": _it["dist_res1_pct"],
+                    "sector_zt_cnt": _it["sector_zt_cnt"], "weibi_0925": None,
+                    "upper_sh": None, "had_crash10": False, "pos_tier": "🟡常规轻仓25%",
+                    "small_vs_big": round(float(svb_map.get(_xd, 0.0)), 2), "sh_above_ma5": bool(sh_ma5_map.get(_xd, 1) == 1),
+                    "buy_band": "14:50现价±0.3%",
+                    "is_defense": _is_def_x, "defense_reason": _it.get("gray_reason") or "",
+                    "status": _stt_x, "is_pending": _is_pend_x,
+                    "next_open_pct": 0.0, "entry_px": _ep_x, "net_pnl_pct": _pnl_x,
+                    "exit_reason": _ersn_x, "daily_pcts": _dp_x,
+                    "max_gain_5d": _mg_x, "max_dd_5d": _md_x,
+                    "judge_cn": _jcn_x, "judge_cls": _jcls_x,
+                })
+        print(f"🌊 [V56.7 尾盘蓄势60日回溯] 完成，最新日({target_dates[-1]})模式={_latest_xs_meta.get('active_mode')} 选出 {len(_latest_xs_pool)} 只", flush=True)
+    except Exception as _xs_bh_e:
+        _latest_xs_pool, _latest_xs_meta = [], {}
+        print(f"⚠️ [V56.7 尾盘蓄势60日回溯] 跳过: {_xs_bh_e}", flush=True)
+
     grouped = {}
     for r in records:
         key = (r["signal_date"], r["strategy"])
@@ -863,7 +1090,7 @@ def backfill_30d_from_vault():
     capped = []
     for (d, sk), lst in grouped.items():
         lst.sort(key=lambda x: (0 if not x["is_defense"] else 1, 0 if x["status"] == "buy_exec" else 1, x["d_break"], x["ov05"], x["float_mv"]))
-        capped.extend(lst[:6])
+        capped.extend(lst[:8] if sk == "XUSHI_TAIL" else lst[:6])
 
     # Fix sort: date desc, status asc
     capped.sort(key=lambda x: (
@@ -875,11 +1102,11 @@ def backfill_30d_from_vault():
     scoreboard, dates_list = summarize_records(capped, date_breadth_map)
     attribution = compute_attribution_v535(capped, dates_list)
     payload = {
-        "version": "V55.6",
+        "version": "V56.7",
         "updated_at": datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))).strftime("%Y-%m-%d %H:%M:%S"),
         "window_days": len(target_dates),
         "date_range": f"{target_dates[0]} ~ {target_dates[-1]}",
-        "friction_note": "V55.4（全池漏肉盲区清零×全8池独立刷新）：水下双核补齐极阴转极阳解冻+上限收+1.5%(OOS 82.6%/PF7.91) + 关键词/P2/P3中小盘独立牛豁免上证破MA5(OOS 81.5%) + 反核动态极阴转极阳 + 6.5%宽回撤，扣0.80%摩擦。",
+        "friction_note": "V56.7（十大策略池2×5全量对齐 · 新增🌊14:50尾盘蓄势3模式动态切换B版）：09:25系扣0.80%摩擦，14:50尾盘蓄势扣0.20%真实滑点佣金（T+1未大涨未破底持有至T+2高抛）。",
         "scoreboard": scoreboard,
         "attribution": attribution,
         "dates": dates_list,
@@ -942,11 +1169,14 @@ def backfill_30d_from_vault():
             d_obj["kw_resonance_meta"] = {"version": "V55.5", "trade_date": latest_dt, "count": len(kw_p), "clean_cnt": sum(1 for x in kw_p if not x["is_gray"]), "gray_cnt": sum(1 for x in kw_p if x["is_gray"]), "is_resonance_day": sum(1 for x in kw_p if not x["is_gray"]) >= 2}
             if ad_p:
                 ao = d_obj.get("auction_dual_core") if isinstance(d_obj.get("auction_dual_core"), dict) else {}
-                ao.update({"signal_date": latest_dt, "version": "V55.5", "items": ad_p, "count": len(ad_p), "clean_cnt": sum(1 for x in ad_p if not x["is_gray"])})
+                ao.update({"signal_date": latest_dt, "version": "V56.7", "items": ad_p, "count": len(ad_p), "clean_cnt": sum(1 for x in ad_p if not x["is_gray"])})
                 d_obj["auction_dual_core"] = ao
+            if _latest_xs_pool:
+                d_obj["xushi_tail_pool"] = _latest_xs_pool
+                d_obj["xushi_tail_meta"] = _latest_xs_meta
             with open(dp, "w", encoding="utf-8") as f:
                 json.dump(d_obj, f, ensure_ascii=False, separators=(",", ":"))
-            print(f"🔗 [V55.5 同源回填] {latest_dt} -> docs/data.json (反核/长腿{len(an_p)} · 关键词{len(kw_p)} · 竞价双核{len(ad_p)})")
+            print(f"🔗 [V56.7 同源回填] {latest_dt} -> docs/data.json (反核/长腿{len(an_p)} · 关键词{len(kw_p)} · 竞价双核{len(ad_p)} · 尾盘蓄势{len(_latest_xs_pool)})")
     except Exception as _sync_e:
         print(f"ℹ️ [V55.5 同源回填] 跳过: {_sync_e}")
 
@@ -1047,6 +1277,7 @@ def update_from_live_data(data_path=None):
     _append_pool(st.get("kw_resonance_pool"), "KW_RESONANCE", -5.0, -1.5, "SW2")
     _append_pool(st.get("anti_nuke_longleg_pool"), "ANTI_NUKE_LONGLEG", -5.0, -1.5, "SW3")
     _append_pool((st.get("auction_dual_core") or {}).get("items"), "AUCTION_DUAL", -7.0, -3.0, "SW3")
+    _append_pool(st.get("xushi_tail_pool"), "XUSHI_TAIL", -0.3, 0.3, "T1_T2_TAIL")
     _append_pool((st.get("dark_inflow_pool") or {}).get("items") if isinstance(st.get("dark_inflow_pool"), dict) else st.get("dark_inflow_pool"), "DARK_INFLOW", -5.0, 0.0, "SW3")
 
     # Also append P2/P3 rows from data.json
@@ -1089,6 +1320,21 @@ def update_from_live_data(data_path=None):
                         blo = _sf(parts[0], -3.5) if len(parts) == 2 else -3.5
                         bhi = _sf(parts[1], -0.3) if len(parts) == 2 else -0.3
                         ex_mode = STRATEGY_META.get(r["strategy"], {}).get("exit", "SW3")
+                        if r["strategy"] == "XUSHI_TAIL":
+                            ex_mode = "T1_T2_TAIL"
+                            in_b = True
+                            ep = round(sc0, 2)
+                            pnl, ex_rsn, d_pcts, mg, md = simulate_sw_exit(ep, fut, exit_mode="T1_T2_TAIL", buy_low_px=_sf_opt(r.get("buy_low_px")))
+                            stt = "defense" if r.get("is_defense") else "buy_exec"
+                            is_pend = (len(fut) < 2 and "持有至T+2" in str(ex_rsn))
+                            j_cn, j_cls = classify_judge("pending" if is_pend else stt, pnl)
+                            r.update({
+                                "status": stt, "is_pending": is_pend, "next_open_pct": op_pct,
+                                "entry_px": ep, "net_pnl_pct": pnl, "exit_reason": ex_rsn,
+                                "daily_pcts": d_pcts, "max_gain_5d": mg, "max_dd_5d": md,
+                                "judge_cn": j_cn, "judge_cls": j_cls,
+                            })
+                            continue
                         if r["strategy"] == "CHASE_STRICT":
                             ex_mode = "CHASE_STRICT"
                             _hp = (b0["h"] / sc0 - 1.0) * 100.0
@@ -1130,11 +1376,11 @@ def update_from_live_data(data_path=None):
     d_min = min(keep_d) if keep_d else td
     d_max = max(keep_d) if keep_d else td
     payload = {
-        "version": "V55.6",
+        "version": "V56.7",
         "updated_at": datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))).strftime("%Y-%m-%d %H:%M:%S"),
         "window_days": len(keep_d),
         "date_range": f"{d_min} ~ {d_max}",
-        "friction_note": "严格按 SW2/SW3 机械纪律计算，已扣双边 0.80% 摩擦（追击另加 0.40% 滑点），零未来函数；V53.5 已堵死缺失值归零并启用 6 维吃肉vs吃面归因引擎（自动保留近 120 交易日）。",
+        "friction_note": "V56.7十大策略池全量对齐：09:25系按SW2/SW3扣0.80%摩擦，14:50尾盘蓄势扣0.20%真实滑点佣金（T+1未大涨未破底持有至T+2高抛），自动保留近120交易日。",
         "scoreboard": scoreboard,
         "attribution": attribution,
         "dates": dates_list,

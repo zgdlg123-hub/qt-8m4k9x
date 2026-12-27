@@ -321,7 +321,7 @@ def main():
 
     check(core_v98.DEFAULT_STRATEGY_RULES == sr, "后端 core_v98.DEFAULT_STRATEGY_RULES 与 strategy_rules.json 100% 一致")
     check(str(getattr(core_v98, "SYSTEM_VERSION", "")) == "V51.2", f"core_v98.SYSTEM_VERSION 同步为 V51.2 (actual={getattr(core_v98, 'SYSTEM_VERSION', '')})")
-    check(any((f'const EMBEDDED_TPL_VER_SHORT = "{v}";' in html_txt and f">{v}</span>" in html_txt) for v in ("V56.6", "V56.5", "V56.4", "V56.3", "V56.2", "V56.1", "V56.0", "V55.6", "V55.5", "V55.4", "V55.3", "V55.2", "V55.1", "V55.0", "V52.6", "V52.5", "V52.3", "V52.2", "V52.1", "V52.0", "V51.5", "V51.4", "V51.3", "V51.2")), "dashboard_template.html 模板版本号与顶栏标已同步(V56.6)")
+    check(any((f'const EMBEDDED_TPL_VER_SHORT = "{v}";' in html_txt and f">{v}</span>" in html_txt) for v in ("V56.7", "V56.6", "V56.5", "V56.4", "V56.3", "V56.2", "V56.1", "V56.0", "V55.6", "V55.5", "V55.4", "V55.3", "V55.2", "V55.1", "V55.0", "V52.6", "V52.5", "V52.3", "V52.2", "V52.1", "V52.0", "V51.5", "V51.4", "V51.3", "V51.2")), "dashboard_template.html 模板版本号与顶栏标已同步(V56.7)")
 
     # =========================================================================
     # [3/10] 后端实时加载 + 四池基准价/价格标尺/持仓尺/退出档案全链路一致性断言
@@ -1138,6 +1138,43 @@ def main():
         and ("sendPushPlusCloudFirstV556" in html_txt)
         and (os.path.exists(os.path.join(BASE_DIR, ".github/workflows/push_pool_wechat.yml"))),
         "09:26竞价秒报全池接入(含关键词共振/急跌反核) + 前端微信推送全量云端代发护隐私",
+    )
+
+    # =========================================================================
+    # [23/23] V56.7 第10大策略池「🌊 14:50 尾盘蓄势(3模式动态切换·B版)」× 2×5 十池全链路门禁
+    # =========================================================================
+    print("\n[23/23] 检查 V56.7 第10大策略池(14:50尾盘蓄势3模式切换)与 2×5 十池全链路对齐...")
+    v567_cfg = sr.get("v567_xushi_tail_ssot") or {}
+    v567_core = (core_v98.DEFAULT_STRATEGY_RULES.get("v567_xushi_tail_ssot") if isinstance(core_v98.DEFAULT_STRATEGY_RULES, dict) else {}) or {}
+    v567_html = (js_sr.get("v567_xushi_tail_ssot") if isinstance(js_sr, dict) else {}) or {}
+    _xs_sample = [{
+        "code": "600887", "name": "伊利股份", "ind": "食品饮料", "price": 32.5, "low_px": 32.1,
+        "float_mv": 200.0, "xs_score": 18.5, "xs_ret": 0.5, "c_vs_vwap": 0.1, "close_pos": 0.6,
+        "body_pct": 0.3, "lower_sh": 0.4, "upper_sh": 0.3, "turn_pct": 1.2, "vr5": 0.9, "amt_yi": 18.0,
+        "gain60": 15.0, "ov05": 10.0, "d_break": 0.5, "eff_res_dist": 6.0, "lhb_5d_dir": 0, "has_unlock_reduce": False,
+    }]
+    _m1_p, _m1_m = core_v98.evaluate_v567_xushi_tail_pool(_xs_sample, {"trade_date": "2026-12-21", "dt_cnt": 8, "zz1000_above_ma20": True, "up_ratio": 55.0})
+    _m3_p, _m3_m = core_v98.evaluate_v567_xushi_tail_pool(_xs_sample, {"trade_date": "2026-12-25", "dt_cnt": 87, "zz1000_above_ma20": False, "up_ratio": 25.0})
+    _t1t2_ret, _t1t2_rsn, _, _, _ = _bhv.simulate_sw_exit(10.0, [
+        {"date": "2026-12-22", "o": 10.0, "h": 10.15, "l": 9.95, "c": 10.05, "zt": 0},
+        {"date": "2026-12-23", "o": 10.05, "h": 10.42, "l": 10.02, "c": 10.35, "zt": 0},
+    ], exit_mode="T1_T2_TAIL", buy_low_px=9.85)
+    _gni_txt = read_text(os.path.join(BASE_DIR, "gemini_news_intel.py")) if os.path.exists(os.path.join(BASE_DIR, "gemini_news_intel.py")) else ""
+    check(
+        bool(v567_cfg.get("enabled"))
+        and v567_cfg.get("pool_key") == "XUSHI_TAIL"
+        and v567_cfg == v567_core
+        and v567_cfg == v567_html
+        and _m1_m.get("mode_key") == "M1_CLUSTER" and len(_m1_p) == 1 and (not _m1_p[0]["is_gray"])
+        and _m3_m.get("mode_key") == "M3_DEFENSE" and len(_m3_p) == 1 and _m3_p[0]["is_gray"]
+        and abs(float(_t1t2_ret or 0) - 3.3) < 0.05 and "T+2" in str(_t1t2_rsn)
+        and "build_v567_xushi_tail_pool_py" in wd_txt
+        and "xushi_tail_pool" in _gni_txt
+        and "xushi_tail_pool" in dr_txt
+        and "XUSHI_TAIL" in html_txt
+        and "repeat(5, minmax(0, 1fr))" in html_txt
+        and "T+1未大涨且不破底" in html_txt,
+        f"V56.7 第10大策略池(尾盘蓄势3模式切换B版 + T+1未大涨不破底拿至T+2 + 2×5十池布局 + 全链路联动)验真通过 (t1t2={_t1t2_ret}%)",
     )
     if FAILS:
         print(f"❌ Gate-V55.6 门禁拦截！共发现 {len(FAILS)} 项不一致/违规，禁止上线！")

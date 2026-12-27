@@ -1182,6 +1182,7 @@ def _enrich_final_pick_candidates(
             data_obj.get("shallow_gold_pool") or [],
             data_obj.get("kw_resonance_pool") or [],
             data_obj.get("anti_nuke_longleg_pool") or [],
+            data_obj.get("xushi_tail_pool") or [],
             data_obj.get("dark_inflow_pool") or [],
         ):
             for it in pool_arr or []:
@@ -1967,6 +1968,7 @@ def run_auction_brief() -> int:
             data.get("shallow_gold_pool") or [],
             data.get("kw_resonance_pool") or [],
             data.get("anti_nuke_longleg_pool") or [],
+            data.get("xushi_tail_pool") or [],
         ):
             for _sr_it in _src_lst:
                 if isinstance(_sr_it, dict) and _sr_it.get("code") and _sr_it.get("v525_tier"):

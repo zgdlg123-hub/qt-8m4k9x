@@ -622,6 +622,18 @@ def run_daily_review() -> int:
         else:
             lines.append("- **💥🦵 明日急跌反核 & 低吸大长腿**：暂无合规标的。")
 
+        xs_all = data.get("xushi_tail_pool") or []
+        xs_meta = data.get("xushi_tail_meta") if isinstance(data.get("xushi_tail_meta"), dict) else {}
+        if xs_all:
+            xs_mode = str(xs_meta.get("active_mode") or xs_all[0].get("active_mode") or "3模式")
+            xs_str = " ｜ ".join(
+                f"{it.get('name', it.get('code'))}(`{str(it.get('code') or '').zfill(6)}`·收{_sf(it.get('price'), 0):.2f}·底{_sf(it.get('low_px'), 0):.2f}{'·🛡️M3防守' if it.get('is_gray') else ''})"
+                for it in xs_all[:6]
+            )
+            lines.append(f"- **🌊 14:50 尾盘蓄势 [{xs_mode}]（{len(xs_all)} 只 · 📌T+1未大涨不破底→拿至T+2高抛）**：{xs_str}")
+        else:
+            lines.append("- **🌊 14:50 尾盘蓄势（3模式）**：今日空仓/暂无合规标的。")
+
         # V56.3 Gemini 时效净噪公告排雷 × 15:20大白话盘后总复盘与明日剧本
         try:
             _root_dir = str(Path(__file__).resolve().parents[2])

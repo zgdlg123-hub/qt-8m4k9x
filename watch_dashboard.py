@@ -2442,9 +2442,91 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
             })
     globals()["_V53_ANLL_SCAN_CACHE"] = _v53_anll_hits
 
+    # V56.7 第10大策略池「🌊 14:50 尾盘蓄势(3模式动态切换·B版)」零成本全市场扫描（复用 s_cache，零额外请求）
+    _v567_xs_cands = []
+    _v567_mb = market_breadth if isinstance(market_breadth, dict) else {}
+    _v567_up_r = float(_v567_mb.get("up_ratio") if _v567_mb.get("up_ratio") is not None else 50.0)
+    _v567_zt_cnt = float(_v567_mb.get("zt_cnt") or 40.0)
+    _v567_svb = float(_v567_mb.get("small_vs_big_spread_pct") if _v567_mb.get("small_vs_big_spread_pct") is not None else 0.0)
+    _v567_sec_zt = dict(_v567_mb.get("sector_zt_map") or {})
+    for _xc, (_xs, _xcs) in s_cache.items():
+        if not isinstance(_xs, dict) or int(_xs.get("n") or 0) < 65:
+            continue
+        _xq = q_by_code.get(_xc) or {}
+        _xnm = str(_xq.get("name") or _xc)
+        if "ST" in _xnm.upper():
+            continue
+        _xi = int(_xs["n"]) - 1
+        _xO = _xs["O"]; _xH = _xs["H"]; _xL = _xs["L"]; _xC = _xs["C"]
+        _xs_out = v98.compute_xushi_tail_signal_arrays(_xO, _xH, _xL, _xC)
+        if not bool(_xs_out["pass_mask"][_xi]):
+            continue
+        _xc_now = float(_xC[_xi])
+        _xo_now = float(_xO[_xi])
+        _xh_now = float(_xH[_xi])
+        _xl_now = float(_xL[_xi])
+        _x_rng = max(_xh_now - _xl_now, 1e-6)
+        _x_vwap = float(_xq.get("vwap") or ((_xh_now + _xl_now + _xc_now) / 3.0))
+        _x_cvwap = ((_xc_now / _x_vwap) - 1.0) * 100.0 if _x_vwap > 0 else 0.0
+        _x_cpos = (_xc_now - _xl_now) / _x_rng
+        _x_body = ((_xc_now - _xo_now) / max(_xo_now, 1e-6)) * 100.0
+        _x_lsh = ((min(_xo_now, _xc_now) - _xl_now) / max(_xc_now, 1e-6)) * 100.0
+        _x_ush = ((_xh_now - max(_xo_now, _xc_now)) / max(_xc_now, 1e-6)) * 100.0
+        _x_turn = float(_xq.get("hsl") or (_xs["turn"][_xi] if "turn" in _xs else 0.0))
+        _x_vr5 = float(_xs["vr5"][_xi]) if "vr5" in _xs else 1.0
+        _x_amt_yi = float(_xs["amt"][_xi]) / 1e8 if "amt" in _xs else (float(_xq.get("amt_wan") or 0.0) / 10000.0)
+        _x_pct_arr = _xs["pct"]
+        _x_zt20 = sum(1 for _k in range(max(0, _xi - 19), _xi + 1) if float(_x_pct_arr[_k]) >= 9.5)
+        _x_zt5 = sum(1 for _k in range(max(0, _xi - 4), _xi + 1) if float(_x_pct_arr[_k]) >= 9.5)
+        _x_ma5 = float(_xs["ma5"][_xi]) if "ma5" in _xs else _xc_now
+        _x_ma20 = float(_xs["ma20"][_xi]) if "ma20" in _xs else _xc_now
+        _x_rw = v98.calc_res_wall_v521(_xs, idx=_xi) if hasattr(v98, "calc_res_wall_v521") else {}
+        _xind = str(_xs.get("peer_name") or stock_to_hy.get(_xc) or "").strip() or "A股"
+        _v567_xs_cands.append({
+            "code": _xc,
+            "name": _xnm,
+            "ind": _xind,
+            "price": _xc_now,
+            "low_px": _xl_now,
+            "float_mv": float(_xs["dyn_mv_yi"][_xi]) if "dyn_mv_yi" in _xs else float(_xq.get("float_mv") or 0.0),
+            "xs_score": float(_xs_out["xs_score"][_xi]),
+            "xs_ret": float(_xs_out["xs_ret"][_xi]),
+            "c_vs_vwap": _x_cvwap,
+            "close_pos": _x_cpos,
+            "body_pct": _x_body,
+            "lower_sh": _x_lsh,
+            "upper_sh": _x_ush,
+            "turn_pct": _x_turn,
+            "vr5": _x_vr5,
+            "amt_yi": _x_amt_yi,
+            "had_zt_20d": _x_zt20,
+            "had_zt_5d": _x_zt5,
+            "gain60": float(_xs["gain60"][_xi]) if "gain60" in _xs else 0.0,
+            "atr_pct": float(_xs["atr_pct"][_xi]) if "atr_pct" in _xs else 3.5,
+            "dist_ma5": ((_xc_now / _x_ma5) - 1.0) * 100.0 if _x_ma5 > 0 else 0.0,
+            "dist_ma20": ((_xc_now / _x_ma20) - 1.0) * 100.0 if _x_ma20 > 0 else 0.0,
+            "ov05": float(_x_rw.get("ov05_v2", float(_xs["ov05_fast"][_xi]) if "ov05_fast" in _xs else 15.0)),
+            "d_break": float(_x_rw.get("d_break", 0.0)),
+            "sup60": float(_xs["sup60"][_xi]) if "sup60" in _xs else 60.0,
+            "scr": float(_xs["scr"][_xi]) if "scr" in _xs else 11.0,
+            "winner": float(_xs["winner"][_xi]) if "winner" in _xs else 65.0,
+            "eff_res_dist": float(_x_rw.get("dist_res1_pct", float(_xs["eff_res_dist_arr"][_xi]) if "eff_res_dist_arr" in _xs else 5.5)),
+            "rs_peer": float(_xs["rs_peer"][_xi]) if "rs_peer" in _xs else 2.0,
+            "sec_avg_pct": 0.2,
+            "sec_zt_cnt": int(_v567_sec_zt.get(_xind, 0)),
+            "up_ratio_pct": _v567_up_r,
+            "zt_cnt": _v567_zt_cnt,
+            "small_vs_big_spread_pct": _v567_svb,
+            "prev_1b_big_loss_pct": 9.5,
+            "zz1000_pct": float(_v567_mb.get("zz1000_pct") or 0.0),
+            "lhb_5d_dir": 0,
+            "has_unlock_reduce": False,
+        })
+    globals()["_V567_XUSHI_CANDS_CACHE"] = _v567_xs_cands
+
     print(
         f"✅ {v98.SYSTEM_VERSION} 纯三线直通选股完成 | P1首板[{fl_counts['P1_ZT_LOW']}] / P2跳空[{fl_counts['P2_GAP_K3']}] / "
-        f"P3起势[{fl_counts['P4_QUAD_K3']}] ｜ 关键词共振[{len(_v53_kw_hits)}] ｜ 兼容四核[{len(s1_picked_codes)}] ｜ F05[{len(s2_by_code)}] ｜ 总入池 {len(all_picked_codes)} 只",
+        f"P3起势[{fl_counts['P4_QUAD_K3']}] ｜ 关键词共振[{len(_v53_kw_hits)}] ｜ 尾盘蓄势底池[{len(_v567_xs_cands)}] ｜ 兼容四核[{len(s1_picked_codes)}] ｜ F05[{len(s2_by_code)}] ｜ 总入池 {len(all_picked_codes)} 只",
         flush=True,
     )
     return full_s1_picked, full_s2_picked, {
@@ -4708,6 +4790,141 @@ def build_v53_kw_resonance_pool_py(state_obj: dict) -> None:
         state_obj.setdefault("kw_resonance_meta", {"version": "V53.0", "count": 0, "clean_cnt": 0, "gray_cnt": 0, "is_resonance_day": False})
 
 
+def build_v567_xushi_tail_pool_py(state_obj: dict) -> None:
+    """
+    V56.7 第10大策略池「🌊 14:50 尾盘蓄势(3模式实时动态切换·B版)」构建与防清空护盾：
+    - 全市场扫描模式下调用 core_v98.evaluate_v567_xushi_tail_pool 计算当日 M1/M2/M3 实时切换结果；
+    - --watch / push 保鲜模式下优先复用已有同日 xushi_tail_pool 与 thermometer_hist，若为空则从 docs/history_verify.json 最新日同源补齐，绝不清空！
+    """
+    try:
+        if not isinstance(state_obj, dict):
+            return
+        mb = state_obj.get("market_breadth") if isinstance(state_obj.get("market_breadth"), dict) else {}
+        td = str(state_obj.get("trade_date") or "").strip()[:10]
+        dt_cnt = int(float(mb.get("dt_cnt") or 0))
+        up_ratio = float(mb.get("up_ratio") if mb.get("up_ratio") is not None else 50.0)
+
+        # 读取已有 data.json 中的历史池与温度计3日滚动队列（防 --watch 覆盖丢失）
+        prev_pool, prev_meta = [], {}
+        if os.path.exists(DATA_OUT):
+            try:
+                _pd = json.load(open(DATA_OUT, "r", encoding="utf-8"))
+                if isinstance(_pd, dict):
+                    if isinstance(_pd.get("xushi_tail_pool"), list):
+                        prev_pool = _pd.get("xushi_tail_pool")
+                    if isinstance(_pd.get("xushi_tail_meta"), dict):
+                        prev_meta = _pd.get("xushi_tail_meta")
+            except Exception:
+                pass
+
+        # 计算中证1000(sh000852)是否站上MA20（零未来）
+        zz_bull = bool(state_obj.get("sh_bull20", True))
+        zz_pct = 0.0
+        try:
+            _zk = v98.fetch_kline("sh000852", count=30) or []
+            _zcs = [float(x.get("close") or x.get("c") or 0.0) for x in _zk if float(x.get("close") or x.get("c") or 0.0) > 0]
+            if len(_zcs) >= 20:
+                _zma20 = sum(_zcs[-20:]) / 20.0
+                zz_bull = bool(_zcs[-1] > _zma20)
+                if len(_zcs) >= 2 and _zcs[-2] > 0:
+                    zz_pct = (_zcs[-1] / _zcs[-2] - 1.0) * 100.0
+        except Exception:
+            pass
+
+        cands = list(globals().get("_V567_XUSHI_CANDS_CACHE") or [])
+        if cands:
+            # 注入当日龙虎榜黑雷与公告解禁减持（若有）
+            lhb_map = state_obj.get("lhb_mines_map") if isinstance(state_obj.get("lhb_mines_map"), dict) else {}
+            for _c in cands:
+                _c["zz1000_pct"] = zz_pct
+                if str(_c.get("code") or "") in lhb_map:
+                    _c["lhb_5d_dir"] = -1
+            mkt_ctx = {
+                "trade_date": td,
+                "dt_cnt": dt_cnt,
+                "zz1000_above_ma20": zz_bull,
+                "up_ratio": up_ratio,
+            }
+            th_hist = prev_meta.get("thermometer_hist") if isinstance(prev_meta.get("thermometer_hist"), list) else []
+            xs_pool, xs_meta = v98.evaluate_v567_xushi_tail_pool(cands, mkt_ctx, thermo_hist=th_hist)
+            state_obj["xushi_tail_pool"] = xs_pool
+            state_obj["xushi_tail_meta"] = xs_meta
+            print(f"🌊 [V56.7 尾盘蓄势] 构建完成: 模式={xs_meta['active_mode']} | 选出 {len(xs_pool)} 只 (高亮 {xs_meta['clean_cnt']} / 灰显 {xs_meta['gray_cnt']}) | 3日换手={xs_meta['t10_turn_3d']}% g60={xs_meta['t10_g60_3d']}%", flush=True)
+            return
+
+        # --watch / push 保鲜模式：保留已有 xushi_tail_pool
+        if prev_pool:
+            state_obj["xushi_tail_pool"] = prev_pool
+            state_obj["xushi_tail_meta"] = prev_meta or {"version": "V56.7", "trade_date": td, "count": len(prev_pool), "clean_cnt": sum(1 for x in prev_pool if not x.get("is_gray")), "gray_cnt": sum(1 for x in prev_pool if x.get("is_gray")), "active_mode": "M1_慢牛抱团风口"}
+            print(f"🌊 [V56.7 尾盘蓄势保鲜] 保留已有 {len(prev_pool)} 只 (模式={state_obj['xushi_tail_meta'].get('active_mode')})", flush=True)
+            return
+
+        # 兜底：从 docs/history_verify.json 最新交易日同源回填
+        _hv_fp = os.path.join(os.path.dirname(os.path.abspath(__file__)), "docs", "history_verify.json")
+        if os.path.exists(_hv_fp):
+            with open(_hv_fp, "r", encoding="utf-8") as _hf:
+                _hv_obj = json.load(_hf)
+            _hv_recs = _hv_obj.get("records") if isinstance(_hv_obj, dict) else None
+            if isinstance(_hv_recs, list) and _hv_recs:
+                _xs_all = [r for r in _hv_recs if r.get("strategy") == "XUSHI_TAIL"]
+                if _xs_all:
+                    _lat_d = max((str(r.get("signal_date") or "") for r in _xs_all), default="")
+                    _lat_xs = [r for r in _xs_all if str(r.get("signal_date") or "") == _lat_d]
+                    _cfg_xs = v98.get_v567_xushi_tail_ssot()
+                    _htip = str(_cfg_xs.get("hold_tip_badge") or "📌 T+1未大涨且不破底→多拿1天到T+2高抛")
+                    _fb_pool = []
+                    for r in _lat_xs:
+                        px = float(r.get("signal_close") or 0.0)
+                        lpx = float(r.get("buy_low_px") or (round(px * 0.97, 2) if px > 0 else 0.0))
+                        tr = str(r.get("track") or "🔥M1慢牛抱团风口")
+                        tk = "M1_CLUSTER" if "M1" in tr else ("M2_DIP_MF" if "M2" in tr else "M3_DEFENSE")
+                        _fb_pool.append({
+                            "code": str(r.get("code") or "").zfill(6),
+                            "name": str(r.get("name") or ""),
+                            "ind": str(r.get("ind") or "A股"),
+                            "price": px, "prev_close": px, "chg": float(r.get("xs_ret") or 0.0), "low_px": lpx,
+                            "float_mv": float(r.get("float_mv") or 0.0), "ov05": float(r.get("ov05") or 0.0),
+                            "d_break": float(r.get("d_break") or 0.0), "dist_res1_pct": float(r.get("dist_res1_pct") or 5.5),
+                            "gain60": float(r.get("g60") or 0.0), "turn_pct": float(r.get("turn_pct") or 0.0),
+                            "amt_yi": float(r.get("amt_yi") or 0.0), "xs_score": float(r.get("xs_score") or 0.0),
+                            "mf_score": float(r.get("mf_score") or 0.0), "sector_zt_cnt": int(r.get("sector_zt_cnt") or 0),
+                            "score": int(r.get("score") or 85),
+                            "active_mode": str(r.get("active_mode") or tr), "mode_key": tk,
+                            "track_key": tk, "track_label": tr, "tracks": [tk],
+                            "buy_lo_pct": -0.3, "buy_hi_pct": 0.3,
+                            "buy_lo_px": round(px * 0.997, 2) if px > 0 else 0,
+                            "buy_hi_px": round(px * 1.003, 2) if px > 0 else 0,
+                            "ref_buy_px": px, "buy_band": "14:50现价±0.3%", "exit_code": "T1_T2_TAIL",
+                            "stop_px": round(min(lpx, px * 0.97), 2) if px > 0 else 0,
+                            "half_px": round(px * 1.035, 2) if px > 0 else 0,
+                            "full_px": round(px * 1.060, 2) if px > 0 else 0,
+                            "hold_tip_badge": _htip,
+                            "sell_rule": f"{_cfg_xs.get('sell_rule', '')}（买日底价 {lpx:.2f} 元）",
+                            "bench_txt": str(_cfg_xs.get("bench_txt") or ""),
+                            "badges": [tr, _htip, "⚪防守空仓0%" if r.get("is_defense") else "🟡常规轻仓25%"],
+                            "is_gray": bool(r.get("is_defense")),
+                            "gray_reason": str(r.get("defense_reason") or ""),
+                            "signal_date": _lat_d,
+                        })
+                    _cc = sum(1 for x in _fb_pool if not x["is_gray"])
+                    state_obj["xushi_tail_pool"] = _fb_pool
+                    state_obj["xushi_tail_meta"] = {
+                        "version": "V56.7", "trade_date": _lat_d, "count": len(_fb_pool),
+                        "clean_cnt": _cc, "gray_cnt": len(_fb_pool) - _cc,
+                        "active_mode": _fb_pool[0]["active_mode"] if _fb_pool else "M3_恐慌空仓",
+                        "mode_key": _fb_pool[0]["mode_key"] if _fb_pool else "M3_DEFENSE",
+                        "hold_tip_badge": _htip,
+                    }
+                    print(f"🔗 [V56.7 尾盘蓄势回填] 已从 history_verify.json({_lat_d}) 同步 {len(_fb_pool)} 只", flush=True)
+                    return
+        state_obj.setdefault("xushi_tail_pool", [])
+        state_obj.setdefault("xushi_tail_meta", {"version": "V56.7", "trade_date": td, "count": 0, "clean_cnt": 0, "gray_cnt": 0, "active_mode": "待14:50扫描", "mode_key": "M3_DEFENSE"})
+    except Exception as _xs_err:
+        print(f"ℹ️ [V56.7 尾盘蓄势] 构建跳过: {_xs_err}", flush=True)
+        state_obj.setdefault("xushi_tail_pool", [])
+        state_obj.setdefault("xushi_tail_meta", {"version": "V56.7", "count": 0, "clean_cnt": 0, "gray_cnt": 0, "active_mode": "待扫描"})
+
+
 def render_outputs(state_obj, charts_map):
     state_obj = apply_v496_news_lhb_and_yesterday_py(state_obj)
     state_obj = attach_pre_launch_pool_to_state(state_obj)
@@ -4717,6 +4934,7 @@ def render_outputs(state_obj, charts_map):
     attach_phase2_auction_dual_core_py(state_obj)
     attach_v525_s_tier_defense_py(state_obj)
     build_v53_kw_resonance_pool_py(state_obj)
+    build_v567_xushi_tail_pool_py(state_obj)
     # V56.0 Gemini 实时个股公告新闻排雷 × 硬催化智析（全9池+持仓，不删票仅挂牌）
     try:
         import gemini_news_intel as _gni
