@@ -59,6 +59,7 @@ jobs:
       - name: 运行 V51.2 云端锁屏全天候微信守护（PushPlus · 持仓逃顶 + 独立猎手 + 尾盘P2窗）
         env:
           PUSHPLUS_TOKEN: ${{ secrets.PUSHPLUS_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           TEST_PUSH: ${{ github.event.inputs.test_push || 'false' }}
           GITHUB_EVENT_NAME: ${{ github.event_name }}
           GITHUB_REPOSITORY: ${{ github.repository }}

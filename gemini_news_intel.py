@@ -108,10 +108,13 @@ def fetch_stock_announcements(code: str, max_items: int = 8) -> list[dict[str, s
 
 
 def fetch_stock_news(code: str, name: str = "", max_items: int = 5) -> list[dict[str, str]]:
-    """拉取东财个股最新新闻资讯"""
+    """拉取东财个股最新新闻资讯（按股票简称或6位代码强匹配过滤，剔除无关新股/宏观噪音）"""
     c = _norm_code(code)
     if not c:
         return []
+    nm_clean = str(name or "").replace("*", "").replace("ST", "").strip()
+    if nm_clean == c:
+        nm_clean = ""
     param = json.dumps(
         {
             "uid": "",
@@ -125,7 +128,7 @@ def fetch_stock_news(code: str, name: str = "", max_items: int = 5) -> list[dict
                     "searchScope": "default",
                     "sort": "time",
                     "pageIndex": 1,
-                    "pageSize": 6,
+                    "pageSize": 12,
                     "preTag": "",
                     "postTag": "",
                 }
@@ -138,12 +141,19 @@ def fetch_stock_news(code: str, name: str = "", max_items: int = 5) -> list[dict
     try:
         data = _http_get_json(url, headers={"User-Agent": "Mozilla/5.0", "Referer": "https://so.eastmoney.com/"}, timeout=5.0)
         arr = ((data or {}).get("result") or {}).get("cmsArticleWebOld") or []
-        for it in arr[:max_items]:
+        for it in arr:
             dt_s = str(it.get("date") or "")[:16]
             title = re.sub(r"<[^>]+>", "", str(it.get("title") or "")).strip()
             media = str(it.get("mediaName") or "").strip()
-            if title:
-                out.append({"date": dt_s, "title": title[:86], "media": media[:18]})
+            if not title:
+                continue
+            hit_code = c in title
+            hit_name = len(nm_clean) >= 2 and nm_clean in title
+            if not (hit_code or hit_name):
+                continue
+            out.append({"date": dt_s, "title": title[:86], "media": media[:18]})
+            if len(out) >= max_items:
+                break
     except Exception:
         pass
     return out
@@ -184,8 +194,36 @@ def fetch_market_telegraphs(max_items: int = 60) -> list[dict[str, str]]:
     return items[:max_items]
 
 
+def _collect_local_risk_facts(code: str, stock: dict[str, Any] | None = None) -> dict[str, Any]:
+    """交叉读取龙虎榜/解禁/可转债风险事实（优先取 stock 透出字段 + 可选本地缓存，缺失不报错）"""
+    facts: dict[str, Any] = {}
+    if isinstance(stock, dict):
+        for k in ("lhb_mine", "lhb_net_sell", "lhb_tag", "unlock_30d", "unlock_days", "unlock_ratio", "cb_risk", "cb_flag", "has_cb"):
+            v = stock.get(k)
+            if v not in (None, "", False, 0, 0.0):
+                facts[k] = v
+    c = _norm_code(code)
+    if not c:
+        return facts
+    # 可选读取 docs/lhb_mines_latest.json 或 data/risk_facts.json（若存在）
+    for fp in (Path("docs/risk_facts.json"), Path("docs/lhb_mines_latest.json")):
+        if fp.exists():
+            try:
+                obj = json.loads(fp.read_text(encoding="utf-8"))
+                hit = (obj.get(c) if isinstance(obj, dict) else None)
+                if isinstance(hit, dict):
+                    for k, v in hit.items():
+                        if v not in (None, "", False) and k not in facts:
+                            facts[k] = v
+                elif hit:
+                    facts[fp.stem] = str(hit)[:48]
+            except Exception:
+                pass
+    return facts
+
+
 def fetch_stock_news_bundle(stock: dict[str, Any], telegraphs: list[dict[str, str]]) -> dict[str, Any]:
-    """为单只股票聚合近端官方公告 + 个股新闻 + 命中电报"""
+    """为单只股票聚合近端官方公告 + 个股新闻 + 强匹配电报 + 龙虎榜/解禁/可转债风险事实"""
     code = _norm_code(stock.get("code"))
     name = str(stock.get("name") or code).strip()
     ind = str(stock.get("ind") or stock.get("real_industry") or stock.get("hy_name") or "").strip()
@@ -193,14 +231,17 @@ def fetch_stock_news_bundle(stock: dict[str, Any], telegraphs: list[dict[str, st
     news = fetch_stock_news(code, name, max_items=5)
 
     nm_clean = name.replace("*", "").replace("ST", "").strip()
-    ind_clean = re.sub(r"\(.*?\)|（.*?）", "", ind).strip()
+    if nm_clean == code:
+        nm_clean = ""
     tele_hits: list[dict[str, str]] = []
     for it in telegraphs:
         txt = it.get("text") or ""
-        if (code and code in txt) or (len(nm_clean) >= 2 and nm_clean in txt) or (len(ind_clean) >= 2 and ind_clean in txt):
+        if (code and code in txt) or (len(nm_clean) >= 2 and nm_clean in txt):
             tele_hits.append({"src": it.get("src", "电报"), "title": it.get("title", "")[:72]})
             if len(tele_hits) >= 4:
                 break
+
+    risk_facts = _collect_local_risk_facts(code, stock)
 
     return {
         "code": code,
@@ -212,6 +253,7 @@ def fetch_stock_news_bundle(stock: dict[str, Any], telegraphs: list[dict[str, st
         "d_break": stock.get("d_break", 0),
         "is_gray": bool(stock.get("is_gray", False)),
         "gray_reason": str(stock.get("gray_reason") or ""),
+        "risk_facts": risk_facts,
         "announcements": anns,
         "news": news,
         "telegraphs": tele_hits,
@@ -276,11 +318,16 @@ def rule_fallback_verdict(bundle: dict[str, Any]) -> dict[str, Any]:
         summary = f"已核查近端{cnt_a}条公告/{cnt_n}条资讯，未见实质硬黑天鹅"
         hint = "纯技术/筹码博弈，严格按 V56.0 量化买带与防守规则执行"
 
+    theme_core = "分支" if catalysts else "杂毛"
+    catalyst_stage = "新催化" if verdict == "GOLD_CATALYST" else ("见光死预警" if any("异常波动" in r for r in risks) else "无")
+
     return {
         "code": code,
         "name": bundle.get("name", code),
         "verdict": verdict,
         "badge": badge,
+        "theme_core": theme_core,
+        "catalyst_stage": catalyst_stage,
         "summary": summary[:64],
         "risks": risks[:2],
         "catalysts": catalysts[:2],
@@ -295,30 +342,53 @@ def rule_fallback_verdict(bundle: dict[str, Any]) -> dict[str, Any]:
 
 
 def _extract_interaction_text(resp_obj: dict[str, Any]) -> tuple[str, bool]:
-    """从 Gemini Interactions API REST 响应提取最终文本以及是否触发了 Google Search"""
+    """从 Gemini Interactions API REST 响应提取最终文本以及是否真实触发了 Google Search"""
     steps = resp_obj.get("steps") or []
-    grounded = False
+    grounded = bool(resp_obj.get("grounding_metadata"))
     texts: list[str] = []
     for st in steps:
         if not isinstance(st, dict):
             continue
         st_type = str(st.get("type") or "")
-        if st_type in ("google_search_call", "google_search_result"):
+        if st_type in ("google_search_call", "google_search_result") or st.get("grounding_metadata"):
             grounded = True
         if st_type == "model_output":
             for part in (st.get("content") or []):
-                if isinstance(part, dict) and part.get("type") == "text" and part.get("text"):
-                    texts.append(str(part["text"]))
+                if isinstance(part, dict):
+                    if part.get("annotations") or part.get("url_citation"):
+                        grounded = True
+                    if part.get("type") == "text" and part.get("text"):
+                        texts.append(str(part["text"]))
     # 兼容部分返回字段
     if not texts and resp_obj.get("output_text"):
         texts.append(str(resp_obj["output_text"]))
     return "\n".join(texts).strip(), grounded
 
 
-def _call_gemini_batch(bundles: list[dict[str, Any]], api_key: str, use_search: bool = True) -> tuple[dict[str, dict[str, Any]], str, bool]:
-    """通过 Gemini Interactions REST API 批量研判一组个股（最多 6~8 只/批）"""
+def _extract_json_object(raw_txt: str) -> dict[str, Any] | None:
+    """稳健提取模型返回的 JSON 对象（兼容 markdown 代码块或 search 模式下的附加文字）"""
+    cleaned = re.sub(r"^```(?:json)?\s*|\s*```$", "", (raw_txt or "").strip(), flags=re.S)
+    try:
+        obj = json.loads(cleaned)
+        if isinstance(obj, dict):
+            return obj
+    except Exception:
+        pass
+    m = re.search(r"\{[\s\S]*\}", cleaned)
+    if m:
+        try:
+            obj = json.loads(m.group(0))
+            if isinstance(obj, dict):
+                return obj
+        except Exception:
+            pass
+    return None
+
+
+def _call_gemini_batch(bundles: list[dict[str, Any]], api_key: str, use_search: bool = True) -> tuple[dict[str, dict[str, Any]], str, bool, str]:
+    """通过 Gemini Interactions REST API 批量研判一组个股（返回 map, model, search_grounded, degrade_reason）"""
     if not bundles or not api_key:
-        return {}, "", False
+        return {}, "", False, "no_api_key" if not api_key else "empty_bundles"
 
     today_str = bj_now().strftime("%Y-%m-%d %H:%M CST")
     schema = {
@@ -335,12 +405,14 @@ def _call_gemini_batch(bundles: list[dict[str, Any]], api_key: str, use_search: 
                             "enum": ["RED_BLACK_SWAN", "YELLOW_CAUTION", "NEUTRAL", "GOLD_CATALYST"],
                         },
                         "badge": {"type": "string", "description": "4~10字极简中文标签，带emoji，如🔴净资产为负雷/🟡异动减持警惕/⚪近期无硬雷/🔥业绩大单催化"},
+                        "theme_core": {"type": "string", "enum": ["真主线", "分支", "杂毛"], "description": "题材核心度定位"},
+                        "catalyst_stage": {"type": "string", "enum": ["新催化", "见光死预警", "无"], "description": "催化阶段判断"},
                         "summary": {"type": "string", "description": "一句话大白话研判(20~48字)，点明核心利好或利空及日期"},
                         "risks": {"type": "array", "items": {"type": "string"}, "description": "最多2条具体风险点(含日期)，无则空数组"},
                         "catalysts": {"type": "array", "items": {"type": "string"}, "description": "最多2条具体利好/主线催化(含日期)，无则空数组"},
                         "action_hint": {"type": "string", "description": "结合A股超短线纪律的一句话建议(≤28字)"},
                     },
-                    "required": ["code", "verdict", "badge", "summary", "risks", "catalysts", "action_hint"],
+                    "required": ["code", "verdict", "badge", "theme_core", "catalyst_stage", "summary", "risks", "catalysts", "action_hint"],
                 },
             }
         },
@@ -349,18 +421,19 @@ def _call_gemini_batch(bundles: list[dict[str, Any]], api_key: str, use_search: 
 
     system_inst = (
         "你是资深A股主板超短线风控官与资讯排雷专家，服务于一套6年实证量化选股系统。\n"
-        "你的唯一职责是：结合我给你的个股最新公告/新闻 + 必要时调用 Google Search 联网核查昨夜今晨突发消息，"
+        "你的唯一职责是：结合我给你的个股最新公告/新闻/龙虎榜/解禁/可转债风险事实 + 必要时调用 Google Search 联网核查昨夜今晨突发消息，"
         "对每只票做出精准、克制、不瞎夸大、不乱误杀的 4 档研判：\n"
         "1. RED_BLACK_SWAN（🔴硬黑天鹅）：实锤立案调查、退市/*ST风险、净资产为负风险提示(临近年报)、实控人留置、大额亏损暴雷、大股东清仓/大额减持窗口、财务造假。\n"
-        "2. YELLOW_CAUTION（🟡警惕偏空）：股票交易异常波动/严重异动监管、小额减持、问询函、澄清“尚未形成收入”、短期利空兑现。\n"
+        "2. YELLOW_CAUTION（🟡警惕偏空）：股票交易异常波动/严重异动监管、小额减持、问询函、解禁临近、龙虎榜大幅净卖、澄清“尚未形成收入”、短期利空兑现。\n"
         "3. NEUTRAL（⚪无重大消息）：常规股东会/日常关联交易/无实质利好利空，或“不存在立案/终止减持”等否定式利空（严禁把否定句误判为黑天鹅！）。\n"
         "4. GOLD_CATALYST（🔥硬催化/防漏大肉）：业绩超预期预增/扭亏、签署核心大单、行业实质涨价/强政策主线核心龙头、大股东增持/回购。\n"
-        "严格纪律：绝不编造未查证的消息；只用大白话中文；按输入股票逐只输出完整 JSON。"
+        "同时给出精简字段 theme_core（真主线/分支/杂毛）与 catalyst_stage（新催化/见光死预警/无）。\n"
+        "严格纪律：绝不编造未查证的消息；只用大白话中文；按输入股票逐只输出完整 JSON（{\"items\": [...]}）。"
     )
 
     compact_stocks = []
     for b in bundles:
-        compact_stocks.append({
+        item_c: dict[str, Any] = {
             "code": b["code"],
             "name": b["name"],
             "industry": b["ind"],
@@ -370,18 +443,22 @@ def _call_gemini_batch(bundles: list[dict[str, Any]], api_key: str, use_search: 
             "announcements": b["announcements"][:6],
             "news": b["news"][:4],
             "telegraphs": b["telegraphs"][:3],
-        })
+        }
+        if b.get("risk_facts"):
+            item_c["risk_facts"] = b["risk_facts"]
+        compact_stocks.append(item_c)
 
     user_prompt = (
         f"当前北京时间：{today_str}。\n"
-        "请对以下 A 股主板备选/持仓股票逐只做实时新闻公告排雷与硬催化研判（如需核查近 48 小时突发公告/重磅新闻请联网检索）：\n"
+        "请对以下 A 股主板备选/持仓股票逐只做实时新闻公告排雷与硬催化研判（如需核查近 48 小时突发公告/重磅新闻请联网检索）。\n"
+        "仅输出合法 JSON 对象，格式：{\"items\":[{\"code\":\"6位代码\",\"verdict\":\"RED_BLACK_SWAN|YELLOW_CAUTION|NEUTRAL|GOLD_CATALYST\",\"badge\":\"带emoji短标签\",\"theme_core\":\"真主线|分支|杂毛\",\"catalyst_stage\":\"新催化|见光死预警|无\",\"summary\":\"20-48字研判\",\"risks\":[],\"catalysts\":[],\"action_hint\":\"≤28字建议\"}]}。\n"
         + json.dumps(compact_stocks, ensure_ascii=False)
     )
 
-    last_err = ""
-    attempts = []
+    degrade_reasons: list[str] = []
+    attempts: list[tuple[str, str, bool, str]] = []
     if use_search:
-        # 仅探测一次联网搜索（付费层自动生效；免费层若返回429立即切直读公告模式，不浪费额度与耗时）
+        # 修复：启用 google_search 时不混用严格 JSON schema，避免 Interactions API 静默降级/拒收
         attempts.append((INTERACTIONS_ENDPOINTS[0], DEFAULT_MODELS[0], True, "minimal"))
     for m in DEFAULT_MODELS:
         attempts.append((INTERACTIONS_ENDPOINTS[0], m, False, "minimal"))
@@ -393,14 +470,15 @@ def _call_gemini_batch(bundles: list[dict[str, Any]], api_key: str, use_search: 
             "input": user_prompt,
             "store": False,
             "generation_config": {"thinking_level": think_lv},
-            "response_format": {
-                "type": "text",
-                "mime_type": "application/json",
-                "schema": schema,
-            },
         }
         if with_search:
             body["tools"] = [{"type": "google_search"}]
+        else:
+            body["response_format"] = {
+                "type": "text",
+                "mime_type": "application/json",
+                "schema": schema,
+            }
 
         req = urllib.request.Request(
             endpoint,
@@ -416,13 +494,12 @@ def _call_gemini_batch(bundles: list[dict[str, Any]], api_key: str, use_search: 
                 resp_obj = json.loads(resp.read().decode("utf-8", errors="replace"))
             raw_txt, grounded = _extract_interaction_text(resp_obj)
             if not raw_txt:
-                last_err = f"empty text from {model_name} ({endpoint})"
+                degrade_reasons.append(f"empty_text:{model_name}(search={with_search})")
                 continue
-            cleaned = re.sub(r"^```(?:json)?\s*|\s*```$", "", raw_txt.strip(), flags=re.S)
-            parsed = json.loads(cleaned)
+            parsed = _extract_json_object(raw_txt)
             items = parsed.get("items") if isinstance(parsed, dict) else None
             if not isinstance(items, list) or not items:
-                last_err = f"no items in json from {model_name}"
+                degrade_reasons.append(f"invalid_json:{model_name}(search={with_search})")
                 continue
             out_map: dict[str, dict[str, Any]] = {}
             for it in items:
@@ -432,24 +509,29 @@ def _call_gemini_batch(bundles: list[dict[str, Any]], api_key: str, use_search: 
                 if c:
                     out_map[c] = it
             if out_map:
-                return out_map, model_name, (grounded or with_search)
+                reason = ""
+                if use_search and not grounded:
+                    reason = "; ".join(degrade_reasons) if degrade_reasons else f"search_not_invoked:{model_name}"
+                return out_map, model_name, grounded, reason
         except urllib.error.HTTPError as he:
             err_body = ""
             try:
-                err_body = he.read().decode("utf-8", errors="replace")[:260]
+                err_body = he.read().decode("utf-8", errors="replace")[:200]
             except Exception:
                 pass
-            last_err = f"HTTP {he.code} on {model_name} (search={with_search}): {err_body}"
-            print(f"[gemini_intel][warn] {last_err}", flush=True)
+            r_msg = f"HTTP_{he.code}:{model_name}(search={with_search}):{err_body[:100]}"
+            degrade_reasons.append(r_msg)
+            print(f"[gemini_intel][warn] {r_msg}", flush=True)
             if he.code in (401, 403):
                 break
         except Exception as exc:
-            last_err = f"{type(exc).__name__} on {model_name}: {exc}"
-            print(f"[gemini_intel][warn] {last_err}", flush=True)
+            r_msg = f"{type(exc).__name__}:{model_name}(search={with_search}):{str(exc)[:100]}"
+            degrade_reasons.append(r_msg)
+            print(f"[gemini_intel][warn] {r_msg}", flush=True)
 
-    if last_err:
-        print(f"[gemini_intel] 批次研判回退本地规则: {last_err}", flush=True)
-    return {}, "", False
+    final_reason = "; ".join(degrade_reasons) if degrade_reasons else "unknown_fallback"
+    print(f"[gemini_intel] 批次研判回退本地规则: {final_reason}", flush=True)
+    return {}, "", False, final_reason
 
 
 def load_intel_cache() -> dict[str, Any]:
@@ -532,6 +614,7 @@ def analyze_stocks_intel(
 
     model_used = str(cache.get("model") or "")
     search_grounded_any = False
+    degrade_reasons_all: list[str] = []
 
     if need_codes:
         t0 = time.time()
@@ -544,7 +627,7 @@ def analyze_stocks_intel(
                     bundles.append(fut.result())
                 except Exception:
                     c = futs[fut]
-                    bundles.append({"code": c, "name": dedup[c].get("name", c), "ind": "", "pools": [], "price": 0, "buy_band": "", "announcements": [], "news": [], "telegraphs": []})
+                    bundles.append({"code": c, "name": dedup[c].get("name", c), "ind": "", "pools": [], "price": 0, "buy_band": "", "announcements": [], "news": [], "telegraphs": [], "risk_facts": {}})
 
         # 保持顺序稳定
         b_map = {b["code"]: b for b in bundles}
@@ -557,25 +640,38 @@ def analyze_stocks_intel(
             chunks = [ordered_bundles[i : i + batch_size] for i in range(0, len(ordered_bundles), batch_size)]
             for ch in chunks:
                 try:
-                    part_map, m_name, grounded = _call_gemini_batch(ch, api_key, use_search)
+                    part_map, m_name, grounded, d_reason = _call_gemini_batch(ch, api_key, use_search)
                     gemini_out.update(part_map)
                     if m_name:
                         model_used = m_name
                     if grounded:
                         search_grounded_any = True
+                    if d_reason:
+                        degrade_reasons_all.append(d_reason)
                 except Exception as exc:
+                    degrade_reasons_all.append(f"batch_exc:{type(exc).__name__}:{str(exc)[:80]}")
                     print(f"[gemini_intel][warn] 批次研判异常: {exc}", flush=True)
+        elif not api_key:
+            degrade_reasons_all.append("missing_gemini_api_key")
 
         now_str = bj_now().strftime("%Y-%m-%d %H:%M")
         for b in ordered_bundles:
             c = b["code"]
             g = gemini_out.get(c)
             if isinstance(g, dict) and g.get("verdict") in ("RED_BLACK_SWAN", "YELLOW_CAUTION", "NEUTRAL", "GOLD_CATALYST"):
+                tc = str(g.get("theme_core") or "分支")
+                if tc not in ("真主线", "分支", "杂毛"):
+                    tc = "分支"
+                cs = str(g.get("catalyst_stage") or "无")
+                if cs not in ("新催化", "见光死预警", "无"):
+                    cs = "无"
                 rec = {
                     "code": c,
                     "name": b.get("name", c),
                     "verdict": str(g.get("verdict")),
                     "badge": str(g.get("badge") or "⚪AI已体检")[:18],
+                    "theme_core": tc,
+                    "catalyst_stage": cs,
                     "summary": str(g.get("summary") or "")[:72],
                     "risks": [str(x)[:64] for x in (g.get("risks") or [])[:2]],
                     "catalysts": [str(x)[:64] for x in (g.get("catalysts") or [])[:2]],
@@ -601,10 +697,11 @@ def analyze_stocks_intel(
         cache["model"] = model_used or "local_rule"
         cache["mode"] = "gemini_api" if gemini_out else "rule_fallback"
         cache["search_grounded"] = search_grounded_any
+        cache["degrade_reason"] = " | ".join(dict.fromkeys(degrade_reasons_all))[:260]
         cache["items"] = cached_items
         save_intel_cache(cache)
         print(
-            f"🤖 [V56.0 Gemini资讯排雷] 完成 {len(ordered_bundles)} 只（Gemini命中 {len(gemini_out)} 只 · 模型={cache['model']} · 联网={search_grounded_any} · 耗时 {time.time() - t0:.1f}s）",
+            f"🤖 [V56.0 Gemini资讯排雷] 完成 {len(ordered_bundles)} 只（Gemini命中 {len(gemini_out)} 只 · 模型={cache['model']} · 联网={search_grounded_any} · 降级原因={cache['degrade_reason'] or '无'} · 耗时 {time.time() - t0:.1f}s）",
             flush=True,
         )
 
@@ -620,6 +717,7 @@ def analyze_stocks_intel(
         "gold_cnt": gld_cnt,
         "model": model_used or cache.get("model") or "local_rule",
         "search_grounded": bool(cache.get("search_grounded", False)),
+        "degrade_reason": str(cache.get("degrade_reason") or ""),
         "has_api_key": bool(api_key),
     }
     return result_map, meta
@@ -679,6 +777,9 @@ def collect_active_stocks_from_state(state_obj: dict[str, Any], holdings_path: s
     for it in (state_obj.get("dark_inflow_pool") or [])[:6]:
         if isinstance(it, dict):
             _add(it, "水下暗吸")
+    for it in (state_obj.get("shallow_gold_pool") or [])[:6]:
+        if isinstance(it, dict):
+            _add(it, "浅水低开金矿")
 
     # 保持顺序去重并限制上限 24 只，保障秒级完成
     merged: dict[str, dict[str, Any]] = {}
@@ -748,8 +849,12 @@ def format_gemini_intel_wechat_md(intel_map: dict[str, dict[str, Any]], codes: l
     for it in reds + golds + yels:
         if shown >= max_lines:
             break
+        tc = str(it.get("theme_core") or "").strip()
+        cs = str(it.get("catalyst_stage") or "").strip()
+        meta_tags = "·".join([x for x in (tc, cs if cs and cs != "无" else "") if x])
+        tag_str = f"[{meta_tags}] " if meta_tags else ""
         lines.append(
-            f"- **{it.get('name', it['code'])}(`{it['code']}`)** {it.get('badge', '')}：{it.get('summary', '')}（👉 {it.get('action_hint', '')}）"
+            f"- **{it.get('name', it['code'])}(`{it['code']}`)** {it.get('badge', '')} {tag_str}：{it.get('summary', '')}（👉 {it.get('action_hint', '')}）"
         )
         shown += 1
     if neuts:

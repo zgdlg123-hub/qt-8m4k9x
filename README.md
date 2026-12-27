@@ -1,4 +1,4 @@
-> ⚠️ **最新版本 V55.6 的唯一真相说明书请看 [AGENTS.md](./AGENTS.md)**。本文件以下内容停留在 V51.2，仅作历史参考；仓库已迁移为 `zgdlg123-hub/qt-8m4k9x`，旧库 qt-8m4k9x 已作废。
+> ⚠️ **最新版本 V56.0 的唯一真相说明书请看 [AGENTS.md](./AGENTS.md)**。本文件以下内容停留在 V51.2，仅作历史参考；仓库已迁移为 `zgdlg123-hub/qt-8m4k9x`，旧库 `D-WatchList` 已作废。
 
 # qt-8m4k9x (V51.2)
 

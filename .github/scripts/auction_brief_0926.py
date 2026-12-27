@@ -983,9 +983,9 @@ def scan_auction_dual_core_0926(
             lhb_hit = True
             mine_tags.append(f"💣龙虎榜净卖({lhb_info if isinstance(lhb_info, str) else '预警'})")
         news_eval = eval_news_for_stock_0926(code, name, ind, teles) if teles else {}
-        news_red = str(news_eval.get("level") or "").upper() == "RED"
+        news_red = bool(news_eval.get("hard_neg"))
         if news_red:
-            mine_tags.append(f"📰负面快讯({str(news_eval.get('summary') or '核查')[:24]})")
+            mine_tags.append(f"📰负面快讯({str(news_eval.get('neg_title') or news_eval.get('neg_badge') or '核查')[:24]})")
 
         is_warn = bool(ob_red or lhb_hit or news_red)
         badge_str = " / ".join(active_badges)
@@ -1093,7 +1093,7 @@ def scan_shallow_low_open_gold_0926(
         ind = str(it.get("industry") or "")
         if lhb_map.get(code):
             continue
-        if teles and str((eval_news_for_stock_0926(code, name, ind, teles) or {}).get("level") or "").upper() == "RED":
+        if teles and bool((eval_news_for_stock_0926(code, name, ind, teles) or {}).get("hard_neg")):
             continue
         sg_hi_px = round(pc * (1.0 - 0.003), 2)
         ceil_px, _ = calc_ths_limit_buy_order(
@@ -1593,22 +1593,102 @@ def run_auction_brief() -> int:
     except Exception:
         pass
 
-    # V56.0 09:25 隔夜突发公告与新闻 Gemini 极速复扫（针对当日命中池 + 在持）
+    # V56.0 09:25 隔夜突发公告与新闻 Gemini 极速复扫（针对当日命中池 + 在持股 + 灰显观察票）
     try:
         _root_dir = str(Path(__file__).resolve().parents[2])
         if _root_dir not in sys.path:
             sys.path.insert(0, _root_dir)
         import gemini_news_intel as _gni
-        _focus_stocks = []
-        for _lst in (t1_list if "t1_list" in locals() else [], t2_list if "t2_list" in locals() else [], t3_list if "t3_list" in locals() else []):
+        _d_tmp = load_json_safe(Path("docs/data.json"), {})
+        _state_stock_map: dict[str, dict] = {}
+        if isinstance(_d_tmp, dict):
+            for _st_it in _gni.collect_active_stocks_from_state(_d_tmp):
+                _sc = str(_st_it.get("code") or "").strip().zfill(6)
+                if _sc:
+                    _state_stock_map[_sc] = _st_it
+
+        _focus_map: dict[str, dict] = {}
+
+        def _add_focus(c_raw, nm_raw="", ind_raw="", pool_raw="09:25入带", px_raw=0):
+            _fc = re.sub(r"\D", "", str(c_raw or ""))[-6:]
+            if not _fc:
+                return
+            _ref = _state_stock_map.get(_fc) or {}
+            _ind_val = str(ind_raw or _ref.get("ind") or "").strip()
+            _pool_val = str(pool_raw or "").strip() or (
+                "/".join(_ref.get("pools") or []) if _ref.get("pools") else "09:25入带"
+            )
+            if _fc not in _focus_map:
+                _focus_map[_fc] = {
+                    "code": _fc,
+                    "name": str(nm_raw or _ref.get("name") or _fc),
+                    "ind": _ind_val,
+                    "pools": [_pool_val],
+                    "price": px_raw or _ref.get("price") or 0,
+                }
+            else:
+                if _pool_val not in _focus_map[_fc]["pools"]:
+                    _focus_map[_fc]["pools"].append(_pool_val)
+                if not _focus_map[_fc]["ind"] and _ind_val:
+                    _focus_map[_fc]["ind"] = _ind_val
+
+        for _pool_lbl, _lst in (
+            ("T1首选", t1_list if "t1_list" in locals() else []),
+            ("T2主力", t2_list if "t2_list" in locals() else []),
+            ("T3浅水金矿", t3_list if "t3_list" in locals() else []),
+        ):
             for _it in (_lst or []):
                 if isinstance(_it, dict) and _it.get("code"):
-                    _focus_stocks.append({"code": _it.get("code"), "name": _it.get("name") or _it.get("code"), "ind": _it.get("ind") or "", "pools": [_it.get("pool") or "09:25入带"], "price": _it.get("open") or _it.get("price") or 0})
-        _d_tmp = load_json_safe(Path("docs/data.json"), {})
-        if not _focus_stocks and isinstance(_d_tmp, dict):
-            _focus_stocks = _gni.collect_active_stocks_from_state(_d_tmp)[:12]
+                    _add_focus(
+                        _it.get("code"),
+                        _it.get("name") or _it.get("code"),
+                        _it.get("ind") or _it.get("industry") or "",
+                        _it.get("pool") or _pool_lbl,
+                        _it.get("open_px") or _it.get("open") or _it.get("price") or 0,
+                    )
+        # 补齐 holdings.json 在持股
+        _h_tmp = load_json_safe(Path("holdings.json"), {})
+        if isinstance(_h_tmp, dict):
+            for _hc, _hv in _h_tmp.items():
+                if isinstance(_hv, dict) and not _hv.get("sold"):
+                    _add_focus(_hv.get("code") or _hc, _hv.get("name") or _hc, _hv.get("ind") or "", "实盘持仓", _hv.get("hold_cost") or 0)
+        # 补齐灰显观察票（不超过 24 只总上限）
+        for _sc, _sit in _state_stock_map.items():
+            if len(_focus_map) >= 24:
+                break
+            if _sc not in _focus_map and (_sit.get("is_gray") or not _focus_map):
+                _add_focus(_sc, _sit.get("name") or _sc, _sit.get("ind") or "", "灰显观察", _sit.get("price") or 0)
+        if not _focus_map and _state_stock_map:
+            for _sc, _sit in list(_state_stock_map.items())[:12]:
+                _add_focus(_sc, _sit.get("name") or _sc, _sit.get("ind") or "", "/".join(_sit.get("pools") or ["备战观察"]), _sit.get("price") or 0)
+
+        _focus_stocks = list(_focus_map.values())
         if _focus_stocks:
             _imap, _ = _gni.analyze_stocks_intel(_focus_stocks, force=False, ttl_minutes=45)
+            # 对命中 RED_BLACK_SWAN 的票做排序沉底/去皇冠提示（绝不删票）
+            _red_codes = [c for c, v in _imap.items() if isinstance(v, dict) and v.get("verdict") == "RED_BLACK_SWAN"]
+            if _red_codes:
+                _red_set = set(_red_codes)
+                _demoted_lines = []
+                _normal_lines = []
+                _skip_next_action = False
+                for _ln in md_parts:
+                    if _skip_next_action and _ln.lstrip().startswith("👉"):
+                        _demoted_lines.append("   👉 ⚠️ Gemini硬雷沉底提示：建议放弃开仓/持仓优先反抽避险")
+                        _skip_next_action = False
+                        continue
+                    _skip_next_action = False
+                    if any(f"`{_rc}`" in _ln for _rc in _red_set) and not _ln.startswith("- **") and not _ln.startswith("- "):
+                        _ln_clean = _ln.replace("【👑S级主攻】", "【🔴硬雷沉底·去皇冠】")
+                        _demoted_lines.append(_ln_clean)
+                        _skip_next_action = True
+                    else:
+                        _normal_lines.append(_ln)
+                md_parts = _normal_lines
+                if _demoted_lines:
+                    md_parts.append("#### 🔴 Gemini硬雷沉底（已去皇冠·不删票仅避险提示）")
+                    md_parts.extend(_demoted_lines)
+                    md_parts.append("")
             _gmd = _gni.format_gemini_intel_wechat_md(_imap, [x["code"] for x in _focus_stocks], max_lines=8)
             if _gmd:
                 md_parts.append(_gmd)

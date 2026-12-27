@@ -1157,12 +1157,41 @@ def main():
     save_json(NEWS_RADAR_OUT, {"updated_at": now_ts, "trade_date": trade_date, "items": news_alerts})
 
     swan_by_code = {}
+    swan_candidates = {}
     for na in news_alerts:
-        if na.get("kind") == "black_swan":
+        if na.get("kind") == "black_swan" and na.get("scope") == "stock":
             for af in (na.get("affected") or []):
                 ac = str(af.get("code") or "").strip()
+                if ac and ac not in swan_candidates:
+                    swan_candidates[ac] = {"code": ac, "name": str(af.get("name") or ac), "ind": "", "pools": [str(af.get("role") or "HOLD")], "price": 0}
+
+    # V56.0 盘中持仓/备选突发黑天鹅 Gemini 否定句豁免与硬雷复核（有 GEMINI_API_KEY 才触发，60分钟缓存防刷额）
+    _gni_verify_map = {}
+    if swan_candidates and os.environ.get("GEMINI_API_KEY", "").strip():
+        try:
+            import gemini_news_intel as _gni
+            _gni_verify_map, _ = _gni.analyze_stocks_intel(list(swan_candidates.values()), force=False, ttl_minutes=60)
+        except Exception as _gni_hm_err:
+            print(f"[hold_monitor][warn] Gemini 否定句复核跳过: {_gni_hm_err}", flush=True)
+
+    for na in news_alerts:
+        if na.get("kind") == "black_swan":
+            kept_affected = []
+            for af in (na.get("affected") or []):
+                ac = str(af.get("code") or "").strip()
+                gv = _gni_verify_map.get(ac)
+                if isinstance(gv, dict) and gv.get("verdict") == "NEUTRAL":
+                    na["gemini_exempt"] = True
+                    na["gemini_note"] = f"Gemini复核豁免({gv.get('summary', '')[:36]})"
+                    continue
+                if isinstance(gv, dict) and gv.get("verdict") in ("RED_BLACK_SWAN", "YELLOW_CAUTION"):
+                    na["gemini_note"] = f"{gv.get('badge', '')} {gv.get('summary', '')[:40]}"
                 if ac and ac not in swan_by_code:
                     swan_by_code[ac] = na
+                kept_affected.append(af)
+            if na.get("scope") == "stock" and na.get("affected") and not kept_affected:
+                na["kind"] = "exempted"
+                na["badge"] = "⚪ 否定句豁免(Gemini)"
 
     is_manual_test = bool(TEST_PUSH or EVENT_NAME == "workflow_dispatch")
     is_trading_today = (trade_date == today_str)
