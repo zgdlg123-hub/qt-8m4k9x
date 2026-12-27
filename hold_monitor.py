@@ -783,12 +783,31 @@ def evaluate_holding_v262(h_item, pool_item, row_meta, qt, wash, news_swan, hold
             }
         return None
 
-    # V55.6 退出铁律：+4% 卖半抬 +0.3% 保本、余半不封顶；已卖半/触及卖半后峰值回撤 >=6.5% 触发移动止盈
-    if (half_sold or peak_pnl >= split_half_pct) and (peak_pnl - pnl) >= 6.5:
+    # V55.6 退出铁律：盘中严苛追击(+4%/-3%/2日)；其余 +4% 卖半抬 +0.3% 保本、余半不封顶(常规回撤4.5% / 反核&水下回撤6.5%)
+    _v556_ex = (v98.STRATEGY_RULES or {}).get("v556_exit_ssot") or {}
+    _is_chase_strict = ("严苛追击" in str(line_cn)) or ("HUNTER" in str(line_cn).upper()) or ("CHASE" in str(exit_code).upper())
+    if _is_chase_strict:
+        _cs_tp = float(_v556_ex.get("chase_strict_tp_pct", 4.0))
+        _cs_sl = float(_v556_ex.get("chase_strict_sl_pct", -3.0))
+        if pnl <= _cs_sl:
+            return {
+                "code": "V556_CHASE_STRICT_SL", "prio": 98, "pnl": pnl,
+                "headline": f"🚨 [{line_cn}] 触及{_cs_sl:.1f}%严苛追击止损({pnl:+.1f}%) · 立即清仓",
+                "body": f"现价 **{price:.2f}** 已触发严苛追击 {_cs_sl:.1f}% 硬损（成本 {cost:.2f}）｜ {flow_line} ｜ 立刻止损出局！{sell_tail}",
+            }
+        if pnl >= _cs_tp:
+            return {
+                "code": "V556_CHASE_STRICT_TP", "prio": 95, "pnl": pnl,
+                "headline": f"🎯 [{line_cn}] 触及+{_cs_tp:.1f}%严苛追击全清目标({pnl:+.1f}%) · 立刻落袋",
+                "body": f"现价 **{price:.2f}** 已达严苛追击 +{_cs_tp:.1f}% 目标（成本 {cost:.2f}）｜ {flow_line} ｜ 按 V55.6 纪律直接全清落袋！{sell_tail}",
+            }
+    _is_an_under_h = any(k in str(line_cn) for k in ("反核", "大长腿", "水下", "双核"))
+    _trail_dd_h = float(_v556_ex.get("trail_dd_antinuke_under_pct", 6.5)) if _is_an_under_h else float(_v556_ex.get("trail_dd_default_pct", 4.5))
+    if (half_sold or peak_pnl >= split_half_pct) and (peak_pnl - pnl) >= _trail_dd_h:
         return {
-            "code": "V556_TRAIL_DD_65", "prio": 93, "pnl": pnl,
-            "headline": f"🛡️ [{line_cn}] 余半峰值回撤{peak_pnl - pnl:.1f}%≥6.5% · 触发V55.6移动止盈({pnl:+.1f}%)",
-            "body": f"曾最高浮盈 +{peak_pnl:.1f}%，现回落至 **{price:.2f}**（{pnl:+.1f}%，回撤≥6.5%）｜ {flow_line} ｜ 按 V55.6 纪律余半止盈落袋！{sell_tail}",
+            "code": "V556_TRAIL_DD_65" if _is_an_under_h else "V556_TRAIL_DD_45", "prio": 93, "pnl": pnl,
+            "headline": f"🛡️ [{line_cn}] 余半峰值回撤{peak_pnl - pnl:.1f}%≥{_trail_dd_h:.1f}% · 触发V55.6移动止盈({pnl:+.1f}%)",
+            "body": f"曾最高浮盈 +{peak_pnl:.1f}%，现回落至 **{price:.2f}**（{pnl:+.1f}%，回撤≥{_trail_dd_h:.1f}%）｜ {flow_line} ｜ 按 V55.6 纪律余半止盈落袋！{sell_tail}",
         }
 
     if (not half_sold) and pnl >= split_half_pct:

@@ -31,7 +31,7 @@ STRATEGY_META = {
     "P2_GAP_K3": {"name": "🟢 P2·跳空双盾", "short": "P2跳空双盾", "exit": "SW3", "color": "#22c55e", "tier": "MAIN", "tier_cn": "🏆主力层"},
     "P4_QUAD_K3": {"name": "🌱 P3·微盘双盾", "short": "P3微盘双盾", "exit": "SW3", "color": "#a855f7", "tier": "MAIN", "tier_cn": "🏆主力层"},
     "AUCTION_DUAL": {"name": "⚡ 竞价双核", "short": "竞价双核", "exit": "SW3", "color": "#f59e0b", "tier": "MAIN", "tier_cn": "🏆主力层"},
-    "CHASE_STRICT": {"name": "👑 盘中严苛追击", "short": "严苛追击", "exit": "SW2", "color": "#eab308", "tier": "MAIN", "tier_cn": "🏆主力层"},
+    "CHASE_STRICT": {"name": "👑 盘中严苛追击", "short": "严苛追击", "exit": "CHASE_STRICT", "color": "#eab308", "tier": "MAIN", "tier_cn": "🏆主力层"},
     "DARK_INFLOW": {"name": "🧲 水下暗吸", "short": "水下暗吸", "exit": "SW3", "color": "#38bdf8", "tier": "OBSERVE", "tier_cn": "🧪观察层"},
 }
 
@@ -87,6 +87,34 @@ def simulate_sw_exit(entry_px, fut_bars, exit_mode="SW3", friction=0.008, trail_
     if len(fut_bars) < 2:
         cur_p = (fut_bars[0]["c"] / entry_px - 1.0 - friction) * 100.0
         return round(cur_p, 2), "买日持仓中(T+1锁定)", daily_pcts, None, None
+
+    if exit_mode == "CHASE_STRICT":
+        sell_bars_cs = fut_bars[1:3]
+        net_ret_cs, reason_cs = None, ""
+        for step_i, b in enumerate(sell_bars_cs, start=1):
+            ro = b["o"] / entry_px - 1.0
+            rh = b["h"] / entry_px - 1.0
+            rl = b["l"] / entry_px - 1.0
+            rc = b["c"] / entry_px - 1.0
+            if ro <= -0.030:
+                net_ret_cs, reason_cs = ro - friction, f"T+{step_i}低开破-3.0%严苛止损"
+                break
+            if rl <= -0.030:
+                net_ret_cs, reason_cs = -0.030 - friction, f"T+{step_i}盘中触-3.0%严苛止损"
+                break
+            if rh >= 0.040:
+                net_ret_cs, reason_cs = 0.040 - friction, f"T+{step_i}触+4.0%严苛全清"
+                break
+            if step_i >= 2:
+                net_ret_cs, reason_cs = rc - friction, "满2日收盘严苛清"
+                break
+            if step_i == len(sell_bars_cs):
+                net_ret_cs, reason_cs = rc - friction, f"严苛跟踪中(T+{step_i})"
+                break
+        if net_ret_cs is None:
+            net_ret_cs = fut_bars[-1]["c"] / entry_px - 1.0 - friction
+            reason_cs = "最新收盘结算"
+        return round(net_ret_cs * 100.0, 2), reason_cs, daily_pcts, (round(max_g, 2) if max_g is not None else None), (round(max_d, 2) if max_d is not None else None)
 
     base_hold = 2 if exit_mode == "SW2" else 3
     max_runner_hold = 8
@@ -820,11 +848,11 @@ def backfill_30d_from_vault():
                         is_def_ch = (not style_ok) or (next_ou_c < 35.0) or (next_sec_zt < 1)
                         rsn_ch = (f"V55小盘失血({s_vs_b:+.2f}%<-0.5%)" if not style_ok else (f"09:25红盘{next_ou_c:.0f}%<35%防早盘弱诱多" if next_ou_c < 35.0 else "板块0涨停孤立脉冲")) if is_def_ch else ""
                         if prev_zt:
-                            add_rec("CHASE_STRICT", "👑首板轻筹接力(+3.5%)", 3.5, 5.0, is_def_ch, rsn_ch, "SW2", score_est=92 if had_crash10 else 89, is_intraday_chase=True, trig_pct=3.5, rec_sec_zt=next_sec_zt, rec_sig_date=next_d, rec_up_ratio=next_up, open_up_0925=next_ou_c)
+                            add_rec("CHASE_STRICT", "👑首板轻筹接力(+3.5%)", 3.5, 5.0, is_def_ch, rsn_ch, "CHASE_STRICT", score_est=92 if had_crash10 else 89, is_intraday_chase=True, trig_pct=3.5, rec_sec_zt=next_sec_zt, rec_sig_date=next_d, rec_up_ratio=next_up, open_up_0925=next_ou_c)
                         elif -5.0 <= prev_pct <= -1.0:
-                            add_rec("CHASE_STRICT", "🔥昨跌轻筹反包(+3.0%)", 3.0, 5.0, is_def_ch, rsn_ch, "SW2", score_est=90 if had_crash10 else 87, is_intraday_chase=True, trig_pct=3.0, rec_sec_zt=next_sec_zt, rec_sig_date=next_d, rec_up_ratio=next_up, open_up_0925=next_ou_c)
+                            add_rec("CHASE_STRICT", "🔥昨跌轻筹反包(+3.0%)", 3.0, 5.0, is_def_ch, rsn_ch, "CHASE_STRICT", score_est=90 if had_crash10 else 87, is_intraday_chase=True, trig_pct=3.0, rec_sec_zt=next_sec_zt, rec_sig_date=next_d, rec_up_ratio=next_up, open_up_0925=next_ou_c)
                         elif next_sec_rp <= 25.0 or next_sec_zt >= 3:
-                            add_rec("CHASE_STRICT", "⚡轻筹主线起爆(+2.5%)", 2.5, 5.0, is_def_ch, rsn_ch, "SW2", score_est=89 if had_crash10 else 86, is_intraday_chase=True, trig_pct=2.5, rec_sec_zt=next_sec_zt, rec_sig_date=next_d, rec_up_ratio=next_up, open_up_0925=next_ou_c)
+                            add_rec("CHASE_STRICT", "⚡轻筹主线起爆(+2.5%)", 2.5, 5.0, is_def_ch, rsn_ch, "CHASE_STRICT", score_est=89 if had_crash10 else 86, is_intraday_chase=True, trig_pct=2.5, rec_sec_zt=next_sec_zt, rec_sig_date=next_d, rec_up_ratio=next_up, open_up_0925=next_ou_c)
 
     # Cap per-day per-strategy to top 6 highest-quality picks (mirrors real dashboard top-N pool cap!)
     grouped = {}
@@ -837,7 +865,6 @@ def backfill_30d_from_vault():
         lst.sort(key=lambda x: (0 if not x["is_defense"] else 1, 0 if x["status"] == "buy_exec" else 1, x["d_break"], x["ov05"], x["float_mv"]))
         capped.extend(lst[:6])
 
-    capped.sort(key=lambda x: (x["signal_date"], 0 if x["status"] == "buy_exec" else (1 if x["status"] == "pending" else (2 if x["status"] == "defense" else 3)), -x["score"]), reverse=True)
     # Fix sort: date desc, status asc
     capped.sort(key=lambda x: (
         -int(x["signal_date"].replace("-", "")),
@@ -1045,6 +1072,10 @@ def update_from_live_data(data_path=None):
                         if kd:
                             by_d.append({"date": kd, "o": _sf(kr.get("open") or kr.get("o")), "h": _sf(kr.get("high") or kr.get("h")), "l": _sf(kr.get("low") or kr.get("l")), "c": _sf(kr.get("close") or kr.get("c")), "zt": 0})
                     by_d.sort(key=lambda x: x["date"])
+                    for _bi in range(1, len(by_d)):
+                        _pc = by_d[_bi - 1]["c"]
+                        if _pc > 0 and by_d[_bi]["c"] >= round(_pc * 1.10, 2) - 0.01:
+                            by_d[_bi]["zt"] = 1
                     for r in records:
                         if r["code"] != c or not r.get("is_pending"):
                             continue
@@ -1057,10 +1088,18 @@ def update_from_live_data(data_path=None):
                         parts = str(r.get("buy_band") or "-3.5%~-0.3%").replace("%", "").split("~")
                         blo = _sf(parts[0], -3.5) if len(parts) == 2 else -3.5
                         bhi = _sf(parts[1], -0.3) if len(parts) == 2 else -0.3
-                        in_b = (blo <= op_pct <= bhi)
-                        ep = round(b0["o"], 2)
                         ex_mode = STRATEGY_META.get(r["strategy"], {}).get("exit", "SW3")
-                        pnl, ex_rsn, d_pcts, mg, md = simulate_sw_exit(ep, fut, exit_mode=ex_mode)
+                        if r["strategy"] == "CHASE_STRICT":
+                            ex_mode = "CHASE_STRICT"
+                            _hp = (b0["h"] / sc0 - 1.0) * 100.0
+                            in_b = (0.0 <= op_pct <= 2.5 and _hp >= blo)
+                            ep = round(sc0 * (1.0 + blo / 100.0) * 1.004, 2) if in_b else round(b0["o"], 2)
+                        else:
+                            in_b = (blo <= op_pct <= bhi)
+                            ep = round(b0["o"], 2)
+                        _is_an_under = (r["strategy"] == "ANTI_NUKE_LONGLEG") or (r["strategy"] == "AUCTION_DUAL" and "水下" in str(r.get("track") or ""))
+                        _tdd = 0.065 if _is_an_under else 0.045
+                        pnl, ex_rsn, d_pcts, mg, md = simulate_sw_exit(ep, fut, exit_mode=ex_mode, trail_dd=_tdd)
                         stt = "defense" if r.get("is_defense") else ("buy_exec" if in_b else "out_band")
                         if stt == "out_band":
                             ex_rsn = f"09:25开{op_pct:+.1f}%未落带(参考走势)"

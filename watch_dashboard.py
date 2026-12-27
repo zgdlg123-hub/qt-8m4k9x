@@ -4647,7 +4647,8 @@ def build_v53_kw_resonance_pool_py(state_obj: dict) -> None:
                             try:
                                 blo, bhi = [float(x.replace("%", "")) for x in bb.split("~")]
                             except Exception:
-                                blo, bhi = -5.0, -1.5
+                                _def_bands = {"AUCTION_DUAL": (-7.0, -3.0), "THREE_LINE": (-3.5, -0.3), "ANTI_NUKE_LONGLEG": (-5.0, -1.5)}
+                                blo, bhi = _def_bands.get(sk, (-5.0, -1.5))
                             tr_s = str(r.get("track") or "")
                             tk = "DW_BOTH" if "双响" in tr_s else ("LL_LONG_LEG" if "大长腿" in tr_s else ("AN_ANTI_NUKE" if sk == "ANTI_NUKE_LONGLEG" else "UNDER_CHAMP"))
                             it_d = {
@@ -4658,7 +4659,7 @@ def build_v53_kw_resonance_pool_py(state_obj: dict) -> None:
                                 "float_mv": float(r.get("float_mv") or 0.0),
                                 "ov05": float(r.get("ov05") or 0.0),
                                 "d_break": float(r.get("d_break") or 0.0),
-                                "dist_res1_pct": 5.0, "gain60": float(r.get("g60") or 0.0),
+                                "dist_res1_pct": r.get("dist_res1_pct"), "gain60": float(r.get("g60") or 0.0),
                                 "sector_zt_cnt": int(r.get("sector_zt_cnt") or 0),
                                 "track_key": tk, "track_label": tr_s or sk,
                                 "buy_lo_pct": blo, "buy_hi_pct": bhi,
@@ -4667,7 +4668,7 @@ def build_v53_kw_resonance_pool_py(state_obj: dict) -> None:
                                 "buy_band": bb, "exit_code": "SW2" if sk == "KW_RESONANCE" else "SW3",
                                 "stop_px": round(px * 0.935, 2) if px > 0 else 0,
                                 "half_px": round(px * 1.040, 2) if px > 0 else 0,
-                                "full_px": round(px * 1.070, 2) if px > 0 else 0,
+                                "full_px": None,
                                 "sell_rule": "V55.6留半不封顶 · +4%卖半抬+0.3%保本 / 反核&水下回撤6.5%移动止盈",
                                 "badges": [str(r.get("pos_tier") or "🟡常规轻仓25%"), "⏳待次日09:25验真"],
                                 "is_gray": bool(r.get("is_defense")),
@@ -5133,6 +5134,8 @@ def main():
     }
 
     if not pool:
+        _keep_rows = list(prev_rows_map.values()) if isinstance(prev_rows_map, dict) and prev_rows_map else []
+        _keep_charts = prev_charts_map if isinstance(prev_charts_map, dict) and _keep_rows else {}
         render_outputs({
             "version": str(v98.STRATEGY_RULES.get("version") or "V42.3_PURE_3SWORDS_D1_SSOT"), "strategy_rules": v98.STRATEGY_RULES, "update_time": now_str, "trade_date": trade_date,
             "recent_consec_losses": 0, "e3_emotion_gate": e3_emotion_gate, "live_entry_mode": "PURE_0925_AUCTION_E3_V476",
@@ -5144,8 +5147,8 @@ def main():
             "v19_modes": v98.SYS1_PLUGIN_CONFIG["risk_modes"], "default_risk_mode": V19_RISK_MODE,
             "env": env_txt, "market_breadth": market_breadth, "breadth_history": br_hist,
             "recent_trade_dates": recent_trade_dates, "data_src": idx_info["src"],
-            "hy_cover": "0/0", "lw_status": "空池", "sys1_count": 0, "sys2_count": 0, "both_count": 0, "rows": [],
-        }, {})
+            "hy_cover": f"{len(_keep_rows)}/{len(_keep_rows)}", "lw_status": "保鲜沿用" if _keep_rows else "空池", "sys1_count": len(_keep_rows), "sys2_count": 0, "both_count": 0, "rows": _keep_rows,
+        }, _keep_charts)
         return
 
     miss_ind_codes = [

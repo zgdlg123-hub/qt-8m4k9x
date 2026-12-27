@@ -843,7 +843,6 @@
     "default_slots": 3,
     "per_slot_pos_pct": 33,
     "p2_main_theme_rank_max": 25.0,
-    "p2_no_retreat_bomb_rate_max": 40.0,
     "p2_ov05_light_max": 15.0,
     "p3_ban_weak_sector_rank_gt": 75.0,
     "p3_ban_unlock_days": 30,
@@ -1315,5 +1314,17 @@
         "bench_txt": "OOS胜率74.0%/PF3.68/均持1~2天"
       }
     }
+  },
+  "v556_exit_ssot": {
+      "version": "V55.6",
+      "split_half_pct": 4.0,
+      "be_px_pct": 0.3,
+      "uncapped_runner": true,
+      "trail_dd_default_pct": 4.5,
+      "trail_dd_antinuke_under_pct": 6.5,
+      "hard_nuke_antinuke_under_pct": -6.5,
+      "chase_strict_tp_pct": 4.0,
+      "chase_strict_sl_pct": -3.0,
+      "chase_strict_max_days": 2
   }
 }

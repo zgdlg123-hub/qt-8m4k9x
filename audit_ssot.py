@@ -1051,7 +1051,55 @@ def main():
             pass
         sys.exit(1)
 
-    print(f"✅ Gate-V51.2 十二关单一真源(SSOT)门禁全部通过！({len(AUDIT_LOG_LINES)}/{len(AUDIT_LOG_LINES)})")
+    # =========================================================================
+    # [22/22] V55.6 实盘纪律真源、严苛追击行为单测、去bomb_rate残留与前端防破图门禁
+    # =========================================================================
+    print("\n[22/22] 检查 V55.6 退出真源、严苛追击单测、去bomb_rate残留与前端完整性...")
+    v556_ex = sr.get("v556_exit_ssot") or {}
+    check(
+        abs(float(v556_ex.get("split_half_pct", 0)) - 4.0) < 1e-6
+        and abs(float(v556_ex.get("be_px_pct", 0)) - 0.3) < 1e-6
+        and bool(v556_ex.get("uncapped_runner")) is True
+        and abs(float(v556_ex.get("trail_dd_antinuke_under_pct", 0)) - 6.5) < 1e-6
+        and abs(float(v556_ex.get("chase_strict_tp_pct", 0)) - 4.0) < 1e-6
+        and abs(float(v556_ex.get("chase_strict_sl_pct", 0)) - (-3.0)) < 1e-6
+        and int(v556_ex.get("chase_strict_max_days") or 0) == 2,
+        "strategy_rules.json 已固化 v556_exit_ssot (+4%卖半/+0.3%保本/余半不封顶/反核6.5%回撤/严苛追击+4%/-3%/2日)",
+    )
+    check(
+        "p2_no_retreat_bomb_rate_max" not in (sr.get("v31_purification_ssot") or {})
+        and "p2_no_retreat_bomb_rate_max" not in html_txt,
+        "已物理清除被6年回测否决的 bomb_rate<40% 残留配置与前端过滤",
+    )
+    import build_history_verify as _bhv
+    _cs_tp_ret, _cs_tp_rsn, _, _, _ = _bhv.simulate_sw_exit(10.0, [
+        {"date": "2026-12-20", "o": 10.0, "h": 10.1, "l": 9.9, "c": 10.0, "zt": 0},
+        {"date": "2026-12-21", "o": 10.0, "h": 10.45, "l": 9.95, "c": 10.3, "zt": 0},
+    ], exit_mode="CHASE_STRICT")
+    _cs_sl_ret, _cs_sl_rsn, _, _, _ = _bhv.simulate_sw_exit(10.0, [
+        {"date": "2026-12-20", "o": 10.0, "h": 10.1, "l": 9.9, "c": 10.0, "zt": 0},
+        {"date": "2026-12-21", "o": 9.9, "h": 10.0, "l": 9.68, "c": 9.75, "zt": 0},
+    ], exit_mode="CHASE_STRICT")
+    check(
+        abs(float(_cs_tp_ret or 0) - 3.2) < 0.05 and "严苛全清" in str(_cs_tp_rsn)
+        and abs(float(_cs_sl_ret or 0) - (-3.8)) < 0.05 and "严苛止损" in str(_cs_sl_rsn),
+        f"build_history_verify.simulate_sw_exit 严苛追击(+4%全清/-3%硬损)行为单测通过 (tp={_cs_tp_ret}%, sl={_cs_sl_ret}%)",
+    )
+    _an_idx_txt = read_text(os.path.join(BASE_DIR, "docs", "anti_nuke", "index.html")) if os.path.exists(os.path.join(BASE_DIR, "docs", "anti_nuke", "index.html")) else ""
+    check(
+        "[MIRROR_" not in html_txt
+        and "copyTextV49(" not in html_txt
+        and "👑长腿+反核双响" not in html_txt
+        and "github.io/D-WatchList" not in _an_idx_txt,
+        "前端模板与反核子站零镜像占位符/零copyTextV49悬空调用/DW_BOTH已降级观望/零旧库404外链",
+    )
+    if FAILS:
+        print(f"❌ Gate-V55.6 门禁拦截！共发现 {len(FAILS)} 项不一致/违规，禁止上线！")
+        for idx, item in enumerate(FAILS, 1):
+            print(f"  {idx}. {item}")
+        sys.exit(1)
+
+    print(f"✅ Gate-V55.6 全栈单一真源(SSOT)门禁全部通过！({len(AUDIT_LOG_LINES)}/{len(AUDIT_LOG_LINES)})")
     sys.exit(0)
 
 
