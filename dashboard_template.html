@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
-  <title>双核驾驶舱 V56.3 · Gemini时效净噪排雷 × 09:25终审掐尖 × 15:20AI复盘</title>
+  <title>双核驾驶舱 V56.4 · 持仓全入口记删 × Gemini时效净噪 × 09:25终审掐尖</title>
   <meta name="theme-color" content="#131A29" id="v457ThemeColorMeta">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1104,7 +1104,7 @@
       <div class="brand-chip" onclick="showVersionToastV49()" title="qt-8m4k9x × FlowRadar × StockDoctor × ForwardLedger 四页合一大一统主站">
         <img id="v457TopBrandImg" alt="" style="width:18px;height:18px;border-radius:4px;display:none;">
         <span>⚡ 双核驾驶舱</span>
-        <span class="brand-ver">V56.3</span>
+        <span class="brand-ver">V56.4</span>
       </div>
 
       <div class="status-pill ok num" id="clockStatusPill" onclick="pollWatchPoolNow(true)" title="点击立即手动刷新盘口">
@@ -1563,7 +1563,7 @@
       <h3 id="holdModalTitle">💼 记持仓 / 改成本 / 平仓结算</h3>
       <button class="modal-x" onclick="closeModal('holdEditModal')">✕</button>
     </div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:9px;">
+    <div id="holdStockPickRow" style="margin-bottom:9px;background:var(--inset);padding:8px 9px;border-radius:9px;border:1px solid var(--border-sub);"><label style="display:block;font-size:11.2px;font-weight:800;color:var(--gold);margin-bottom:4px;">持仓股票（输入 6 位代码或股票名，任意 A 股均可录入）*</label><div style="display:flex;gap:6px;align-items:center;"><input type="text" id="holdStockInput" class="f-inp num" autocomplete="off" placeholder="例如 600519 或 贵州茅台" onkeydown="if(event.key==='Enter'){event.preventDefault();lookupHoldModalStockV564();}"><button type="button" class="btn btn-blue" style="white-space:nowrap;padding:6px 10px;" onclick="lookupHoldModalStockV564()">🔍 查现价</button></div><div id="holdStockResolvedHint" style="font-size:10.8px;color:var(--txt-3);margin-top:4px;">输入代码或名称后点「🔍查现价」自动填入名称与现价，也可直接填成本保存</div></div><div style="margin-bottom:9px;"><label style="font-size:11.2px;font-weight:800;color:var(--txt-2);">买入日期 (区分 T+0 锁仓 / T+1 卖点)</label><input type="date" id="holdDateInp" class="f-inp num"></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:9px;">
       <div>
         <label style="font-size:11.2px;font-weight:800;color:var(--txt-2);">买入成本价 (元) *</label>
         <input type="number" step="0.001" id="holdCostInp" class="f-inp num" placeholder="例如 12.35">
@@ -1590,10 +1590,10 @@
     </label>
     <div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px;">
       <button type="button" class="btn btn-gold" style="flex:1;" onclick="saveHoldingUnifiedV49()">💾 保存持仓并同步云端三账本</button>
-      <button type="button" class="btn btn-gray" onclick="clearMistakeHoldingV49()">🗑️ 误录抹除(不记交割)</button>
+      <button type="button" class="btn btn-red" id="btnHoldDeleteMistake" onclick="clearMistakeHoldingV49()">🗑️ 删除持仓</button>
     </div>
     <div style="border-top:1px solid var(--border-sub);padding-top:10px;">
-      <div style="font-size:12px;font-weight:900;color:var(--dn);margin-bottom:7px;">💰 平仓卖出结算（自动扣0.20%费写入交割账本 & 本地防复活墓碑）</div>
+      <div id="holdCloseSectionHdr" style="font-size:12px;font-weight:900;color:var(--dn);margin-bottom:7px;">💰 平仓卖出结算（自动扣0.20%费写入交割账本 & 移出持仓）</div>
       <div style="display:grid;grid-template-columns:1fr 1.3fr auto;gap:7px;align-items:end;">
         <div>
           <label style="font-size:10.8px;color:var(--txt-3);">卖出成交价</label>
@@ -1673,7 +1673,7 @@
     <div id="ldgPaneJournal">
       <div id="ledgerKpiSummary" class="num" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-bottom:10px;"></div>
       <div style="margin-bottom:10px;">
-        <div style="font-size:12px;font-weight:900;color:var(--blue);margin-bottom:5px;">💼 当前在持仓位（点股名0秒切图 · 点平仓直接结算）</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px;"><span style="font-size:12px;font-weight:900;color:var(--blue);">💼 当前在持仓位（点股名0秒切图 · 可随时改成本/平仓/删除）</span><button type="button" class="pill-btn gold-act" onclick="closeModal('ledgerDrawerModal');openAddHoldingModalV564(event)">➕ 录入新持仓</button></div>
         <div id="ledgerOpenHoldBox" class="num"></div>
       </div>
       <div>
@@ -1916,7 +1916,7 @@ const REPO = (() => {
     : "zgdlg123-hub/qt-8m4k9x";
 })();
 const INITIAL_DATA = __INITIAL_DATA_JSON__;
-const EMBEDDED_TPL_VER_SHORT = "V56.3";
+const EMBEDDED_TPL_VER_SHORT = "V56.4";
 const DWL_RELEASE_BUNDLE_V1 = "V49.0_FOUR_IN_ONE_SUPER_COCKPIT";
 
 let UPGRADE_BUSY = false;
@@ -7453,7 +7453,7 @@ function renderAlertRiskCabinV49() {
   if (holdEl) {
     const openCodes = Object.keys(V49.holdingsMap).filter(c => V49.holdingsMap[c] && !V49.holdingsMap[c].sold && Number(V49.holdingsMap[c].hold_cost) > 0);
     if (!openCodes.length) {
-      holdEl.innerHTML = `<span class="arc-lbl hold">💼持仓安危</span><span style="font-size:11.2px;color:var(--txt-3);">当前空仓待机 · 买入后点右舱「💼记持仓」即可开启 SW3/SW2/FAST_T1 破均线&暗盘实时守护</span>`;
+      holdEl.innerHTML = `<span class="arc-lbl hold" onclick="setMasterFilterV49('HOLD')" style="cursor:pointer;">💼持仓安危(0)</span><button type="button" class="pill-btn gold-act" style="padding:2px 8px;font-size:10.8px;font-weight:900;flex-shrink:0;" onclick="openAddHoldingModalV564(event)">➕ 记一笔持仓</button><span style="font-size:11.2px;color:var(--txt-3);">当前空仓 · 点左侧录入持仓后自动开启 SW3/破均线/AI异动守护</span>`;
     } else {
       const chips = openCodes.map((c) => {
         const h = V49.holdingsMap[c];
@@ -7464,10 +7464,10 @@ function renderAlertRiskCabinV49() {
         return `<span class="arc-chip ${cls}" onclick="selectFocusStockV49('${c}', true)">
           <b>${esc(h.name)}</b>
           <span class="${pCls}">${hg.pnlPct >= 0 ? "+" : ""}${hg.pnlPct.toFixed(2)}%</span>
-          <span style="font-size:10.4px;color:var(--txt-2);">${esc(hg.badge)}</span>
+          <span style="font-size:10.4px;color:var(--txt-2);">${esc(hg.badge)}</span><button type="button" class="mini-add-btn" style="border-color:rgba(239,68,68,0.55);background:rgba(239,68,68,0.14);color:#fca5a5;" onclick="deleteHoldingDirectlyV564(event,'${c}',false)" title="删除该笔持仓">删</button>
         </span>`;
       }).join("");
-      holdEl.innerHTML = `<span class="arc-lbl hold">💼实盘在持(${openCodes.length})</span>${chips}`;
+      holdEl.innerHTML = `<span class="arc-lbl hold" onclick="setMasterFilterV49('HOLD')" style="cursor:pointer;">💼实盘在持(${openCodes.length})</span><button type="button" class="pill-btn gold-act" style="padding:2px 7px;font-size:10.6px;font-weight:900;flex-shrink:0;" onclick="openAddHoldingModalV564(event)">➕记持仓</button>${chips}`;
     }
   }
 
@@ -7994,7 +7994,7 @@ function renderFilterCabinCountsV49() {
         ${cutCnt > 0 ? `<span style="font-size:10.5px;color:var(--txt-3);padding:2px 6px;">🛡️已自动筛掉 ${cutCnt} 只预警/低分票</span>` : ""}
       `;
       r2.style.display = "flex";
-    } else if (V49.masterPool === "SHALLOW_GOLD") {
+    } else if (V49.masterPool === "HOLD") { r2.innerHTML = `<span class="sub-lbl" style="color:#fca5a5;font-weight:900;">[💰我的实盘持仓管理 · 共 ${cntHold} 只]</span><button type="button" class="f-pill active" style="background:var(--gold-grad);color:var(--gold-on);font-weight:900;" onclick="openAddHoldingModalV564(event)">➕ 录入新持仓</button><button type="button" class="f-pill" onclick="openLedgerDrawer('journal')" style="border-color:rgba(56,189,248,0.55);color:#7dd3fc;">📒 实盘账本与交割</button><button type="button" class="pill-btn gold-act" onclick="refreshSinglePoolV534('HOLD')" style="margin-left:auto;">🔄 刷新持仓行情</button>`; r2.style.display = "flex"; } else if (V49.masterPool === "SHALLOW_GOLD") {
       syncSafePoolsFromStateV515();
       const cntSgAll = filterCodesByActiveCabinV49("SHALLOW_GOLD", "NONE", "ALL").length;
       r2.innerHTML = `
@@ -8103,7 +8103,7 @@ function renderFilterCabinCountsV49() {
           : "background:rgba(239,68,68,0.14);color:#fca5a5;border:1px solid rgba(239,68,68,0.42);");
       const tbHtml = cd.tierBadge ? `<span style="font-size:9.6px;font-weight:800;padding:1px 5px;border-radius:99px;white-space:nowrap;${tbSt}">${cd.tierBadge}</span>` : "";
       const isThisRef = Boolean(V49.singleRefreshingKey === cd.rKey || (cd.rKey === "DARK_INFLOW" && V49.darkScanning) || (cd.rKey === "HUNTER" && V49.hunterScanning) || (cd.rKey === "AUCTION_DUAL" && V49.auctionDualRefreshing));
-      const refBtnHtml = `<button type="button" onclick="event.stopPropagation();refreshSinglePoolV534('${cd.rKey}')" title="独立刷新【${cd.ttl}】最新选股与实时行情" style="font-size:10px;font-weight:800;padding:1px 6px;border-radius:99px;border:1px solid rgba(248,207,92,0.52);background:rgba(248,207,92,0.12);color:#fde68a;cursor:pointer;white-space:nowrap;flex-shrink:0;">${isThisRef ? "⏳刷中" : "🔄刷本池"}</button>`;
+      const refBtnHtml = (cd.m === "HOLD" ? `<button type="button" onclick="openAddHoldingModalV564(event)" title="直接录入一笔实盘持仓" style="font-size:10px;font-weight:900;padding:1px 7px;border-radius:99px;border:1px solid rgba(34,229,139,0.72);background:rgba(16,185,129,0.22);color:#6ee7b7;cursor:pointer;white-space:nowrap;flex-shrink:0;">➕记持仓</button>` : "") + `<button type="button" onclick="event.stopPropagation();refreshSinglePoolV534('${cd.rKey}')" title="独立刷新【${cd.ttl}】最新选股与实时行情" style="font-size:10px;font-weight:800;padding:1px 6px;border-radius:99px;border:1px solid rgba(248,207,92,0.52);background:rgba(248,207,92,0.12);color:#fde68a;cursor:pointer;white-space:nowrap;flex-shrink:0;">${isThisRef ? "⏳刷中" : "🔄刷本池"}</button>`;
       return `
       <div class="v50-scard ${cd.act ? "active" : ""}" onclick="${cd.s !== "NONE" ? `setSubCondFilterV49('${cd.m}','${cd.s}')` : `setMasterFilterV49('${cd.m}')`}">
         <div class="v50-sc-top" style="gap:4px;">
@@ -9211,7 +9211,7 @@ function renderLeftPoolCardsV49(autoSelectFirst = false) {
     const _expTipV5112 = _expHidden > 0
       ? `<br><span style="color:#fbbf24;font-weight:800;">🕒 当前有 ${_expHidden} 只过时/已收盘失效标的被自动隐藏（等待新批次更新）</span><br><button type="button" class="pill-btn gold-act" style="margin-top:8px;padding:6px 12px;border-color:rgba(248,207,92,0.75);color:#fde68a;" onclick="toggleShowExpiredPicksV5112()">👁️ 显示这 ${_expHidden} 只已过期标的</button>`
       : "";
-    listEl.innerHTML = `<div style="grid-column:1 / -1;padding:26px 12px;text-align:center;color:var(--txt-3);font-size:12px;line-height:1.65;">当前筛选条件下暂无标的<br>可在上方切换总池，或在下方筛选栏搜诊框输入任意股票代码/名称/贴截图看诊${_expTipV5112}${_hTip}${_extraTipV517}</div>`;
+    const _holdEmptyV564 = V49.masterPool === "HOLD" ? `<div style="margin-top:10px;"><button type="button" class="btn btn-gold" style="padding:8px 16px;font-size:13px;" onclick="openAddHoldingModalV564(event)">➕ 立即录入一笔持仓（代码/名称 + 成本价）</button></div>` : ""; listEl.innerHTML = `<div style="grid-column:1 / -1;padding:26px 12px;text-align:center;color:var(--txt-3);font-size:12px;line-height:1.65;">${V49.masterPool === "HOLD" ? "<b style='color:#fde68a;font-size:13.5px;'>当前还没有记录实盘持仓股</b><br>点下方按钮输入任意股票代码/名称和买入成本即可开始守护" : "当前筛选条件下暂无标的<br>可在上方切换总池，或在下方筛选栏搜诊框输入任意股票代码/名称/贴截图看诊"}${_holdEmptyV564}${_expTipV5112}${_hTip}${_extraTipV517}</div>`;
     return;
   }
 
@@ -9601,12 +9601,12 @@ function renderLeftPoolCardsV49(autoSelectFirst = false) {
             ? `<button type="button" class="card-act-btn" onclick="openRiskAuditDetailModalV50(event,'${it.code}')" style="background:rgba(239,68,68,0.16);border-color:rgba(239,68,68,0.45);color:#fca5a5;font-weight:900;" title="命中硬风控排雷，点看具体原因">⛔禁买</button>`
             : ((!it.isHold && (_ti.tier === 7 || (it.uv && it.uv.verdictTone === "defense")))
               ? `<button type="button" class="card-act-btn" onclick="openRiskAuditDetailModalV50(event,'${it.code}')" style="background:rgba(148,163,184,0.16);border-color:rgba(148,163,184,0.42);color:#cbd5e1;font-weight:800;" title="大盘或环境防守观望，暂不下单，点看明细">👀观望</button>`
-              : `<button type="button" class="card-act-btn buy" onclick="quickBuyStockFromCardV50(event,'${it.code}')">${it.isHold ? "💼改仓" : "🟢买入"}</button>`))}
+              : (it.isHold ? `<button type="button" class="card-act-btn buy" onclick="quickBuyStockFromCardV50(event,'${it.code}')">✏️改成本</button><button type="button" class="card-act-btn" style="background:rgba(248,207,92,0.16);border-color:rgba(248,207,92,0.52);color:#fde68a;" onclick="openHoldSellQuickForCodeV564(event,'${it.code}')">💰平仓</button>` : `<button type="button" class="card-act-btn buy" onclick="quickBuyStockFromCardV50(event,'${it.code}')">🟢买入</button>`)))}
         <button type="button" class="card-act-btn" onclick="copyStockForGeminiV56(event,'${it.code}')" style="background:rgba(99,102,241,0.14);border-color:rgba(99,102,241,0.48);color:#c7d2fe;" title="复制该股全部量化指标+公告给手机Gemini深析">🤖问Gemini</button>
         <button type="button" class="card-act-btn broker-ths" onclick="openBrokerAppWithCodeV50(event,'${it.code}','ths')" title="复制代码并前往同花顺下单">📈同花顺</button>
         <button type="button" class="card-act-btn broker-tdx" onclick="openBrokerAppWithCodeV50(event,'${it.code}','tdx')" title="复制代码并前往通达信下单">💹通达信</button>
         <button type="button" class="card-act-btn star ${inStar ? "starred" : ""}" onclick="toggleStarFromCardV50(event,'${it.code}')">${inStar ? "⭐已自选" : "⭐加自选"}</button>
-        <button type="button" class="card-act-btn del" onclick="deleteStockFromCardV50(event,'${it.code}')">🗑️删除</button>
+        ${it.isHold ? `<button type="button" class="card-act-btn del" onclick="deleteHoldingDirectlyV564(event,'${it.code}',false)">🗑️删持仓</button>` : `<button type="button" class="card-act-btn del" onclick="deleteStockFromCardV50(event,'${it.code}')">🗑️删除</button>`}
         <span class="v50-detail-btn">进详情 ›</span>
       </div>
     </div>`;
@@ -13093,7 +13093,7 @@ async function bootV49SuperCockpit() {
 }
 
 /* ==================== V51.14 永久防旧缓存四重引擎（交易日自动清临时缓存 + 实时优先判定 + 顶部新鲜度状态灯 + 新版网页自动热检） ==================== */
-const DWL_APP_BUILD_VER_V5114 = "V56.3";
+const DWL_APP_BUILD_VER_V5114 = "V56.4";
 const DWL_LAST_TRADING_YMD_KEY_V5114 = "DWL_V5114_LAST_TRADING_YMD";
 let _lastVerCheckTsV5114 = 0;
 
@@ -14509,10 +14509,10 @@ renderLedgerDrawerBodyV49 = function () {
             <span class="${hg.pnlPct >= 0 ? "up" : "dn"}" style="font-weight:900;margin-left:6px;">${hg.pnlPct >= 0 ? "+" : ""}${hg.pnlPct.toFixed(2)}%</span>
             <span style="font-size:10.5px;color:var(--gold);margin-left:5px;">${esc(hg.badge)}</span>
           </div>
-          <button type="button" class="pill-btn gold-act" onclick="closeModal('ledgerDrawerModal');openHoldEditModalForCurrent('${c}')">改成本/平仓</button>
+          <div style="display:flex;gap:5px;align-items:center;"><button type="button" class="pill-btn gold-act" onclick="closeModal('ledgerDrawerModal');openHoldEditModalForCurrent('${c}')">✏️改/平仓</button><button type="button" class="pill-btn" style="border-color:rgba(239,68,68,0.5);color:#fca5a5;" onclick="deleteHoldingDirectlyV564(event,'${c}',true)">🗑️删除</button></div>
         </div>`;
       }).join("")
-    : `<div style="padding:10px;color:var(--txt-3);font-size:11.5px;background:var(--inset);border-radius:8px;">暂无在持股票（在右舱点「💼记持仓」即可录入并同步云端）</div>`;
+    : `<div style="padding:12px;color:var(--txt-3);font-size:11.5px;background:var(--inset);border-radius:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><span>当前暂无实盘持仓股票</span><button type="button" class="pill-btn gold-act" onclick="closeModal('ledgerDrawerModal');openAddHoldingModalV564(event)">➕ 立即录入一笔持仓</button></div>`;
 
   if (!V49.ledgerList.length) {
     closedEl.innerHTML = `<div style="padding:16px;color:var(--txt-3);font-size:11.5px;text-align:center;">尚无平仓交割记录</div>`;
@@ -18196,6 +18196,330 @@ async function liveRescanStockWithGeminiV56(code) {
     showToast(`⚠️ 现场直连失败(${esc(e.message)})，可点「复制问手机Gemini」`, "err", 3200);
   }
 }
+
+
+/* ==================== V56.4 持仓全入口录入（任意代码/名称+现价+买入日期）与一键删除/平仓闭环 ==================== */
+async function resolveStockInputForHoldV564(rawText) {
+  const raw = String(rawText || "").trim();
+  if (!raw) return null;
+  const m6 = raw.match(/(\d{6})/);
+  if (m6) {
+    const c = m6[1];
+    const qt = V49.liveQt[c] || {};
+    const row = findRowByCodeV49(c) || {};
+    const anc = ANCHOR_MAP[c] || {};
+    return { code: c, name: getStockDisplayNameV51(c, row, qt, anc) };
+  }
+  const hitLocal = (typeof SEARCH_DICT !== "undefined" && Array.isArray(SEARCH_DICT))
+    ? SEARCH_DICT.find(x => x && (x.name === raw || x.code === raw || (x.name && x.name.includes(raw))))
+    : null;
+  if (hitLocal && hitLocal.code) {
+    return { code: normalizeCode6(hitLocal.code), name: hitLocal.name || hitLocal.code };
+  }
+  try {
+    const cb = "_dwlHoldSugCb" + Math.floor(Math.random() * 1e6);
+    const remoteHit = await new Promise((resolve) => {
+      window[cb] = (res) => {
+        const arr = (res && res.QuotationCodeTable && res.QuotationCodeTable.Data) || [];
+        const hit = arr.find(x => x && /^\d{6}$/.test(String(x.Code || "")));
+        delete window[cb];
+        resolve(hit ? { code: String(hit.Code), name: String(hit.Name || hit.Code) } : null);
+      };
+      loadJsonpScript(`https://searchapi.eastmoney.com/api/suggest/get?input=${encodeURIComponent(raw)}&type=14&token=D43BF722C8E33BDC906FB84D85E326E8&count=5&cb=${cb}`, 1800).catch(() => resolve(null));
+    });
+    if (remoteHit && remoteHit.code) return remoteHit;
+  } catch (_) {}
+  return null;
+}
+
+function _syncHoldModalExistUiV564(c, hasHold) {
+  const delBtn = document.getElementById("btnHoldDeleteMistake");
+  const closeHdr = document.getElementById("holdCloseSectionHdr");
+  if (delBtn) delBtn.style.display = hasHold ? "inline-flex" : "none";
+  if (closeHdr && closeHdr.parentElement) closeHdr.parentElement.style.display = hasHold ? "block" : "none";
+}
+
+function openAddHoldingModalV564(ev) {
+  if (ev && typeof ev.stopPropagation === "function") ev.stopPropagation();
+  const bj = getBjNow();
+  V49._holdModalCode = "";
+  const titleEl = document.getElementById("holdModalTitle");
+  if (titleEl) titleEl.textContent = "➕ 新增实盘持仓（输入任意股票代码或名称）";
+  const stkInp = document.getElementById("holdStockInput");
+  if (stkInp) { stkInp.value = ""; stkInp.readOnly = false; }
+  const hintEl = document.getElementById("holdStockResolvedHint");
+  if (hintEl) {
+    hintEl.style.color = "var(--txt-3)";
+    hintEl.textContent = "输入 6 位代码或股票名称后点「🔍查现价」自动填入名称与现价，也可直接填成本保存";
+  }
+  const costInp = document.getElementById("holdCostInp");
+  if (costInp) costInp.value = "";
+  const dtInp = document.getElementById("holdDateInp");
+  if (dtInp) dtInp.value = bj.ymd;
+  const trSel = document.getElementById("holdExitTrackSel");
+  if (trSel) trSel.value = "SW3_MA5_H35";
+  const hfInp = document.getElementById("holdHalfPxInp");
+  if (hfInp) hfInp.value = "";
+  const pkInp = document.getElementById("holdPeakPxInp");
+  if (pkInp) pkInp.value = "";
+  const tsChk = document.getElementById("holdIsTestChk");
+  if (tsChk) tsChk.checked = false;
+  const spInp = document.getElementById("holdSellPxInp");
+  if (spInp) spInp.value = "";
+  const snInp = document.getElementById("holdSellNoteInp");
+  if (snInp) snInp.value = "";
+  _syncHoldModalExistUiV564("", false);
+  openModal("holdEditModal");
+  setTimeout(() => { if (stkInp) stkInp.focus(); }, 60);
+}
+
+async function lookupHoldModalStockV564() {
+  const stkInp = document.getElementById("holdStockInput");
+  const hintEl = document.getElementById("holdStockResolvedHint");
+  const raw = stkInp ? stkInp.value.trim() : "";
+  if (!raw) return showToast("⚠️ 请输入 6 位股票代码或名称", "warn", 1800);
+  if (hintEl) { hintEl.style.color = "var(--gold)"; hintEl.textContent = "⏳ 正在识别股票并拉取最新实时行情…"; }
+  const hit = await resolveStockInputForHoldV564(raw);
+  if (!hit || !hit.code) {
+    if (hintEl) { hintEl.style.color = "#fca5a5"; hintEl.textContent = `⚠️ 未识别到「${raw}」，请检查 6 位代码或中文名称`; }
+    return showToast(`⚠️ 未识别到股票：${esc(raw)}`, "warn", 2200);
+  }
+  const c = hit.code;
+  V49._holdModalCode = c;
+  let nm = hit.name || c;
+  let curPx = Number((V49.liveQt[c] && V49.liveQt[c].price) || (ANCHOR_MAP[c] && ANCHOR_MAP[c].c) || 0);
+  try {
+    const l1 = await fetchTencentL1Batch([c]);
+    if (l1 && l1[c]) {
+      mergeFourSourceQuoteV49(c, l1[c], null);
+      if (l1[c].name) nm = l1[c].name;
+      if (l1[c].price > 0) curPx = Number(l1[c].price);
+    }
+  } catch (_) {}
+  const existH = (V49.holdingsMap[c] && !V49.holdingsMap[c].sold) ? V49.holdingsMap[c] : null;
+  if (stkInp) stkInp.value = `${nm} (${c})`;
+  const titleEl = document.getElementById("holdModalTitle");
+  if (titleEl) titleEl.textContent = existH ? `💼 ${nm} (${c}) · 改成本 / 删除 / 平仓` : `➕ 记持仓 · ${nm} (${c})`;
+  const costInp = document.getElementById("holdCostInp");
+  if (costInp) {
+    if (existH) costInp.value = existH.hold_cost;
+    else if (!costInp.value && curPx > 0) costInp.value = curPx.toFixed(2);
+  }
+  const dtInp = document.getElementById("holdDateInp");
+  if (dtInp && existH && existH.hold_date) dtInp.value = String(existH.hold_date).slice(0, 10);
+  const pkInp = document.getElementById("holdPeakPxInp");
+  if (pkInp) pkInp.value = existH ? (existH.hold_peak || curPx || "") : (curPx > 0 ? curPx.toFixed(2) : "");
+  const spInp = document.getElementById("holdSellPxInp");
+  if (spInp && curPx > 0) spInp.value = curPx.toFixed(2);
+  _syncHoldModalExistUiV564(c, Boolean(existH));
+  if (hintEl) {
+    hintEl.style.color = "#6ee7b7";
+    hintEl.textContent = `✅ 已定位：${nm} (${c}) ｜ 最新现价 ${curPx > 0 ? curPx.toFixed(2) + "元" : "--"}${existH ? " ｜ 当前已在持仓中，可改成本、平仓或删除" : " ｜ 请核对买入成本价后点击下方保存"}`;
+  }
+  if (costInp) { costInp.focus(); costInp.select(); }
+}
+
+function openHoldSellQuickForCodeV564(ev, code) {
+  if (ev && typeof ev.stopPropagation === "function") ev.stopPropagation();
+  openHoldEditModalForCurrent(code);
+  setTimeout(() => {
+    const inp = document.getElementById("holdSellPxInp");
+    if (inp) { inp.focus(); inp.select(); }
+  }, 80);
+}
+
+function deleteHoldingDirectlyV564(ev, optCode, fromLedger = false) {
+  if (ev && typeof ev.stopPropagation === "function") ev.stopPropagation();
+  const c = normalizeCode6(optCode || V49._holdModalCode || V49.focusCode);
+  const h = c && V49.holdingsMap[c];
+  if (!c || !h || h.sold) {
+    closeModal("holdEditModal");
+    return showToast("该股当前不在实盘持仓中", "warn", 1800);
+  }
+  const nm = h.name || getStockDisplayNameV51(c);
+  if (!window.confirm(`确认删除持仓【${nm} (${c})，成本 ${h.hold_cost} 元】吗？\n（直接删除不计入交割胜率；如需记入交割账本请点「平仓」）`)) {
+    return;
+  }
+  const bj = getBjNow();
+  V49.soldTombs[c] = Date.now();
+  delete V49.holdingsMap[c];
+  const row = findRowByCodeV49(c);
+  if (row) { row.hold_cost = null; }
+  if (V49.focusCode === c && V49.masterPool === "HOLD") V49.focusCode = "";
+  if (typeof _holdAlertMemo === "object" && _holdAlertMemo) delete _holdAlertMemo[c];
+  if (V49.holdLossPierceMap) delete V49.holdLossPierceMap[c];
+  if (Array.isArray(V49.alertStream)) {
+    V49.alertStream = V49.alertStream.filter(it => !(it && normalizeCode6(it.code) === c && (it.level === "urgent" || String(it.tag || "").includes("持仓") || String(it.tag || "").includes("止损") || String(it.tag || "").includes("卖") || String(it.tag || "").includes("逃顶"))));
+    try { localStorage.setItem(`DWL_V49_ALERT_STREAM_${bj.ymd}`, JSON.stringify(V49.alertStream)); } catch (_) {}
+  }
+  persistLocalHoldingsAndLedgerV49();
+  closeModal("holdEditModal");
+  renderAllV49();
+  if (fromLedger && typeof renderLedgerDrawerBodyV49 === "function") renderLedgerDrawerBodyV49();
+  const _hasPatClr = Boolean(getPat() && REPO && REPO.indexOf("/") !== -1);
+  showToast(`🗑️ 已删除持仓 ${esc(nm)}(${c})${_hasPatClr ? "，已同步云端" : "（本机已移除；设置绑定钥匙可同步云端）"}`, "info", 3000);
+  if (_hasPatClr) atomicPushThreeLedgersToGithubV49(`chore(hold): 删除持仓 ${c}`);
+}
+
+openHoldEditModalForCurrent = function (optCode) {
+  const c = normalizeCode6(optCode || V49.focusCode);
+  if (!c) return openAddHoldingModalV564();
+  V49.focusCode = c;
+  V49._holdModalCode = c;
+  const qt = V49.liveQt[c] || {};
+  const row = findRowByCodeV49(c) || {};
+  const anc = ANCHOR_MAP[c] || {};
+  const nm = getStockDisplayNameV51(c, row, qt, anc);
+  const h = (V49.holdingsMap[c] && !V49.holdingsMap[c].sold) ? V49.holdingsMap[c] : null;
+  const curPx = Number(qt.price || row.price || anc.c || 0);
+  const bj = getBjNow();
+
+  document.getElementById("holdModalTitle").textContent = h ? `💼 ${nm} (${c}) · 改成本 / 删除 / 平仓` : `💼 ${nm} (${c}) · 记持仓`;
+  const stkInp = document.getElementById("holdStockInput");
+  if (stkInp) { stkInp.value = `${nm} (${c})`; stkInp.readOnly = false; }
+  const hintEl = document.getElementById("holdStockResolvedHint");
+  if (hintEl) {
+    hintEl.style.color = h ? "#fde68a" : "#6ee7b7";
+    hintEl.textContent = h
+      ? `📌 当前在持：成本 ${h.hold_cost} 元 · 现价 ${curPx > 0 ? curPx.toFixed(2) + "元" : "--"} · 可改成本、直接点「🗑️删除持仓」或下方「✅确认平仓」`
+      : `✅ 已选中 ${nm} (${c}) · 现价 ${curPx > 0 ? curPx.toFixed(2) + "元" : "--"} · 填入买入成本价后点保存即可记入持仓`;
+  }
+  document.getElementById("holdCostInp").value = h ? h.hold_cost : (curPx > 0 ? curPx.toFixed(2) : "");
+  const dtInp = document.getElementById("holdDateInp");
+  if (dtInp) dtInp.value = (h && h.hold_date) ? String(h.hold_date).slice(0, 10) : bj.ymd;
+  document.getElementById("holdExitTrackSel").value = (h && h.exit_track) || getRecommendedExitTrackV50(c);
+  document.getElementById("holdHalfPxInp").value = (h && h.hold_half_sell_px) ? h.hold_half_sell_px : "";
+  document.getElementById("holdPeakPxInp").value = (h && h.hold_peak) ? h.hold_peak : (curPx > 0 ? curPx.toFixed(2) : "");
+  document.getElementById("holdIsTestChk").checked = Boolean(h && h.is_test);
+  document.getElementById("holdSellPxInp").value = curPx > 0 ? curPx.toFixed(2) : "";
+  document.getElementById("holdSellNoteInp").value = "";
+  _syncHoldModalExistUiV564(c, Boolean(h));
+  openModal("holdEditModal");
+};
+
+saveHoldingUnifiedV49 = async function () {
+  const stkInp = document.getElementById("holdStockInput");
+  const rawStk = stkInp ? stkInp.value.trim() : "";
+  let c = normalizeCode6(V49._holdModalCode || rawStk || V49.focusCode);
+  let resolvedName = "";
+  if (rawStk) {
+    const mIn = rawStk.match(/(\d{6})/);
+    if (!mIn || (V49._holdModalCode && mIn[1] !== V49._holdModalCode)) {
+      const hit = await resolveStockInputForHoldV564(rawStk);
+      if (hit && hit.code) { c = hit.code; resolvedName = hit.name || ""; }
+    } else if (mIn) {
+      c = mIn[1];
+    }
+  }
+  const cost = Number(document.getElementById("holdCostInp").value);
+  if (!c) return showToast("⚠️ 请先输入 6 位股票代码或股票名称", "warn", 2400);
+  if (!(cost > 0)) return showToast("⚠️ 请输入有效的买入成本价", "warn", 2200);
+  V49._holdModalCode = c;
+  V49.focusCode = c;
+
+  if (!V49.liveQt[c] || !V49.liveQt[c].price) {
+    try {
+      const l1 = await fetchTencentL1Batch([c]);
+      if (l1 && l1[c]) mergeFourSourceQuoteV49(c, l1[c], null);
+    } catch (_) {}
+  }
+  const qt = V49.liveQt[c] || {};
+  const row = findRowByCodeV49(c) || {};
+  const anc = ANCHOR_MAP[c] || {};
+  const bj = getBjNow();
+  const halfPx = Number(document.getElementById("holdHalfPxInp").value || 0);
+  const peakPx = Number(document.getElementById("holdPeakPxInp").value || qt.price || cost);
+  const dtInp = document.getElementById("holdDateInp");
+  const holdDate = (dtInp && /^\d{4}-\d{2}-\d{2}$/.test(dtInp.value)) ? dtInp.value : ((V49.holdingsMap[c] && V49.holdingsMap[c].hold_date) || bj.ymd);
+  const finalName = resolvedName || getStockDisplayNameV51(c, row, qt, anc);
+
+  delete V49.soldTombs[c];
+  if (V49.unstarredTombs) delete V49.unstarredTombs[c];
+  if (V49.permDeletedSet) V49.permDeletedSet.delete(c);
+  if (V49.dismissedTodaySet) V49.dismissedTodaySet.delete(c);
+  try {
+    localStorage.setItem(KEY_UNSTAR_TOMBS_V50, JSON.stringify(V49.unstarredTombs || {}));
+    localStorage.setItem(KEY_PERM_DEL_V50, JSON.stringify(Array.from(V49.permDeletedSet || [])));
+    localStorage.setItem(`DWL_V50_DISMISSED_${bj.ymd}`, JSON.stringify(Array.from(V49.dismissedTodaySet || [])));
+  } catch (_) {}
+  V49.holdingsMap[c] = {
+    code: c,
+    name: finalName,
+    hold_cost: Number(cost.toFixed(3)),
+    hold_peak: Number(Math.max(cost, peakPx).toFixed(3)),
+    hold_half_sell_px: halfPx > 0 ? Number(halfPx.toFixed(3)) : null,
+    hold_date: holdDate,
+    exit_track: document.getElementById("holdExitTrackSel").value || "SW3_MA5_H35",
+    is_test: Boolean(document.getElementById("holdIsTestChk").checked),
+    sold: false,
+    updated_at: bj.full
+  };
+  if (row && row.code) row.hold_cost = Number(cost.toFixed(3));
+  saveStockNameCacheV51(c, finalName, getStockDisplayIndV51(c, row, qt, anc));
+  persistLocalHoldingsAndLedgerV49();
+  closeModal("holdEditModal");
+  renderAllV49();
+  const hasPat = Boolean(getPat() && REPO && REPO.indexOf("/") !== -1);
+  showToast(`✅ 已记录持仓 ${esc(finalName)}(${c}) · 成本 ${cost.toFixed(2)} 元${hasPat ? "（正在同步云端…）" : "（已存本机；设置绑定钥匙可云端守护）"}`, "info", 3200);
+  if (hasPat) atomicPushThreeLedgersToGithubV49(`chore(hold): 记持仓/改成本 ${c} @ ${cost}`);
+};
+
+confirmClosePositionUnifiedV49 = function () {
+  const c = normalizeCode6(V49._holdModalCode || V49.focusCode);
+  const h = V49.holdingsMap[c];
+  if (!c || !h || h.sold) return showToast("⚠️ 当前标的未在持仓中", "warn");
+  const sellPx = Number(document.getElementById("holdSellPxInp").value);
+  if (!(sellPx > 0)) return showToast("⚠️ 请输入有效的平仓卖出成交价", "warn");
+  const note = String(document.getElementById("holdSellNoteInp").value || "实盘纪律平仓").trim();
+  const bj = getBjNow();
+  const gross = Number((((sellPx - h.hold_cost) / h.hold_cost) * 100).toFixed(2));
+  const net = Number((gross - 0.20).toFixed(2));
+
+  V49.ledgerList.unshift({
+    id: `TRD_${Date.now()}_${c}`,
+    code: c,
+    name: h.name || c,
+    buy_date: h.hold_date || bj.ymd,
+    buy_price: h.hold_cost,
+    sell_date: bj.ymd,
+    sell_price: Number(sellPx.toFixed(3)),
+    gross_pct: gross,
+    net_pct: net,
+    is_test: Boolean(h.is_test),
+    note,
+    closed_at: bj.full
+  });
+  V49.soldTombs[c] = Date.now();
+  V49.holdingsMap[c] = Object.assign({}, h, { sold: true, updated_at: bj.full });
+  const row = findRowByCodeV49(c);
+  if (row) { row.hold_cost = null; }
+  if (V49.focusCode === c && V49.masterPool === "HOLD") V49.focusCode = "";
+  if (typeof _holdAlertMemo === "object" && _holdAlertMemo) delete _holdAlertMemo[c];
+  if (V49.holdLossPierceMap) delete V49.holdLossPierceMap[c];
+  if (Array.isArray(V49.alertStream)) {
+    V49.alertStream = V49.alertStream.filter(it => !(it && normalizeCode6(it.code) === c && (it.level === "urgent" || String(it.tag || "").includes("持仓") || String(it.tag || "").includes("止损") || String(it.tag || "").includes("卖") || String(it.tag || "").includes("逃顶"))));
+    try { localStorage.setItem(`DWL_V49_ALERT_STREAM_${bj.ymd}`, JSON.stringify(V49.alertStream)); } catch (_) {}
+  }
+
+  persistLocalHoldingsAndLedgerV49();
+  closeModal("holdEditModal");
+  renderAllV49();
+  const _hasPatClose = Boolean(getPat() && REPO && REPO.indexOf("/") !== -1);
+  showToast(`✅ 已平仓结算 ${esc(h.name)}(${c})：净收益 <b>${net >= 0 ? "+" : ""}${net.toFixed(2)}%</b>${_hasPatClose ? "（已自动同步云端停报）" : "（已静默网页提醒；绑定钥匙可同步停报云端微信）"}`, "info", 4200);
+  if (_hasPatClose) atomicPushThreeLedgersToGithubV49(`chore(close): 平仓交割 ${c} 净${net >= 0 ? "+" : ""}${net}%`);
+};
+
+clearMistakeHoldingV49 = function () {
+  deleteHoldingDirectlyV564(null, V49._holdModalCode || V49.focusCode, false);
+};
+
+const _origDeleteStockFromCardV50_V564 = deleteStockFromCardV50;
+deleteStockFromCardV50 = function (ev, code) {
+  const c = normalizeCode6(code);
+  const h = (c && V49.holdingsMap[c] && !V49.holdingsMap[c].sold) ? V49.holdingsMap[c] : null;
+  if (h) return deleteHoldingDirectlyV564(ev, c, false);
+  return _origDeleteStockFromCardV50_V564(ev, code);
+};
 
 async function triggerGeminiNewsIntelRefreshV56() {
   if (V49.geminiRefreshing) return;
