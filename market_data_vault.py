@@ -1322,7 +1322,114 @@ def apply_ex_dividend_scales_to_history(vault_dir: Path, scale_map: dict, exclud
     return touched_files
 
 
+def ensure_stock_meta_from_local(vault_dir: Path) -> bool:
+    """V55.6 自愈：若迁移或增量包缺失 stock_meta.parquet，则直接由本地 kline_*.parquet + stock_fundamentals.parquet 零网络重建"""
+    meta_path = vault_dir / "stock_meta.parquet"
+    if meta_path.is_file():
+        return True
+    year_files = _list_daily_kline_files(vault_dir)
+    if not year_files:
+        return False
+    fund_map = {}
+    fund_path = vault_dir / "stock_fundamentals.parquet"
+    if fund_path.is_file():
+        fdf = read_table_safe(fund_path)
+        if fdf is not None and not fdf.empty and "code" in fdf.columns:
+            for r in fdf.to_dict(orient="records"):
+                fund_map[str(r.get("code") or "").strip()[:6]] = r
+    stats: dict[str, dict] = {}
+    for fp in year_files:
+        df = read_table_safe(fp, columns=["code", "date", "close_raw", "amount", "is_st"])
+        if df is None or df.empty:
+            continue
+        df = df.sort_values(["code", "date"])
+        for code, grp in df.groupby("code", sort=False):
+            c = str(code).strip()[:6]
+            if not c:
+                continue
+            d_first = str(grp["date"].iloc[0])
+            d_last = str(grp["date"].iloc[-1])
+            n_bars = int(len(grp))
+            c_last = _safe_float(grp["close_raw"].iloc[-1], 0.0)
+            c_prev = _safe_float(grp["close_raw"].iloc[-2], c_last) if n_bars >= 2 else c_last
+            has_amt = bool((grp["amount"].fillna(0) > 0).any()) if "amount" in grp.columns else False
+            is_st_last = bool(grp["is_st"].iloc[-1]) if "is_st" in grp.columns else False
+            cur = stats.get(c)
+            if cur is None:
+                stats[c] = {
+                    "first_date": d_first,
+                    "last_date": d_last,
+                    "total_bars": n_bars,
+                    "close": c_last,
+                    "prev_close": c_prev,
+                    "has_real_amt": has_amt,
+                    "is_curr_st": is_st_last,
+                }
+            else:
+                if d_first < cur["first_date"]:
+                    cur["first_date"] = d_first
+                if d_last >= cur["last_date"]:
+                    cur["prev_close"] = c_prev if n_bars >= 2 else cur["close"]
+                    cur["close"] = c_last
+                    cur["last_date"] = d_last
+                    cur["is_curr_st"] = is_st_last
+                cur["total_bars"] += n_bars
+                cur["has_real_amt"] = cur["has_real_amt"] or has_amt
+    if not stats:
+        return False
+    meta_rows = []
+    for c, st in sorted(stats.items()):
+        fr = fund_map.get(c) or {}
+        sym = str(fr.get("symbol") or (("sh" if c.startswith("6") else "sz") + c))
+        meta_rows.append({
+            "code": c,
+            "symbol": sym,
+            "name": str(fr.get("name") or c),
+            "float_mv": _safe_float(fr.get("float_mv"), 0.0),
+            "capital": _safe_float(fr.get("capital"), 1.0) or 1.0,
+            "close": float(st["close"]),
+            "prev_close": float(st["prev_close"]),
+            "is_curr_st": bool(fr.get("is_curr_st")) if "is_curr_st" in fr else bool(st["is_curr_st"]),
+            "has_real_amt": bool(st["has_real_amt"]),
+            "first_date": st["first_date"],
+            "last_date": st["last_date"],
+            "total_bars": int(st["total_bars"]),
+        })
+    meta_df = pd.DataFrame(meta_rows).sort_values("code").reset_index(drop=True)
+    atomic_write_parquet(meta_df, meta_path)
+    _v30_mark_changed(vault_dir)
+    print(f"🛠️ [V55.6 自愈] 已从本地 K线+基本面重建 stock_meta.parquet: {len(meta_df)} 只", flush=True)
+    return True
+
+
+def _split_legacy_fund_flow_if_needed(vault_dir: Path) -> int:
+    """V55.6 自愈：若存在超48MB旧单文件 fund_flow_daily.parquet，零网络按年拆分为 fund_flow_daily_YYYY.parquet 并清理旧文件"""
+    ff_path = vault_dir / "fund_flow_daily.parquet"
+    if not ff_path.is_file():
+        return 0
+    legacy_df = read_table_safe(ff_path)
+    if legacy_df is None or legacy_df.empty or "trade_date" not in legacy_df.columns:
+        return 0
+    legacy_df = legacy_df.copy()
+    legacy_df["_yr"] = legacy_df["trade_date"].astype(str).str.slice(0, 4)
+    n_ff = 0
+    for yr, grp in legacy_df.groupby("_yr"):
+        if not str(yr).isdigit():
+            continue
+        yr_path = vault_dir / f"fund_flow_daily_{yr}.parquet"
+        n_ff += _v30_merge_dedup_parquet(yr_path, grp.drop(columns=["_yr"]), ["trade_date", "code"], ["trade_date", "code"])
+    if n_ff > 0:
+        try:
+            ff_path.unlink()
+        except Exception:
+            pass
+        _v30_mark_changed(vault_dir)
+        print(f"✂️ [V55.6 自愈] 已将旧单文件 fund_flow_daily.parquet 零网络按年拆分: {n_ff:,} 行", flush=True)
+    return n_ff
+
+
 def verify_vault_integrity(vault_dir: Path, write_report: bool = True) -> tuple[bool, dict, str]:
+    ensure_stock_meta_from_local(vault_dir)
     now_str = bj_now_str()
     errors = []
     warnings = []
@@ -3474,6 +3581,8 @@ def run_v30_lhb_events_1745(vault_dir: Path) -> int:
 
 def run_v31_backfill(vault_dir: Path, workers: int = 24, max_stocks: int = 0) -> int:
     """一次性回补 V3.1 全部真数据增量表（10日涨停质量 + 7日5m/VWAP + 硬雷公告/新浪电报 + 可转债排雷 + 6年短线体温计 + 信号滑点闭环）"""
+    ensure_stock_meta_from_local(vault_dir)
+    _split_legacy_fund_flow_if_needed(vault_dir)
     sync_v31_zt_quality_daily(vault_dir, backfill_days=10)
     sync_v30_kline_5m_daily(vault_dir, workers=workers, backfill_days=7, max_stocks=max_stocks)
     sync_v30_events_and_news(vault_dir, backfill_6y=False, include_events=True)
