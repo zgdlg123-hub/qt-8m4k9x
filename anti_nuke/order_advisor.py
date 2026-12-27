@@ -10,7 +10,7 @@
   4. 自动算好手机券商 SW3 条件单精确价格：
        - 挂买价：今开 × 1.003（+0.3% 防踏空，开盘破 -2% 放弃）
        - 卖半价：买入价 × 1.040（+4.0% 卖一半，并把余半止损抬到 +0.3% 保本价）
-       - 全清价：买入价 × 1.070（+7.0% 机械全清，封涨停顺延）
+       - 余半策略：留半不封顶，最高点回撤 -6.5% 移动止盈（V55.6 统一真源）
        - 核损价：买入价 × 0.935（-6.5% 硬止损）/ 14:55 收盘破 -3.0% 砍 / 最多拿 3 日
 """
 
@@ -40,7 +40,7 @@ def advise_order(
     # SW3 机械条件单精确价位
     sw3_half_price = round(limit_price * (1.0 + CFG["sw3_split_half_pct"] / 100.0), 2)
     sw3_be_price = round(limit_price * (1.0 + CFG["sw3_breakeven_pct"] / 100.0), 2)
-    sw3_full_price = round(limit_price * (1.0 + CFG["sw3_full_tp_pct"] / 100.0), 2)
+    sw3_trail_dd_pct = float(CFG.get("sw3_trail_dd_pct", 6.5))
     sw3_close_stop = round(limit_price * (1.0 + CFG["sw3_close_stop_pct"] / 100.0), 2)
     sw3_nuke_price = round(limit_price * (1.0 + CFG["sw3_hard_nuke_pct"] / 100.0), 2)
 
@@ -88,8 +88,8 @@ def advise_order(
         reason = "方案A严格2槽制（每槽50%），把资金集中在盘口最强的前2名。"
 
     exit_rule = (
-        f"SW3机械单：冲+4%(¥{sw3_half_price:.2f})卖半并将余半止损抬至+0.3%(¥{sw3_be_price:.2f})保本｜"
-        f"冲+7%(¥{sw3_full_price:.2f})全清(涨停顺延)｜核损-6.5%(¥{sw3_nuke_price:.2f})｜14:55破-3%(¥{sw3_close_stop:.2f})砍｜最多3日"
+        f"V55.6退出单：冲+4%(¥{sw3_half_price:.2f})卖半并将余半止损抬至+0.3%(¥{sw3_be_price:.2f})保本｜"
+        f"余半留半不封顶(最高点回撤-{sw3_trail_dd_pct:.1f}%移动止盈)｜核损-6.5%(¥{sw3_nuke_price:.2f})｜14:55破-3%(¥{sw3_close_stop:.2f})砍"
     )
 
     return {
@@ -103,7 +103,7 @@ def advise_order(
         "stop_loss_price": sw3_nuke_price,
         "sw3_half_price": sw3_half_price,
         "sw3_be_price": sw3_be_price,
-        "sw3_full_price": sw3_full_price,
+        "sw3_trail_dd_pct": sw3_trail_dd_pct,
         "sw3_close_stop": sw3_close_stop,
         "sw3_nuke_price": sw3_nuke_price,
         "suggested_shares": shares,

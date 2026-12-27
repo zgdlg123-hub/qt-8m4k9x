@@ -603,7 +603,7 @@
     </div>
   </dialog>
 
-    <!-- 原生模态框：单股深诊（K线图 + 筹码/风控综合评价，借鉴 D-WatchList） -->
+    <!-- 原生模态框：单股深诊（K线图 + 筹码/风控综合评价，对齐 qt-8m4k9x V55.6） -->
   <dialog id="detailDialog" closedby="any" aria-labelledby="detailDlgTitle" style="inline-size:min(95vw,560px);">
     <div class="dlg-head">
       <div>
@@ -790,7 +790,7 @@
         const ov05 = it.ov05 !== undefined ? Number(it.ov05) : Math.round((it.chip_ratio ?? 0.08) * 1000) / 10;
         const halfP = Number(adv.sw3_half_price ?? (lp * 1.04)).toFixed(2);
         const beP = Number(adv.sw3_be_price ?? (lp * 1.003)).toFixed(2);
-        const fullP = Number(adv.sw3_full_price ?? (lp * 1.07)).toFixed(2);
+        const trailDdPct = Number(adv.sw3_trail_dd_pct ?? 6.5).toFixed(1);
         const nukeP = Number(adv.sw3_nuke_price ?? (lp * 0.935)).toFixed(2);
         const closeStopP = Number(adv.sw3_close_stop ?? (lp * 0.97)).toFixed(2);
 
@@ -834,14 +834,14 @@
             <div class="sw3-strip num" title="手机券商 SW3 机械条件单参考价">
               <div class="sw3-cell"><div class="sk">+4% 卖一半</div><div class="sv" style="color:var(--gold);">¥${halfP}</div></div>
               <div class="sw3-cell"><div class="sk">+0.3% 余半保本</div><div class="sv" style="color:var(--blue);">¥${beP}</div></div>
-              <div class="sw3-cell"><div class="sk">+7% 全清(板留)</div><div class="sv" style="color:var(--red);">¥${fullP}</div></div>
+              <div class="sw3-cell"><div class="sk">余半不封顶</div><div class="sv" style="color:var(--red);">回撤6.5%止盈</div></div>
               <div class="sw3-cell"><div class="sk">-6.5% 硬核损</div><div class="sv" style="color:var(--green);">¥${nukeP}</div></div>
             </div>
 
             <div class="advice-box">
               <div>⏰ <b>操作窗口</b>：${adv.buy_window || '09:25~09:35 不破开盘直入'}</div>
               <div>📌 <b>入场依据</b>：${(it.reasons && it.reasons[0]) || adv.reason || ''}</div>
-              <div>🏁 <b>SW3 卖出纪律</b>：冲 +4%(¥${halfP})卖半并把余半止损抬至保本 ¥${beP}；冲 +7%(¥${fullP})全清(封涨停顺延)；最多拿 3 日破 MA5 清。</div>
+              <div>🏁 <b>V55.6 卖出纪律</b>：冲 +4%(¥${halfP})卖半并把余半止损抬至保本 ¥${beP}；余半留半不封顶（最高点回撤 -${trailDdPct}% 移动止盈）；-6.5%硬核损。</div>
             </div>
 
             <div class="metrics-row num">
@@ -1130,7 +1130,7 @@
       const it = CURRENT_PICKS[idx];
       if (!it) return;
       const a = it.advice || {};
-      const txt = `${it.code} ${it.name} | ${a.priority_label} | 挂买 ¥${a.limit_price} (${a.suggested_shares}股) | 放弃<¥${a.abandon_price} | SW3: +4%卖半¥${a.sw3_half_price}(保本¥${a.sw3_be_price}) / +7%全清¥${a.sw3_full_price} / -6.5%核损¥${a.sw3_nuke_price}`;
+      const txt = `${it.code} ${it.name} | ${a.priority_label} | 挂买 ¥${a.limit_price} (${a.suggested_shares}股) | 放弃<¥${a.abandon_price} | V55.6: +4%卖半¥${a.sw3_half_price}(保本¥${a.sw3_be_price}) / 余半不封顶(回撤6.5%止盈) / -6.5%核损¥${a.sw3_nuke_price}`;
       navigator.clipboard?.writeText(txt).then(() => showToast('📋 已复制方案 A + SW3 条件单指令，可直接切券商下单！'));
     }
 

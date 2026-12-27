@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-D-WatchList V51.2 交易日 15:20 自动盘后复盘结算引擎 (对齐V51.2统一作战SSOT × V3.1提纯 × M1+情绪总闸)
+qt-8m4k9x V55.6 交易日 15:20 自动盘后复盘结算引擎 (对齐V55.6统一作战SSOT × V3.1提纯 × M1+情绪总闸)
 - 纯 Python 标准库，~2 秒完成
 - 仅将「✅纯竞价命中」（09:25 一步到位落入买带）计入实盘纪律胜率；盘中回踩标为「⚪盘中回踩(不入场)」
 - 腾讯行情升级 https 双节点自动重试 + 正则清洗日期（防指数时间戳格式差异误判非交易日）
@@ -624,7 +624,7 @@ def run_daily_review() -> int:
     except Exception as _tmrw_err:
         lines.append(f"- ⚠️ 明日全池备战预告组装跳过: {_tmrw_err}")
 
-    lines.append("\n> 👉 几分钟内中枢将自动把今日明细追加写入云盘《D-WatchList 控盘台与自动复盘账本》并刷新累计胜率曲线。")
+    lines.append("\n> 👉 几分钟内中枢将自动把今日明细追加写入云盘《qt-8m4k9x 控盘台与自动复盘账本》并刷新累计胜率曲线。")
     report_md = "\n".join(lines) + "\n"
     Path("docs/daily_review_latest.txt").write_text(report_md, encoding="utf-8")
     print(report_md, flush=True)

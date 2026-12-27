@@ -23,7 +23,7 @@ qt-8m4k9x 6年全主板全维度真实量化数据库引擎 (market_data_vault.p
    - `stock_meta.parquet` & `manifest_meta.json`（全主板档案与四重真实性体检指纹）
 5. 【“本地优先 + 当天补差”毫秒级直读器 `LocalMarketVault`】
    - 历史有的直接本地 Parquet 秒读，当天/近几日库里缺失的自动联网补齐短窗口并无缝拼接（含除权缩放），
-     同时服务 `core_v98.py`（日常选股/盯盘）与 `quick_lab_6y.py`（GitHub 全自动 6 年量化实验室）。
+     同时服务 `core_v98.py`（日常选股/盯盘）与全站 6 年历史验真引擎。
 """
 
 import argparse

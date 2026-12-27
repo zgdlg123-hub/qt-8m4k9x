@@ -1110,9 +1110,30 @@ def main():
     check(
         (not os.path.exists(os.path.join(BASE_DIR, "quick_lab_6y.py")))
         and (not os.path.exists(os.path.join(BASE_DIR, ".github/workflows/quick_lab_6y.yml")))
+        and (not os.path.exists(os.path.join(BASE_DIR, "wavehunter/1")))
         and "github.io" not in _an_push
         and "github.io" not in _wh_yml,
-        "已物理删除停用旧实验(quick_lab_6y) + 微信推送零网址外露",
+        "已物理删除停用旧实验(quick_lab_6y/废文件) + 微信推送零网址外露",
+    )
+    _ft_txt = read_text(os.path.join(BASE_DIR, "forward_tracker.py")) if os.path.exists(os.path.join(BASE_DIR, "forward_tracker.py")) else ""
+    _ab_txt = read_text(os.path.join(BASE_DIR, ".github/scripts/auction_brief_0926.py")) if os.path.exists(os.path.join(BASE_DIR, ".github/scripts/auction_brief_0926.py")) else ""
+    _ac_txt = read_text(os.path.join(BASE_DIR, "anti_nuke/config.py")) if os.path.exists(os.path.join(BASE_DIR, "anti_nuke/config.py")) else ""
+    _rr_txt = read_text(os.path.join(BASE_DIR, "radar_rules_v1.json")) if os.path.exists(os.path.join(BASE_DIR, "radar_rules_v1.json")) else ""
+    check(
+        ("elif ret_hi >= 7.0:" not in _ft_txt)
+        and ("dd_from_peak >= trail_dd_pct" in _ft_txt)
+        and ("sw3_full_tp_pct" not in _ac_txt)
+        and ("sw3_trail_dd_pct" in _ac_txt)
+        and ("quick_lab_6y" not in _rr_txt)
+        and ("钉钉" not in _rr_txt),
+        "全栈消灭旧版+7%硬封顶/quick_lab/钉钉残留（前瞻追踪+反核子站对齐V55.6留半不封顶）",
+    )
+    check(
+        ("kw_resonance_pool" in _ab_txt)
+        and ("anti_nuke_longleg_pool" in _ab_txt)
+        and ("sendPushPlusCloudFirstV556" in html_txt)
+        and (os.path.exists(os.path.join(BASE_DIR, ".github/workflows/push_pool_wechat.yml"))),
+        "09:26竞价秒报全池接入(含关键词共振/急跌反核) + 前端微信推送全量云端代发护隐私",
     )
     if FAILS:
         print(f"❌ Gate-V55.6 门禁拦截！共发现 {len(FAILS)} 项不一致/违规，禁止上线！")

@@ -2,7 +2,7 @@
 实盘级模拟交易 & 攒数据账本引擎（方案 A · 2 槽制 · SW3 机械条件单监控版）
 特性：
   - 初始 100,000 元虚拟本金（可重置），2 槽制（每槽 50%）
-  - 自动为每笔持仓生成 SW3 四个关键价位：+4%卖半价 / +0.3%保本价 / +7%全清价 / -6.5%核损价 / -3%尾盘砍价
+  - 自动为每笔持仓生成 V55.6 退出价位：+4%卖半价 / +0.3%保本价 / 余半不封顶(最高点回撤6.5%移动止盈) / -6.5%核损价 / -3%尾盘砍价
   - 实时通过腾讯 qt.gtimg.cn 刷新持仓最新价、浮动盈亏、与 SW3 触发提醒标签
   - 严格模拟 A 股交易摩擦：买 0.03% 佣金，卖 0.12%（印花税+佣金+滑点），合计 0.15%
 """
@@ -110,7 +110,7 @@ def paper_buy(
         "close_stop": round(price * 0.970, 2),     # SW3 14:55 收盘砍 -3.0%
         "half_tp": round(price * 1.040, 2),        # SW3 +4.0% 卖半
         "be_stop": round(price * 1.003, 2),        # SW3 卖半后保本线 +0.3%
-        "full_tp": round(price * 1.070, 2),        # SW3 +7.0% 全清
+        "trail_dd_pct": 6.5,                       # V55.6 余半不封顶·最高点回撤6.5%移动止盈
         "note": note,
     }
     ledger["positions"].insert(0, pos)
@@ -181,15 +181,17 @@ def get_portfolio_snapshot(fetch_live: bool = True) -> Dict:
         unreal_pct = round(unreal_pnl / (p["cost"] + p["buy_fee"]) * 100.0, 2) if p["cost"] > 0 else 0.0
 
         half_tp = float(p.get("half_tp") or round(bp * 1.04, 2))
-        full_tp = float(p.get("full_tp") or round(bp * 1.07, 2))
+        trail_dd_pct = float(p.get("trail_dd_pct") or 6.5)
+        peak_p = max(float(p.get("peak_price") or bp), cur_p)
+        trail_stop = round(peak_p * (1.0 - trail_dd_pct / 100.0), 2)
         close_stop = float(p.get("close_stop") or round(bp * 0.97, 2))
         nuke_stop = float(p.get("stop_loss") or round(bp * 0.935, 2))
 
         sw3_alert = ""
-        if cur_p >= full_tp:
-            sw3_alert = "🎯 触+7%全清线(非涨停全清)"
-        elif cur_p >= half_tp:
-            sw3_alert = "💰 触+4%卖半线(余半抬+0.3%保本)"
+        if cur_p >= half_tp:
+            sw3_alert = f"💰 触+4%卖半(余半不封顶·保本+0.3%/回撤{trail_dd_pct:.1f}%止盈)"
+        elif peak_p >= half_tp and cur_p <= trail_stop:
+            sw3_alert = f"🎯 触最高点回撤-{trail_dd_pct:.1f}%移动止盈线(¥{trail_stop:.2f})"
         elif cur_p <= nuke_stop:
             sw3_alert = "🚨 触-6.5%硬核损线"
         elif cur_p <= close_stop:
@@ -198,13 +200,15 @@ def get_portfolio_snapshot(fetch_live: bool = True) -> Dict:
         enriched_positions.append({
             **p,
             "cur_price": cur_p,
+            "peak_price": peak_p,
             "day_pct": float(q.get("pct") or 0.0),
             "market_value": mkt_val,
             "unreal_pnl": unreal_pnl,
             "unreal_pct": unreal_pct,
             "half_tp": half_tp,
             "be_stop": float(p.get("be_stop") or round(bp * 1.003, 2)),
-            "full_tp": full_tp,
+            "trail_dd_pct": trail_dd_pct,
+            "trail_stop": trail_stop,
             "close_stop": close_stop,
             "hit_stop": cur_p <= nuke_stop,
             "sw3_alert": sw3_alert,

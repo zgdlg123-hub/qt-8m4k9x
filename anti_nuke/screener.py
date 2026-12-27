@@ -60,7 +60,7 @@ def run_demo_data() -> Dict:
             "score": 93, "hits": ["极品P3·微盘双盾"],
             "reasons": ["昨起势+5.4%+量比1.42x+换手4.8%+微盘22亿+ov05=6.8%"],
             "deep_wash": True, "status": "共振双核",
-            "sell_plan": "SW3: +4%卖半抬+0.3%保本 / +7%全清 / 最多3日",
+            "sell_plan": "V55.6: +4%卖半抬+0.3%保本 / 余半不封顶(回撤6.5%移动止盈)",
         },
         {
             "code": "002368", "name": "太极股份", "open": 22.10, "gap_pct": -2.42,
@@ -75,7 +75,7 @@ def run_demo_data() -> Dict:
             "score": 88, "hits": ["极品P2·跳空双盾"],
             "reasons": ["昨跳空+1.8%不补缺+强收0.82+轻套ov05=8.5%+双盾通过"],
             "deep_wash": False, "status": "共振双核",
-            "sell_plan": "SW3: +4%卖半抬+0.3%保本 / +7%全清 / 最多3日",
+            "sell_plan": "V55.6: +4%卖半抬+0.3%保本 / 余半不封顶(回撤6.5%移动止盈)",
         },
         {
             "code": "000796", "name": "凯撒旅业", "open": 4.92, "gap_pct": -3.15,
@@ -90,7 +90,7 @@ def run_demo_data() -> Dict:
             "score": 81, "hits": ["极品P3·微盘双盾"],
             "reasons": ["昨起势+4.9%+量比1.18x+换手3.9%+微盘23亿+ov05=10.4%"],
             "deep_wash": False, "status": "共振双核",
-            "sell_plan": "SW3: +4%卖半抬+0.3%保本 / +7%全清 / 最多3日",
+            "sell_plan": "V55.6: +4%卖半抬+0.3%保本 / 余半不封顶(回撤6.5%移动止盈)",
         },
     ]
 
@@ -118,7 +118,7 @@ def main():
         print(
             f"  #{idx} [{adv['priority_label']}] {it['code']} {it['name']} | "
             f"挂买 ¥{adv['limit_price']:.2f} | 卖半 ¥{adv['sw3_half_price']:.2f} | "
-            f"全清 ¥{adv['sw3_full_price']:.2f} | 核损 ¥{adv['sw3_nuke_price']:.2f}"
+            f"余半不封顶(回撤{adv.get('sw3_trail_dd_pct',6.5):.1f}%止盈) | 核损 ¥{adv['sw3_nuke_price']:.2f}"
         )
 
 

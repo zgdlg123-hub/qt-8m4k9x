@@ -52,14 +52,14 @@ CFG = {
     "weibi_grab_chip": 70.0,       # 委比 >= 70% -> 低开抢筹
     "weibi_support": 40.0,         # 委比 40~70% -> 低开承接
 
-    # SW3 机械卖出纪律参数（完全对齐 D-WatchList V52.3）
+    # V55.6 统一退出纪律参数（完全对齐 qt-8m4k9x V55.6 反核真源）
     "buy_slip_max_pct": 0.3,       # 09:25 挂单上浮 +0.3% 防踏空
     "sw3_split_half_pct": 4.0,     # 冲 +4.0% 卖一半
     "sw3_breakeven_pct": 0.3,      # 卖半后余半保本止损线 +0.3%
-    "sw3_full_tp_pct": 7.0,        # 冲 +7.0% 机械全清（封涨停顺延）
+    "sw3_trail_dd_pct": 6.5,       # 卖半后余半留半不封顶，最高点回撤 -6.5% 移动止盈
     "sw3_close_stop_pct": -3.0,    # 14:55 收盘破 -3.0% 止损
     "sw3_hard_nuke_pct": -6.5,     # 盘中硬核损 -6.5%
-    "sw3_max_hold_days": 3,        # 余半最多拿 3 个交易日（破 MA5 清）
+    "sw3_max_hold_days": 3,        # 未卖半最多拿 3 个交易日
 
     # 极端股灾熔断阈值（不设 MA20 一刀切禁仓，7年实证 MA20 一刀切会错杀底部共振大肉）
     "circuit_breaker_limit_down": 30,

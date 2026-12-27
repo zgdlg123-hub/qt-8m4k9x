@@ -1,6 +1,6 @@
-> ⚠️ **最新版本 V55.6 的唯一真相说明书请看 [AGENTS.md](./AGENTS.md)**。本文件以下内容停留在 V51.2，仅作历史参考；仓库已迁移为 `zgdlg123-hub/qt-8m4k9x`，旧库 D-WatchList 已作废。
+> ⚠️ **最新版本 V55.6 的唯一真相说明书请看 [AGENTS.md](./AGENTS.md)**。本文件以下内容停留在 V51.2，仅作历史参考；仓库已迁移为 `zgdlg123-hub/qt-8m4k9x`，旧库 qt-8m4k9x 已作废。
 
-# D-WatchList V51.2 × V3.1 提纯版全栈工程定位地图 (MAP.md)
+# qt-8m4k9x V51.2 × V3.1 提纯版全栈工程定位地图 (MAP.md)
 > 架构版本：`V51.2_UNIFIED_COMBAT_SSOT` × `V3.1 提纯新规` × `四页合一超级驾驶舱` ｜ 纯三线（P1纯首板回踩&高开接力 / P2跳空强势&尾盘MA10缩量 / P3起势）＋ 独立全主板猎手 ｜ 6年全维度本地量化数据库 V3.1 ｜ 纯 PushPlus 微信推送（001选股群 + 个人告警）
 
 ## 一、核心策略与单一真源（SSOT）
@@ -26,7 +26,6 @@
 
 ## 三、6年全维度本地量化数据库 V3.1 与量化实验室（全面停用 Colab）
 - `market_data_vault.py` + `.github/workflows/market_vault_sync.yml`：6年全主板 K 线、财务基本面、5分钟 K 线、涨停质量/天梯、行业主线、解禁减持/可转债排雷、信号滑点日志；发布至 GitHub Release `market-data-6y-vault` 并与 Google 云盘 `06_6年真实行情数据库` 双认证原子同步。
-- `quick_lab_6y.py` + `.github/workflows/quick_lab_6y.yml`：GitHub 全自动 6 年量化实验室（直读本地 Parquet 库，自动输出 TXT 战报与高清 4 联图 `docs/quick_lab_6y_chart.png` 并直推微信）。
 - `scripts/flow_db_manager.py` + `.github/workflows/flow_db_daily.yml`：免费多源资金数据库（新浪/东财/两融/龙虎榜）每日 15:35 增量入库。
 - `.github/scripts/record_5src_blackbox.py` + `.github/workflows/record_5src_blackbox.yml`：盘中 5 源资金黑匣子录制器。
 

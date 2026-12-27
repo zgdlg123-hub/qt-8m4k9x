@@ -512,7 +512,11 @@ def sync_paper_trade_ledger(state_obj: dict, qt_map: dict, trade_date: str):
     rows = (state_obj or {}).get("rows") or []
     row_by_code = {str(r.get("code") or "").strip(): r for r in rows if isinstance(r, dict) and r.get("code")}
 
-    # 1) 自动结算已有模拟持仓（V52.3 稳健派 SW3: ATR自适应核损-5%~-8.5% / 收砍-2.5%~-4.5% / +4.0%卖半抬+0.3%保本 / +7%全清 / 最多3日）
+    # 1) 自动结算已有模拟持仓（V55.6 统一退出真源: +4.0%卖半抬+0.3%保本 / 余半留半不封顶 + 移动回撤止盈4.5%/反核&水下6.5% / ATR自适应核损）
+    _v556_ssot = (v98.DEFAULT_STRATEGY_RULES.get("v556_exit_ssot") or {}) if hasattr(v98, "DEFAULT_STRATEGY_RULES") else {}
+    _be_pct = float(_v556_ssot.get("be_px_pct", 0.3))
+    _trail_def = float(_v556_ssot.get("trail_dd_default_pct", 4.5))
+    _trail_an = float(_v556_ssot.get("trail_dd_antinuke_under_pct", 6.5))
     still_open = []
     for pos in open_list:
         code = str(pos.get("code") or "").strip()
@@ -529,9 +533,13 @@ def sync_paper_trade_ledger(state_obj: dict, qt_map: dict, trade_date: str):
             pos["hold_days"] = int(pos.get("hold_days") or 0) + 1
             pos["last_date"] = trade_date
         pos["last_px"] = round(px, 3)
+        peak_px = max(_sf(pos.get("peak_px"), ep), hi, px)
+        pos["peak_px"] = round(peak_px, 3)
         hold_days = int(pos.get("hold_days") or 0)
         half_sold = bool(pos.get("half_sold", False))
         cond_key = str(pos.get("cond_key") or "")
+        is_an_or_under = any(k in cond_key.upper() for k in ("ANTI_NUKE", "LONG_LEG", "UNDER", "DEEP_SUP", "DARK"))
+        trail_dd_pct = _trail_an if is_an_or_under else _trail_def
         max_days = 1 if cond_key == "H_TAIL_STEALTH_FLOW" else 3
         _ep523_p = v98.calc_v523_exit_pcts(atr_pct=(row.get("atr_pct") or pos.get("atr_pct")), exit_code="SW3_MA5_H35")
         _nuke_p = float(_ep523_p["hard_nuke_pct"])
@@ -540,6 +548,7 @@ def sync_paper_trade_ledger(state_obj: dict, qt_map: dict, trade_date: str):
         ret_px = (px - ep) / ep * 100.0
         ret_hi = (hi - ep) / ep * 100.0
         ret_lo = (lo - ep) / ep * 100.0
+        dd_from_peak = ((peak_px - px) / peak_px * 100.0) if peak_px > 0 else 0.0
         pos["cur_ret_pct"] = round(ret_px, 2)
 
         exit_reason = ""
@@ -551,14 +560,14 @@ def sync_paper_trade_ledger(state_obj: dict, qt_map: dict, trade_date: str):
                 pos["half_sold"] = True
                 half_sold = True
             if not exit_reason:
-                if half_sold and ret_lo <= 0.3:
-                    exit_reason, final_gross = "卖半后保本+0.3%", (_half_p + 0.3) / 2.0
-                elif ret_hi >= 7.0:
-                    exit_reason, final_gross = "止盈+7.0%", ((_half_p + 7.0) / 2.0 if half_sold else 7.0)
+                if half_sold and ret_lo <= _be_pct:
+                    exit_reason, final_gross = f"卖半后保本+{_be_pct:.1f}%", (_half_p + _be_pct) / 2.0
+                elif half_sold and dd_from_peak >= trail_dd_pct:
+                    exit_reason, final_gross = f"余半移动回撤-{trail_dd_pct:.1f}%止盈", (_half_p + ret_px) / 2.0
                 elif not half_sold and ret_px <= _close_p:
                     exit_reason, final_gross = f"尾盘ATR损{_close_p:.1f}%", ret_px
-                elif hold_days >= max_days:
-                    exit_reason, final_gross = f"满{max_days}日结算", ((_half_p + ret_px) / 2.0 if half_sold else ret_px)
+                elif hold_days >= max_days and not half_sold:
+                    exit_reason, final_gross = f"满{max_days}日结算", ret_px
 
         if exit_reason and final_gross is not None:
             pos["exit_date"] = trade_date
@@ -675,7 +684,7 @@ def render_forward_html(journal: dict, watch_db: dict, trade_date: str, state_ob
         hf.write(FORWARD_HUB_HTML_TEMPLATE)
     h_recs = (journal or {}).get("records") or []
     w_active = (watch_db or {}).get("active") or []
-    print(f"✅ 已同步 V49.0 页内账本数据 {FORWARD_PAYLOAD_JSON_OUT} 与轻量跳转壳 {FORWARD_HTML_OUT}（实盘={len(h_recs)}笔 | 5日活跃={len(w_active)}只）", flush=True)
+    print(f"✅ 已同步 V55.6 页内账本数据 {FORWARD_PAYLOAD_JSON_OUT} 与轻量跳转壳 {FORWARD_HTML_OUT}（实盘={len(h_recs)}笔 | 5日活跃={len(w_active)}只）", flush=True)
 
 
 def run_forward_update(state_obj=None, qt_map=None):

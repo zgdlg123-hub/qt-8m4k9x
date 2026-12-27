@@ -813,12 +813,12 @@ def scan_independent_hunters_0925(
         if is_warm_mkt and (-5.0 <= open_pct <= -2.0) and ov05 <= 15.0 and amt20 >= 8000.0 and (_mv_yi_h <= 0 or _mv_yi_h <= 80.0) and near_ma_sup:
             mkt_lbl = "强市" if is_strong_emotion else "温热市"
             recipe = f"👑{mkt_lbl}·低位深水错杀支撑直吸(V3.1实证冠军·SW3)"
-            exit_tip = f"砸中{sup_label}支撑直吸 · 退出尺: SW3(+4.0%卖半抬+0.3%/+7%全清/ATR止损)"
+            exit_tip = f"砸中{sup_label}支撑直吸 · 退出尺: V55.6(+4.0%卖半抬+0.3%保本/余半不封顶回撤6.5%止盈/ATR止损)"
             pf_score = 2.45 if is_strong_emotion else 2.15
         # ② ✅首板回踩5日线 (A级盘中盯MA5承接 · SW3；V3.1已物理清除禁用的打板抢筹/炸板反核/大阴反包)
         elif b5 >= 4.5 and scr >= 14.0 and ov05 <= 15.0 and -2.0 <= open_pct <= 2.5 and ma5 > 0:
             recipe = "✅首板回踩5日线(A级盘中·盯MA5承接)"
-            exit_tip = f"盯MA5({ma5:.2f})承接 · 退出尺: SW3(+4.0%卖半抬+0.3%/+7%清/ATR止损)"
+            exit_tip = f"盯MA5({ma5:.2f})承接 · 退出尺: V55.6(+4.0%卖半抬+0.3%保本/余半不封顶回撤4.5%止盈/ATR止损)"
             pf_score = 1.27
             target_buy_px = ma5
 
@@ -1482,6 +1482,8 @@ def run_auction_brief() -> int:
             (data.get("auction_dual_core") or {}).get("items") or [],
             data.get("dark_inflow_pool") or [],
             data.get("shallow_gold_pool") or [],
+            data.get("kw_resonance_pool") or [],
+            data.get("anti_nuke_longleg_pool") or [],
         ):
             for _sr_it in _src_lst:
                 if isinstance(_sr_it, dict) and _sr_it.get("code") and _sr_it.get("v525_tier"):
@@ -1540,7 +1542,7 @@ def run_auction_brief() -> int:
         if t3_list:
             title_segs.append(f"T3:{len(t3_list)}")
         if not title_segs and dual_gray_hits:
-            title_segs.append(f"🛡️防守日0皇冠(灰显{len(dual_gray_hits)}只)")
+            title_segs.append(f"🛡️防守日建议空仓(观望/灰显{len(dual_gray_hits)}只)")
         title = f"⏰ 09:25竞价秒报：{' / '.join(title_segs)}{preview_tag}"
 
         _v525_line = str((_v525_sum or {}).get("defense_banner") or "").strip()
@@ -1706,7 +1708,7 @@ def _collect_intraday_watch_universe(data: dict, panel: dict, today_str: str) ->
             "hi_pct": hi_pct,
             "strict_lt_hi": False,
             "cutoff_hm": "10:15" if primary == "P1_ZT_LOW" else (lock_hm or "10:30"),
-            "exit_tip": "SW3(+4.0%卖半抬保本/+7%全清/ATR自适应止损)",
+            "exit_tip": "V55.6(+4.0%卖半抬+0.3%保本/余半不封顶回撤4.5%止盈/ATR自适应止损)",
         }
 
     # 2) 09:25 竞价双核（高亮无风险区）
@@ -1753,7 +1755,7 @@ def _collect_intraday_watch_universe(data: dict, panel: dict, today_str: str) ->
             "hi_pct": -0.3,
             "strict_lt_hi": True,
             "cutoff_hm": "10:30",
-            "exit_tip": "SW3(+4.0%卖半抬保本/+7%全清/ATR自适应止损)",
+            "exit_tip": "V55.6(+4.0%卖半抬+0.3%保本/余半不封顶回撤4.5%止盈/ATR自适应止损)",
         }
 
     # 4) 👑 独立猎手（温热深水错杀支撑 [-5.0%, -2.0%]）
@@ -1776,7 +1778,7 @@ def _collect_intraday_watch_universe(data: dict, panel: dict, today_str: str) ->
             "hi_pct": -2.0,
             "strict_lt_hi": False,
             "cutoff_hm": "10:30",
-            "exit_tip": "SW3(+4.0%卖半抬保本/+7%全清/ATR自适应止损)",
+            "exit_tip": "V55.6(+4.0%卖半抬+0.3%保本/余半不封顶回撤4.5%止盈/ATR自适应止损)",
         }
 
     return list(items_by_code.values())

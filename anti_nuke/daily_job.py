@@ -280,7 +280,7 @@ def run_morning() -> None:
             "reasons": reasons,
             "deep_wash": len(hits) >= 2 or (feat["ov05"] <= 8.0 and float(c["weibi"]) >= 70.0),
             "status": "共振双核",
-            "sell_plan": "SW3: +4%卖半抬+0.3%保本 / +7%全清 / 最多3日",
+            "sell_plan": "V55.6: +4%卖半抬+0.3%保本 / 余半不封顶(回撤6.5%移动止盈)",
         })
 
     items.sort(key=lambda x: x["score"], reverse=True)
