@@ -25,7 +25,7 @@ from pathlib import Path
 from typing import Any
 
 INTEL_CACHE_PATH = Path("docs/gemini_news_intel.json")
-DEFAULT_MODELS = ("gemini-helium", "gemini-4-hydrogen")
+DEFAULT_MODELS = ("gemini-helium", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-4-hydrogen")
 INTERACTIONS_ENDPOINTS = (
     "https://generativelanguage.googleapis.com/v1/interactions",
     "https://generativelanguage.googleapis.com/v1beta/interactions",
@@ -380,18 +380,19 @@ def _call_gemini_batch(bundles: list[dict[str, Any]], api_key: str, use_search: 
 
     last_err = ""
     attempts = []
+    if use_search:
+        # 仅探测一次联网搜索（付费层自动生效；免费层若返回429立即切直读公告模式，不浪费额度与耗时）
+        attempts.append((INTERACTIONS_ENDPOINTS[0], DEFAULT_MODELS[0], True, "minimal"))
     for m in DEFAULT_MODELS:
-        if use_search:
-            attempts.append((INTERACTIONS_ENDPOINTS[0], m, True))
-            attempts.append((INTERACTIONS_ENDPOINTS[1], m, True))
-        attempts.append((INTERACTIONS_ENDPOINTS[0], m, False))
+        attempts.append((INTERACTIONS_ENDPOINTS[0], m, False, "minimal"))
 
-    for endpoint, model_name, with_search in attempts:
+    for endpoint, model_name, with_search, think_lv in attempts:
         body: dict[str, Any] = {
             "model": model_name,
             "system_instruction": system_inst,
             "input": user_prompt,
             "store": False,
+            "generation_config": {"thinking_level": think_lv},
             "response_format": {
                 "type": "text",
                 "mime_type": "application/json",
@@ -411,13 +412,12 @@ def _call_gemini_batch(bundles: list[dict[str, Any]], api_key: str, use_search: 
             method="POST",
         )
         try:
-            with urllib.request.urlopen(req, timeout=45) as resp:
+            with urllib.request.urlopen(req, timeout=35) as resp:
                 resp_obj = json.loads(resp.read().decode("utf-8", errors="replace"))
             raw_txt, grounded = _extract_interaction_text(resp_obj)
             if not raw_txt:
                 last_err = f"empty text from {model_name} ({endpoint})"
                 continue
-            # 清理可能附带的代码块围栏
             cleaned = re.sub(r"^```(?:json)?\s*|\s*```$", "", raw_txt.strip(), flags=re.S)
             parsed = json.loads(cleaned)
             items = parsed.get("items") if isinstance(parsed, dict) else None
@@ -442,7 +442,6 @@ def _call_gemini_batch(bundles: list[dict[str, Any]], api_key: str, use_search: 
             last_err = f"HTTP {he.code} on {model_name} (search={with_search}): {err_body}"
             print(f"[gemini_intel][warn] {last_err}", flush=True)
             if he.code in (401, 403):
-                # Key 无效或无权限，不再重试
                 break
         except Exception as exc:
             last_err = f"{type(exc).__name__} on {model_name}: {exc}"
@@ -553,20 +552,19 @@ def analyze_stocks_intel(
 
         gemini_out: dict[str, dict[str, Any]] = {}
         if api_key and ordered_bundles:
-            batch_size = 6
+            # 单批最多16只串行发送，11只仅耗1次API调用，彻底避免免费层并发RPM限流
+            batch_size = 16
             chunks = [ordered_bundles[i : i + batch_size] for i in range(0, len(ordered_bundles), batch_size)]
-            with concurrent.futures.ThreadPoolExecutor(max_workers=min(2, len(chunks))) as ex:
-                futs = [ex.submit(_call_gemini_batch, ch, api_key, use_search) for ch in chunks]
-                for fut in concurrent.futures.as_completed(futs):
-                    try:
-                        part_map, m_name, grounded = fut.result()
-                        gemini_out.update(part_map)
-                        if m_name:
-                            model_used = m_name
-                        if grounded:
-                            search_grounded_any = True
-                    except Exception as exc:
-                        print(f"[gemini_intel][warn] 并发批次异常: {exc}", flush=True)
+            for ch in chunks:
+                try:
+                    part_map, m_name, grounded = _call_gemini_batch(ch, api_key, use_search)
+                    gemini_out.update(part_map)
+                    if m_name:
+                        model_used = m_name
+                    if grounded:
+                        search_grounded_any = True
+                except Exception as exc:
+                    print(f"[gemini_intel][warn] 批次研判异常: {exc}", flush=True)
 
         now_str = bj_now().strftime("%Y-%m-%d %H:%M")
         for b in ordered_bundles:

@@ -18139,20 +18139,41 @@ async function liveRescanStockWithGeminiV56(code) {
       },
       required: ["verdict", "badge", "summary", "risks", "catalysts", "action_hint"]
     };
-    const resp = await fetch("https://generativelanguage.googleapis.com/v1/interactions", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "x-goog-api-key": localKey },
-      body: JSON.stringify({
-        model: "gemini-helium",
+    const oldG = getGeminiIntelForCodeV56(c) || {};
+    const annsSeed = (oldG && Array.isArray(oldG.announcements)) ? oldG.announcements.slice(0, 5) : [];
+    const newsSeed = (oldG && Array.isArray(oldG.news)) ? oldG.news.slice(0, 4) : [];
+    const attempts = [
+      { model: "gemini-helium", tools: [{ type: "google_search" }] },
+      { model: "gemini-helium", tools: null },
+      { model: "gemini-3.5-flash-lite", tools: null },
+      { model: "gemini-3.1-flash-lite", tools: null }
+    ];
+    let j = null, usedModel = "gemini-helium", usedSearch = false, lastStatus = 0;
+    for (const att of attempts) {
+      const payload = {
+        model: att.model,
         store: false,
-        tools: [{ type: "google_search" }],
-        system_instruction: "你是A股主板超短线风控排雷官。联网核查该股近14天公告(减持/解禁/立案/净资产为负/业绩预亏/异动)及近48小时新闻催化，严格区分否定澄清与真雷，绝不编造，大白话中文输出JSON。",
-        input: `当前时间：${getBjNow().ymd} ${getBjNow().hm}。请联网核查 A股 ${nm}(${c} · ${ind}) 的最新公告与实时新闻，输出4档研判 JSON。`,
+        generation_config: { thinking_level: "minimal" },
+        system_instruction: "你是A股主板超短线风控排雷官。结合给定公告与最新信息核查减持/解禁/立案/净资产为负/业绩预亏/异动及硬催化，严格区分否定澄清与真雷，绝不编造，大白话中文输出JSON。",
+        input: `当前时间：${getBjNow().ymd} ${getBjNow().hm}。请研判 A股 ${nm}(${c} · ${ind})：公告=${JSON.stringify(annsSeed)} 新闻=${JSON.stringify(newsSeed)}，输出4档研判 JSON。`,
         response_format: { type: "text", mime_type: "application/json", schema }
-      })
-    });
-    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-    const j = await resp.json();
+      };
+      if (att.tools) payload.tools = att.tools;
+      const resp = await fetch("https://generativelanguage.googleapis.com/v1/interactions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-goog-api-key": localKey },
+        body: JSON.stringify(payload)
+      });
+      if (resp.ok) {
+        j = await resp.json();
+        usedModel = att.model;
+        usedSearch = Boolean(att.tools);
+        break;
+      }
+      lastStatus = resp.status;
+      if (resp.status === 401 || resp.status === 403) break;
+    }
+    if (!j) throw new Error(`HTTP ${lastStatus || 500}`);
     let txt = "";
     for (const st of (j.steps || [])) {
       if (st && st.type === "model_output") {
@@ -18160,10 +18181,9 @@ async function liveRescanStockWithGeminiV56(code) {
       }
     }
     const parsed = JSON.parse(String(txt || "").replace(/^```(?:json)?\s*|\s*```$/g, "").trim());
-    const oldG = getGeminiIntelForCodeV56(c) || {};
     const merged = Object.assign({}, oldG, parsed, {
-      code: c, name: nm, source_mode: "gemini_api", search_grounded: true,
-      model: "gemini-helium", analyzed_at: `${getBjNow().ymd} ${getBjNow().hm}`
+      code: c, name: nm, source_mode: "gemini_api", search_grounded: usedSearch,
+      model: usedModel, analyzed_at: `${getBjNow().ymd} ${getBjNow().hm}`
     });
     V49.geminiIntelMap = V49.geminiIntelMap || {};
     V49.geminiIntelMap[c] = merged;
