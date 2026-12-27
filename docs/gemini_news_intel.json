@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-27 22:26",
+  "updated_at": "2026-12-27 22:33",
   "model": "gemini-helium",
   "mode": "gemini_api",
   "items": {
@@ -10,13 +10,13 @@
       "badge": "🔴净资产为负雷",
       "theme_core": "杂毛",
       "catalyst_stage": "无",
-      "summary": "2026年10月28日提示三季末净资产为负（临近年报有*ST风险），且12月25日刚发异常波动公告，12月24日上榜。",
+      "summary": "2026-10-28已提示三季末净资产为负风险，且2026-12-25再发股票交易异常波动公告，钢铁板块无涨停梯队。",
       "risks": [
-        "2026-10-28公告2026年三季度期末净资产为负，存在退市风险警示隐患",
-        "2026-12-25发布股票交易异常波动公告，短线波动加剧"
+        "2026-10-28公告2026年三季末净资产为负，临近年报存在退市风险提示隐患",
+        "2026-12-25再次发布股票交易异常波动公告，短期炒作过热"
       ],
       "catalysts": [],
-      "action_hint": "硬黑天鹅叠加退市风险，坚决回避切勿盲目反核。",
+      "action_hint": "硬黑天鹅叠加退市隐患，严禁参与反核抄底。",
       "announcements": [
         {
           "date": "2026-12-25",
@@ -48,7 +48,7 @@
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-helium",
-      "analyzed_at": "2026-12-27 22:26"
+      "analyzed_at": "2026-12-27 22:33"
     },
     "002682": {
       "code": "002682",
@@ -57,16 +57,16 @@
       "badge": "⚪近期无硬雷",
       "theme_core": "杂毛",
       "catalyst_stage": "无",
-      "summary": "近期无新公告、无新闻、无电报，所属交通运输板块当日无涨停，属于纯情绪或技术面跟风反核。",
+      "summary": "近期无新公告、新闻及电报催化，所属交通运输板块当日无涨停，纯属冰点环境下的情绪跟风。",
       "risks": [],
       "catalysts": [],
-      "action_hint": "无实质催化且板块冷清，冰点期谨慎低吸快进快出。",
+      "action_hint": "无主线无催化，冰点期严控仓位观望为主。",
       "announcements": [],
       "news": [],
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-helium",
-      "analyzed_at": "2026-12-27 22:26"
+      "analyzed_at": "2026-12-27 22:33"
     },
     "600408": {
       "code": "600408",
@@ -75,10 +75,12 @@
       "badge": "⚪常规公告无雷",
       "theme_core": "杂毛",
       "catalyst_stage": "无",
-      "summary": "12月23日发布日常关联交易、股东会通知及对外担保等常规公告；12月22日新闻提示煤炭行业资金净流出居前。",
-      "risks": [],
+      "summary": "2026-12-23公告均为日常关联交易预计、临时股东会通知及常规担保，煤炭行业无涨停且资金净流出。",
+      "risks": [
+        "2026-12-22煤炭行业资金净流出居前，缺乏资金承接"
+      ],
       "catalysts": [],
-      "action_hint": "无硬雷但也无新催化，板块资金流出下严控仓位。",
+      "action_hint": "基本面平稳但非主线，急跌反核仅限轻仓博弈。",
       "announcements": [
         {
           "date": "2026-12-23",
@@ -122,7 +124,7 @@
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-helium",
-      "analyzed_at": "2026-12-27 22:26"
+      "analyzed_at": "2026-12-27 22:33"
     },
     "603657": {
       "code": "603657",
@@ -131,13 +133,13 @@
       "badge": "🟡定增终止警惕",
       "theme_core": "杂毛",
       "catalyst_stage": "无",
-      "summary": "12月15日至19日连续公告终止2025年度定增（募资额曾由7.76亿降至4.92亿）并撤回申请，另有追觅风波诉讼新闻。",
+      "summary": "2026-12-19公告上交所终止审核2025年度定增(此前募资由7.76亿降至4.92亿)，且近期涉及追觅风波待开庭。",
       "risks": [
-        "2026-12-19收到上交所终止定增审核决定，募资计划告吹",
-        "2026-12-18新闻报道涉追觅风波外溢及待开庭纠纷"
+        "2026-12-19收到上交所终止定增审核决定，撤回申请文件",
+        "2026-12-18媒体报道追觅风波外溢，公司待开庭且千万应收计提比例低"
       ],
       "catalysts": [],
-      "action_hint": "定增终止且有诉讼扰动，反核赔率一般建议观望。",
+      "action_hint": "定增终止叠加诉讼压制，短期反抽宜规避。",
       "announcements": [
         {
           "date": "2026-12-19",
@@ -181,21 +183,23 @@
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-helium",
-      "analyzed_at": "2026-12-27 22:26"
+      "analyzed_at": "2026-12-27 22:33"
     },
     "002490": {
       "code": "002490",
       "name": "山东墨龙",
       "verdict": "NEUTRAL",
-      "badge": "⚪主线分歧无雷",
+      "badge": "⚪主线无实质雷",
       "theme_core": "真主线",
       "catalyst_stage": "无",
-      "summary": "所属机械行业当日4家涨停居全市场第一，12月23日曾直线涨停炸板；近期无公告硬雷，按DW_BOTH纪律不给硬催化。",
-      "risks": [],
-      "catalysts": [
-        "所属机械行业为当日最强主线（4家涨停）"
+      "summary": "所属机械行业当日3家涨停居主线前列，近期无公告利空，2026-12-23曾直线涨停炸板显示资金分歧较大。",
+      "risks": [
+        "2026-12-23曾出现直线涨停炸板，上方套牢盘分歧明显"
       ],
-      "action_hint": "主线核心人气票，仅可在深水买带小仓位博弈修复。",
+      "catalysts": [
+        "2026-12-25所属机械行业涨停家数居全市场第一，具备主线辨识度"
+      ],
+      "action_hint": "主线分歧双响标的，不追高，严守低吸纪律。",
       "announcements": [],
       "news": [
         {
@@ -208,19 +212,21 @@
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-helium",
-      "analyzed_at": "2026-12-27 22:26"
+      "analyzed_at": "2026-12-27 22:33"
     },
     "000955": {
       "code": "000955",
       "name": "欣龙控股",
       "verdict": "NEUTRAL",
-      "badge": "⚪常规剥离无雷",
+      "badge": "⚪剥离资产无雷",
       "theme_core": "分支",
       "catalyst_stage": "无",
-      "summary": "12月23日公告拟223万元出售广东聚元堂股权谋减亏，属于常规资产处置；所属纺织行业当日有2家涨停。",
+      "summary": "2026-12-23公告拟223万元出售子公司广东聚元堂股权谋减亏，属于常规瘦身减亏，纺织板块当日有2家涨停。",
       "risks": [],
-      "catalysts": [],
-      "action_hint": "业绩承压下剥离资产影响有限，跟随板块弱修复看待。",
+      "catalysts": [
+        "2026-12-23拟出售子公司股权谋减亏，一定程度缓解业绩压力"
+      ],
+      "action_hint": "小额资产剥离中性偏稳，结合分支情绪快进快出。",
       "announcements": [
         {
           "date": "2026-12-23",
@@ -246,7 +252,7 @@
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-helium",
-      "analyzed_at": "2026-12-27 22:26"
+      "analyzed_at": "2026-12-27 22:33"
     },
     "600802": {
       "code": "600802",
@@ -255,28 +261,28 @@
       "badge": "⚪近期无硬雷",
       "theme_core": "杂毛",
       "catalyst_stage": "无",
-      "summary": "近期无新公告、无新闻、无电报，所属水泥行业当日无涨停，纯属超跌技术面竞价双核。",
+      "summary": "近期无任何公告、新闻及电报消息，所属水泥行业当日无涨停，缺乏基本面与题材催化。",
       "risks": [],
       "catalysts": [],
-      "action_hint": "无基本面消息催化，冰点期按纪律轻仓低吸。",
+      "action_hint": "无消息无板块效应，冰点期放弃或极轻仓试错。",
       "announcements": [],
       "news": [],
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-helium",
-      "analyzed_at": "2026-12-27 22:26"
+      "analyzed_at": "2026-12-27 22:33"
     },
     "601091": {
       "code": "601091",
       "name": "沈鼓集团",
       "verdict": "NEUTRAL",
-      "badge": "⚪近期无硬雷",
+      "badge": "⚪常规股东会",
       "theme_core": "杂毛",
       "catalyst_stage": "无",
-      "summary": "12月18日仅发布临时股东会会议资料，无其他实质公告或新闻，所属次新股板块当日无涨停。",
+      "summary": "2026-12-18仅发布临时股东会会议资料，无其他实质性利好或利空消息，次新股板块无明显涨停梯队。",
       "risks": [],
       "catalysts": [],
-      "action_hint": "消息面平淡，无板块效应，严格执行深水买带纪律。",
+      "action_hint": "消息面平淡，竞价双核需盯紧盘口承接再定。",
       "announcements": [
         {
           "date": "2026-12-18",
@@ -289,7 +295,7 @@
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-helium",
-      "analyzed_at": "2026-12-27 22:26"
+      "analyzed_at": "2026-12-27 22:33"
     },
     "605287": {
       "code": "605287",
@@ -298,10 +304,10 @@
       "badge": "⚪常规担保无雷",
       "theme_core": "杂毛",
       "catalyst_stage": "无",
-      "summary": "12月22日仅发布为子公司提供担保进展的常规公告，无负面新闻或异常波动，板块当日无涨停。",
+      "summary": "2026-12-22公告为子公司提供担保的进展，属日常经营常规事项，所属装修装饰板块无涨停。",
       "risks": [],
       "catalysts": [],
-      "action_hint": "常规公告无硬雷，市场冰点期不追高仅做低吸。",
+      "action_hint": "无硬雷亦无硬催化，严格按买点纪律低吸。",
       "announcements": [
         {
           "date": "2026-12-22",
@@ -314,19 +320,19 @@
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-helium",
-      "analyzed_at": "2026-12-27 22:26"
+      "analyzed_at": "2026-12-27 22:33"
     },
     "605058": {
       "code": "605058",
       "name": "澳弘电子",
       "verdict": "NEUTRAL",
-      "badge": "⚪近期无硬雷",
+      "badge": "⚪可转债常规变动",
       "theme_core": "杂毛",
       "catalyst_stage": "无",
-      "summary": "12月18日发布控股股东及一致行动人可转债持有比例变动达10%公告，无其他重大利空，所属元件板块无涨停。",
+      "summary": "2026-12-18公告控股股东及其一致行动人可转债持有比例变动达10%，无其他重大利空或利好催化。",
       "risks": [],
       "catalysts": [],
-      "action_hint": "无实质利好利空，按技术买带谨慎参与超跌反抽。",
+      "action_hint": "中性公告影响有限，非主线标的谨慎追高。",
       "announcements": [
         {
           "date": "2026-12-18",
@@ -339,22 +345,22 @@
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-helium",
-      "analyzed_at": "2026-12-27 22:26"
+      "analyzed_at": "2026-12-27 22:33"
     },
     "600156": {
       "code": "600156",
       "name": "华升股份",
       "verdict": "YELLOW_CAUTION",
-      "badge": "🟡重组告吹警惕",
+      "badge": "🟡并购重组终止",
       "theme_core": "分支",
       "catalyst_stage": "无",
-      "summary": "12月14日至15日公告终止6.62亿元“智算”重大资产重组（易信科技）并撤回申请，12月16日曾发异动公告。",
+      "summary": "2026-12-15公告上交所终止6.62亿智算并购审核，且2026-12-16曾发异动公告，短期题材逻辑受损。",
       "risks": [
-        "2026-12-15收到上交所终止发行股份购买资产审核决定，6.62亿重组告吹",
-        "2026-12-16发布股票交易异常波动公告"
+        "2026-12-15终止6.62亿元购买易信科技股份并募集配套资金，重组告吹",
+        "2026-12-16发布股票交易异常波动公告，存在情绪退潮风险"
       ],
       "catalysts": [],
-      "action_hint": "重大重组终止压制估值逻辑，建议谨慎回避为主。",
+      "action_hint": "重组告吹逻辑破灭，警惕反抽见顶及时止盈。",
       "announcements": [
         {
           "date": "2026-12-18",
@@ -416,7 +422,7 @@
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-helium",
-      "analyzed_at": "2026-12-27 22:26"
+      "analyzed_at": "2026-12-27 22:33"
     }
   },
   "search_grounded": false,
