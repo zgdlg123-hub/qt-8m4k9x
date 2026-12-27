@@ -63,6 +63,19 @@ jobs:
           git add flow_db/ || true
           if ! git diff --cached --quiet; then
             git commit -m "chore(flow_db): 每日15:35自动追加免费资金流数据库 [skip ci]"
-            git pull --rebase origin main || true
-            git push origin HEAD:main || true
+            PUSH_OK=0
+            for i in 1 2 3; do
+              git fetch origin main || true
+              if git rebase --autostash origin/main && git push origin HEAD:main; then
+                PUSH_OK=1
+                echo "✅ flow_db 推送成功"
+                break
+              fi
+              git rebase --abort 2>/dev/null || true
+              sleep 4
+            done
+            if [ "$PUSH_OK" != "1" ]; then
+              echo "❌ flow_db 推送重试3次均失败"
+              exit 1
+            fi
           fi

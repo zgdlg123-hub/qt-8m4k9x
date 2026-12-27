@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-D-WatchList V49.0 终局收官 · 真机三视口与全功能自动验收机器人 (Playwright)
+qt-8m4k9x V55.6 真机三视口与全功能自动验收机器人 (Playwright)
 覆盖：
 1. 390×844 标准竖屏手机：非白屏渲染、四道防飞刀与单实例时钟自检
 2. 左右独立「4模式复制 & 2x Retina 高清黑金截图」实测（左栏总池全景长图/纯净名单 + 右栏单股同屏战报图/名片图 + saveBase64Image 相册直存桥接）
@@ -264,7 +264,7 @@ def run_qa() -> int:
     verdict = "✅ PASS（V51.2 全站大融合三视口与全功能验收通过）" if not failed else f"❌ FAIL（{len(failed)} 项未通过）"
 
     lines = [
-        "# D-WatchList V51.2 全站大融合 · 真机三视口与全功能验收报告",
+        "# qt-8m4k9x V55.6 全站大融合 · 真机三视口与全功能验收报告",
         f"- 验收时间: {bj_now_str()}",
         f"- 最终结论: {verdict}",
         f"- 验收截图: {', '.join(saved_shots)}",

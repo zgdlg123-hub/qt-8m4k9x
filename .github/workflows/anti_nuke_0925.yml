@@ -77,10 +77,20 @@ jobs:
             echo "无变更需要提交"
           else
             git commit -m "chore(anti_nuke): Plan A 09:25 resonance update [skip ci]"
+            PUSH_OK=0
             for i in 1 2 3; do
-              git pull --rebase --autostash origin main && git push && break
+              git fetch origin main || true
+              if git rebase --autostash origin/main && git push origin main; then
+                PUSH_OK=1
+                break
+              fi
+              git rebase --abort 2>/dev/null || true
               sleep 5
             done
+            if [ "$PUSH_OK" != "1" ]; then
+              echo "❌ anti_nuke 推送重试3次均失败"
+              exit 1
+            fi
           fi
 
       - name: 推送 09:26 微信方案 A 共振秒报 (复用仓库 PUSHPLUS_TOKEN)

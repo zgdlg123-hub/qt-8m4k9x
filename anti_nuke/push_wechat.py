@@ -8,12 +8,50 @@ PushPlus 微信 09:26 方案 A（稳健翻倍共振双核）秒报推送模块
 
 import json
 import os
+import time
 import urllib.request
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DEFAULT_JSON = os.path.join(BASE_DIR, "output", "latest.json")
 MOBILE_URL = "https://zgdlg123-hub.github.io/qt-8m4k9x/anti_nuke/"
 DW_URL = "https://zgdlg123-hub.github.io/qt-8m4k9x/"
+PUSHPLUS_TOPIC = os.environ.get("PUSHPLUS_TOPIC", "001").strip()
+
+
+def _post_pushplus_with_retry(token: str, title: str, html_body: str, topic: str = "") -> bool:
+    ch_lbl = f"001选股群(topic={topic})" if topic else "个人微信(保底)"
+    body_obj = {
+        "token": token.strip(),
+        "title": str(title)[:95],
+        "content": html_body,
+        "template": "html",
+    }
+    if topic:
+        body_obj["topic"] = str(topic).strip()
+    payload = json.dumps(body_obj, ensure_ascii=False).encode("utf-8")
+    for att in range(3):
+        try:
+            req = urllib.request.Request(
+                "https://www.pushplus.plus/send",
+                data=payload,
+                headers={"Content-Type": "application/json; charset=utf-8"},
+                method="POST",
+            )
+            with urllib.request.urlopen(req, timeout=15) as resp:
+                raw_txt = resp.read().decode("utf-8", errors="ignore")
+                try:
+                    res = json.loads(raw_txt)
+                except Exception:
+                    res = {}
+                code = res.get("code")
+                print(f"[PushPlus][{ch_lbl}] attempt={att+1} code={code} msg={res.get('msg', '')}", flush=True)
+                if code == 200:
+                    return True
+        except Exception as exc:
+            print(f"[PushPlus][{ch_lbl}] attempt={att+1} error={exc}", flush=True)
+        if att < 2:
+            time.sleep(38)
+    return False
 
 
 def send_pushplus(json_path: str = DEFAULT_JSON) -> None:
@@ -95,22 +133,24 @@ def send_pushplus(json_path: str = DEFAULT_JSON) -> None:
     footer = (
         f"<p style='margin-top:12px;'>"
         f"📱 <a href='{MOBILE_URL}'>打开三星 Fold 8 Ultra 方案A双屏作战台（含 K 线 + SW3 模拟盘）</a><br>"
-        f"🔬 <a href='{DW_URL}'>打开 D-WatchList 超级驾驶舱</a>"
+        f"🔬 <a href='{DW_URL}'>打开 qt-8m4k9x V55.6 超级驾驶舱</a>"
         f"</p>"
     )
     html_body = header + "".join(cards) + footer
 
-    payload = json.dumps(
-        {"token": token, "title": title, "content": html_body, "template": "html"},
-        ensure_ascii=False,
-    ).encode("utf-8")
-    req = urllib.request.Request(
-        "https://www.pushplus.plus/send",
-        data=payload,
-        headers={"Content-Type": "application/json"},
-    )
-    with urllib.request.urlopen(req, timeout=15) as resp:
-        print("[PushPlus]", resp.read().decode("utf-8", errors="ignore"))
+    tokens = [t.strip() for t in token.replace(";", ",").split(",") if t.strip()]
+    for tok in tokens:
+        if PUSHPLUS_TOPIC:
+            ok_grp = _post_pushplus_with_retry(tok, title, html_body, topic=PUSHPLUS_TOPIC)
+            time.sleep(1.2)
+            ok_per = _post_pushplus_with_retry(tok, title, html_body, topic="")
+            print(
+                f"[PushPlus][双通道回执] 群组(topic={PUSHPLUS_TOPIC})={'✅成功' if ok_grp else '❌失败'} | "
+                f"个人微信={'✅成功' if ok_per else '❌失败'}",
+                flush=True,
+            )
+        else:
+            _post_pushplus_with_retry(tok, title, html_body, topic="")
 
 
 if __name__ == "__main__":

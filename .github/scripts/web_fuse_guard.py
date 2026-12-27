@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-D-WatchList V4 网页防炸保险丝 & 数据新鲜度体检 (Module 5)
+qt-8m4k9x V55.6 网页防炸保险丝 & 数据新鲜度体检 (Module 5)
 - 纯 Python 标准库，~0.3 秒完成
 - 挂载在 system.yml 提交推送网页之前：
   1. 若 docs/index.html 体积异常、DOM 残缺或未闭合，立即熔断阻断推送，保住线上健康旧版
@@ -93,7 +93,7 @@ def main() -> int:
     # 3. 写入保险丝体检报告
     status_label = "PASS (安全放行)" if not errors else "BLOCKED (已熔断拦截，线上旧版受保护)"
     lines = [
-        f"# D-WatchList 网页防炸保险丝体检报告",
+        f"# qt-8m4k9x 网页防炸保险丝体检报告",
         f"- 体检时间: {now_str}",
         f"- 最终结论: {status_label}",
         "",

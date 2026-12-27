@@ -6028,7 +6028,7 @@ def main():
                 pass
         _diag_lines = [
             "================================================================",
-            f"🩺 D-WatchList {v98.SYSTEM_VERSION} 云端升级与运行排查报告 (GitHub Releases TXT)",
+            f"🩺 qt-8m4k9x {v98.SYSTEM_VERSION} 云端升级与运行排查报告 (GitHub Releases TXT)",
             "================================================================",
             f"生成时间(北京): {now_full_ts}",
             f"生效配置版本  : {state_obj.get('version')} (core={v98.SYSTEM_VERSION})",
@@ -6073,7 +6073,7 @@ if __name__ == "__main__":
         import traceback as _tb
         _crash_txt = "\n".join([
             "================================================================",
-            f"🚨 D-WatchList {v98.SYSTEM_VERSION} watch_dashboard.py 运行崩溃排查报告",
+            f"🚨 qt-8m4k9x {v98.SYSTEM_VERSION} watch_dashboard.py 运行崩溃排查报告",
             "================================================================",
             f"触发事件: {EVENT_NAME} | 运行模式: {RUN_MODE} | 仓库: {GITHUB_REPO}",
             f"异常类型: {type(_wd_fatal).__name__}: {_wd_fatal}",

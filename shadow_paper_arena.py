@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-D-WatchList V52.3 · 盈利影子·双击起爆 + 竞价双核实盘模拟擂台引擎
+qt-8m4k9x V55.6 · 盈利影子·双击起爆 + 竞价双核实盘模拟擂台引擎
 （全面取代旧6流派，严格按 6 年全主板穷举冠军参数执行）
 
 核心架构（零拍脑袋，100%对齐6年实证）：
@@ -849,7 +849,7 @@ def main():
 
     # 文本日报
     lines = [
-        f"# ⚔️ D-WatchList V52.3 · 盈利影子·双击起爆 + 竞价双核模拟日报 ({state_obj['last_date']})",
+        f"# ⚔️ qt-8m4k9x V55.6 · 盈利影子·双击起爆 + 竞价双核模拟日报 ({state_obj['last_date']})",
         f"- 生成时间：{state_obj['generated_at']} ｜ 区间：`{state_obj['start_date']} ~ {state_obj['last_date']}`（{state_obj['trading_days']} 交易日）",
         f"- 纪律：{state_obj['discipline']}",
         "",

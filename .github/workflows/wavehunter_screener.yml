@@ -55,14 +55,24 @@ jobs:
             echo "无变更需要提交"
           else
             git commit -m "chore(wavehunter): daily screener update [skip ci]"
+            PUSH_OK=0
             for i in 1 2 3; do
-              git pull --rebase --autostash origin main && git push && break
+              git fetch origin main || true
+              if git rebase --autostash origin/main && git push origin main; then
+                PUSH_OK=1
+                break
+              fi
+              git rebase --abort 2>/dev/null || true
               sleep 5
             done
+            if [ "$PUSH_OK" != "1" ]; then
+              echo "❌ wavehunter 推送重试3次均失败"
+              exit 1
+            fi
           fi
 
-      - name: 发送微信提醒 (PushPlus，复用仓库现有 PUSHPLUS_TOKEN)
-        if: always()
+      - name: 发送微信提醒 (PushPlus，仅成功时推送；失败由 notify_wechat.yml 统一告警防重复)
+        if: success()
         env:
           PUSHPLUS_TOKEN: ${{ secrets.PUSHPLUS_TOKEN }}
           JOB_STATUS: ${{ job.status }}

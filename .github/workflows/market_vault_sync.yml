@@ -188,7 +188,7 @@ jobs:
             fi
             gh release edit "$TAG" --notes-file docs/vault_health_report.txt || true
           else
-            gh release create "$TAG" "${FILES[@]}" --title "🗄️ D-WatchList V3.0 全维度6年真实量化数据库 (K线+基本面+指标+龙虎榜+资金流+竞价五档+行业梯队)" --notes-file docs/vault_health_report.txt
+            gh release create "$TAG" "${FILES[@]}" --title "🗄️ qt-8m4k9x V3.1 全维度6年真实量化数据库 (K线+基本面+指标+龙虎榜+资金流+竞价五档+行业梯队)" --notes-file docs/vault_health_report.txt
           fi
 
       - name: 同步体检报告 docs/vault_health_report.txt 进仓库 (供云盘报告池直读)

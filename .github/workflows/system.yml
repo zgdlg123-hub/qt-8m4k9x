@@ -232,22 +232,47 @@ jobs:
             exit 0
           fi
           git commit -m "V51.2 自动保鲜：${EFF_STAGE_LABEL}"
+          PROTECTED_USER_FILES="holdings.json holdings_journal.json trade_ledger.json paper_trade_ledger.json user_control_panel.json app_custom_icon.json forward_5d_watch.json"
           for i in 1 2 3; do
             git fetch origin main || true
-            if git rebase -X theirs origin/main; then
+            # 若远端在运行期间有用户通过网页/中枢更新个人账本，优先保留远端个人资产，绝不覆盖
+            REMOTE_CHANGED=$(git diff --name-only HEAD~1 origin/main 2>/dev/null || true)
+            NEED_AMEND=0
+            for pf in $PROTECTED_USER_FILES; do
+              if echo "$REMOTE_CHANGED" | grep -qx "$pf"; then
+                echo "🛡️ 检测到远端已更新个人资产 $pf，强制保留远端版本防覆盖"
+                git checkout origin/main -- "$pf" 2>/dev/null || true
+                git add "$pf" 2>/dev/null || true
+                NEED_AMEND=1
+              fi
+            done
+            if [ "$NEED_AMEND" = "1" ] && ! git diff --cached --quiet; then
+              git commit --amend --no-edit
+            fi
+            if git rebase origin/main; then
               if git push origin main; then
-                echo "✅ 推送成功"
+                echo "✅ 无损变基推送成功"
                 exit 0
               fi
             else
-              git rebase --abort || true
-              if git merge -X ours --no-edit origin/main; then
+              git rebase --abort 2>/dev/null || true
+              if git merge --no-edit origin/main; then
                 if git push origin main; then
-                  echo "✅ 合并防冲突推送成功"
+                  echo "✅ 无冲突合并推送成功"
                   exit 0
                 fi
               else
-                git merge --abort || true
+                # 仅在确实发生冲突时：个人资产取远端(--theirs)，自动生成网页产物取本次(--ours)
+                for pf in $PROTECTED_USER_FILES; do
+                  git checkout --theirs -- "$pf" 2>/dev/null && git add "$pf" 2>/dev/null || true
+                done
+                git checkout --ours -- docs/ 2>/dev/null && git add docs/ 2>/dev/null || true
+                if git diff --name-only --diff-filter=U | grep -q .; then
+                  echo "⚠️ 仍存在未自动消解的冲突文件，放弃本次合并并重试"
+                  git merge --abort 2>/dev/null || true
+                else
+                  git commit --no-edit && git push origin main && echo "✅ 个人资产保护型合并推送成功" && exit 0
+                fi
               fi
             fi
             sleep 3

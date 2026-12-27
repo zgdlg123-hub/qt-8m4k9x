@@ -1038,7 +1038,7 @@ def main():
         try:
             fail_rep = "\n".join([
                 "================================================================",
-                "🚨 D-WatchList 云端十关门禁拦截排查报告 (audit_ssot.py FAIL)",
+                "🚨 qt-8m4k9x 云端 Gate-V55.6 门禁拦截排查报告 (audit_ssot.py FAIL)",
                 "================================================================",
                 *gate_summary_lines,
                 "----------------------------------------------------------------",
@@ -1092,6 +1092,19 @@ def main():
         and "👑长腿+反核双响" not in html_txt
         and "github.io/D-WatchList" not in _an_idx_txt,
         "前端模板与反核子站零镜像占位符/零copyTextV49悬空调用/DW_BOTH已降级观望/零旧库404外链",
+    )
+    _sys_yml = read_text(os.path.join(BASE_DIR, ".github/workflows/system.yml")) if os.path.exists(os.path.join(BASE_DIR, ".github/workflows/system.yml")) else ""
+    _fdb_yml = read_text(os.path.join(BASE_DIR, ".github/workflows/flow_db_daily.yml")) if os.path.exists(os.path.join(BASE_DIR, ".github/workflows/flow_db_daily.yml")) else ""
+    _bbx_yml = read_text(os.path.join(BASE_DIR, ".github/workflows/record_5src_blackbox.yml")) if os.path.exists(os.path.join(BASE_DIR, ".github/workflows/record_5src_blackbox.yml")) else ""
+    _an_push = read_text(os.path.join(BASE_DIR, "anti_nuke/push_wechat.py")) if os.path.exists(os.path.join(BASE_DIR, "anti_nuke/push_wechat.py")) else ""
+    check(
+        "rebase -X theirs" not in _sys_yml
+        and "merge -X ours" not in _sys_yml
+        and "PROTECTED_USER_FILES" in _sys_yml
+        and "git push origin HEAD:main || true" not in _fdb_yml
+        and "git push origin HEAD:main || true" not in _bbx_yml
+        and 'PUSHPLUS_TOPIC = os.environ.get("PUSHPLUS_TOPIC", "001")' in _an_push,
+        "CI/CD 个人账本防覆盖 + 零 git push || true 吞错 + anti_nuke 双通道001推送",
     )
     if FAILS:
         print(f"❌ Gate-V55.6 门禁拦截！共发现 {len(FAILS)} 项不一致/违规，禁止上线！")

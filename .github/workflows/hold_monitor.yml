@@ -71,6 +71,18 @@ jobs:
           git add hold_alert_state.json stock_pool.json holdings.json 2>/dev/null || true
           if ! git diff --staged --quiet; then
             git commit -m "Update V49.7 hold_monitor state"
-            git pull --rebase origin main || true
-            git push origin main
+            PUSH_OK=0
+            for i in 1 2 3; do
+              git fetch origin main || true
+              if git rebase --autostash origin/main && git push origin main; then
+                PUSH_OK=1
+                break
+              fi
+              git rebase --abort 2>/dev/null || true
+              sleep 3
+            done
+            if [ "$PUSH_OK" != "1" ]; then
+              echo "❌ hold_monitor 状态回写推送重试3次均失败"
+              exit 1
+            fi
           fi

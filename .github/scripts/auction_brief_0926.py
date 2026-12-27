@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-D-WatchList V51.2 交易日 09:26 竞价微信秒报 (纯09:25竞价主战 × M1+情绪总闸 × P1高开接力 × 五档压单墙体检)
+qt-8m4k9x V55.6 交易日 09:26 竞价微信秒报 (纯09:25竞价主战 × M1+情绪总闸 × P1高开接力 × 五档压单墙体检)
 - 纯 Python 标准库，0 外部依赖，~2 秒完成
 - 1) 对齐 V51.2 统一作战 SSOT：纯 09:25 竞价低吸直入带为主战，暖市/强市同步开放 P1 合法高开接力窗（+1%~+5.5%）
 - 2) 接入 M1+ 科学情绪总闸（仅拦连续 3 日高潮第 3 天与跌停>=30 家极端股灾，弱市分歧照常低吸）
@@ -1921,7 +1921,7 @@ def run_intraday_buy_zone_sentinel(end_hm: str = "09:45", interval_sec: int = 15
 
 
 def run_cli_main() -> int:
-    parser = argparse.ArgumentParser(description="D-WatchList 09:25 准点竞价秒报 + 09:30~10:30 实时落带哨兵")
+    parser = argparse.ArgumentParser(description="qt-8m4k9x 09:25 准点竞价秒报 + 09:30~10:30 实时落带哨兵")
     parser.add_argument(
         "--mode",
         choices=("brief_now", "sentinel_shift1", "sentinel_shift2"),

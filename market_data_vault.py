@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-D-WatchList 6年全主板全维度真实量化数据库引擎 (market_data_vault.py · V2.0)
+qt-8m4k9x 6年全主板全维度真实量化数据库引擎 (market_data_vault.py · V3.1)
 
 全面本地化资产清单（ZSTD 高压缩 Parquet，6年全主板仅 ~110~150 MB）：
 1. 【双轨合一 6年全主板 K 线主表】`kline_2019.parquet` ~ `kline_2026.parquet`
@@ -1571,7 +1571,7 @@ def verify_vault_integrity(vault_dir: Path, write_report: bool = True) -> tuple[
     }
 
     lines = [
-        "# D-WatchList V2.0 全维度6年真实量化数据库（四重真实性体检报告）",
+        "# qt-8m4k9x V3.1 全维度6年真实量化数据库（四重真实性体检报告）",
         f"- 体检时间：{now_str}",
         f"- 最终判定：{'✅ PASS（100%真实健康，K线/基本面/指标全库可秒读）' if passed else '❌ FAIL（已熔断拦截，原库受保护）'}",
         f"- 行情覆盖：{summary['trade_date_min']} ~ {summary['trade_date_max']}（共 {summary['trade_days_count']} 个交易日）",
@@ -3612,7 +3612,7 @@ def run_v30_backfill_all(vault_dir: Path, workers: int = 24) -> int:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="D-WatchList V3.1 全维度6年真实量化数据库引擎")
+    parser = argparse.ArgumentParser(description="qt-8m4k9x V3.1 全维度6年真实量化数据库引擎")
     parser.add_argument("--vault-dir", default=os.environ.get("DWL_VAULT_DIR", "market_data_vault"))
     parser.add_argument("--build", action="store_true", help="全量冷启动建库 (2019-06 ~ 最新，含K线/基本面/35+项指标)")
     parser.add_argument("--update", action="store_true", help="盘后增量保鲜更新 + 自动除权校准 + 当年指标增量")

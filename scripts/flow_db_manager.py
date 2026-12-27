@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-D-WatchList 免费资金数据库管理器 (flow_db_manager.py)
+qt-8m4k9x 免费资金数据库管理器 (flow_db_manager.py)
 100% 免费数据源 · 零 Token · 本地/GitHub/Google 云盘三端可同步
 
 数据表（统一存放于 flow_db/ 下，使用轻量 CSV，兼容所有工具与 Apps Script 文本镜像）：
@@ -486,7 +486,7 @@ def cmd_stats() -> int:
 
 
 def main() -> int:
-    p = argparse.ArgumentParser(description="D-WatchList 免费资金数据库管理器")
+    p = argparse.ArgumentParser(description="qt-8m4k9x 免费资金数据库管理器")
     sub = p.add_subparsers(dest="cmd", required=True)
 
     p_b = sub.add_parser("backfill-history", help="回补新浪6年+/东财120日/融资融券/龙虎榜")

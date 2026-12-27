@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-D-WatchList 全自动微信(PushPlus)战报、APK直链与报错提醒脚本 (V2)
+qt-8m4k9x 全自动微信(PushPlus)战报、APK直链与报错提醒脚本 (V2)
 - 纯 Python 标准库实现，0 外部依赖，~1秒跑完
 - 复用仓库现有 Secret: PUSHPLUS_TOKEN（微信推送）
 - 升级能力：
@@ -25,7 +25,7 @@ def bj_now_str() -> str:
 def gh_get_json(url: str, gh_token: str):
     headers = {
         "Accept": "application/vnd.github+json",
-        "User-Agent": "D-WatchList-WeChat-Notifier-V2",
+        "User-Agent": "qt-8m4k9x-WeChat-Notifier-V2",
     }
     if gh_token:
         headers["Authorization"] = f"Bearer {gh_token}"
@@ -134,9 +134,9 @@ def build_message() -> tuple[bool, str, str]:
                 "- **手机真机模拟验收**：每次改网页自动模拟 390×844 手机点击四页面并截图归档。\n"
                 "- **APK 微信直链**：以后编完安卓包，微信直接弹出 `.apk` 一键下载链接。"
             )
-        title = "✅ D-WatchList V4 微信通知已升级"
+        title = "✅ qt-8m4k9x V55.6 微信通知已升级"
         content = (
-            f"### 🎉 D-WatchList V4 自动守护已就位\n\n"
+            f"### 🎉 qt-8m4k9x V55.6 自动守护已就位\n\n"
             f"- **时间**：{now_str}\n"
             f"- **触发方式**：`{event_name}`\n\n"
             f"{custom_msg}\n"

@@ -1,7 +1,7 @@
-"""行情数据读取适配层（只读对接 D-WatchList GitHub Release Parquet 数据库）。
+"""行情数据读取适配层（只读对接 qt-8m4k9x GitHub Release Parquet 数据库）。
 
 严格保证：
-1. 只读拉取，绝不修改原仓库 D-WatchList 任何文件。
+1. 只读拉取，绝不修改主仓库 qt-8m4k9x 任何文件。
 2. 自动打印实际文件名与列名，兼容常见前复权/标准列名。
 """
 import glob
