@@ -18057,10 +18057,21 @@ function buildGeminiPromptForStockV56(code) {
   ].filter(Boolean).join("\n");
 }
 
+function _copyPromptCleanV56(txt, label) {
+  const s = String(txt || "");
+  if (!s) return;
+  const okMsg = `✅ 已复制【${label}】，直接切到手机 Gemini 粘贴发送即可`;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(s).then(() => showToast(okMsg, "ok", 2800)).catch(() => copyText(s, label));
+  } else {
+    copyText(s, label);
+  }
+}
+
 function copyStockForGeminiV56(ev, code) {
   if (ev && ev.stopPropagation) ev.stopPropagation();
   const txt = buildGeminiPromptForStockV56(code);
-  copyTextV49(txt, `【${code}】Gemini 深度分析提示词（直接粘贴到手机Gemini发送）`);
+  _copyPromptCleanV56(txt, `${code} 深度分析提示词`);
 }
 
 function copyAllPoolForGeminiV56() {
@@ -18081,7 +18092,7 @@ function copyAllPoolForGeminiV56() {
     lines.push(`${i + 1}. ${nm}(${c} · ${ind})${gStr}`);
   });
   lines.push("", "请按【🔴坚决避开的硬雷 / 🔥最有硬催化的前3只 / 🟡需结合09:25承接观察 / ⚪无重大消息】四档极简输出。");
-  copyTextV49(lines.join("\n"), `当前池 ${Math.min(codes.length, 15)} 只股票 Gemini 批量排雷提示词`);
+  _copyPromptCleanV56(lines.join("\n"), `当前池 ${Math.min(codes.length, 15)} 只股票批量排雷提示词`);
 }
 
 function saveLocalGeminiKeyV56() {
