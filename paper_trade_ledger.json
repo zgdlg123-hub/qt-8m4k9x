@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-26 17:04:24",
+  "updated_at": "2026-12-27 19:10:33",
   "trade_date": "2026-12-25",
   "open": [
     {
@@ -13,7 +13,8 @@
       "last_px": 50.75,
       "hold_days": 2,
       "half_sold": false,
-      "cur_ret_pct": 0.0
+      "cur_ret_pct": 0.0,
+      "peak_px": 50.75
     },
     {
       "code": "002787",
@@ -26,7 +27,8 @@
       "last_px": 15.61,
       "hold_days": 2,
       "half_sold": false,
-      "cur_ret_pct": -1.01
+      "cur_ret_pct": -1.01,
+      "peak_px": 15.77
     },
     {
       "code": "002519",
@@ -39,7 +41,8 @@
       "last_px": 4.9,
       "hold_days": 1,
       "half_sold": false,
-      "cur_ret_pct": -2.78
+      "cur_ret_pct": -2.78,
+      "peak_px": 5.04
     },
     {
       "code": "002292",
@@ -52,7 +55,8 @@
       "last_px": 8.53,
       "hold_days": 1,
       "half_sold": false,
-      "cur_ret_pct": 0.0
+      "cur_ret_pct": 0.0,
+      "peak_px": 8.53
     },
     {
       "code": "000887",
@@ -65,7 +69,8 @@
       "last_px": 16.2,
       "hold_days": 1,
       "half_sold": false,
-      "cur_ret_pct": 0.0
+      "cur_ret_pct": 0.0,
+      "peak_px": 16.2
     },
     {
       "code": "603159",
@@ -80,7 +85,8 @@
       "half_sold": false,
       "cur_ret_pct": 0.0,
       "v525_tier": "DEFENSE",
-      "v525_is_s": false
+      "v525_is_s": false,
+      "peak_px": 21.22
     },
     {
       "code": "603976",
@@ -95,7 +101,8 @@
       "half_sold": false,
       "cur_ret_pct": -3.22,
       "v525_tier": "DEFENSE",
-      "v525_is_s": false
+      "v525_is_s": false,
+      "peak_px": 20.17
     },
     {
       "code": "600714",
@@ -110,7 +117,8 @@
       "half_sold": false,
       "cur_ret_pct": 0.0,
       "v525_tier": "DEFENSE",
-      "v525_is_s": false
+      "v525_is_s": false,
+      "peak_px": 13.04
     }
   ],
   "closed": [
