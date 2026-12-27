@@ -203,7 +203,7 @@ def run_qa() -> int:
             redir2_ok = ("index.html" in page.url) and page.evaluate("() => document.getElementById('ledgerDrawerModal').classList.contains('show')")
             checks.append(("radar/doctor/forward 旧链接0秒无缝兼容跳转壳", bool(redir1_ok and redir2_ok), f"radar->{redir1_ok} | forward->{redir2_ok}"))
 
-            # 6.5 V55.6 核心视觉交互组件验收（9张3×3策略卡+底栏9标签1对1对齐+动态买卖卡+零溢出）
+            # 6.5 V56.7 核心视觉交互组件验收（10张2×5策略卡+底栏10标签1对1对齐+动态买卖卡+零溢出）
             page.goto(f"http://127.0.0.1:{port}/index.html", wait_until="domcontentloaded", timeout=20000)
             page.set_viewport_size({"width": 390, "height": 844})
             page.wait_for_timeout(1200)
@@ -213,10 +213,10 @@ def run_qa() -> int:
                     const sc = !!scEl;
                     const cardCnt = scEl ? scEl.querySelectorAll('.v50-scard').length : 0;
                     const gridText = scEl ? (scEl.innerText || '') : '';
-                    const hasAll9 = gridText.includes('关键词共振') && gridText.includes('极品跳空双盾') && gridText.includes('极品微盘双盾') && gridText.includes('竞价双核') && gridText.includes('水下暗吸') && gridText.includes('急跌反核') && gridText.includes('低吸大长腿') && gridText.includes('盘中严苛追击') && gridText.includes('我手里的股票');
+                    const hasAll10 = gridText.includes('关键词共振') && gridText.includes('极品跳空双盾') && gridText.includes('极品微盘双盾') && gridText.includes('竞价双核') && gridText.includes('水下暗吸') && gridText.includes('急跌反核') && gridText.includes('低吸大长腿') && gridText.includes('盘中严苛追击') && gridText.includes('尾盘蓄势') && gridText.includes('我手里的股票');
                     const r1El = document.getElementById('filterRow1Master');
                     const r1Text = r1El ? (r1El.innerText || '') : '';
-                    const r1Synced = r1Text.includes('关键词共振') && r1Text.includes('P2跳空') && r1Text.includes('P3微盘') && r1Text.includes('竞价双核') && r1Text.includes('水下暗吸') && r1Text.includes('严苛追击') && r1Text.includes('急跌反核') && r1Text.includes('低吸大长腿') && r1Text.includes('持仓') && !r1Text.includes('P2+P3双核') && !r1Text.includes('昨日回顾');
+                    const r1Synced = r1Text.includes('关键词共振') && r1Text.includes('P2跳空') && r1Text.includes('P3微盘') && r1Text.includes('竞价双核') && r1Text.includes('水下暗吸') && r1Text.includes('严苛追击') && r1Text.includes('急跌反核') && r1Text.includes('低吸大长腿') && r1Text.includes('尾盘蓄势') && r1Text.includes('持仓') && !r1Text.includes('P2+P3双核') && !r1Text.includes('昨日回顾');
                     const noBoxLegacy = !gridText.includes('箱底稳吸') && !gridText.includes('两种好事');
                     const dr = !!document.getElementById('rdPlainRuleDynamic');
                     const sl = !!document.getElementById('btnToggleSpaceLayer');
@@ -226,19 +226,20 @@ def run_qa() -> int:
                     const noOverflow = document.documentElement.scrollWidth <= window.innerWidth + 4;
                     const anCnt = Object.keys((V49 && V49.antiNukeLongLegMap) || {}).length;
                     const adCnt = Object.keys((V49 && V49.auctionDualMap) || {}).length;
+                    const xsCnt = Object.keys((V49 && V49.xushiTailMap) || {}).length;
                     const tierEngineOk = (V49 && V49.masterPool === 'ALL')
                         && typeof classifyUnifiedTierV52 === 'function'
                         && typeof comparePoolItemsV52 === 'function'
                         && typeof calcThsCeilingBuyOrderV52 === 'function';
                     return {
-                        ok: sc && cardCnt === 9 && hasAll9 && r1Synced && noBoxLegacy && dr && sl && zl && wx && r3 && noOverflow && tierEngineOk && anCnt > 0 && adCnt > 0,
-                        sc, cardCnt, hasAll9, r1Synced, noBoxLegacy, dr, sl, zl, wx, r3, noOverflow, tierEngineOk, anCnt, adCnt
+                        ok: sc && cardCnt === 10 && hasAll10 && r1Synced && noBoxLegacy && dr && sl && zl && wx && r3 && noOverflow && tierEngineOk && anCnt > 0 && adCnt > 0 && xsCnt > 0,
+                        sc, cardCnt, hasAll10, r1Synced, noBoxLegacy, dr, sl, zl, wx, r3, noOverflow, tierEngineOk, anCnt, adCnt, xsCnt
                     };
                 }"""
             )
-            checks.append(("V55.6 实证9卡3×3+底栏9标签1对1+主页历史验真联动+零溢出", bool(v495_chk.get("ok")), str(v495_chk)))
+            checks.append(("V56.7 实证10卡2×5+底栏10标签1对1+第10池尾盘蓄势+零溢出", bool(v495_chk.get("ok")), str(v495_chk)))
 
-            # 6.6 V55.6 独立全屏二级页「📊历史验真」点击打开 + 9卡3×3记分牌/明细渲染 + 安卓返回键关页实测
+            # 6.6 V56.7 独立全屏二级页「📊历史验真」点击打开 + 10卡2×5记分牌/明细渲染 + 安卓返回键关页实测
             hv_chk = page.evaluate(
                 """async () => {
                     const btn = document.getElementById('btnOpenHistoryVerifyV534');
@@ -250,10 +251,10 @@ def run_qa() -> int:
                     const noOv = document.documentElement.scrollWidth <= window.innerWidth + 4;
                     const bk = window.__dwlHandleBack();
                     const backHome = document.body.classList.contains('v50-page-home');
-                    return { ok: isOpen && sbCnt === 9 && recCnt >= 1 && noOv && bk === 'handled' && backHome, isOpen, sbCnt, recCnt, noOv, bk, backHome };
+                    return { ok: isOpen && sbCnt === 10 && recCnt >= 1 && noOv && bk === 'handled' && backHome, isOpen, sbCnt, recCnt, noOv, bk, backHome };
                 }"""
             )
-            checks.append(("V53.4 独立二级页「📊历史验真」记分牌/30日明细渲染+零溢出+返回键回主页", bool(hv_chk.get("ok")), str(hv_chk)))
+            checks.append(("V56.7 独立二级页「📊历史验真」10卡记分牌/60日明细渲染+零溢出+返回键回主页", bool(hv_chk.get("ok")), str(hv_chk)))
 
             checks.append(("全流程 JS 零未捕获异常 (pageerror)", len(page_errors) == 0, f"异常数={len(page_errors)}"))
             browser.close()
