@@ -1339,7 +1339,7 @@ def ensure_stock_meta_from_local(vault_dir: Path) -> bool:
                 fund_map[str(r.get("code") or "").strip()[:6]] = r
     stats: dict[str, dict] = {}
     for fp in year_files:
-        df = read_table_safe(fp, columns=["code", "date", "close_raw", "amount", "is_st"])
+        df = read_table_safe(fp, columns=["code", "date", "close_raw", "amount", "is_st_day"])
         if df is None or df.empty:
             continue
         df = df.sort_values(["code", "date"])
@@ -1353,7 +1353,7 @@ def ensure_stock_meta_from_local(vault_dir: Path) -> bool:
             c_last = _safe_float(grp["close_raw"].iloc[-1], 0.0)
             c_prev = _safe_float(grp["close_raw"].iloc[-2], c_last) if n_bars >= 2 else c_last
             has_amt = bool((grp["amount"].fillna(0) > 0).any()) if "amount" in grp.columns else False
-            is_st_last = bool(grp["is_st"].iloc[-1]) if "is_st" in grp.columns else False
+            is_st_last = bool(grp["is_st_day"].iloc[-1]) if "is_st_day" in grp.columns else False
             cur = stats.get(c)
             if cur is None:
                 stats[c] = {
