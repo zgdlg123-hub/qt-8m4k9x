@@ -1,13 +1,9 @@
 name: ⏰ 09:26 竞价秒报 & 15:20 自动复盘账本 (V4)
 
+env:
+  TZ: Asia/Shanghai
+
 on:
-  push:
-    branches:
-      - main
-    paths:
-      - '.github/scripts/daily_review_1520.py'
-      - '.github/scripts/auction_brief_0926.py'
-      - '.github/workflows/auto_brief_and_review.yml'
   schedule:
     # 北京时间 周一~周五 09:15 (UTC 01:15) 第一班提前冷启动：等 09:25:05 秒报 + 驻留至 09:45 每15秒实时落带秒推
     - cron: '15 1 * * 1-5'
@@ -113,7 +109,6 @@ jobs:
 
   brief-and-review:
     if: >-
-      github.event_name == 'push' ||
       (github.event_name == 'schedule' && github.event.schedule == '20 7 * * 1-5') ||
       (github.event_name == 'workflow_dispatch' && (github.event.inputs.task == 'auction_0926' || github.event.inputs.task == 'review_1520' || github.event.inputs.task == 'both'))
     runs-on: ubuntu-latest
@@ -134,7 +129,6 @@ jobs:
 
       - name: 执行 15:20 盘后自动复盘结算（含明日全池备战预告）
         if: >-
-          github.event_name == 'push' ||
           (github.event_name == 'schedule' && github.event.schedule == '20 7 * * 1-5') ||
           (github.event_name == 'workflow_dispatch' && (github.event.inputs.task == 'review_1520' || github.event.inputs.task == 'both'))
         env:

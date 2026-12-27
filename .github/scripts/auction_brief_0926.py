@@ -363,7 +363,7 @@ def check_v50_vol_break_vwap_lock(
 
 def resolve_e3_emotion_gate(data: dict) -> dict:
     """读取 docs/data.json 的 E3 情绪总闸；若尚未生成则从 breadth_history + market_breadth + g3_gate 实时推算"""
-    saved = data.get("e3_emotion_gate")
+    saved = data.get("e3_emotion_gate") or ((data.get("g3_gate") or {}).get("e3_emotion_gate"))
     if isinstance(saved, dict) and saved.get("regime"):
         return saved
 
@@ -1512,14 +1512,19 @@ def run_auction_brief() -> int:
             px_lbl = "埋伏限价买" if it_r.get("is_ambush") else "限价买"
             _v5 = _v525_code_map.get(str(it_r.get("code") or "").strip().zfill(6))
             _v5_tag = ""
+            _is_def_v5 = False
             if _v5:
                 if _v5.get("v525_is_s"):
                     _v5_tag = " 【👑S级主攻】"
                 else:
+                    _is_def_v5 = True
                     _v5_rsn = "/".join(list(_v5.get("v525_reasons") or [])[:2]) or "非S级观望"
                     _v5_tag = f" 【⚪防守:{_v5_rsn}】"
             out_l.append(f"{i_row}. {it_r['name']} `{it_r['code']}`{_v5_tag} ｜ 开 {it_r['open_px']:.2f} ({it_r['open_pct']:+.2f}%) ｜ {it_r['metric']}")
-            out_l.append(f"   👉 {px_lbl}：【{it_r['ceil_px']:.2f}】（{it_r['pos_tip']}）｜ 止损 {it_r['stop_px']:.2f} / 卖半 {it_r['split_px']:.2f}")
+            if _is_def_v5:
+                out_l.append(f"   👉 ⏸️ 防守观望（暂不挂买单｜参考止损 {it_r['stop_px']:.2f}）")
+            else:
+                out_l.append(f"   👉 {px_lbl}：【{it_r['ceil_px']:.2f}】（{it_r['pos_tip']}）｜ 止损 {it_r['stop_px']:.2f} / 卖半 {it_r['split_px']:.2f}")
         return out_l
 
     if total_buyable == 0 and not dual_gray_hits:

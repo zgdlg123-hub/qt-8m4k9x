@@ -4869,7 +4869,7 @@ def main():
 
     sh_macro = calc_sh_macro_lines(idx_map, idx_info["close"], market_breadth=market_breadth, now_bj=now_bj)
     sh_ma20, sh_bull20 = sh_macro["sh_ma20"], sh_macro["sh_bull20"]
-    env_txt = "破20日线空仓" if (not sh_bull20) else ("冰点" if idx_info["freeze"] else ("分化" if idx_info["diverge"] else "暖盘"))
+    env_txt = "弱势防炸" if (not sh_bull20) else ("冰点" if idx_info["freeze"] else ("分化" if idx_info["diverge"] else "暖盘"))
 
     use_flags = (False, False, False, True, False)
 
@@ -5118,6 +5118,7 @@ def main():
     if not pool:
         render_outputs({
             "version": str(v98.STRATEGY_RULES.get("version") or "V42.3_PURE_3SWORDS_D1_SSOT"), "strategy_rules": v98.STRATEGY_RULES, "update_time": now_str, "trade_date": trade_date,
+            "recent_consec_losses": 0, "e3_emotion_gate": e3_emotion_gate, "live_entry_mode": "PURE_0925_AUCTION_E3_V476",
             "tech_date": trade_date, "tech_ts": now_full_ts, "scan_ts": scan_ts,
             "lw_date": trade_date, "lw_hub": prev_lw_hub, "time_phase": time_phase,
             "vol_ratio": round(float(vol_ratio), 4), "sh_close": f"{idx_info['close']:.2f}",

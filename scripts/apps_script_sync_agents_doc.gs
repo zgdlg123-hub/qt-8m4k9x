@@ -6,7 +6,7 @@
  * 使用：粘贴保存后，在顶部函数下拉框选 setupAgentsDocSync ，点「运行」一次并授权，之后全自动。
  */
 
-const AGENTS_DOC_ID = '1uPkPIgJ684m3W_bcXf5cAYIgm3ZB3HREOkEI5y9Zi-Y';
+const AGENTS_DOC_ID = '1bQJlKr6aGKjUyumP02cKY-MWSfkgZy_yfUz0PQ7pp0o';
 const AGENTS_RAW_URL = 'https://raw.githubusercontent.com/zgdlg123-hub/qt-8m4k9x/main/AGENTS.md';
 
 /** 只需手动运行一次：建立每小时自动同步的定时器，并立刻同步一次 */

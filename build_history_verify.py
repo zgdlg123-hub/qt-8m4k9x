@@ -848,8 +848,8 @@ def backfill_30d_from_vault():
     scoreboard, dates_list = summarize_records(capped, date_breadth_map)
     attribution = compute_attribution_v535(capped, dates_list)
     payload = {
-        "version": "V55.4",
-        "updated_at": datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+        "version": "V55.6",
+        "updated_at": datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))).strftime("%Y-%m-%d %H:%M:%S"),
         "window_days": len(target_dates),
         "date_range": f"{target_dates[0]} ~ {target_dates[-1]}",
         "friction_note": "V55.4（全池漏肉盲区清零×全8池独立刷新）：水下双核补齐极阴转极阳解冻+上限收+1.5%(OOS 82.6%/PF7.91) + 关键词/P2/P3中小盘独立牛豁免上证破MA5(OOS 81.5%) + 反核动态极阴转极阳 + 6.5%宽回撤，扣0.80%摩擦。",
@@ -1017,8 +1017,8 @@ def update_from_live_data(data_path=None):
                 "judge_cn": "⏳防守待验" if is_def else "⏳待次日验证", "judge_cls": "pending"
             })
 
-    _append_pool(st.get("kw_resonance_pool"), "KW_RESONANCE", -3.5, -0.3, "SW2")
-    _append_pool(st.get("anti_nuke_longleg_pool"), "ANTI_NUKE_LONGLEG", -6.5, -0.3, "SW3")
+    _append_pool(st.get("kw_resonance_pool"), "KW_RESONANCE", -5.0, -1.5, "SW2")
+    _append_pool(st.get("anti_nuke_longleg_pool"), "ANTI_NUKE_LONGLEG", -5.0, -1.5, "SW3")
     _append_pool((st.get("auction_dual_core") or {}).get("items"), "AUCTION_DUAL", -7.0, -3.0, "SW3")
     _append_pool((st.get("dark_inflow_pool") or {}).get("items") if isinstance(st.get("dark_inflow_pool"), dict) else st.get("dark_inflow_pool"), "DARK_INFLOW", -5.0, 0.0, "SW3")
 
@@ -1091,8 +1091,8 @@ def update_from_live_data(data_path=None):
     d_min = min(keep_d) if keep_d else td
     d_max = max(keep_d) if keep_d else td
     payload = {
-        "version": "V53.5",
-        "updated_at": datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+        "version": "V55.6",
+        "updated_at": datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))).strftime("%Y-%m-%d %H:%M:%S"),
         "window_days": len(keep_d),
         "date_range": f"{d_min} ~ {d_max}",
         "friction_note": "严格按 SW2/SW3 机械纪律计算，已扣双边 0.80% 摩擦（追击另加 0.40% 滑点），零未来函数；V53.5 已堵死缺失值归零并启用 6 维吃肉vs吃面归因引擎（自动保留近 120 交易日）。",

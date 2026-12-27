@@ -1,5 +1,8 @@
 name: 🔥 方案A 稳健翻倍共振双核 · 09:25 竞价选股 & 微信秒报
 
+env:
+  TZ: Asia/Shanghai
+
 on:
   workflow_dispatch:
     inputs:

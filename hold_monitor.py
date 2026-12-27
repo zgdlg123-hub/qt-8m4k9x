@@ -908,7 +908,7 @@ def scan_intraday_mainboard_hunters_v49(
             _td_dt = datetime.datetime.strptime(trade_date[:10], "%Y-%m-%d")
             _is_mon_thu = ((_td_dt.weekday() + 1) in _relay_wds)
         except Exception:
-            _is_mon_thu = (((now_bj_dt().weekday() + 1) in _relay_wds) if "now_bj_dt" in globals() else True)
+            _is_mon_thu = ((datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))).weekday() + 1) in _relay_wds)
         mb_d = market_breadth if isinstance(market_breadth, dict) else {}
         _zt_c = int(mb_d.get("zt_cnt") or mb_d.get("limit_up_cnt") or 0)
         _dt_c = int(mb_d.get("dt_cnt") or mb_d.get("limit_down_cnt") or 0)
