@@ -3,12 +3,12 @@
 > 这是本系统**唯一的最新真相说明书**。Gemini / Gems / Jules / Antigravity 等任何 AI 在回答或修改前，必须先读本文件。
 > 若与 `MAP.md`、`README.md`、旧聊天记忆或旧 Gemini「已保存的信息」冲突，**一律以本文件为准**（旧文档停留在 V51.2，仅作历史参考）。
 > 最后更新：2026-12-27 ｜ 版本：V56.0
-> 同步机制：云盘文档《选股器_AI同步手册（最新）》由 Apps Script（`scripts/apps_script_sync_agents_doc.gs`）每 5 分钟从本文件自动覆盖。**AI 升级系统时只需更新本文件**，不要直接改云盘文档。
+> 同步机制：GitHub 提交瞬间由 `.github/workflows/sync_ai_context_instant.yml` 触发 Apps Script V9.0 秒推（3~5 秒覆写云盘《选股器_AI同步手册（最新）》与可读源码索引），同时保留 1 分钟定时兜底。**AI 升级系统时只需更新本文件**，不要直接改云盘文档。
 
 ---
 
 ## 0. 基本信息（旧信息全部作废）
-- **仓库**：`zgdlg123-hub/qt-8m4k9x`（公开库）。旧库 `qt-8m4k9x` 已关闭归档，**不要再引用、不要再推送**。
+- **仓库**：`zgdlg123-hub/qt-8m4k9x`（公开库）。旧库 `D-WatchList` 已关闭归档，**不要再引用、不要再推送**。
 - **线上驾驶舱**：https://zgdlg123-hub.github.io/qt-8m4k9x/
 - **市场范围**：A 股主板非 ST 超短线（1~5 日）。
 - **推送**：PushPlus 微信（001 选股群 + 个人告警）。

@@ -1,0 +1,164 @@
+name: ⚡ 秒级同步 AI 手册与核心上下文到 Google 云盘 (V9.0)
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'AGENTS.md'
+      - 'strategy_rules.json'
+      - 'gemini_news_intel.py'
+      - 'watch_dashboard.py'
+      - 'core_v98.py'
+      - 'hold_monitor.py'
+      - 'dashboard_template.html'
+      - 'audit_ssot.py'
+      - 'build_history_verify.py'
+      - 'docs/gemini_news_intel.json'
+      - 'docs/audit_gate_last.txt'
+      - 'docs/auction_brief_0926_latest.txt'
+      - 'docs/daily_review_latest.txt'
+      - '.github/workflows/**'
+      - '.github/scripts/**'
+  workflow_dispatch:
+
+concurrency:
+  group: instant-ai-context-sync-v90
+  cancel-in-progress: true
+
+jobs:
+  push-to-drive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: 拉取最新代码
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: 3秒极速直推 AGENTS.md 与核心索引至 Apps Script V9.0
+        env:
+          AGENTS_SYNC_WEBHOOK_URL: ${{ secrets.AGENTS_SYNC_WEBHOOK_URL }}
+          AGENTS_SYNC_SECRET: ${{ secrets.AGENTS_SYNC_SECRET }}
+          GITHUB_SHA: ${{ github.sha }}
+        run: |
+          python3 - << 'PYEOF'
+          import datetime
+          import json
+          import os
+          import subprocess
+          import sys
+          import time
+          import urllib.request
+          from pathlib import Path
+
+          url = os.environ.get("AGENTS_SYNC_WEBHOOK_URL", "").strip()
+          secret = os.environ.get("AGENTS_SYNC_SECRET", "").strip()
+          if not url or not secret:
+              print("ℹ️ 未配置 AGENTS_SYNC_WEBHOOK_URL 或 AGENTS_SYNC_SECRET，跳过秒推（请先按教程配好 GitHub Secrets）")
+              sys.exit(0)
+
+          root = Path(".")
+          sha = os.environ.get("GITHUB_SHA", "")[:12]
+          try:
+              commit_msg = subprocess.check_output(
+                  ["git", "log", "-1", "--pretty=%s"], text=True
+              ).strip()
+          except Exception:
+              commit_msg = ""
+
+          bj_now = (
+              datetime.datetime.now(datetime.timezone.utc)
+              + datetime.timedelta(hours=8)
+          ).strftime("%Y-%m-%d %H:%M:%S CST")
+
+          agents_path = root / "AGENTS.md"
+          agents_md = agents_path.read_text(encoding="utf-8") if agents_path.exists() else ""
+
+          # 生成最新仓库文件索引
+          index_lines = [
+              f"# GitHub 云盘实时镜像索引 (zgdlg123-hub/qt-8m4k9x)",
+              f"- 秒推时间：{bj_now}",
+              f"- 最新提交：{sha} | {commit_msg}",
+              "",
+              "## 全仓文件清单",
+          ]
+          skip_dirs = {".git", "__pycache__", "node_modules"}
+          all_files = []
+          for p in sorted(root.rglob("*")):
+              if any(part in skip_dirs for part in p.parts):
+                  continue
+              if p.is_file():
+                  rel = p.as_posix()
+                  sz = p.stat().st_size
+                  all_files.append((rel, sz))
+                  index_lines.append(f"- {rel} ({sz} B)")
+          repo_index = "\n".join(index_lines)
+
+          # 生成核心快照（供 AI 3 秒内零延迟直读最新状态）
+          snap_parts = [
+              f"# qt-8m4k9x 核心即时快照 (V9.0 秒推)",
+              f"- 同步时间：{bj_now} | Commit: {sha}",
+              "",
+          ]
+          snap_targets = [
+              ("docs/audit_gate_last.txt", 40000),
+              ("docs/gemini_news_intel.json", 120000),
+              ("docs/auction_brief_0926_latest.txt", 20000),
+              ("docs/daily_review_latest.txt", 20000),
+              ("strategy_rules.json", 80000),
+              ("gemini_news_intel.py", 120000),
+          ]
+          for rel, max_chars in snap_targets:
+              fp = root / rel
+              if fp.exists():
+                  try:
+                      txt = fp.read_text(encoding="utf-8", errors="replace")
+                      if len(txt) > max_chars:
+                          txt = txt[:max_chars] + f"\n... [截断，原文 {len(txt)} 字符]"
+                      snap_parts.append("=" * 60)
+                      snap_parts.append(f"FILE: {rel}")
+                      snap_parts.append("=" * 60)
+                      snap_parts.append(txt)
+                      snap_parts.append("")
+                  except Exception:
+                      pass
+          core_snapshot = "\n".join(snap_parts)
+
+          payload = json.dumps(
+              {
+                  "secret": secret,
+                  "sha": sha,
+                  "commit_msg": commit_msg,
+                  "synced_at": bj_now,
+                  "agents_md": agents_md,
+                  "repo_index": repo_index,
+                  "core_snapshot": core_snapshot,
+              },
+              ensure_ascii=False,
+          ).encode("utf-8")
+
+          last_err = ""
+          for att in range(1, 3):
+              try:
+                  req = urllib.request.Request(
+                      url,
+                      data=payload,
+                      headers={"Content-Type": "application/json; charset=utf-8"},
+                      method="POST",
+                  )
+                  with urllib.request.urlopen(req, timeout=30) as resp:
+                      body = resp.read().decode("utf-8", errors="replace").strip()
+                      print(f"Webhook 响应 (第{att}次): {body}")
+                      if body.startswith("OK"):
+                          sys.exit(0)
+                      last_err = f"非预期响应: {body}"
+              except Exception as exc:
+                  last_err = str(exc)
+                  print(f"⚠️ 第{att}次推送异常: {last_err}")
+              if att < 2:
+                  time.sleep(3)
+
+          print(f"❌ 秒推失败: {last_err}", file=sys.stderr)
+          sys.exit(1)
+          PYEOF
