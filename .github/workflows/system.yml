@@ -12,6 +12,8 @@ on:
       - 'gemini_news_intel.py'
       - 'radar_rules_v1.json'
       - 'strategy_rules.json'
+      - 'trade_ledger.json'
+      - 'holdings_journal.json'
       - '.github/workflows/system.yml'
   schedule:
     # 北京时间 09:20（UTC 01:20）：盘前竞价备战极速保鲜（抢在09:25集合竞价前就绪）
@@ -54,13 +56,18 @@ on:
         required: false
         default: false
         type: boolean
+      extra_codes:
+        description: '💼 额外纳入 Gemini 催化与持仓评价的股票代码（逗号分隔，如 600519,000001）'
+        required: false
+        default: ''
+        type: string
       use_sys1:
         description: '🏆 四核波段（1/3/4级精锐09:25直买 · 2级正交启挂-1.2% · 4日撑压）'
         required: false
         default: true
         type: boolean
       use_sys2:
-        description: '🔷 首板纯锁（1~2级换手3~10% · 挂-2.5%深吸 · 4日撑压/卖半骑龙 · 避周一）'
+        description: '🔹 首板纯锁（1~2级换手3~10% · 挂-2.5%深吸 · 4日撑压/卖半骑龙 · 避周一）'
         required: false
         default: true
         type: boolean
@@ -217,6 +224,7 @@ jobs:
           CLEAR_OLD_AUTO: ${{ github.event_name == 'schedule' && env.EFF_CLEAR_OLD_AUTO || github.event.inputs.clear_old_auto }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           FORCE_GEMINI_NEWS: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.force_gemini_news || 'false' }}
+          GEMINI_EXTRA_CODES: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.extra_codes || '' }}
         run: |
           .venv/bin/python watch_dashboard.py
 
@@ -228,7 +236,7 @@ jobs:
       - name: 安全同步账本与网页至 GitHub（含防冲突自动重试）
         run: |
           python3 .github/scripts/web_fuse_guard.py && git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           for f in stock_pool.json holdings.json trade_ledger.json laowang_history.json forward_pool.json forward_records.json diag_req.json strategy_rules.json docs; do
             if [ -e "$f" ]; then
               git add "$f"

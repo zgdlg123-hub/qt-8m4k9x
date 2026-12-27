@@ -5157,8 +5157,14 @@ def main():
             "v19_modes": v98.SYS1_PLUGIN_CONFIG["risk_modes"], "default_risk_mode": V19_RISK_MODE,
             "env": env_txt, "market_breadth": market_breadth, "breadth_history": br_hist,
             "recent_trade_dates": recent_trade_dates, "data_src": idx_info["src"],
-            "hy_cover": f"{len(_keep_rows)}/{len(_keep_rows)}", "lw_status": "保鲜沿用" if _keep_rows else "空池", "sys1_count": len(_keep_rows), "sys2_count": 0, "both_count": 0, "rows": _keep_rows,
+            "trade_ledger": [], "holdings_journal": [], "hy_cover": f"{len(_keep_rows)}/{len(_keep_rows)}", "lw_status": "保鲜沿用" if _keep_rows else "空池", "sys1_count": len(_keep_rows), "sys2_count": 0, "both_count": 0, "rows": _keep_rows,
         }, _keep_charts)
+        try:
+            import forward_tracker as _ft_empty
+            if hasattr(_ft_empty, "run_forward_update"):
+                _ft_empty.run_forward_update(state_obj={"trade_date": trade_date, "rows": _keep_rows}, qt_map={})
+        except Exception as _fte:
+            print(f"ℹ️ 空池前向账本刷新跳过: {_fte}", flush=True)
         return
 
     miss_ind_codes = [

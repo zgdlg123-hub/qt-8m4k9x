@@ -30,7 +30,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
-INTEL_VERSION = "V56.3"
+INTEL_VERSION = "V56.6"
 INTEL_CACHE_PATH = Path("docs/gemini_news_intel.json")
 DEFAULT_MODELS = ("gemini-helium", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-4-hydrogen")
 SEARCH_MODELS = ("gemini-helium", "gemini-3.5-flash-lite")
@@ -60,7 +60,10 @@ CAUTION_RE = re.compile(
     r"减持计划|拟减持|限售股上市流通|股票交易异常波动|严重异常波动|监管工作函|关注函|问询函|业绩预减|商誉减值|澄清公告|终止.*发行|终止.*收购"
 )
 CATALYST_RE = re.compile(
-    r"业绩预增|扭亏为盈|重大合同|中标|回购股份|增持计划|战略合作|获得.*订单|涨价|资产注入|并购重组|拟收购|获批|定点通知"
+    r"业绩预增|扭亏为盈|重大合同|中标|回购股份|增持计划|战略合作|获得.*订单|涨价|资产注入|并购重组|拟收购|获批|定点通知|重磅政策|补贴|超预期|突破"
+)
+SECTOR_CATALYST_TELE_RE = re.compile(
+    r"利好|政策|补贴|规划|突破|涨价|缺货|订单|景气|获批|大会|发布|央行|发改委|工信部|国务院|重磅|大涨|超预期|催化|降准|降息|万亿|爆发|提价|紧缺|立案|暴雷|停产|关税|制裁|管制"
 )
 
 
@@ -446,13 +449,19 @@ def fetch_stock_news_bundle(
     nm_clean = name.replace("*", "").replace("ST", "").strip()
     if nm_clean == code:
         nm_clean = ""
+    ind_clean = re.sub(r"\(.*?\)|（.*?）|行业|Ⅱ|Ⅰ|概念", "", ind).strip()
     tele_hits: list[dict[str, str]] = []
+    sector_tele_hits: list[dict[str, str]] = []
     for it in telegraphs:
         txt = it.get("text") or ""
         if (code and code in txt) or (len(nm_clean) >= 2 and nm_clean in txt):
-            tele_hits.append({"src": it.get("src", "电报"), "title": it.get("title", "")[:72]})
-            if len(tele_hits) >= 4:
-                break
+            if len(tele_hits) < 4:
+                tele_hits.append({"src": it.get("src", "电报"), "date": it.get("date", ""), "title": it.get("title", "")[:72]})
+        elif len(ind_clean) >= 2 and (ind_clean in txt) and SECTOR_CATALYST_TELE_RE.search(txt):
+            if len(sector_tele_hits) < 3:
+                sector_tele_hits.append({"src": it.get("src", "行业电报"), "date": it.get("date", ""), "title": it.get("title", "")[:72]})
+        if len(tele_hits) >= 4 and len(sector_tele_hits) >= 3:
+            break
 
     risk_facts = _collect_local_risk_facts(code, stock, lhb_mines_map=lhb_mines_map)
     sec_zt_cnt = stock.get("sector_zt_cnt")
@@ -465,6 +474,9 @@ def fetch_stock_news_bundle(
         "ind": ind,
         "sector_zt_cnt": int(sec_zt_cnt or 0),
         "pools": stock.get("pools") or [],
+        "is_holding": bool(stock.get("is_holding", False) or ("实盘持仓" in (stock.get("pools") or []))),
+        "hold_cost": float(stock.get("hold_cost") or 0),
+        "hold_date": str(stock.get("hold_date") or ""),
         "track_key": str(stock.get("track_key") or ""),
         "price": stock.get("price", 0),
         "buy_band": stock.get("buy_band", ""),
@@ -475,6 +487,7 @@ def fetch_stock_news_bundle(
         "announcements": anns,
         "news": news,
         "telegraphs": tele_hits,
+        "sector_telegraphs": sector_tele_hits,
     }
 
 
@@ -559,17 +572,30 @@ def rule_fallback_verdict(bundle: dict[str, Any]) -> dict[str, Any]:
     theme_core = "真主线" if szt >= 4 else ("分支" if (szt >= 2 or catalysts) else "杂毛")
     catalyst_stage = "新催化" if verdict == "GOLD_CATALYST" else ("见光死预警" if any("异常波动" in r for r in risks) else "无")
 
+    sec_teles = bundle.get("sector_telegraphs") or []
+    wk_cat = sec_teles[0].get("title", "")[:56] if sec_teles else (catalysts[0][:56] if catalysts else "无")
+    if verdict == "RED_BLACK_SWAN":
+        h_adv = "持仓遇硬雷优先趁反抽离场避险，严禁补仓扛单"
+    elif verdict == "YELLOW_CAUTION":
+        h_adv = "持仓提高警惕，不涨破压力逢高先减半，破均价线/止损果断走"
+    elif verdict == "GOLD_CATALYST" or sec_teles:
+        h_adv = "有消息催化加持，持仓按+4%卖半抬+0.3%保本，余半不封顶格局"
+    else:
+        h_adv = "消息面平稳无硬雷，持仓严格按V55.6止损/卖半/5日线纪律执行"
     return {
         "code": code,
         "name": bundle.get("name", code),
         "verdict": verdict,
         "badge": badge,
         "theme_core": theme_core,
-        "catalyst_stage": catalyst_stage,
+        "catalyst_stage": "周末/突发催化" if (sec_teles and catalyst_stage == "无") else catalyst_stage,
         "summary": summary[:64],
         "risks": risks[:2],
-        "catalysts": catalysts[:2],
+        "catalysts": (catalysts + [f"行业快讯: {x.get('title', '')[:42]}" for x in sec_teles[:1]])[:2],
+        "weekend_or_sector_catalyst": wk_cat,
         "action_hint": hint,
+        "hold_advice": h_adv,
+        "is_holding": bool(bundle.get("is_holding", False)),
         "announcements": [{k: v for k, v in a.items() if k != "excerpt"} for a in anns[:5]],
         "news": news[:4],
         "source_mode": "rule_fallback",
@@ -648,13 +674,15 @@ def _call_gemini_batch(
                         },
                         "badge": {"type": "string", "description": "4~10字极简中文标签，带emoji，如🔴净资产为负雷/🟡定增终止警惕/⚪近期无硬雷/🔥业绩大单催化"},
                         "theme_core": {"type": "string", "enum": ["真主线", "分支", "杂毛"], "description": "题材核心度定位"},
-                        "catalyst_stage": {"type": "string", "enum": ["新催化", "见光死预警", "无"], "description": "催化阶段判断"},
-                        "summary": {"type": "string", "description": "一句话大白话研判(20~56字)，点明核心利好或利空、比例金额及日期"},
+                        "catalyst_stage": {"type": "string", "enum": ["周末/突发催化", "新催化", "持续发酵", "见光死预警", "无"], "description": "催化阶段判断"},
+                        "summary": {"type": "string", "description": "一句话大白话研判(20~60字)，点明核心消息催化或利空风险、比例金额及日期"},
                         "risks": {"type": "array", "items": {"type": "string"}, "description": "最多2条具体风险点(含日期与关键比例/金额)，无则空数组"},
-                        "catalysts": {"type": "array", "items": {"type": "string"}, "description": "最多2条具体利好/主线催化(含日期)，无则空数组"},
-                        "action_hint": {"type": "string", "description": "结合A股超短线纪律的一句话建议(≤28字)"},
+                        "catalysts": {"type": "array", "items": {"type": "string"}, "description": "最多2条具体利好/周末政策/行业或个股催化(含日期)，无则空数组"},
+                        "weekend_or_sector_catalyst": {"type": "string", "description": "近72小时/周末或盘中所属行业/题材/个股最值得关注的消息催化(≤48字)，无则填无"},
+                        "action_hint": {"type": "string", "description": "选股买入/观望视角的一句话超短线操作建议(≤34字)"},
+                        "hold_advice": {"type": "string", "description": "持仓视角的一句话具体建议(≤38字，结合催化与V55.6+4%卖半抬保本/余半不封顶/防雷离场纪律)"},
                     },
-                    "required": ["code", "verdict", "badge", "theme_core", "catalyst_stage", "summary", "risks", "catalysts", "action_hint"],
+                    "required": ["code", "verdict", "badge", "theme_core", "catalyst_stage", "summary", "risks", "catalysts", "weekend_or_sector_catalyst", "action_hint", "hold_advice"],
                 },
             }
         },
@@ -668,6 +696,8 @@ def _call_gemini_batch(
         "2. YELLOW_CAUTION（🟡警惕偏空）：近10天内股票交易异常波动/严重异动监管、并购/定增终止、近5天龙虎榜大幅净卖(latest_lhb_mine)、小额减持、解禁临近、未完结问询函。超过14天的已回复旧问询或旧龙虎榜不得作为警报依据！\n"
         "3. NEUTRAL（⚪无重大消息）：常规股东会/日常关联交易/无近端实质利好利空，或‘不存在立案/终止减持/完成减持’等否定式利空（严禁把否定句误判为黑天鹅！）。\n"
         "4. GOLD_CATALYST（🔥硬催化/防漏大肉）：仅在近14天内有明确业绩预增/扭亏/核心大单/回购增持/重磅政策直接点名时才可给 GOLD_CATALYST；若标的 track_key 为 DW_BOTH（分歧双响）或无近端实质利好仅靠行业泛涨停，禁止打 GOLD_CATALYST！\n"
+        "5. 消息催化与持仓专属建议：请认真结合个股公告、新闻、个股电报(telegraphs)以及所属行业最新快讯(sector_telegraphs，含周末政策/涨价/重磅会议)，写清 weekend_or_sector_catalyst 与 catalysts；"
+        "对每只股票都要给出接地气的 action_hint（买前建议）和 hold_advice（持仓建议）。当 is_holding=true 时，summary 与 hold_advice 必须站在已持仓者角度给出「拿住格局/冲高+4%卖半/盯5日线/趁反抽避险」的实用建议！\n"
         "严格纪律：绝不编造未查证的消息；优先引用公告正文excerpt中的真实比例/金额与具体日期；只用大白话中文；按输入股票逐只输出完整 JSON。"
     )
 
@@ -679,12 +709,16 @@ def _call_gemini_batch(
             "industry": b["ind"],
             "sector_zt_cnt": int(b.get("sector_zt_cnt") or 0),
             "pools": b["pools"],
+            "is_holding": bool(b.get("is_holding", False)),
+            "hold_cost": b.get("hold_cost", 0),
+            "hold_date": b.get("hold_date", ""),
             "track_key": b.get("track_key", ""),
             "price": b["price"],
             "buy_band": b["buy_band"],
             "announcements": b["announcements"][:6],
             "news": b["news"][:4],
             "telegraphs": b["telegraphs"][:3],
+            "sector_telegraphs": (b.get("sector_telegraphs") or [])[:3],
         }
         if b.get("risk_facts"):
             item_c["risk_facts"] = b["risk_facts"]
@@ -978,10 +1012,12 @@ def analyze_stocks_intel(
                 if tc not in ("真主线", "分支", "杂毛"):
                     tc = "分支"
                 cs = str(g.get("catalyst_stage") or "无")
-                if cs not in ("新催化", "见光死预警", "无"):
+                if cs not in ("周末/突发催化", "新催化", "持续发酵", "见光死预警", "无"):
                     cs = "无"
                 m_c, gr_c = code_meta.get(c, (model_used or DEFAULT_MODELS[0], False))
                 clean_anns = [{k: v for k, v in a.items() if k != "excerpt"} for a in (b.get("announcements") or [])[:5]]
+                wk_cat = str(g.get("weekend_or_sector_catalyst") or "").strip()[:60]
+                h_adv = str(g.get("hold_advice") or g.get("action_hint") or "").strip()[:56]
                 rec = {
                     "code": c,
                     "name": b.get("name", c),
@@ -989,12 +1025,16 @@ def analyze_stocks_intel(
                     "badge": str(g.get("badge") or "⚪AI已体检")[:18],
                     "theme_core": tc,
                     "catalyst_stage": cs,
-                    "summary": str(g.get("summary") or "")[:72],
-                    "risks": [str(x)[:64] for x in (g.get("risks") or [])[:2]],
-                    "catalysts": [str(x)[:64] for x in (g.get("catalysts") or [])[:2]],
-                    "action_hint": str(g.get("action_hint") or "")[:44],
+                    "summary": str(g.get("summary") or "")[:84],
+                    "risks": [str(x)[:68] for x in (g.get("risks") or [])[:2]],
+                    "catalysts": [str(x)[:68] for x in (g.get("catalysts") or [])[:2]],
+                    "weekend_or_sector_catalyst": wk_cat or "无",
+                    "action_hint": str(g.get("action_hint") or "")[:50],
+                    "hold_advice": h_adv,
+                    "is_holding": bool(b.get("is_holding", False)),
                     "announcements": clean_anns,
                     "news": (b.get("news") or [])[:4],
+                    "sector_telegraphs": (b.get("sector_telegraphs") or [])[:3],
                     "source_mode": "gemini_api",
                     "search_grounded": bool(gr_c),
                     "model": m_c,
@@ -1251,23 +1291,44 @@ def explain_holding_move_fast(
     return ""
 
 
-def collect_active_stocks_from_state(state_obj: dict[str, Any], holdings_path: str = "holdings.json") -> list[dict[str, Any]]:
-    """从 state_obj 全部 9 大池与实盘持仓提取待体检股票列表（去重，上限 24 只）"""
-    stocks: list[dict[str, Any]] = []
+def _lookup_anchor_meta(code: str, anchor_cache: dict[str, Any]) -> tuple[str, str, float]:
+    arr = anchor_cache.get(code)
+    if isinstance(arr, list) and len(arr) >= 10:
+        return code, str(arr[9] or "").strip(), float(arr[0] or 0.0)
+    return code, "", 0.0
 
-    def _add(it: dict[str, Any], pool_cn: str):
+
+def collect_active_stocks_from_state(state_obj: dict[str, Any], holdings_path: str = "holdings.json") -> list[dict[str, Any]]:
+    """从 state_obj 全部 9 大池、实盘持仓及环境变量 GEMINI_EXTRA_CODES 提取待体检股票列表（持仓最高优先，上限 32 只）"""
+    stocks: list[dict[str, Any]] = []
+    anchor_map: dict[str, Any] = {}
+    try:
+        ap = Path("docs/daily_anchor_lite.json")
+        if ap.exists():
+            ao = json.loads(ap.read_text(encoding="utf-8"))
+            if isinstance(ao, dict) and isinstance(ao.get("map"), dict):
+                anchor_map = ao["map"]
+    except Exception:
+        anchor_map = {}
+
+    def _add(it: dict[str, Any], pool_cn: str, is_hold: bool = False):
         c = _norm_code(it.get("code"))
         if not c:
             return
+        _, anc_ind, anc_px = _lookup_anchor_meta(c, anchor_map)
+        ind_v = str(it.get("ind") or it.get("real_industry") or it.get("hy_name") or anc_ind or "")
         stocks.append(
             {
                 "code": c,
                 "name": str(it.get("name") or c),
-                "ind": str(it.get("ind") or it.get("real_industry") or it.get("hy_name") or ""),
+                "ind": ind_v,
                 "sector_zt_cnt": it.get("sector_zt_cnt"),
                 "pools": [pool_cn],
+                "is_holding": bool(is_hold or it.get("is_holding") or (pool_cn == "实盘持仓")),
+                "hold_cost": float(it.get("hold_cost") or 0),
+                "hold_date": str(it.get("hold_date") or ""),
                 "track_key": str(it.get("track_key") or ""),
-                "price": it.get("price") or it.get("prev_close") or 0,
+                "price": it.get("price") or it.get("prev_close") or anc_px or 0,
                 "buy_band": str(it.get("buy_band") or ""),
                 "d_break": it.get("d_break") or 0,
                 "is_gray": bool(it.get("is_gray", False)),
@@ -1282,14 +1343,21 @@ def collect_active_stocks_from_state(state_obj: dict[str, Any], holdings_path: s
             if isinstance(hd, list):
                 for h in hd:
                     if isinstance(h, dict) and not h.get("sold"):
-                        _add(h, "实盘持仓")
+                        _add(h, "实盘持仓", is_hold=True)
             elif isinstance(hd, dict):
                 for k, h in hd.items():
                     if isinstance(h, dict) and not h.get("sold"):
                         h2 = dict(h, code=h.get("code") or k)
-                        _add(h2, "实盘持仓")
+                        _add(h2, "实盘持仓", is_hold=True)
     except Exception:
         pass
+
+    extra_raw = os.environ.get("GEMINI_EXTRA_CODES", "").strip()
+    if extra_raw:
+        for tok in re.split(r"[,;\s]+", extra_raw):
+            c6 = _norm_code(tok)
+            if c6:
+                _add({"code": c6, "name": c6}, "实盘持仓", is_hold=True)
 
     for r in state_obj.get("rows") or []:
         if isinstance(r, dict):
@@ -1315,11 +1383,15 @@ def collect_active_stocks_from_state(state_obj: dict[str, Any], holdings_path: s
     for s in stocks:
         c = s["code"]
         if c not in merged:
-            if len(merged) >= 24:
+            if len(merged) >= 32:
                 continue
             merged[c] = s
         else:
             merged[c]["pools"] = list(dict.fromkeys(merged[c]["pools"] + s["pools"]))
+            if s.get("is_holding"):
+                merged[c]["is_holding"] = True
+            if (not merged[c].get("name") or merged[c].get("name") == c) and s.get("name") and s.get("name") != c:
+                merged[c]["name"] = s["name"]
             if not merged[c].get("ind") and s.get("ind"):
                 merged[c]["ind"] = s["ind"]
             if not merged[c].get("track_key") and s.get("track_key"):

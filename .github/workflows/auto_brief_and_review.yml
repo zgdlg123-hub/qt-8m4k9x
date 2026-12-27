@@ -13,6 +13,8 @@ on:
     - cron: '20 7 * * 1-5'
     # 北京时间 周一~周五 21:30 (UTC 13:30) 晚间公告/黑天鹅提前扫雷（标红次日风险）
     - cron: '30 13 * * 1-5'
+    # 北京时间 周六/周日 20:30 (UTC 12:30) 周末消息催化/政策利好与持仓股排雷全扫
+    - cron: '30 12 * * 6,0'
   workflow_dispatch:
     inputs:
       task:
@@ -24,6 +26,7 @@ on:
           - auction_0926
           - review_1520
           - evening_swan_2130
+          - weekend_catalyst
           - sentinel_shift1
           - sentinel_shift2
           - both
@@ -170,8 +173,8 @@ jobs:
 
   evening-swan-scan-2130:
     if: >-
-      (github.event_name == 'schedule' && github.event.schedule == '30 13 * * 1-5') ||
-      (github.event_name == 'workflow_dispatch' && github.event.inputs.task == 'evening_swan_2130')
+      (github.event_name == 'schedule' && (github.event.schedule == '30 13 * * 1-5' || github.event.schedule == '30 12 * * 6,0')) ||
+      (github.event_name == 'workflow_dispatch' && (github.event.inputs.task == 'evening_swan_2130' || github.event.inputs.task == 'weekend_catalyst'))
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
@@ -180,11 +183,12 @@ jobs:
         with:
           fetch-depth: 1
 
-      - name: 21:30 晚间公告/黑天鹅扫雷（Gemini 复核并提前标红次日风险）
+      - name: 21:30 晚间/周末公告与消息催化全扫（Gemini 复核并提前标红次日风险）
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           PUSHPLUS_TOKEN: ${{ secrets.PUSHPLUS_TOKEN }}
           GITHUB_EVENT_NAME: ${{ github.event_name }}
+          GITHUB_SCHEDULE: ${{ github.event.schedule }}
         run: |
           python3 gemini_news_intel.py --force --write-data
           python3 - <<'PY'
@@ -194,16 +198,29 @@ jobs:
           d = json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
           items = (d.get("items") or {})
           reds = [v for v in items.values() if isinstance(v, dict) and v.get("verdict") == "RED_BLACK_SWAN"]
+          golds = [v for v in items.values() if isinstance(v, dict) and v.get("verdict") == "GOLD_CATALYST"]
           yels = [v for v in items.values() if isinstance(v, dict) and v.get("verdict") == "YELLOW_CAUTION"]
+          holds = [v for v in items.values() if isinstance(v, dict) and v.get("is_holding")]
           ev = os.environ.get("GITHUB_EVENT_NAME", "")
+          is_wk = os.environ.get("GITHUB_SCHEDULE", "") == "30 12 * * 6,0"
           tok_raw = os.environ.get("PUSHPLUS_TOKEN", "").strip()
-          if tok_raw and (reds or ev == "workflow_dispatch"):
-              lines = [f"### 🌙 21:30 晚间公告/黑天鹅扫雷（🔴硬雷 {len(reds)} / 🟡警惕 {len(yels)}）"]
+          if tok_raw and (reds or golds or holds or is_wk or ev == "workflow_dispatch"):
+              lines = [f"### 🌙 {'周末消息催化与排雷' if is_wk else '21:30 晚间公告/黑天鹅扫雷'}（🔴硬雷 {len(reds)} / 🔥催化 {len(golds)} / 🟡警惕 {len(yels)}）"]
               lines.append(f"> 模型: `{d.get('model','')}` ｜ 联网: `{d.get('search_grounded', False)}` ｜ 降级原因: `{d.get('degrade_reason') or '无'}`")
+              if holds:
+                  lines.append("\n#### 💼 持仓股 Gemini 催化与建议")
+                  for it in holds[:6]:
+                      wk = it.get("weekend_or_sector_catalyst") or ""
+                      wk_s = f" ｜ 催化: {wk}" if (wk and wk != "无") else ""
+                      lines.append(f"- **{it.get('name', it['code'])}(`{it['code']}`)** {it.get('badge','')}{wk_s}：👉 {it.get('hold_advice') or it.get('action_hint','')}")
+              if golds:
+                  lines.append("\n#### 🔥 选股池重点消息催化")
+                  for it in golds[:6]:
+                      lines.append(f"- **{it.get('name', it['code'])}(`{it['code']}`)** {it.get('badge','')}：{it.get('summary','')}（👉 {it.get('action_hint','')}）")
               for it in (reds + yels)[:10]:
                   lines.append(f"- **{it.get('name', it['code'])}(`{it['code']}`)** {it.get('badge','')}：{it.get('summary','')}")
               md = "\n".join(lines)
-              title = f"🌙 21:30晚间扫雷：🔴硬雷{len(reds)}只 / 🟡警惕{len(yels)}只"
+              title = f"🌙 {'周末催化全扫' if is_wk else '21:30晚间扫雷'}：🔴雷{len(reds)} / 🔥催化{len(golds)} / 🟡警{len(yels)}"
               for tok in [t.strip() for t in tok_raw.replace(";", ",").split(",") if t.strip()]:
                   for topic in ("001", ""):
                       payload = {"token": tok, "title": title[:90], "content": md, "template": "markdown"}
@@ -221,7 +238,7 @@ jobs:
                       except Exception as e:
                           print("PushPlus err:", e)
           else:
-              print("晚间扫雷完成，无新增硬黑天鹅，静默落盘。")
+              print("晚间扫雷完成，无新增硬黑天鹅或重点催化，静默落盘。")
           PY
 
       - name: 提交晚间扫雷结果
@@ -234,7 +251,7 @@ jobs:
             fi
           done
           if ! git diff --cached --quiet; then
-            git commit -m "chore(v56): 21:30 晚间公告黑天鹅扫雷更新"
+            git commit -m "chore(v56): 21:30 晚间/周末公告催化与黑天鹅扫雷更新"
             for i in 1 2 3; do
               git pull --rebase --autostash origin main || true
               if git push origin main; then

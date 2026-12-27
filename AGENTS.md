@@ -1,8 +1,8 @@
-# 选股器 AI 同步手册（AGENTS.md）· 当前版本 V56.4
+# 选股器 AI 同步手册（AGENTS.md）· 当前版本 V56.6
 
 > 这是本系统**唯一的最新真相说明书**。Gemini / Gems / Jules / Antigravity 等任何 AI 在回答或修改前，必须先读本文件。
 > 若与 `MAP.md`、`README.md`、旧聊天记忆或旧 Gemini「已保存的信息」冲突，**一律以本文件为准**（旧文档停留在 V51.2，仅作历史参考）。
-> 最后更新：2026-12-27 ｜ 版本：V56.4
+> 最后更新：2026-12-27 ｜ 版本：V56.6
 > 同步机制：GitHub 提交瞬间由 `.github/workflows/sync_ai_context_instant.yml` 触发 Apps Script V9.0 秒推（3~5 秒覆写云盘《选股器_AI同步手册（最新）》与可读源码索引），同时保留 1 分钟定时兜底。**AI 升级系统时只需更新本文件**，不要直接改云盘文档。
 
 ---
@@ -51,8 +51,8 @@
 ## 5. 已被 6 年数据否决的想法（**不要再提、不要再加**）
 `bomb_rate<40%`、`weak_streak==2 解冻`、`RS5≥-8%`、`main_net_pct>0`、严苛追击快刀出场、固定止盈 +5.5%/+6%、严苛追击豁免昨日 svb、反核 `Db≤0.20` 弱市赦免、`昨普涨≥70%+今09:25<35%` 解冻。
 
-## 6. 关键文件与 V56.3 Gemini 全链路智能排雷 × 终审掐尖 × 大白话复盘引擎
-- `gemini_news_intel.py` → `docs/gemini_news_intel.json`：**V56.3 实时资讯排雷 × 15:20复盘 × 持仓异动解因引擎**（纯标准库，使用 GitHub Secret `GEMINI_API_KEY`）：
+## 6. 关键文件与 V56.6 Gemini 全链路排雷催化 × 持仓建议 × 全新实盘作战账本
+- `gemini_news_intel.py` → `docs/gemini_news_intel.json`：**V56.6 实时资讯排雷 × 全天候/周末消息催化 × 持仓专属建议 × 15:20复盘引擎**（纯标准库，使用 GitHub Secret `GEMINI_API_KEY`；新增 `sector_telegraphs` 行业快讯、`weekend_or_sector_catalyst`、`hold_advice`、`GEMINI_EXTRA_CODES` 与周六/日 20:30 周末催化全扫）：
   - **严苛时效净噪**：短线龙虎榜/异动/炸板旧闻硬卡 `<=5天`、普通新闻 `<=14天`、常规公告 `<=10天`、已回复问询函 `<=14天`；仅持续性硬雷（净资产为负/退市/ST/立案/并购定增终止/大额减持/解禁/预亏）允许回溯 90 天；并直注当日 `lhb_mines_map` 龙虎榜真源与财联社/东财/新浪三源 7×24 快讯；
   - **默认零 429 高速推理**：默认关闭免费层必撞 429 的 `google_search`（可通过 `GEMINI_ENABLE_SEARCH=1` 随时开启），依托 Python 三源抓取 + 严格 JSON Schema 极速稳定输出，并禁止对 `DW_BOTH` 分歧票误打 `GOLD_CATALYST`；
   - **全天候 3 大实战场景**：① 09:26 竞价秒报与哨兵前置拦截 `RED_BLACK_SWAN`（禁挂买单、不删票）+ Top 3~5 竞价终审掐尖（推荐 1/2/3 仓）；② 15:20 盘后自动生成 300 字大白话复盘与明日盯盘口令（`generate_daily_ai_evening_brief`）；③ 盘中持仓急跌/逃顶告警 8 秒极速 AI 解因（`explain_holding_move_fast`）。
@@ -64,7 +64,8 @@
 - `build_history_verify.py` → `docs/history_verify.json`：60 日历史验真（同时回填最新交易日备战票到 `docs/data.json`）。
 - `core_v98.py` 指标库；`hold_monitor.py` 持仓守护；`market_data_vault.py` 6 年行情库（同步 Release + 云盘）。
 - `audit_ssot.py`：79 项门禁；`.github/scripts/mobile_qa_robot.py`：手机端自动验收。
-- **个人资产文件禁止 AI 改动**：`holdings.json`、`holdings_journal.json`、`trade_ledger.json`、`paper_trade_ledger.json`、`stock_pool.json`、`app_custom_icon.json`、`user_control_panel.json`。
+- **实盘作战账本启新基准（V56.6）**：2026-12-27 已按用户指令物理清空此前所有旧交割历史，`trade_ledger.json` 与 `holdings_journal.json` 自 2026-12-27 起作为全新实盘账本重新记录，前端同步硬拦截 2026-12-27 之前的旧缓存记录防复活。
+- **个人资产文件禁止 AI 改动**（除用户明确指令外）：`holdings.json`、`holdings_journal.json`、`trade_ledger.json`、`paper_trade_ledger.json`、`stock_pool.json`、`app_custom_icon.json`、`user_control_panel.json`。
 
 ## 7. 任何 AI 修改代码的铁律
 1. 改策略参数前必须先做 **6 年 IS/OOS 双段验证**，OOS 胜率/均盈/PF 不能变差，否则不改。
