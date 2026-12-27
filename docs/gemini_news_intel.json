@@ -1,22 +1,22 @@
 {
-  "updated_at": "2026-12-27 20:50",
-  "model": "gemini-3.5-flash-lite",
+  "updated_at": "2026-12-27 21:46",
+  "model": "gemini-helium",
   "mode": "gemini_api",
   "items": {
     "000890": {
       "code": "000890",
       "name": "法尔胜",
       "verdict": "RED_BLACK_SWAN",
-      "badge": "🔴净资产为负雷",
+      "badge": "🔴期末净资产为负雷",
       "theme_core": "杂毛",
       "catalyst_stage": "无",
-      "summary": "法尔胜三季报期末净资产为负且面临多起异动监管，存在严重基本面硬雷风险。",
+      "summary": "公司存在2026年第三季度期末净资产为负的风险提示，且近期频发股票交易异常波动公告，财务基本面存在隐患。",
       "risks": [
-        "2026-10-28披露第三季度期末净资产为负风险提示",
-        "近期多次触及股票交易异常波动公告"
+        "2026-10-28披露三季度期末净资产为负的风险提示公告",
+        "近期频繁出现股票交易异常波动"
       ],
       "catalysts": [],
-      "action_hint": "基本面持续恶化，坚决回避，严禁盲目抄底。",
+      "action_hint": "基本面存在硬雷，坚决回避",
       "announcements": [
         {
           "date": "2026-12-25",
@@ -64,7 +64,7 @@
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-3.5-flash-lite",
-      "analyzed_at": "2026-12-27 20:50"
+      "analyzed_at": "2026-12-27 21:46"
     },
     "002682": {
       "code": "002682",
@@ -73,30 +73,28 @@
       "badge": "⚪近期无硬雷",
       "theme_core": "杂毛",
       "catalyst_stage": "无",
-      "summary": "龙洲股份近期暂无重大公告及突发利空利好，处于常规交易波动阶段。",
+      "summary": "近期暂无重大公开公告及实质性利空利空事实，市场交投一般，属于常规波动标的。",
       "risks": [],
       "catalysts": [],
-      "action_hint": "无实质催化，按量化技术面跟随短线客流。",
+      "action_hint": "暂无题材催化，按技术面谨慎对待",
       "announcements": [],
       "news": [],
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-3.5-flash-lite",
-      "analyzed_at": "2026-12-27 20:50"
+      "analyzed_at": "2026-12-27 21:46"
     },
     "600408": {
       "code": "600408",
       "name": "安泰集团",
       "verdict": "NEUTRAL",
-      "badge": "⚪常规关联交易",
+      "badge": "⚪常规关联担保",
       "theme_core": "杂毛",
       "catalyst_stage": "无",
-      "summary": "安泰集团近期发布临时股东会及年度日常关联交易预计公告，无实质基本面反转利好。",
-      "risks": [
-        "2026-12-22煤炭行业资金流出居前"
-      ],
+      "summary": "12-23发布股东会通知、日常关联交易预计及为山西新泰钢铁提供担保，无硬雷也无新催化，板块涨停0家。",
+      "risks": [],
       "catalysts": [],
-      "action_hint": "属于周期杂毛，注意资金流出风险，谨慎观望。",
+      "action_hint": "冰点弱势下非主线杂毛，建议多看少动不急接。",
       "announcements": [
         {
           "date": "2026-12-23",
@@ -143,23 +141,23 @@
       ],
       "source_mode": "gemini_api",
       "search_grounded": false,
-      "model": "gemini-3.5-flash-lite",
-      "analyzed_at": "2026-12-27 20:50"
+      "model": "gemini-helium",
+      "analyzed_at": "2026-12-27 21:46"
     },
     "603657": {
       "code": "603657",
       "name": "春光科技",
       "verdict": "YELLOW_CAUTION",
-      "badge": "🟡定增终止警惕",
+      "badge": "🟡定增终止涉诉",
       "theme_core": "杂毛",
-      "catalyst_stage": "见光死预警",
-      "summary": "春光科技于2026年12月中旬正式公告终止定增并撤回申请，叠加外部供应链风波。",
+      "catalyst_stage": "无",
+      "summary": "12-19公告收到上交所终止定增审核决定，叠加12-18媒体报道追觅风波待开庭及实控人质押43.77%。",
       "risks": [
-        "2026-12-19公告终止向特定对象发行股票审核",
-        "面临追觅风波外溢及相关应收账款关注"
+        "12-19终止2025年度向特定对象发行A股股票并撤回申请",
+        "12-18报道涉追觅风波待开庭及应收计提风险"
       ],
       "catalysts": [],
-      "action_hint": "再融资受挫短期压制情绪，注意防范震荡风险。",
+      "action_hint": "利空情绪未出清且非主线，建议谨慎观望回避。",
       "announcements": [
         {
           "date": "2026-12-19",
@@ -211,22 +209,24 @@
       ],
       "source_mode": "gemini_api",
       "search_grounded": false,
-      "model": "gemini-3.5-flash-lite",
-      "analyzed_at": "2026-12-27 20:50"
+      "model": "gemini-helium",
+      "analyzed_at": "2026-12-27 21:46"
     },
     "002490": {
       "code": "002490",
       "name": "山东墨龙",
-      "verdict": "YELLOW_CAUTION",
-      "badge": "🟡前三季度亏损",
-      "theme_core": "杂毛",
+      "verdict": "GOLD_CATALYST",
+      "badge": "🔥机械主线活跃",
+      "theme_core": "真主线",
       "catalyst_stage": "无",
-      "summary": "山东墨龙前三季度继续录得亏损，尽管盘中偶有脉冲异动但缺乏实质主线支撑。",
+      "summary": "所属机械行业当日涨停4家为全市场最热主线，12-23曾直线涨停炸板，但前三季度亏损9518万元。",
       "risks": [
-        "2026-10-27公告前三季度亏损9518万元"
+        "10-27披露前三季度亏损9518万元，基本面偏弱"
       ],
-      "catalysts": [],
-      "action_hint": "业绩缺乏支撑，短线快进快出切勿恋战。",
+      "catalysts": [
+        "机械行业当日涨停4家位列全市场主线梯队首位"
+      ],
+      "action_hint": "大盘冰点下可盯紧低吸区间，严格控制仓位快进快出。",
       "announcements": [
         {
           "date": "2026-12-09",
@@ -260,22 +260,22 @@
       ],
       "source_mode": "gemini_api",
       "search_grounded": false,
-      "model": "gemini-3.5-flash-lite",
-      "analyzed_at": "2026-12-27 20:50"
+      "model": "gemini-helium",
+      "analyzed_at": "2026-12-27 21:46"
     },
     "000955": {
       "code": "000955",
       "name": "欣龙控股",
-      "verdict": "YELLOW_CAUTION",
-      "badge": "🟡出售资产减亏",
-      "theme_core": "杂毛",
+      "verdict": "NEUTRAL",
+      "badge": "⚪剥离资产减亏",
+      "theme_core": "分支",
       "catalyst_stage": "无",
-      "summary": "欣龙控股持续承压，于2026年12月23日公告拟出售子公司股权以谋求减亏。",
+      "summary": "12-23公告拟223万元出售广东聚元堂股权谋减亏，无硬黑天鹅，所属纺织行业当日涨停2家。",
       "risks": [
-        "2026-12-22媒体报道业绩持续承压剥离资产"
+        "12-22报道业绩持续承压，小额剥离资产难改基本面"
       ],
       "catalysts": [],
-      "action_hint": "依靠出售资产缓解业绩压力，主业疲软宜多看少动。",
+      "action_hint": "属纺织分支跟风，冰点期建议等企稳信号再考虑。",
       "announcements": [
         {
           "date": "2026-12-23",
@@ -299,8 +299,8 @@
       ],
       "source_mode": "gemini_api",
       "search_grounded": false,
-      "model": "gemini-3.5-flash-lite",
-      "analyzed_at": "2026-12-27 20:50"
+      "model": "gemini-helium",
+      "analyzed_at": "2026-12-27 21:46"
     },
     "600802": {
       "code": "600802",
@@ -309,10 +309,10 @@
       "badge": "⚪近期无硬雷",
       "theme_core": "杂毛",
       "catalyst_stage": "无",
-      "summary": "福建水泥近期仅披露常规临时股东会及法律意见书，盘面跟随行业板块波动。",
+      "summary": "12-16发布临时股东会决议及法律意见书，近期无实质利好利空，所属水泥行业当日涨停0家。",
       "risks": [],
       "catalysts": [],
-      "action_hint": "无新催化，纯靠板块情绪投机，注意控制仓位。",
+      "action_hint": "缺乏主线资金支撑，弱势行情下建议谨慎低吸。",
       "announcements": [
         {
           "date": "2026-12-16",
@@ -336,22 +336,22 @@
       ],
       "source_mode": "gemini_api",
       "search_grounded": false,
-      "model": "gemini-3.5-flash-lite",
-      "analyzed_at": "2026-12-27 20:50"
+      "model": "gemini-helium",
+      "analyzed_at": "2026-12-27 21:46"
     },
     "601091": {
       "code": "601091",
       "name": "沈鼓集团",
-      "verdict": "NEUTRAL",
-      "badge": "⚪次新募资调整",
-      "theme_core": "分支",
+      "verdict": "YELLOW_CAUTION",
+      "badge": "🟡龙虎榜净卖出",
+      "theme_core": "杂毛",
       "catalyst_stage": "无",
-      "summary": "沈鼓集团近期披露募集资金投资项目调整及向子公司增资公告，属于日常资本运作。",
+      "summary": "12-08公告募资向子公司增资及置换，12-04高换手23.59%且龙虎榜净卖出3259.90万元。",
       "risks": [
-        "2026-12-04龙虎榜显示遭机构或主力净卖出3259万元"
+        "12-04换手率23.59%，营业部合计净卖出3259.90万元"
       ],
       "catalysts": [],
-      "action_hint": "次新属性博弈，关注盘中资金回流力度。",
+      "action_hint": "前期筹码派发明显且非主线，建议暂避不盲目抄底。",
       "announcements": [
         {
           "date": "2026-12-18",
@@ -393,23 +393,20 @@
       ],
       "source_mode": "gemini_api",
       "search_grounded": false,
-      "model": "gemini-3.5-flash-lite",
-      "analyzed_at": "2026-12-27 20:50"
+      "model": "gemini-helium",
+      "analyzed_at": "2026-12-27 21:46"
     },
     "605287": {
       "code": "605287",
       "name": "德才股份",
-      "verdict": "YELLOW_CAUTION",
-      "badge": "🟡问询担保交织",
+      "verdict": "NEUTRAL",
+      "badge": "⚪常规担保进展",
       "theme_core": "杂毛",
       "catalyst_stage": "无",
-      "summary": "德才股份近期频繁发布为子公司提供担保进展，前期曾受半年报监管问询函困扰。",
-      "risks": [
-        "2026-12月连续发布多条对外担保进展公告",
-        "前期回复半年报信息披露监管问询函"
-      ],
+      "summary": "12-22披露为子公司提供担保进展，11-12已完成半年报问询函回复，近期无新硬雷或强催化。",
+      "risks": [],
       "catalysts": [],
-      "action_hint": "担保额度较大，关注现金流与应收账款安全。",
+      "action_hint": "装修装饰非当日主线，弱市下建议轻仓观望。",
       "announcements": [
         {
           "date": "2026-12-22",
@@ -456,20 +453,20 @@
       ],
       "source_mode": "gemini_api",
       "search_grounded": false,
-      "model": "gemini-3.5-flash-lite",
-      "analyzed_at": "2026-12-27 20:50"
+      "model": "gemini-helium",
+      "analyzed_at": "2026-12-27 21:46"
     },
     "605058": {
       "code": "605058",
       "name": "澳弘电子",
       "verdict": "NEUTRAL",
-      "badge": "⚪可转债变动",
-      "theme_core": "分支",
+      "badge": "⚪可转债比例变动",
+      "theme_core": "杂毛",
       "catalyst_stage": "无",
-      "summary": "澳弘电子公告控股股东及其一致行动人可转债持有比例变动达10%，属常规披露。",
+      "summary": "12-18公告控股股东及一致行动人可转债持有比例变动达10%，12-15召开股东会，无实质硬雷。",
       "risks": [],
       "catalysts": [],
-      "action_hint": "电子元器件分支，配合技术支撑位低吸顺势操作。",
+      "action_hint": "元件板块非当日热点，冰点期控制仓位防补跌。",
       "announcements": [
         {
           "date": "2026-12-18",
@@ -505,23 +502,23 @@
       ],
       "source_mode": "gemini_api",
       "search_grounded": false,
-      "model": "gemini-3.5-flash-lite",
-      "analyzed_at": "2026-12-27 20:50"
+      "model": "gemini-helium",
+      "analyzed_at": "2026-12-27 21:46"
     },
     "600156": {
       "code": "600156",
       "name": "华升股份",
-      "verdict": "RED_BLACK_SWAN",
-      "badge": "🔴跨界并购终止雷",
+      "verdict": "YELLOW_CAUTION",
+      "badge": "🟡跨界重组终止警惕",
       "theme_core": "杂毛",
       "catalyst_stage": "见光死预警",
-      "summary": "华升股份智算跨界收购于2026年12月中旬宣告终止并遭上交所终止审核，一字跌停风险释放中。",
+      "summary": "上交所于2026年12月终止公司发行股份及支付现金购买资产并募集配套资金暨关联交易审核，前期智算跨界收购事项告吹。",
       "risks": [
-        "2026-12-15公告终止智算跨界发行股份购买资产审核",
-        "前期跨界并购遭媒体质疑机柜上架率及业绩兑现"
+        "2026-12-15公告终止6.62亿元发行股份购买资产并募集配套资金暨关联交易审核",
+        "前期跨界并购智算资产引发市场质疑与股价剧震"
       ],
       "catalysts": [],
-      "action_hint": "重组大热倒灶，硬黑天鹅形态，严格回避避免踩雷一字跌停。",
+      "action_hint": "重组大单流产，注意反抽承压风险",
       "announcements": [
         {
           "date": "2026-12-18",
@@ -579,9 +576,43 @@
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-3.5-flash-lite",
-      "analyzed_at": "2026-12-27 20:50"
+      "analyzed_at": "2026-12-27 21:46"
     }
   },
   "search_grounded": false,
-  "degrade_reason": "HTTP_429:gemini-helium(search=True):{\"error\":{\"message\":\"You exceeded your current quota, please check your plan and billing details. Fo; HTTP_503:gemini-helium(search=False):{\"error\":{\"message\":\"gemini-helium is currently experiencing high demand, spikes in d"
+  "degrade_reason": "HTTP_429:gemini-helium(search=True):{\"error\":{\"message\":\"You exceeded your current quota, please check your plan and billing d; HTTP_429:gemini-3.5-flash-lite(search=True):{\"error\":{\"message\":\"You exceeded your current quota, please check your plan and billing",
+  "version": "V56.1",
+  "search_grounded_cnt": 0,
+  "market_context": {
+    "trade_date": "2026-12-25",
+    "up_ratio": 16.6,
+    "zt_cnt": 23,
+    "dt_cnt": 73,
+    "hot_sectors": [
+      {
+        "industry": "机械行业",
+        "zt_cnt": 3
+      },
+      {
+        "industry": "物资外贸",
+        "zt_cnt": 2
+      },
+      {
+        "industry": "电子信息",
+        "zt_cnt": 2
+      },
+      {
+        "industry": "软件开发",
+        "zt_cnt": 2
+      },
+      {
+        "industry": "造纸行业",
+        "zt_cnt": 2
+      },
+      {
+        "industry": "化工行业",
+        "zt_cnt": 1
+      }
+    ]
+  }
 }
