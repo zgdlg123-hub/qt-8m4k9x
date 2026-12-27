@@ -1508,6 +1508,113 @@ def run_auction_brief() -> int:
     if v525_defense_demoted:
         dual_gray_hits = v525_defense_demoted + list(dual_gray_hits)
 
+    # V56.1 前置 Gemini 硬雷拦截：对 RED_BLACK_SWAN 标的自动从可买梯队剥离、去皇冠、严禁给限价买单（绝不删票）
+    _gni_imap_pre: dict[str, dict] = {}
+    _mkt_ctx_0926: dict = {}
+    _gemini_red_map: dict[str, dict] = {}
+    gemini_red_blocked: list[dict] = []
+    try:
+        _root_dir_pre = str(Path(__file__).resolve().parents[2])
+        if _root_dir_pre not in sys.path:
+            sys.path.insert(0, _root_dir_pre)
+        import gemini_news_intel as _gni_pre
+        _mkt_ctx_0926 = _gni_pre.extract_market_theme_context(data if isinstance(data, dict) else None)
+        _pre_state_map: dict[str, dict] = {}
+        if isinstance(data, dict):
+            for _st_it in _gni_pre.collect_active_stocks_from_state(data):
+                _sc = str(_st_it.get("code") or "").strip().zfill(6)
+                if _sc:
+                    _pre_state_map[_sc] = _st_it
+        _pre_focus: dict[str, dict] = {}
+
+        def _add_pre_focus(c_raw, nm_raw="", ind_raw="", pool_raw="09:25入带", px_raw=0, is_gray_raw=False):
+            _fc = re.sub(r"\D", "", str(c_raw or ""))[-6:]
+            if not _fc:
+                return
+            _ref = _pre_state_map.get(_fc) or {}
+            _ind_val = str(ind_raw or _ref.get("ind") or "").strip()
+            _pool_val = str(pool_raw or "").strip() or ("/".join(_ref.get("pools") or []) if _ref.get("pools") else "09:25入带")
+            if _fc not in _pre_focus:
+                _pre_focus[_fc] = {
+                    "code": _fc,
+                    "name": str(nm_raw or _ref.get("name") or _fc),
+                    "ind": _ind_val,
+                    "pools": [_pool_val],
+                    "price": px_raw or _ref.get("price") or 0,
+                    "is_gray": bool(is_gray_raw),
+                }
+            else:
+                if _pool_val not in _pre_focus[_fc]["pools"]:
+                    _pre_focus[_fc]["pools"].append(_pool_val)
+                if not _pre_focus[_fc]["ind"] and _ind_val:
+                    _pre_focus[_fc]["ind"] = _ind_val
+                if not is_gray_raw:
+                    _pre_focus[_fc]["is_gray"] = False
+
+        for _pl_lbl, _pl_arr in (("T1首选", t1_list), ("T2主力", t2_list), ("T3浅水金矿", t3_list)):
+            for _it_p in _pl_arr:
+                if isinstance(_it_p, dict) and _it_p.get("code"):
+                    _add_pre_focus(
+                        _it_p.get("code"),
+                        _it_p.get("name") or _it_p.get("code"),
+                        _it_p.get("ind") or _it_p.get("industry") or "",
+                        _pl_lbl,
+                        _it_p.get("open_px") or _it_p.get("price") or 0,
+                        is_gray_raw=False,
+                    )
+        _h_pre = load_json_safe(Path("holdings.json"), {})
+        if isinstance(_h_pre, dict):
+            for _hc, _hv in _h_pre.items():
+                if isinstance(_hv, dict) and not _hv.get("sold"):
+                    _add_pre_focus(_hv.get("code") or _hc, _hv.get("name") or _hc, _hv.get("ind") or "", "实盘持仓", _hv.get("hold_cost") or 0, is_gray_raw=False)
+        for _sc, _sit in _pre_state_map.items():
+            if len(_pre_focus) >= 24:
+                break
+            if _sc not in _pre_focus:
+                _add_pre_focus(_sc, _sit.get("name") or _sc, _sit.get("ind") or "", "灰显观察", _sit.get("price") or 0, is_gray_raw=bool(_sit.get("is_gray", True)))
+        if _pre_focus:
+            _gni_imap_pre, _ = _gni_pre.analyze_stocks_intel(list(_pre_focus.values()), force=False, ttl_minutes=45, market_context=_mkt_ctx_0926)
+    except Exception as _pre_gni_e:
+        print(f"[auction_brief][warn] V56.1 前置 Gemini 复扫降级读缓存: {_pre_gni_e}", flush=True)
+
+    # 合并本地缓存与 data.json 中的 Gemini 排雷结果（防晚间扫雷结果被网络抖动漏掉）
+    _gni_disk = load_json_safe(Path("docs/gemini_news_intel.json"), {})
+    for _src_imap in (_gni_disk.get("items") if isinstance(_gni_disk, dict) else None, data.get("gemini_intel_map") if isinstance(data, dict) else None):
+        if isinstance(_src_imap, dict):
+            for _gc, _gv in _src_imap.items():
+                _gc6 = re.sub(r"\D", "", str(_gc or ""))[-6:]
+                if _gc6 and isinstance(_gv, dict) and _gc6 not in _gni_imap_pre:
+                    _gni_imap_pre[_gc6] = _gv
+    for _gc, _gv in _gni_imap_pre.items():
+        if isinstance(_gv, dict) and str(_gv.get("verdict") or "") == "RED_BLACK_SWAN":
+            _gemini_red_map[_gc] = _gv
+
+    if _gemini_red_map:
+        def _strip_gemini_red(arr_in: list[dict], tier_lbl: str) -> list[dict]:
+            kept_clean = []
+            for _x in arr_in:
+                _xc = str(_x.get("code") or "").strip().zfill(6)
+                _rv = _gemini_red_map.get(_xc)
+                if _rv:
+                    gemini_red_blocked.append({
+                        "code": _xc,
+                        "name": str(_x.get("name") or _rv.get("name") or _xc),
+                        "open_px": float(_x.get("open_px") or 0.0),
+                        "open_pct": float(_x.get("open_pct") or 0.0),
+                        "tier": tier_lbl,
+                        "badge": str(_rv.get("badge") or "硬雷拦截"),
+                        "summary": str(_rv.get("summary") or "命中Gemini硬黑天鹅风险"),
+                        "action_hint": str(_rv.get("action_hint") or "严禁开仓，已持仓优先反抽避险"),
+                    })
+                else:
+                    kept_clean.append(_x)
+            return kept_clean
+        t1_list = _strip_gemini_red(t1_list, "T1")
+        t2_list = _strip_gemini_red(t2_list, "T2")
+        t3_list = _strip_gemini_red(t3_list, "T3")
+        total_buyable = len(t1_list) + len(t2_list) + len(t3_list)
+        dual_is_res = bool(dual_is_res and len(t1_list) >= 4)
+
     def _fmt_2line_items(arr: list[dict], start_idx: int = 1) -> list[str]:
         out_l = []
         for i_row, it_r in enumerate(arr, start_idx):
@@ -1529,7 +1636,7 @@ def run_auction_brief() -> int:
                 out_l.append(f"   👉 {px_lbl}：【{it_r['ceil_px']:.2f}】（{it_r['pos_tip']}）｜ 止损 {it_r['stop_px']:.2f} / 卖半 {it_r['split_px']:.2f}")
         return out_l
 
-    if total_buyable == 0 and not dual_gray_hits:
+    if total_buyable == 0 and not dual_gray_hits and not gemini_red_blocked:
         title = f"☕ 09:25空仓：今日无合规买点{preview_tag}"
         md_parts = [f"☕ 09:25空仓：今日无合规买点，管住手", market_one_line]
     else:
@@ -1541,7 +1648,9 @@ def run_auction_brief() -> int:
             title_segs.append(f"T2:{len(t2_list)}")
         if t3_list:
             title_segs.append(f"T3:{len(t3_list)}")
-        if not title_segs and dual_gray_hits:
+        if not title_segs and gemini_red_blocked:
+            title_segs.append(f"🔴硬雷拦截建议空仓(拦{len(gemini_red_blocked)}只)")
+        elif not title_segs and dual_gray_hits:
             title_segs.append(f"🛡️防守日建议空仓(观望/灰显{len(dual_gray_hits)}只)")
         title = f"⏰ 09:25竞价秒报：{' / '.join(title_segs)}{preview_tag}"
 
@@ -1588,7 +1697,7 @@ def run_auction_brief() -> int:
                     hc_op = _sf(hq.get("open") or hq.get("price"), 0.0)
                     hc_pnl = ((hc_op - hc_cost) / hc_cost * 100.0) if (hc_cost > 0 and hc_op > 0) else 0.0
                     hc_nm = str(hv.get("name") or hq.get("name") or hc)
-                    md_parts.append(f"- {hc_nm} `{hc}` ｜ 开 {hc_op:.2f} ｜ 浮盈 {hc_pnl:+.2f}% (成本 {hc_cost:.2f})")
+                    md_parts.append(f"- {hc_nm} `{hc}` ｜ 开 {hc_op:.2f} ｜ 浮盈 {hc_pnl:+.2f}% (成本 {hc_cost:.2f})" + (f" ｜ 🚨Gemini硬雷({_gemini_red_map[str(hc).strip().zfill(6)].get('badge', '黑天鹅')}·优先反抽避险)" if str(hc).strip().zfill(6) in _gemini_red_map else ""))
                 md_parts.append("")
     except Exception:
         pass
@@ -1663,10 +1772,26 @@ def run_auction_brief() -> int:
                 _add_focus(_sc, _sit.get("name") or _sc, _sit.get("ind") or "", "/".join(_sit.get("pools") or ["备战观察"]), _sit.get("price") or 0)
 
         _focus_stocks = list(_focus_map.values())
-        if _focus_stocks:
-            _imap, _ = _gni.analyze_stocks_intel(_focus_stocks, force=False, ttl_minutes=45)
-            # 对命中 RED_BLACK_SWAN 的票做排序沉底/去皇冠提示（绝不删票）
-            _red_codes = [c for c, v in _imap.items() if isinstance(v, dict) and v.get("verdict") == "RED_BLACK_SWAN"]
+        if gemini_red_blocked:
+            md_parts.append("#### 🔴 Gemini硬雷自动拦截（不删票 · 已去皇冠 · 禁挂限价买单）")
+            for _rb in gemini_red_blocked:
+                md_parts.append(
+                    f"- 🚫 **{_rb['name']} (`{_rb['code']}`)** 【{_rb['badge']}】｜ 开 {_rb['open_px']:.2f} ({_rb['open_pct']:+.2f}%) ｜ {_rb['summary']}"
+                )
+                md_parts.append(f"  👉 ⛔ 硬雷拦截：严禁挂限价买单（{_rb['action_hint']}）")
+            md_parts.append("")
+        _imap_final = _gni_imap_pre if _gni_imap_pre else {}
+        if not _imap_final and _focus_stocks:
+            _imap_final, _ = _gni.analyze_stocks_intel(_focus_stocks, force=False, ttl_minutes=45, market_context=_mkt_ctx_0926)
+        if _imap_final:
+            _gmd_v561 = _gni.format_gemini_intel_wechat_md(_imap_final, [x["code"] for x in _focus_stocks] or list(_imap_final.keys()), max_lines=8)
+            if _gmd_v561:
+                md_parts.append(_gmd_v561)
+                md_parts.append("")
+        if False and _focus_stocks:
+            _imap = _imap_final
+            # V56.1: 已在前置阶段完成结构化硬雷剥离（禁挂限价买单），下方旧文本替换分支停用
+            _red_codes = []
             if _red_codes:
                 _red_set = set(_red_codes)
                 _demoted_lines = []
@@ -1922,6 +2047,15 @@ def run_intraday_buy_zone_sentinel(end_hm: str = "09:45", interval_sec: int = 15
 
     state = _load_intraday_alert_state(today_str)
     alerted_mem: set[str] = set(state.get("alerted", {}).keys())
+    gemini_red_set: set[str] = set()
+    _gni_s_disk = load_json_safe(Path("docs/gemini_news_intel.json"), {})
+    for _src_m in (_gni_s_disk.get("items") if isinstance(_gni_s_disk, dict) else None, data.get("gemini_intel_map") if isinstance(data, dict) else None):
+        if isinstance(_src_m, dict):
+            for _gc, _gv in _src_m.items():
+                if isinstance(_gv, dict) and str(_gv.get("verdict") or "") == "RED_BLACK_SWAN":
+                    _gc6 = re.sub(r"\D", "", str(_gc or ""))[-6:]
+                    if _gc6:
+                        gemini_red_set.add(_gc6)
     raw_token = os.environ.get("PUSHPLUS_TOKEN", "").strip()
     dry_run = os.environ.get("AUCTION_DRY_RUN", "").strip().lower() in ("1", "true", "yes")
     codes = [u["code"] for u in universe]
@@ -1971,6 +2105,9 @@ def run_intraday_buy_zone_sentinel(end_hm: str = "09:45", interval_sec: int = 15
             # 硬闸③：09:32 起放量破均出货锁拦截
             v50_locked, _ = check_v50_vol_break_vwap_lock(q, now_dt, v50_lock_cfg)
             if v50_locked:
+                continue
+            # 硬闸④：V56.1 Gemini RED_BLACK_SWAN 硬雷自动拦截，严禁推送限价买单
+            if code in gemini_red_set:
                 continue
 
             # 浅水低开金矿需满足实时五档正委比 (>0%)

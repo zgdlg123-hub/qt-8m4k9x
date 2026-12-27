@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
-  <title>双核驾驶舱 V56.0 · Gemini实时公告新闻排雷 × 硬催化智析 × 全端九宫格联动</title>
+  <title>双核驾驶舱 V56.1 · Gemini实时公告新闻排雷 × 硬催化智析 × 全端九宫格联动</title>
   <meta name="theme-color" content="#131A29" id="v457ThemeColorMeta">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1104,7 +1104,7 @@
       <div class="brand-chip" onclick="showVersionToastV49()" title="qt-8m4k9x × FlowRadar × StockDoctor × ForwardLedger 四页合一大一统主站">
         <img id="v457TopBrandImg" alt="" style="width:18px;height:18px;border-radius:4px;display:none;">
         <span>⚡ 双核驾驶舱</span>
-        <span class="brand-ver">V56.0</span>
+        <span class="brand-ver">V56.1</span>
       </div>
 
       <div class="status-pill ok num" id="clockStatusPill" onclick="pollWatchPoolNow(true)" title="点击立即手动刷新盘口">
@@ -1139,7 +1139,7 @@
 
   <!-- 1b. V52.5 今日作战气象条（主攻日/防守日 + 行业涨停>=4主线） -->
   <div id="v525DefenseBannerBar" style="display:none;margin:6px 0 4px;padding:7px 11px;border-radius:10px;font-size:12px;line-height:1.5;font-weight:700;border:1px solid rgba(148,163,184,0.32);background:rgba(15,23,42,0.72);color:#e2e8f0;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;">
-    <span id="v525DefenseBannerTxt">🛡️ V56.0 气象同步中…</span>
+    <span id="v525DefenseBannerTxt">🛡️ V56.1 气象同步中…</span>
     <span id="v525HotSectorsTxt" style="font-size:11px;font-weight:600;color:#fde68a;"></span>
   </div>
 
@@ -1916,7 +1916,7 @@ const REPO = (() => {
     : "zgdlg123-hub/qt-8m4k9x";
 })();
 const INITIAL_DATA = __INITIAL_DATA_JSON__;
-const EMBEDDED_TPL_VER_SHORT = "V56.0";
+const EMBEDDED_TPL_VER_SHORT = "V56.1";
 const DWL_RELEASE_BUNDLE_V1 = "V49.0_FOUR_IN_ONE_SUPER_COCKPIT";
 
 let UPGRADE_BUSY = false;
@@ -12898,7 +12898,7 @@ async function mergeLatestHistoryVerifyIntoHomePoolsV556(forceReload = false) {
         stop_px: px > 0 ? Number((px * 0.935).toFixed(2)) : 0,
         half_px: px > 0 ? Number((px * 1.04).toFixed(2)) : 0,
         full_px: px > 0 ? Number((px * 1.07).toFixed(2)) : 0,
-        sell_rule: "V56.0留半不封顶 · +4%卖半抬+0.3%保本 / 反核&水下回撤6.5%移动止盈",
+        sell_rule: "V56.1留半不封顶 · +4%卖半抬+0.3%保本 / 反核&水下回撤6.5%移动止盈",
         badges: [String(r.pos_tier || "🟡常规轻仓25%"), "⏳待次日09:25验真(红盘≥65%极阴转极阳自动解冻)"],
         is_gray: Boolean(r.is_defense), gray_reason: String(r.defense_reason || ""),
         signal_date: latDt, side: sk === "AUCTION_DUAL" ? "under" : undefined,
@@ -13093,7 +13093,7 @@ async function bootV49SuperCockpit() {
 }
 
 /* ==================== V51.14 永久防旧缓存四重引擎（交易日自动清临时缓存 + 实时优先判定 + 顶部新鲜度状态灯 + 新版网页自动热检） ==================== */
-const DWL_APP_BUILD_VER_V5114 = "V52.3";
+const DWL_APP_BUILD_VER_V5114 = "V56.1";
 const DWL_LAST_TRADING_YMD_KEY_V5114 = "DWL_V5114_LAST_TRADING_YMD";
 let _lastVerCheckTsV5114 = 0;
 
@@ -13406,7 +13406,7 @@ function buildExportTextV49(scope, mode) {
     return { lo, hi, pxRange, pctTag, winTxt, baseP };
   };
   const header = [
-    `【双核驾驶舱 V56.0 · ${meta.title}】`,
+    `【双核驾驶舱 V56.1 · ${meta.title}】`,
     `时间：${bj.full} ｜ ${meta.winInfo} ｜ 共 ${items.length} 只`,
     `大盘环境：${e3.label || "正常交易"} ｜ 纪律：早盘P1最晚10:15，P2/P3最晚10:30`
   ].join("\n");
@@ -17971,6 +17971,7 @@ function buildGeminiIntelCardStripV56(code) {
       <b style="color:${tc};">${esc(g.badge || "🤖AI资讯体检")}</b>
       <span style="font-size:10px;color:var(--txt-3);">${srcTag}${esc(ts)}</span>
     </div>
+    ${(g.theme_core || (g.catalyst_stage && g.catalyst_stage !== "无")) ? `<div style="margin-top:2px;display:flex;gap:4px;flex-wrap:wrap;">${g.theme_core ? `<span style="padding:0 5px;border-radius:4px;font-size:9.8px;font-weight:800;background:rgba(248,207,92,0.14);color:#fde68a;border:1px solid rgba(248,207,92,0.38);">${esc(g.theme_core)}</span>` : ""}${(g.catalyst_stage && g.catalyst_stage !== "无") ? `<span style="padding:0 5px;border-radius:4px;font-size:9.8px;font-weight:800;background:${g.catalyst_stage === "见光死预警" ? "rgba(239,68,68,0.16);color:#fca5a5;border:1px solid rgba(239,68,68,0.45)" : "rgba(16,185,129,0.16);color:#6ee7b7;border:1px solid rgba(16,185,129,0.45)"};">${esc(g.catalyst_stage)}</span>` : ""}</div>` : ""}
     <div style="margin-top:2px;">${esc(g.summary || "")}</div>
     ${hintLine}
   </div>`;
@@ -18053,7 +18054,7 @@ function buildGeminiPromptForStockV56(code) {
     `- 所属策略池：${pools.join(" + ") || "个股诊股"} ｜ 最新价：${px > 0 ? px.toFixed(2) : "--"}元 ｜ 筹码Db：${dbVal > 0 ? dbVal.toFixed(2) + "天" : "--"}`,
     `- 系统已抓取的近端公告：${annsTxt}`,
     g ? `- 系统当前AI初评：${g.badge}（${g.summary}）` : "",
-    `请用大白话分 3 点回答：① 有没有真黑天鹅（退市/净资产为负/立案/大额减持/业绩暴雷，注意区分澄清公告）？② 有没有真催化/主线大肉逻辑？③ 结合我们 V56.0 规则，明日 09:25 竞价最该盯什么？`
+    `请用大白话分 3 点回答：① 有没有真黑天鹅（退市/净资产为负/立案/大额减持/业绩暴雷，注意区分澄清公告）？② 有没有真催化/主线大肉逻辑？③ 结合我们 V56.1 规则，明日 09:25 竞价最该盯什么？`
   ].filter(Boolean).join("\n");
 }
 
@@ -18130,20 +18131,20 @@ async function liveRescanStockWithGeminiV56(code) {
     const schema = {
       type: "object",
       properties: {
-        verdict: { type: "string", enum: ["RED_BLACK_SWAN", "YELLOW_CAUTION", "NEUTRAL", "GOLD_CATALYST"] },
+        verdict: { type: "string", enum: ["RED_BLACK_SWAN", "YELLOW_CAUTION", "NEUTRAL", "GOLD_CATALYST"] }, theme_core: { type: "string", enum: ["真主线", "分支", "杂毛"] }, catalyst_stage: { type: "string", enum: ["新催化", "见光死预警", "无"] },
         badge: { type: "string" },
         summary: { type: "string" },
         risks: { type: "array", items: { type: "string" } },
         catalysts: { type: "array", items: { type: "string" } },
         action_hint: { type: "string" }
       },
-      required: ["verdict", "badge", "summary", "risks", "catalysts", "action_hint"]
+      required: ["verdict", "badge", "theme_core", "catalyst_stage", "summary", "risks", "catalysts", "action_hint"]
     };
     const oldG = getGeminiIntelForCodeV56(c) || {};
     const annsSeed = (oldG && Array.isArray(oldG.announcements)) ? oldG.announcements.slice(0, 5) : [];
     const newsSeed = (oldG && Array.isArray(oldG.news)) ? oldG.news.slice(0, 4) : [];
     const attempts = [
-      { model: "gemini-helium", tools: [{ type: "google_search" }] },
+      { model: "gemini-helium", tools: [{ type: "google_search" }] }, { model: "gemini-3.5-flash-lite", tools: [{ type: "google_search" }] },
       { model: "gemini-helium", tools: null },
       { model: "gemini-3.5-flash-lite", tools: null },
       { model: "gemini-3.1-flash-lite", tools: null }
@@ -18154,11 +18155,11 @@ async function liveRescanStockWithGeminiV56(code) {
         model: att.model,
         store: false,
         generation_config: { thinking_level: "minimal" },
-        system_instruction: "你是A股主板超短线风控排雷官。结合给定公告与最新信息核查减持/解禁/立案/净资产为负/业绩预亏/异动及硬催化，严格区分否定澄清与真雷，绝不编造，大白话中文输出JSON。",
-        input: `当前时间：${getBjNow().ymd} ${getBjNow().hm}。请研判 A股 ${nm}(${c} · ${ind})：公告=${JSON.stringify(annsSeed)} 新闻=${JSON.stringify(newsSeed)}，输出4档研判 JSON。`,
-        response_format: { type: "text", mime_type: "application/json", schema }
+        system_instruction: "你是A股主板超短线风控排雷官。结合当日主线梯队、给定公告与最新信息核查减持/解禁/立案/净资产为负/业绩预亏/异动及硬催化，严格区分否定澄清与真雷，绝不编造，大白话中文仅输出合法JSON。",
+        input: (() => { const sm = (STATE && (STATE.sector_zt_map || (STATE.market_breadth && STATE.market_breadth.sector_zt_map))) || {}; const hs = Object.entries(sm).map(([k, v]) => [k, Number(v || 0)]).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k, v]) => `${k}(${v}板)`); const sz = Number(sm[ind] || 0); return `当前时间：${getBjNow().ymd} ${getBjNow().hm}。当日涨停主线=${hs.join("、") || "常规"}；本股行业=${ind}(同业涨停${sz}家)。请研判 A股 ${nm}(${c})：公告=${JSON.stringify(annsSeed)} 新闻=${JSON.stringify(newsSeed)}。仅输出JSON对象：{"verdict":"RED_BLACK_SWAN|YELLOW_CAUTION|NEUTRAL|GOLD_CATALYST","badge":"带emoji短标签","theme_core":"真主线|分支|杂毛","catalyst_stage":"新催化|见光死预警|无","summary":"20-56字研判","risks":[],"catalysts":[],"action_hint":"≤28字建议"}。`; })(),
+        ...(att.tools ? { tools: att.tools } : { response_format: { type: "text", mime_type: "application/json", schema } })
       };
-      if (att.tools) payload.tools = att.tools;
+      // V56.1: google_search 与 response_format.schema 已互斥分离，防止 Interactions API 400 冲突
       const resp = await fetch("https://generativelanguage.googleapis.com/v1/interactions", {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-goog-api-key": localKey },
@@ -18171,7 +18172,7 @@ async function liveRescanStockWithGeminiV56(code) {
         break;
       }
       lastStatus = resp.status;
-      if (resp.status === 401 || resp.status === 403) break;
+      if (resp.status === 401 || resp.status === 403) break; if (resp.status === 429 || resp.status === 503) { await new Promise((r) => setTimeout(r, 1500)); const resp2 = await fetch("https://generativelanguage.googleapis.com/v1/interactions", { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": localKey }, body: JSON.stringify(payload) }); if (resp2.ok) { j = await resp2.json(); usedModel = att.model; break; } lastStatus = resp2.status; if (resp2.status === 401 || resp2.status === 403) break; }
     }
     if (!j) throw new Error(`HTTP ${lastStatus || 500}`);
     let txt = "";
@@ -18180,7 +18181,7 @@ async function liveRescanStockWithGeminiV56(code) {
         for (const p of (st.content || [])) { if (p && p.type === "text" && p.text) txt += p.text; }
       }
     }
-    const parsed = JSON.parse(String(txt || "").replace(/^```(?:json)?\s*|\s*```$/g, "").trim());
+    usedSearch = Boolean(j.grounding_metadata || (j.steps || []).some((st) => st && (st.type === "google_search_call" || st.type === "google_search_result" || st.grounding_metadata || (st.type === "model_output" && (st.content || []).some((p) => p && (p.annotations || p.url_citation)))))); if (!txt && j.output_text) txt = String(j.output_text); const cleanedTxt = String(txt || "").replace(/^```(?:json)?\s*|\s*```$/g, "").trim(); let parsed = null; try { parsed = JSON.parse(cleanedTxt); } catch (_) { const jm = cleanedTxt.match(/\{[\s\S]*\}/); if (jm) parsed = JSON.parse(jm[0]); } if (!parsed || typeof parsed !== "object") throw new Error("返回JSON格式无效");
     const merged = Object.assign({}, oldG, parsed, {
       code: c, name: nm, source_mode: "gemini_api", search_grounded: usedSearch,
       model: usedModel, analyzed_at: `${getBjNow().ymd} ${getBjNow().hm}`
@@ -18202,7 +18203,7 @@ async function triggerGeminiNewsIntelRefreshV56() {
   renderFilterCabinCountsV49();
   try {
     await loadGeminiNewsIntelJsonV56(true);
-    const hasPat = Boolean((() => { try { return localStorage.getItem("dwl_gh_pat"); } catch (_) { return ""; } })());
+    const hasPat = Boolean((typeof getPat === "function" && getPat()) || (() => { try { return (typeof KEY_PAT !== "undefined" ? localStorage.getItem(KEY_PAT) : "") || localStorage.getItem("dwl_gh_pat"); } catch (_) { return ""; } })());
     if (hasPat) {
       try {
         await ghReq("actions/workflows/system.yml/dispatches", "POST", { ref: "main", inputs: { run_mode: "watch_only", force_gemini_news: true } });
