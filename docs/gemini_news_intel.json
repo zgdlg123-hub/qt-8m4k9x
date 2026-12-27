@@ -1,40 +1,43 @@
 {
-  "updated_at": "2026-12-27 22:56",
+  "updated_at": "2026-12-28 00:07",
   "model": "gemini-helium",
   "mode": "gemini_api",
   "items": {
     "000890": {
       "code": "000890",
       "name": "法尔胜",
-      "verdict": "RED_BLACK_SWAN",
-      "badge": "🔴净资产为负雷",
+      "verdict": "YELLOW_CAUTION",
+      "badge": "🟡异动公告警惕",
       "theme_core": "杂毛",
       "catalyst_stage": "无",
-      "summary": "10月28日提示三季度末净资产为负，叠加12月25日交易异常波动，临近年报披露期退市/*ST风险高。",
+      "summary": "12-25发股票交易异常波动公告，钢铁板块当日无涨停联动；10-28曾提示三季末净资产为负，需防退市风险。",
       "risks": [
-        "2026-10-28提示三季度期末净资产为负",
-        "2026-12-25发布股票交易异常波动公告"
+        "12-25发布股票交易异常波动公告，短线情绪易波动",
+        "10-28曾提示2026年三季末净资产为负风险"
       ],
       "catalysts": [],
-      "action_hint": "硬黑天鹅叠加冰点情绪，严禁参与，果断回避。",
+      "weekend_or_sector_catalyst": "无",
+      "action_hint": "冰点期杂毛异动，仅适合极小仓快进快出反核。",
+      "hold_advice": "未持股观望；若持有冲高+4%先卖半，跌破5日线走。",
+      "is_holding": false,
       "announcements": [
         {
           "date": "2026-12-25",
           "title": "法尔胜:股票交易异常波动公告",
           "category": "股票交易异常波动",
-          "age_days": "2"
+          "age_days": "3"
         },
         {
           "date": "2026-12-10",
           "title": "法尔胜:股票交易异常波动公告",
           "category": "股票交易异常波动",
-          "age_days": "17"
+          "age_days": "18"
         },
         {
           "date": "2026-10-28",
           "title": "法尔胜:关于2026年第三季度期末净资产为负的风险提示性公告",
           "category": "其它风险提示公告",
-          "age_days": "60"
+          "age_days": "61"
         }
       ],
       "news": [
@@ -42,13 +45,14 @@
           "date": "2026-12-24 16:27",
           "title": "法尔胜(000890)龙虎榜数据(12-24)",
           "media": "东方财富Choice数据",
-          "age_days": "3"
+          "age_days": "4"
         }
       ],
+      "sector_telegraphs": [],
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-helium",
-      "analyzed_at": "2026-12-27 22:56"
+      "analyzed_at": "2026-12-28 00:07"
     },
     "002682": {
       "code": "002682",
@@ -57,72 +61,73 @@
       "badge": "⚪近期无硬雷",
       "theme_core": "杂毛",
       "catalyst_stage": "无",
-      "summary": "近期无实质利好利空公告与新闻，所属交通运输行业当日无涨停带动。",
+      "summary": "近期无新公告、新闻及电报催化，所属交通运输板块当日无涨停梯队，纯情绪急跌反核博弈。",
       "risks": [],
       "catalysts": [],
-      "action_hint": "大盘冰点期且无主线地位，观望为主，不盲目抄底。",
+      "weekend_or_sector_catalyst": "无",
+      "action_hint": "无消息无板块联动，仅按-5%~-1.5%买带低吸。",
+      "hold_advice": "未持股轻仓博弈；若持有冲高+4%卖半抬保本。",
+      "is_holding": false,
       "announcements": [],
       "news": [],
+      "sector_telegraphs": [],
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-helium",
-      "analyzed_at": "2026-12-27 22:56"
+      "analyzed_at": "2026-12-28 00:07"
     },
     "600408": {
       "code": "600408",
       "name": "安泰集团",
       "verdict": "NEUTRAL",
-      "badge": "⚪常规公告无雷",
+      "badge": "⚪近期无硬雷",
       "theme_core": "杂毛",
       "catalyst_stage": "无",
-      "summary": "12月23日发布股东会通知、日常关联交易预计及对外担保等常规公告，无重大利空。",
+      "summary": "12-23均为常规股东会、关联交易及担保公告，无实质利好利空；煤炭板块无涨停梯队支撑。",
       "risks": [],
       "catalysts": [],
-      "action_hint": "资金流出明显且无板块共振，谨慎观望，严控仓位。",
+      "weekend_or_sector_catalyst": "无",
+      "action_hint": "常规公告无催化，急跌反核买带内快进快出。",
+      "hold_advice": "未持股观望为主；若持有反抽+4%卖半，余半盯5日线。",
+      "is_holding": false,
       "announcements": [
         {
           "date": "2026-12-23",
           "title": "安泰集团:安泰集团关于召开2027年第一次临时股东会的通知",
           "category": "召开股东大会通知",
-          "age_days": "4"
+          "age_days": "5"
         },
         {
           "date": "2026-12-23",
           "title": "安泰集团:安泰集团关于二〇二七年度日常关联交易预计的公告",
           "category": "关联交易",
-          "age_days": "4"
+          "age_days": "5"
         },
         {
           "date": "2026-12-23",
           "title": "安泰集团:安泰集团第十二届董事会二〇二六年第二次临时会议决议公告",
           "category": "董事会决议公告",
-          "age_days": "4"
+          "age_days": "5"
         },
         {
           "date": "2026-12-23",
           "title": "安泰集团:安泰集团关于为山西新泰钢铁有限公司提供担保的公告",
           "category": "提供/对外担保公告",
-          "age_days": "4"
+          "age_days": "5"
         },
         {
           "date": "2026-12-23",
           "title": "安泰集团:安泰集团关于调整二〇二六年度部分日常关联交易预计的公告",
           "category": "关联交易",
-          "age_days": "4"
-        }
-      ],
-      "news": [
-        {
-          "date": "2026-12-22 16:59",
-          "title": "煤炭行业资金流出榜：大有能源、安泰集团等净流出资金居前",
-          "media": "证券时报网",
           "age_days": "5"
         }
       ],
+      "news": [],
+      "sector_telegraphs": [],
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-helium",
-      "analyzed_at": "2026-12-27 22:56"
+      "analyzed_at": "2026-12-28 00:07"
     },
     "603657": {
       "code": "603657",
@@ -131,31 +136,34 @@
       "badge": "🟡定增终止警惕",
       "theme_core": "杂毛",
       "catalyst_stage": "无",
-      "summary": "12月19日公告收到上交所终止2025年度定增审核决定，且近期牵涉外部诉讼风波报道。",
+      "summary": "12-19收到上交所终止2025年度定增审核决定，且12-18媒体曝涉追觅风波待开庭及应收计提风险。",
       "risks": [
-        "2026-12-19公告终止2025年度向特定对象发行股票审核",
-        "2026-12-18媒体报道公司涉追觅风波待开庭"
+        "12-19收到上交所终止定增审核决定(此前募资额曾由7.76亿下调至4.92亿)",
+        "12-18报道涉追觅风波待开庭，存在应收计提担忧"
       ],
       "catalysts": [],
-      "action_hint": "定增终止叠加诉讼扰动，反核承接偏弱，建议回避。",
+      "weekend_or_sector_catalyst": "无",
+      "action_hint": "定增终止叠加诉讼舆情，谨慎参与急跌反核。",
+      "hold_advice": "未持股建议回避；若持有趁反抽冲高减仓避险。",
+      "is_holding": false,
       "announcements": [
         {
           "date": "2026-12-19",
           "title": "春光科技:春光科技关于收到上海证券交易所《关于终止对金华春光橡塑科技股份有限公司向特定对象发行股票审核的决定》的公告",
           "category": "增发终止",
-          "age_days": "8"
+          "age_days": "9"
         },
         {
           "date": "2026-12-18",
           "title": "关于终止对金华春光橡塑科技股份有限公司向特定对象发行股票审核的决定",
           "category": "沪主板再融资审核终止审核通知",
-          "age_days": "9"
+          "age_days": "10"
         },
         {
           "date": "2026-12-15",
           "title": "春光科技:春光科技关于终止公司2025年度向特定对象发行A股股票事项并撤回申请文件的公告",
           "category": "增发终止",
-          "age_days": "12"
+          "age_days": "13"
         }
       ],
       "news": [
@@ -163,74 +171,82 @@
           "date": "2026-12-18 21:19",
           "title": "追觅风波外溢资本市场：春光科技待开庭，嘉美包装再“割席”，多公司千万应收计提比例低",
           "media": "蓝鲸财经",
-          "age_days": "9"
+          "age_days": "10"
         },
         {
           "date": "2026-12-15 09:37",
           "title": "春光科技：终止2025年度定增 此前8月份募资额曾由7.76亿元下调至4.92亿元",
           "media": "南方财经网",
-          "age_days": "12"
+          "age_days": "13"
         },
         {
           "date": "2026-12-14 17:53",
           "title": "春光科技：终止2025年度向特定对象发行股票事项并撤回申请文件",
           "media": "财联社",
-          "age_days": "13"
+          "age_days": "14"
         }
       ],
+      "sector_telegraphs": [],
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-helium",
-      "analyzed_at": "2026-12-27 22:56"
+      "analyzed_at": "2026-12-28 00:07"
     },
     "002490": {
       "code": "002490",
       "name": "山东墨龙",
       "verdict": "NEUTRAL",
-      "badge": "⚪无重大消息",
+      "badge": "⚪无新公告雷",
       "theme_core": "真主线",
       "catalyst_stage": "无",
-      "summary": "所属机械行业为当日领涨梯队(4家涨停)，但公司本身近期无实质公告，仅12月23日异动新闻。",
+      "summary": "所属机械行业当日4家涨停居全市场首位，12-23曾直线涨停炸板；近期无公告雷，属分歧双响标的。",
       "risks": [],
       "catalysts": [],
-      "action_hint": "板块有热度但冰点期分歧大，严格按买带低吸快进快出。",
+      "weekend_or_sector_catalyst": "当日机械行业4家涨停居全市场热度第一",
+      "action_hint": "顺主线机械板块，但冰点期严守低吸买带不追高。",
+      "hold_advice": "未持股低吸；若持有冲高+4%卖半抬保本，余半格局。",
+      "is_holding": false,
       "announcements": [],
       "news": [
         {
           "date": "2026-12-23 10:44",
           "title": "突发异动！002490、603719，直线涨停、炸板",
           "media": "证券时报网",
-          "age_days": "4"
+          "age_days": "5"
         }
       ],
+      "sector_telegraphs": [],
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-helium",
-      "analyzed_at": "2026-12-27 22:56"
+      "analyzed_at": "2026-12-28 00:07"
     },
     "000955": {
       "code": "000955",
       "name": "欣龙控股",
       "verdict": "NEUTRAL",
-      "badge": "⚪剥离资产无雷",
+      "badge": "⚪常规资产出售",
       "theme_core": "分支",
       "catalyst_stage": "无",
-      "summary": "12月23日公告拟223万元出售子公司股权以谋减亏，属于常规资产调整，无硬利空。",
+      "summary": "12-23公告拟223万元出售子公司股权谋减亏，属常规资产剥离；所属纺织行业当日有2家涨停。",
       "risks": [],
       "catalysts": [],
-      "action_hint": "基本面承压且题材非核心，弱势反核谨慎小仓试错。",
+      "weekend_or_sector_catalyst": "当日纺织行业2家涨停，具备一定分支联动",
+      "action_hint": "分支小票，业绩承压背景下仅按急跌反核快做。",
+      "hold_advice": "未持股轻仓；若持有冲高+4%先卖半，破位果断走。",
+      "is_holding": false,
       "announcements": [
         {
           "date": "2026-12-23",
           "title": "欣龙控股:关于出售子公司股权的公告",
           "category": "收购出售资产/股权",
-          "age_days": "4"
+          "age_days": "5"
         },
         {
           "date": "2026-12-23",
           "title": "欣龙控股:第九届董事会第十次会议决议公告",
           "category": "董事会决议公告",
-          "age_days": "4"
+          "age_days": "5"
         }
       ],
       "news": [
@@ -238,13 +254,14 @@
           "date": "2026-12-22 23:56",
           "title": "业绩持续承压下，欣龙控股及子公司拟223万元“脱手”广东聚元堂谋减亏",
           "media": "深圳商报·读创",
-          "age_days": "5"
+          "age_days": "6"
         }
       ],
+      "sector_telegraphs": [],
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-helium",
-      "analyzed_at": "2026-12-27 22:56"
+      "analyzed_at": "2026-12-28 00:07"
     },
     "600802": {
       "code": "600802",
@@ -253,16 +270,20 @@
       "badge": "⚪近期无硬雷",
       "theme_core": "杂毛",
       "catalyst_stage": "无",
-      "summary": "近期无任何公告、新闻及电报消息，所属水泥行业当日无涨停梯队效应。",
+      "summary": "近期无新公告、新闻及电报消息，所属水泥行业当日无涨停联动，纯竞价双核情绪套利标的。",
       "risks": [],
       "catalysts": [],
-      "action_hint": "冰点期无消息无板块带动，建议空仓观望。",
+      "weekend_or_sector_catalyst": "无",
+      "action_hint": "无消息无主线，严守-7%~-3%深水买带低吸。",
+      "hold_advice": "未持股按买带博弈；若持有冲高+4%卖半锁利。",
+      "is_holding": false,
       "announcements": [],
       "news": [],
+      "sector_telegraphs": [],
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-helium",
-      "analyzed_at": "2026-12-27 22:56"
+      "analyzed_at": "2026-12-28 00:07"
     },
     "601091": {
       "code": "601091",
@@ -271,73 +292,85 @@
       "badge": "⚪近期无硬雷",
       "theme_core": "杂毛",
       "catalyst_stage": "无",
-      "summary": "12月18日仅发布临时股东会会议资料，无其他实质性利好或利空消息。",
+      "summary": "仅12-18披露股东会会议资料，无实质利好利空；次新股当日无涨停梯队支撑，偏情绪博弈。",
       "risks": [],
       "catalysts": [],
-      "action_hint": "无核心催化且情绪冰点，严格遵循纪律，多看少动。",
+      "weekend_or_sector_catalyst": "无",
+      "action_hint": "无硬雷亦无催化，仅在深水买带内轻仓低吸。",
+      "hold_advice": "未持股观望；若持有冲高+4%卖半抬保本。",
+      "is_holding": false,
       "announcements": [
         {
           "date": "2026-12-18",
           "title": "沈鼓集团:沈鼓集团股份有限公司2026年第四次临时股东会会议资料",
           "category": "股东大会资料",
-          "age_days": "9"
+          "age_days": "10"
         }
       ],
       "news": [],
+      "sector_telegraphs": [],
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-helium",
-      "analyzed_at": "2026-12-27 22:56"
+      "analyzed_at": "2026-12-28 00:07"
     },
     "605287": {
       "code": "605287",
       "name": "德才股份",
       "verdict": "NEUTRAL",
-      "badge": "⚪常规担保无雷",
+      "badge": "⚪常规担保进展",
       "theme_core": "杂毛",
       "catalyst_stage": "无",
-      "summary": "12月22日发布为子公司提供担保的进展公告，属常规经营事项，无突发利空。",
+      "summary": "12-22发布为子公司提供担保的进展公告，属常规经营事项；所属装修装饰板块当日无涨停。",
       "risks": [],
       "catalysts": [],
-      "action_hint": "所属装修装饰无涨停配合，冰点环境下建议回避。",
+      "weekend_or_sector_catalyst": "无",
+      "action_hint": "基本面无新增雷点，按-7%~-3%深水买带快进快出。",
+      "hold_advice": "未持股轻仓；若持有反抽+4%卖半，余半盯5日线。",
+      "is_holding": false,
       "announcements": [
         {
           "date": "2026-12-22",
           "title": "德才股份:德才股份关于为子公司提供担保的进展公告",
           "category": "提供/对外担保公告",
-          "age_days": "5"
+          "age_days": "6"
         }
       ],
       "news": [],
+      "sector_telegraphs": [],
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-helium",
-      "analyzed_at": "2026-12-27 22:56"
+      "analyzed_at": "2026-12-28 00:07"
     },
     "605058": {
       "code": "605058",
       "name": "澳弘电子",
       "verdict": "NEUTRAL",
-      "badge": "⚪可转债变动",
+      "badge": "⚪近期无硬雷",
       "theme_core": "杂毛",
       "catalyst_stage": "无",
-      "summary": "12月18日公告控股股东及一致行动人可转债持有比例变动达10%，对短期基本面无重大冲击。",
+      "summary": "仅12-18发控股股东可转债持有比例变动达10%公告，无硬雷；所属元件板块当日无涨停联动。",
       "risks": [],
       "catalysts": [],
-      "action_hint": "元件板块无整体效应，谨慎观望，勿盲目接飞刀。",
+      "weekend_or_sector_catalyst": "无",
+      "action_hint": "无明显利空，冰点期严守深水买带轻仓试错。",
+      "hold_advice": "未持股观望；若持有冲高+4%先卖半抬保本。",
+      "is_holding": false,
       "announcements": [
         {
           "date": "2026-12-18",
           "title": "澳弘电子:澳弘电子关于控股股东及其一致行动人可转债持有比例变动达10%的公告",
           "category": "其他",
-          "age_days": "9"
+          "age_days": "10"
         }
       ],
       "news": [],
+      "sector_telegraphs": [],
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-helium",
-      "analyzed_at": "2026-12-27 22:56"
+      "analyzed_at": "2026-12-28 00:07"
     },
     "600156": {
       "code": "600156",
@@ -346,43 +379,46 @@
       "badge": "🟡重组终止警惕",
       "theme_core": "分支",
       "catalyst_stage": "无",
-      "summary": "12月15日公告收到上交所终止6.62亿发行股份购买资产审核决定，12月16日发布交易异动公告。",
+      "summary": "12-15收到上交所终止6.62亿资产重组审核决定，12-16又发异动公告；虽属纺织分支但基本面利空明显。",
       "risks": [
-        "2026-12-15公告终止发行股份及支付现金购买资产并撤回申请",
-        "2026-12-16发布股票交易异常波动公告"
+        "12-15收到上交所终止发行股份购买资产并募集配套资金审核决定(涉6.62亿智算并购)",
+        "12-16发布股票交易异常波动公告"
       ],
       "catalysts": [],
-      "action_hint": "重大重组告吹且短期情绪冰点，警惕补跌，建议回避。",
+      "weekend_or_sector_catalyst": "当日纺织行业2家涨停，具备一定分支联动",
+      "action_hint": "重大资产重组告吹，冰点期防补跌谨慎低吸。",
+      "hold_advice": "未持股建议回避；若持有趁反抽冲高减仓避险。",
+      "is_holding": false,
       "announcements": [
         {
           "date": "2026-12-18",
           "title": "华升股份:湖南华升股份有限公司投资者关系活动记录表(2026年12月17日)",
           "category": "调研活动",
-          "age_days": "9"
-        },
-        {
-          "date": "2026-12-17",
-          "title": "华升股份:华升股份2026年第二次临时股东会决议公告",
-          "category": "股东大会决议公告",
-          "age_days": "10"
-        },
-        {
-          "date": "2026-12-17",
-          "title": "华升股份:湖南人和人律师事务所关于湖南华升股份有限公司2026年第二次临时股东会法律意见书",
-          "category": "法律意见书",
           "age_days": "10"
         },
         {
           "date": "2026-12-16",
           "title": "华升股份:华升股份股票交易异常波动公告",
           "category": "股票交易异常波动",
-          "age_days": "11"
+          "age_days": "12"
         },
         {
           "date": "2026-12-15",
           "title": "华升股份:华升股份关于收到上海证券交易所《关于终止对湖南华升股份有限公司发行股份及支付现金购买资产并募集配套资金暨关联交易审核的决定》的公告",
           "category": "增发终止",
-          "age_days": "12"
+          "age_days": "13"
+        },
+        {
+          "date": "2026-12-14",
+          "title": "华升股份:华升股份关于终止发行股份及支付现金购买资产并募集配套资金暨关联交易事项并撤回申请文件的公告",
+          "category": "增发终止",
+          "age_days": "14"
+        },
+        {
+          "date": "2026-12-14",
+          "title": "华升股份:华升股份关于召开终止发行股份及支付现金购买资产并募集配套资金暨关联交易事项投资者说明会的公告",
+          "category": "增发终止",
+          "age_days": "14"
         }
       ],
       "news": [
@@ -390,36 +426,37 @@
           "date": "2026-12-15 19:19",
           "title": "老纺织厂6.62亿“智算”并购一年半后终止：华升股份未回应“海口480个机柜仅16个上架” 称最新数据不便披露",
           "media": "蓝鲸财经",
-          "age_days": "12"
+          "age_days": "13"
         },
         {
           "date": "2026-12-14 18:05",
           "title": "华升股份：上交所终止公司发行股份购买资产审核",
           "media": "财联社",
-          "age_days": "13"
+          "age_days": "14"
         },
         {
           "date": "2026-12-14 02:42",
           "title": "华升股份终止收购易信科技股份",
           "media": "证券时报",
-          "age_days": "13"
+          "age_days": "14"
         },
         {
           "date": "2026-12-14 00:21",
           "title": "终止收购！华升股份重大资产重组告吹",
           "media": "证券时报网",
-          "age_days": "13"
+          "age_days": "14"
         }
       ],
+      "sector_telegraphs": [],
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-helium",
-      "analyzed_at": "2026-12-27 22:56"
+      "analyzed_at": "2026-12-28 00:07"
     }
   },
   "search_grounded": false,
   "degrade_reason": "",
-  "version": "V56.3",
+  "version": "V56.6",
   "search_grounded_cnt": 0,
   "market_context": {
     "trade_date": "2026-12-25",
