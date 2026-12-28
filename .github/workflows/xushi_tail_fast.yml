@@ -1,0 +1,124 @@
+name: 14:42 尾盘蓄势独立快车道
+
+on:
+  schedule:
+    # 北京时间 14:42（UTC 06:42）：独立并发通道，不与主系统 dwl-system-main 排队争锁
+    - cron: '42 6 * * 1-5'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: dwl-xushi-tail-fast
+  cancel-in-progress: false
+
+jobs:
+  xushi-fast-lane:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: 极速浅克隆仓库最新代码
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: 配置 Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 极速缓存预装虚拟环境 .venv
+        id: cache-venv
+        uses: actions/cache@v4
+        with:
+          path: .venv
+          key: ${{ runner.os }}-py311-venv-v4-requests-pandas-numpy-pyarrow
+
+      - name: 首次构建 .venv 基础量化依赖
+        if: steps.cache-venv.outputs.cache-hit != 'true'
+        run: |
+          python -m venv .venv
+          .venv/bin/pip install --disable-pip-version-check --no-cache-dir --prefer-binary requests pandas numpy pyarrow
+
+      - name: 秒拉本地行情与基本面库 (历史直读本地·仅刷新当天)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p market_data_vault
+          if gh release view market-data-6y-vault >/dev/null 2>&1; then
+            gh release download market-data-6y-vault \
+              -p "kline_2025.parquet" -p "kline_2026.parquet" -p "latest_indicators_snapshot.parquet" \
+              -p "benchmarks_6y.parquet" -p "market_breadth_6y.parquet" -p "stock_fundamentals.parquet" \
+              -p "stock_meta.parquet" -p "manifest_meta.json" \
+              -D market_data_vault --clobber || true
+          fi
+
+      - name: 执行尾盘蓄势快扫（跳过慢速前向分账）
+        env:
+          RUN_MODE: screen_and_watch
+          SINGLE_CODE: ''
+          FORCE_FULL_RECALC: 'false'
+          USE_SYS1: 'true'
+          USE_SYS2: 'true'
+          USE_SYS3: 'true'
+          RISK_MODE: conservative
+          CLEAR_OLD_AUTO: 'true'
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          FORCE_GEMINI_NEWS: 'false'
+          GEMINI_EXTRA_CODES: ''
+        run: |
+          .venv/bin/python watch_dashboard.py
+
+      - name: 安全同步网页产物至 GitHub（保护个人资产并含防冲突重试）
+        run: |
+          python3 .github/scripts/web_fuse_guard.py && git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ -d docs ]; then
+            git add docs
+          fi
+          git add -u || true
+          if git diff --cached --quiet; then
+            echo "无文件变更，跳过提交"
+            exit 0
+          fi
+          git commit -m "V56.7 尾盘蓄势独立快车道刷新 (14:42)"
+          PROTECTED_USER_FILES="holdings.json holdings_journal.json trade_ledger.json paper_trade_ledger.json user_control_panel.json app_custom_icon.json forward_5d_watch.json"
+          for i in 1 2 3; do
+            git fetch origin main || true
+            REMOTE_CHANGED=$(git diff --name-only HEAD~1 origin/main 2>/dev/null || true)
+            NEED_AMEND=0
+            for pf in $PROTECTED_USER_FILES; do
+              if echo "$REMOTE_CHANGED" | grep -qx "$pf"; then
+                git checkout origin/main -- "$pf" 2>/dev/null || true
+                git add "$pf" 2>/dev/null || true
+                NEED_AMEND=1
+              fi
+            done
+            if [ "$NEED_AMEND" = "1" ] && ! git diff --cached --quiet; then
+              git commit --amend --no-edit
+            fi
+            if git rebase origin/main; then
+              if git push origin main; then
+                echo "✅ 快车道无损变基推送成功"
+                exit 0
+              fi
+            else
+              git rebase --abort 2>/dev/null || true
+              if git merge --no-edit origin/main; then
+                if git push origin main; then
+                  echo "✅ 快车道无冲突合并推送成功"
+                  exit 0
+                fi
+              else
+                for pf in $PROTECTED_USER_FILES; do
+                  git checkout --theirs -- "$pf" 2>/dev/null && git add "$pf" 2>/dev/null || true
+                done
+                git checkout --ours -- docs/ 2>/dev/null && git add docs/ 2>/dev/null || true
+                git commit --no-edit || true
+                git push origin main && exit 0 || true
+              fi
+            fi
+            sleep 3
+          done
+          exit 1

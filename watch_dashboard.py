@@ -4765,7 +4765,7 @@ def build_v53_kw_resonance_pool_py(state_obj: dict) -> None:
                                 "half_px": round(px * 1.040, 2) if px > 0 else 0,
                                 "full_px": None,
                                 "sell_rule": "V55.6留半不封顶 · +4%卖半抬+0.3%保本 / 反核&水下回撤6.5%移动止盈",
-                                "badges": [str(r.get("pos_tier") or "🟡常规轻仓25%"), "⏳待次日09:25验真"],
+                                "badges": [str(r.get("pos_tier") or "🟡常规轻仓25%"), f"📅{str(_lat_d)[5:]}选·待15:05换批", "⏳待次日09:25验真"],
                                 "is_gray": bool(r.get("is_defense")),
                                 "gray_reason": str(r.get("defense_reason") or ""),
                                 "signal_date": _lat_d,
