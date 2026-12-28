@@ -428,19 +428,25 @@
     body.v50-page-home #leftPoolPane { display: flex; }
     body.v50-page-home #rightDetailCabin,
     body.v50-page-home #aiDiagDeskPage,
+    body.v50-page-home #liveSurgeRadarPageV570,
     body.v50-page-home #foldQuickSwitchFab { display: none !important; }
-    body.v50-page-home #aiDiagFloatingFab { display: inline-flex; }
+    body.v50-page-home #aiDiagFloatingFab,
+    body.v50-page-home #liveSurgeRadarFabV570 { display: inline-flex; }
     body.v50-page-detail #dualRowFilterCabin,
     body.v50-page-detail #leftPoolPane,
     body.v50-page-detail #aiDiagDeskPage,
+    body.v50-page-detail #liveSurgeRadarPageV570,
     body.v50-page-detail #foldQuickSwitchFab,
-    body.v50-page-detail #aiDiagFloatingFab { display: none !important; }
+    body.v50-page-detail #aiDiagFloatingFab,
+    body.v50-page-detail #liveSurgeRadarFabV570 { display: none !important; }
     body.v50-page-detail #rightDetailCabin { display: flex; }
     body.v50-page-aidesk #dualRowFilterCabin,
     body.v50-page-aidesk #leftPoolPane,
     body.v50-page-aidesk #rightDetailCabin,
+    body.v50-page-aidesk #liveSurgeRadarPageV570,
     body.v50-page-aidesk #foldQuickSwitchFab,
-    body.v50-page-aidesk #aiDiagFloatingFab { display: none !important; }
+    body.v50-page-aidesk #aiDiagFloatingFab,
+    body.v50-page-aidesk #liveSurgeRadarFabV570 { display: none !important; }
     body.v50-page-aidesk #aiDiagDeskPage { display: flex; }
 
     /* 第四独立二级页：📊 策略历史验真与收益复盘台 (V53.4) */
@@ -449,9 +455,22 @@
     body.v50-page-history #leftPoolPane,
     body.v50-page-history #rightDetailCabin,
     body.v50-page-history #aiDiagDeskPage,
+    body.v50-page-history #liveSurgeRadarPageV570,
     body.v50-page-history #foldQuickSwitchFab,
-    body.v50-page-history #aiDiagFloatingFab { display: none !important; }
+    body.v50-page-history #aiDiagFloatingFab,
+    body.v50-page-history #liveSurgeRadarFabV570 { display: none !important; }
     body.v50-page-history #historyVerifyPageV534 { display: flex; }
+
+    /* 第五独立二级页：⚡ 全市场实时异动雷达页 (V57.0) */
+    body.v50-page-radar #dualRowFilterCabin,
+    body.v50-page-radar #leftPoolPane,
+    body.v50-page-radar #rightDetailCabin,
+    body.v50-page-radar #aiDiagDeskPage,
+    body.v50-page-radar #historyVerifyPageV534,
+    body.v50-page-radar #foldQuickSwitchFab,
+    body.v50-page-radar #aiDiagFloatingFab,
+    body.v50-page-radar #liveSurgeRadarFabV570 { display: none !important; }
+    body.v50-page-radar #liveSurgeRadarPageV570 { display: flex; }
     .hv-page { display: none; flex-direction: column; gap: 10px; width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; overflow-x: hidden; padding: 4px 0 28px; }
     .hv-page > * { min-width: 0; max-width: 100%; box-sizing: border-box; }
     .hv-hero {
@@ -1086,18 +1105,95 @@
       box-shadow: 0 6px 18px rgba(0,0,0,0.48); cursor: pointer;
     }
     #aiDiagFloatingFab {
-      position: fixed; right: 12px; bottom: calc(74px + env(safe-area-inset-bottom, 0px));
-      z-index: 130; display: none; align-items: center; gap: 6px;
+      position: fixed; right: 12px; bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+      z-index: 130; display: none; align-items: center; gap: 5px;
       background: linear-gradient(135deg, rgba(20,27,42,0.96) 0%, rgba(11,15,24,0.98) 100%);
       color: #fde68a; border: 1.5px solid rgba(248,207,92,0.82);
-      border-radius: 999px; padding: 9px 14px; font-size: 12.2px; font-weight: 900;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.58), 0 0 14px rgba(248,207,92,0.24);
+      border-radius: 999px; padding: 7px 12px; font-size: 11.6px; font-weight: 900;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.58), 0 0 14px rgba(248,207,92,0.22);
       cursor: pointer; backdrop-filter: blur(8px); transition: transform 0.16s ease, box-shadow 0.16s ease;
     }
     #aiDiagFloatingFab:active { transform: scale(0.95); }
     #aiDiagFloatingFab .ai-fab-dot {
       width: 7px; height: 7px; border-radius: 50%; background: #22e58b;
       box-shadow: 0 0 8px #22e58b; display: inline-block; flex-shrink: 0;
+    }
+    #liveSurgeRadarFabV570 {
+      position: fixed; right: 12px; bottom: calc(114px + env(safe-area-inset-bottom, 0px));
+      z-index: 131; display: none; align-items: center; gap: 5px;
+      background: linear-gradient(135deg, rgba(46,24,14,0.96) 0%, rgba(20,13,11,0.98) 100%);
+      color: #fdba74; border: 1.5px solid rgba(249,115,22,0.82);
+      border-radius: 999px; padding: 7px 12px; font-size: 11.6px; font-weight: 900;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.58), 0 0 14px rgba(249,115,22,0.26);
+      cursor: pointer; backdrop-filter: blur(8px); transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+    #liveSurgeRadarFabV570:active { transform: scale(0.95); }
+    #liveSurgeRadarFabV570 .radar-fab-dot {
+      width: 7px; height: 7px; border-radius: 50%; background: #fb923c;
+      box-shadow: 0 0 8px #fb923c; display: inline-block; flex-shrink: 0;
+      animation: radarDotPulseV570 1.4s ease-in-out infinite;
+    }
+    @keyframes radarDotPulseV570 {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.82); }
+    }
+    .radar-page {
+      display: none; flex-direction: column; gap: 10px;
+      width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; padding: 4px 0 32px;
+    }
+    .radar-hero {
+      border-radius: 14px; padding: 12px 14px;
+      background: linear-gradient(135deg, rgba(38,22,14,0.96) 0%, rgba(16,20,30,0.98) 100%);
+      border: 1px solid rgba(249,115,22,0.42);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.34);
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .radar-tabs { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .radar-tab {
+      border-radius: 999px; padding: 5px 11px; font-size: 11.4px; font-weight: 800;
+      border: 1px solid rgba(148,163,184,0.32); background: rgba(15,23,42,0.72);
+      color: var(--txt-2); cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+    }
+    .radar-tab.active {
+      border-color: rgba(249,115,22,0.8); background: rgba(249,115,22,0.18); color: #fed7aa;
+    }
+    .radar-tab .rt-cnt {
+      background: rgba(255,255,255,0.1); border-radius: 99px; padding: 0 6px; font-size: 10.2px;
+    }
+    .radar-sec-hd {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 2px 2px 0; font-size: 12.2px; font-weight: 900; color: var(--txt-1);
+    }
+    .radar-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px;
+    }
+    .radar-card {
+      border-radius: 11px; padding: 9px 11px; cursor: pointer;
+      background: linear-gradient(180deg, rgba(22,29,44,0.96) 0%, rgba(14,19,30,0.98) 100%);
+      border: 1px solid rgba(148,163,184,0.22);
+      display: flex; flex-direction: column; gap: 5px; transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+    .radar-card:active { transform: scale(0.98); }
+    .radar-card.kind-surge { border-color: rgba(249,115,22,0.42); }
+    .radar-card.kind-pull { border-color: rgba(56,189,248,0.42); }
+    .radar-card.kind-unseal { border-color: rgba(234,179,8,0.48); }
+    .radar-card-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .radar-card-nm { font-size: 13.2px; font-weight: 900; color: var(--txt-1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .radar-card-code { font-size: 10.2px; color: var(--txt-3); margin-left: 4px; font-weight: 700; }
+    .radar-card-chg { font-size: 13.2px; font-weight: 900; white-space: nowrap; }
+    .radar-card-mid { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; font-size: 10.8px; }
+    .radar-badge {
+      display: inline-flex; align-items: center; border-radius: 5px; padding: 1px 6px;
+      font-size: 10.2px; font-weight: 800; line-height: 1.4;
+    }
+    .radar-badge.surge { background: rgba(249,115,22,0.18); color: #fdba74; border: 1px solid rgba(249,115,22,0.38); }
+    .radar-badge.pull { background: rgba(56,189,248,0.16); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.38); }
+    .radar-badge.unseal { background: rgba(234,179,8,0.18); color: #fde047; border: 1px solid rgba(234,179,8,0.42); }
+    .radar-badge.vwap { background: rgba(34,197,94,0.16); color: #86efac; border: 1px solid rgba(34,197,94,0.36); }
+    .radar-card-bot { display: flex; align-items: center; justify-content: space-between; font-size: 10.2px; color: var(--txt-3); }
+    .radar-empty {
+      border: 1px dashed rgba(148,163,184,0.28); border-radius: 12px; padding: 18px 14px;
+      text-align: center; font-size: 11.6px; color: var(--txt-3);
     }
     .detail-quick-diag-bar {
       display: flex; align-items: center; gap: 4px; flex: 1 1 210px; max-width: 310px;
@@ -1328,6 +1424,25 @@
       </div>
     </section>
 
+    <!-- 第五独立二级页：⚡ 全市场实时异动雷达（急涨 / 水下拉升 / 水下开板 · 自动每10秒直扫） -->
+    <section class="radar-page num" id="liveSurgeRadarPageV570">
+      <div class="radar-hero">
+        <div class="ai-desk-topbar">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="v50-back-btn" onclick="openHomePageV50()">← 返回选股主页</button>
+            <span style="display:inline-flex;align-items:center;gap:5px;font-size:13.8px;font-weight:900;color:#fed7aa;">
+              <span style="width:8px;height:8px;border-radius:50%;background:#fb923c;box-shadow:0 0 8px #fb923c;display:inline-block;"></span>
+              ⚡ 全市场实时异动雷达
+            </span>
+            <span id="radarStatusBadgeV570" style="font-size:10.4px;font-weight:800;padding:2px 8px;border-radius:99px;background:rgba(249,115,22,0.16);color:#fdba74;border:1px solid rgba(249,115,22,0.4);">自动每10秒实时扫盘中</span>
+          </div>
+          <span style="font-size:10.4px;color:var(--txt-3);">仅全市场异动观察 · 不混主战严格买点</span>
+        </div>
+        <div class="radar-tabs" id="radarTabsV570"></div>
+      </div>
+      <div id="radarContentV570" style="display:flex;flex-direction:column;gap:12px;"></div>
+    </section>
+
     <!-- 第二页：AI盯盘终端风格个股深度详情页 -->
     <section class="right-detail-pane" id="rightDetailCabin">
       <div class="v50-detail-nav num" id="detailPageNavBar">
@@ -1509,10 +1624,15 @@
 </div>
 
 <button type="button" id="foldQuickSwitchFab" onclick="toggleNarrowViewportJump()">⇅ 看详情图</button>
+<button type="button" id="liveSurgeRadarFabV570" onclick="openLiveSurgeRadarPageV570()" title="独立入口：点击进入全市场实时异动雷达（急涨 / 水下拉升 / 水下开板）">
+  <span class="radar-fab-dot"></span>
+  <span>⚡ 异动雷达</span>
+  <span id="liveSurgeRadarFabBadgeV570" style="background:rgba(249,115,22,0.24);color:#ffedd5;border:1px solid rgba(249,115,22,0.55);border-radius:99px;padding:0 6px;font-size:10.2px;font-weight:900;">0</span>
+</button>
 <button type="button" id="aiDiagFloatingFab" onclick="openAiDiagDeskFromFabV526()" title="独立入口：点击进入 AI 盯盘诊股台 · LIVE 股票标签墙">
   <span class="ai-fab-dot"></span>
-  <span>🩺 AI盯盘诊股台</span>
-  <span id="aiDiagFabBadge" style="background:rgba(248,207,92,0.22);color:#fef08a;border:1px solid rgba(248,207,92,0.55);border-radius:99px;padding:0 6px;font-size:10.5px;font-weight:900;">0</span>
+  <span>🩺 诊股台</span>
+  <span id="aiDiagFabBadge" style="background:rgba(248,207,92,0.22);color:#fef08a;border:1px solid rgba(248,207,92,0.55);border-radius:99px;padding:0 6px;font-size:10.2px;font-weight:900;">0</span>
 </button>
 <div id="v49Toast"></div>
 
@@ -4651,37 +4771,67 @@ async function runHunterPulse6s(forceRun = false) {
   try {
     const fs = "m:0+t:6,m:0+t:13,m:1+t:2";
     const fields = "f12,f14,f2,f3,f5,f6,f8,f10,f15,f16,f17,f18,f22,f62,f100";
-    const url = `https://push2.eastmoney.com/api/qt/clist/get?pn=1&pz=70&po=1&np=1&fltt=2&invt=2&fid=f22&fs=${encodeURIComponent(fs)}&fields=${fields}&_=${Date.now()}`;
-    const js = await fetchEastmoneyJsonWithJsonpV51(url, 3200);
-    const list = (js && js.data && js.data.diff) || [];
+    const _tsNow = Date.now();
+    const urlSpd = `https://push2.eastmoney.com/api/qt/clist/get?pn=1&pz=80&po=1&np=1&fltt=2&invt=2&fid=f22&fs=${encodeURIComponent(fs)}&fields=${fields}&_=${_tsNow}`;
+    const urlAmp = `https://push2.eastmoney.com/api/qt/clist/get?pn=1&pz=100&po=1&np=1&fltt=2&invt=2&fid=f7&fs=${encodeURIComponent(fs)}&fields=${fields}&_=${_tsNow + 1}`;
+    const [rSpd, rAmp] = await Promise.allSettled([
+      fetchEastmoneyJsonWithJsonpV51(urlSpd, 3200),
+      fetchEastmoneyJsonWithJsonpV51(urlAmp, 3200)
+    ]);
+    const listSpd = (rSpd.status === "fulfilled" && rSpd.value && rSpd.value.data && rSpd.value.data.diff) || [];
+    const listAmp = (rAmp.status === "fulfilled" && rAmp.value && rAmp.value.data && rAmp.value.data.diff) || [];
+    const allMap = new Map();
     const cands = [];
-    const surgeTop = [];
-    list.forEach((d) => {
+    const parseItem = (d) => {
       const c = normalizeCode6(d.f12);
       const nm = String(d.f14 || "").trim();
       const b = classifyStockBoardV49(c, nm);
-      if (!b.isMainboardNonSt) return; // 严格锁死沪深主板非 ST
-      const px = Number(d.f2 || 0), chg = Number(d.f3 || 0), amtWan = Number(d.f6 || 0) / 10000;
-      const spd = Number(d.f22 || 0);
-      if (px <= 1.5 || amtWan < 1500) return;
+      if (!b.isMainboardNonSt) return null; // 严格锁死沪深主板非 ST
+      const px = Number(d.f2 || 0), chg = Number(d.f3 || 0);
+      const volHand = Number(d.f5 || 0), amt = Number(d.f6 || 0), amtWan = amt / 10000;
+      const spd = Number(d.f22 || 0), tr = Number(d.f8 || 0);
+      const high = Number(d.f15 || px), low = Number(d.f16 || px), open = Number(d.f17 || px), prevClose = Number(d.f18 || px);
+      if (px <= 1.5 || amtWan < 1500) return null;
+      const vwap = volHand > 0 ? amt / (volHand * 100) : 0;
+      const reboundPct = (prevClose > 0 && low > 0) ? ((px - low) / prevClose * 100) : 0;
+      const limitDnPx = prevClose > 0 ? prevClose * 0.90 : 0;
+      const offLimitPct = (limitDnPx > 0 && px > 0) ? ((px / limitDnPx - 1) * 100) : 0;
       const anc = ANCHOR_MAP[c] || {};
-      const item = {
-        code: c, name: nm, px, chg, speed: spd,
+      return {
+        code: c, name: nm, px, chg, speed: spd, amtWan, tr,
         vr: Number(d.f10 || 1.0), mainNetWan: Number(d.f62 || 0) / 10000,
-        high: Number(d.f15 || px), low: Number(d.f16 || px), open: Number(d.f17 || px), prevClose: Number(d.f18 || px),
+        high, low, open, prevClose, vwap, aboveVwap: vwap > 0 && px >= vwap,
+        reboundPct, offLimitPct,
         ind: String(d.f100 || anc.ind || "").trim(),
         seedTag: "em"
       };
-      if (spd > 0 || chg >= 2.0) surgeTop.push(item);
-      if (amtWan < 1800 || chg > 9.4) return;
-      // 预筛直接剔除近60日涨>=52%妖股
-      if (Number(anc.g60 || 0) >= 52.0) return;
-      cands.push(item);
+    };
+    listSpd.forEach((d) => {
+      const it = parseItem(d);
+      if (!it) return;
+      allMap.set(it.code, it);
+      const anc = ANCHOR_MAP[it.code] || {};
+      if (it.amtWan >= 1800 && it.chg <= 9.4 && Number(anc.g60 || 0) < 52.0) cands.push(it);
     });
+    listAmp.forEach((d) => {
+      const it = parseItem(d);
+      if (!it) return;
+      if (!allMap.has(it.code)) allMap.set(it.code, it);
+    });
+    const allItems = Array.from(allMap.values());
+    const surgeTop = allItems.filter((it) => it.speed > 0 || it.chg >= 2.0);
     surgeTop.sort((a, b) => (b.speed - a.speed) || (b.chg - a.chg));
-    V49.liveSurgeListV569 = surgeTop.slice(0, 10);
+    const pullTop = allItems.filter((it) => it.prevClose > 0 && it.low > 0 && it.low <= it.prevClose * 0.985 && (it.reboundPct >= 2.0 || it.speed >= 0.8));
+    pullTop.sort((a, b) => (b.reboundPct - a.reboundPct) || (b.speed - a.speed));
+    const unsealTop = allItems.filter((it) => it.prevClose > 0 && it.low > 0 && it.amtWan >= 2000 && it.low <= it.prevClose * 0.905 && it.px > it.prevClose * 0.91);
+    unsealTop.sort((a, b) => (b.offLimitPct - a.offLimitPct) || (b.amtWan - a.amtWan));
+    V49.liveSurgeListV569 = surgeTop.slice(0, 24);
+    V49.livePullbackListV570 = pullTop.slice(0, 24);
+    V49.liveUnsealListV570 = unsealTop.slice(0, 24);
     V49.liveSurgeHmsV569 = getBjNow().hms;
+    if (typeof updateLiveSurgeRadarBadgeV570 === "function") updateLiveSurgeRadarBadgeV570();
     if (typeof renderLiveSurgeStripV569 === "function") renderLiveSurgeStripV569();
+    if (V49.activePage === "radar" && typeof renderLiveSurgeRadarPageV570 === "function") renderLiveSurgeRadarPageV570();
 
     const multiSeeds = await fetchHunterCandidateSeedsV49(48);
     const mergedMap = new Map();
@@ -8013,17 +8163,129 @@ function renderAlertRiskCabinV49() {
   if (typeof renderLiveSurgeStripV569 === "function") renderLiveSurgeStripV569();
 }
 
+function getLiveRadarCountsV570() {
+  const s = Array.isArray(V49.liveSurgeListV569) ? V49.liveSurgeListV569 : [];
+  const p = Array.isArray(V49.livePullbackListV570) ? V49.livePullbackListV570 : [];
+  const u = Array.isArray(V49.liveUnsealListV570) ? V49.liveUnsealListV570 : [];
+  const uniq = new Set([...s, ...p, ...u].map((x) => x.code));
+  return { surge: s.length, pull: p.length, unseal: u.length, total: uniq.size };
+}
+
+function updateLiveSurgeRadarBadgeV570() {
+  const el = document.getElementById("liveSurgeRadarFabBadgeV570");
+  if (!el) return;
+  el.textContent = String(getLiveRadarCountsV570().total || 0);
+}
+
+function openLiveSurgeRadarPageV570(tab = null, fromDetailBack = false) {
+  window.__RETURN_TO_RADAR_V570 = false;
+  if (tab) V49.radarTabV570 = tab;
+  if (!V49.radarTabV570) V49.radarTabV570 = "ALL";
+  V49.activePage = "radar";
+  document.body.classList.remove("v50-page-home", "v50-page-detail", "v50-page-aidesk", "v50-page-history");
+  document.body.classList.add("v50-page-radar");
+  if (!fromDetailBack) window.scrollTo({ top: 0, behavior: "instant" });
+  renderLiveSurgeRadarPageV570();
+  if (typeof runHunterPulse6s === "function") runHunterPulse6s(true);
+}
+
+function switchRadarTabV570(tab) {
+  V49.radarTabV570 = tab || "ALL";
+  renderLiveSurgeRadarPageV570();
+}
+
+function openStockFromRadarV570(code) {
+  const c = normalizeCode6(code);
+  if (!c) return;
+  window.__RETURN_TO_RADAR_V570 = true;
+  window.__RETURN_TO_AI_DESK = false;
+  selectFocusStockV49(c, true);
+}
+
+function renderRadarCardHtmlV570(it, kind) {
+  const chgCls = it.chg >= 0 ? "up" : "dn";
+  const chgStr = `${it.chg >= 0 ? "+" : ""}${Number(it.chg || 0).toFixed(2)}%`;
+  const amtStr = it.amtWan >= 10000 ? `${(it.amtWan / 10000).toFixed(2)}亿` : `${Math.round(it.amtWan || 0)}万`;
+  const netVal = Number(it.mainNetWan || 0);
+  const netStr = Math.abs(netVal) >= 10000 ? `${netVal > 0 ? "+" : ""}${(netVal / 10000).toFixed(2)}亿` : `${netVal > 0 ? "+" : ""}${Math.round(netVal)}万`;
+  const netCls = netVal >= 0 ? "up" : "dn";
+  const badges = [];
+  if (kind === "surge" || it.speed > 0) {
+    badges.push(`<span class="radar-badge surge">⚡涨速 ${it.speed > 0 ? "+" : ""}${Number(it.speed || 0).toFixed(2)}%</span>`);
+  }
+  if (kind === "pull") {
+    badges.push(`<span class="radar-badge pull">🌊距低反抽 +${Number(it.reboundPct || 0).toFixed(2)}%</span>`);
+  }
+  if (kind === "unseal") {
+    badges.push(`<span class="radar-badge unseal">🛟距跌停 +${Number(it.offLimitPct || 0).toFixed(2)}%</span>`);
+  }
+  if (it.aboveVwap) {
+    badges.push(`<span class="radar-badge vwap">站上均价</span>`);
+  }
+  const indStr = it.ind ? esc(it.ind.slice(0, 6)) : "主板";
+  return `<div class="radar-card kind-${kind}" onclick="openStockFromRadarV570('${it.code}')" title="点击进入 ${esc(it.name)}(${it.code}) 300日筹码与详情">
+    <div class="radar-card-top">
+      <div style="min-width:0;display:flex;align-items:baseline;">
+        <span class="radar-card-nm">${esc(it.name)}</span>
+        <span class="radar-card-code">${it.code}</span>
+      </div>
+      <span class="radar-card-chg ${chgCls}">${chgStr}</span>
+    </div>
+    <div class="radar-card-mid">${badges.join("")}</div>
+    <div class="radar-card-bot">
+      <span>${indStr} · 额 ${amtStr}</span>
+      <span>主力 <b class="${netCls}">${netStr}</b></span>
+    </div>
+  </div>`;
+}
+
+function renderLiveSurgeRadarPageV570() {
+  const tabsEl = document.getElementById("radarTabsV570");
+  const contentEl = document.getElementById("radarContentV570");
+  const statusEl = document.getElementById("radarStatusBadgeV570");
+  if (!tabsEl || !contentEl) return;
+  const s = Array.isArray(V49.liveSurgeListV569) ? V49.liveSurgeListV569 : [];
+  const p = Array.isArray(V49.livePullbackListV570) ? V49.livePullbackListV570 : [];
+  const u = Array.isArray(V49.liveUnsealListV570) ? V49.liveUnsealListV570 : [];
+  const cnt = getLiveRadarCountsV570();
+  const hms = V49.liveSurgeHmsV569 || "";
+  if (statusEl) statusEl.textContent = hms ? `自动每10秒扫盘 · ${hms}` : "自动每10秒实时扫盘中";
+  const curTab = V49.radarTabV570 || "ALL";
+  const tabDefs = [
+    ["ALL", "全部异动", cnt.total],
+    ["SURGE", "⚡全市场急涨", cnt.surge],
+    ["PULL", "🌊水下拉升", cnt.pull],
+    ["UNSEAL", "🛟水下开板", cnt.unseal],
+  ];
+  tabsEl.innerHTML = tabDefs.map(([k, lbl, n]) =>
+    `<button type="button" class="radar-tab ${curTab === k ? "active" : ""}" onclick="switchRadarTabV570('${k}')">${lbl}<span class="rt-cnt">${n}</span></button>`
+  ).join("");
+  const secs = [];
+  const pushSec = (show, title, sub, arr, kind, emptyTxt) => {
+    if (!show) return;
+    const body = arr.length
+      ? `<div class="radar-grid">${arr.map((it) => renderRadarCardHtmlV570(it, kind)).join("")}</div>`
+      : `<div class="radar-empty">${emptyTxt}</div>`;
+    secs.push(`<div class="radar-sec-hd"><span>${title} (${arr.length})</span><span style="font-size:10.4px;color:var(--txt-3);font-weight:700;">${sub}</span></div>${body}`);
+  };
+  pushSec(curTab === "ALL" || curTab === "SURGE", "⚡ 全市场急涨", "主板非ST · 涨速排行 · 额≥1500万", s, "surge", "暂未扫到急涨标的，盘中每10秒自动刷新…");
+  pushSec(curTab === "ALL" || curTab === "PULL", "🌊 水下拉升", "盘中低点≤-1.5% · 距低反抽≥2.0%或涨速≥0.8%", p, "pull", "暂未扫到符合条件的水下拉升标的，盘中每10秒自动刷新…");
+  pushSec(curTab === "ALL" || curTab === "UNSEAL", "🛟 水下开板 / 撬板", "曾触跌停附近(≤-9.5%) · 已脱离跌停 · 额≥2000万", u, "unseal", "暂未扫到撬板/开板标的，盘中每10秒自动刷新…");
+  contentEl.innerHTML = secs.join("");
+}
+
 function renderLiveSurgeStripV569() {
   const el = document.getElementById("arcLiveSurgeStrip");
   if (!el) return;
   const list = Array.isArray(V49.liveSurgeListV569) ? V49.liveSurgeListV569 : [];
+  const cnt = getLiveRadarCountsV570();
   const hms = V49.liveSurgeHmsV569 || "";
-  const lbl = `<span class="arc-lbl" style="background:rgba(249,115,22,0.16);color:#fdba74;border:1px solid rgba(249,115,22,0.45);" title="每10秒全自动直扫沪深主板涨速榜，仅异动观察，不混严格可买池">⚡全市场急涨${hms ? `·${hms.slice(0, 5)}` : ""}</span>`;
+  const lbl = `<span class="arc-lbl" style="background:rgba(249,115,22,0.16);color:#fdba74;border:1px solid rgba(249,115,22,0.45);cursor:pointer;" onclick="openLiveSurgeRadarPageV570('ALL')" title="点击进入独立异动雷达页（急涨 / 水下拉升 / 水下开板）">⚡全市场急涨${hms ? `·${hms.slice(0, 5)}` : ""}</span>`;
   if (!list.length) {
-    el.innerHTML = `${lbl}<span style="font-size:11.2px;color:var(--txt-3);">全自动直扫沪深主板涨速榜中（仅异动观察·不混严格买点）…</span>`;
+    el.innerHTML = `${lbl}<span style="font-size:11.2px;color:var(--txt-3);">全自动直扫沪深主板中…</span><span class="arc-chip" style="border-color:rgba(249,115,22,0.45);color:#fdba74;cursor:pointer;" onclick="openLiveSurgeRadarPageV570('ALL')">全部 ${cnt.total} ›</span>`;
     return;
   }
-  const chips = list.slice(0, 8).map((it) => {
+  const chips = list.slice(0, 6).map((it) => {
     const spdStr = it.speed > 0 ? `⚡+${it.speed.toFixed(1)}%` : "";
     const chgCls = it.chg >= 0 ? "up" : "dn";
     const chgStr = `${it.chg >= 0 ? "+" : ""}${it.chg.toFixed(1)}%`;
@@ -8035,7 +8297,7 @@ function renderLiveSurgeStripV569() {
       ${indStr}
     </span>`;
   }).join("");
-  el.innerHTML = `${lbl}${chips}<span style="font-size:10.4px;color:var(--txt-3);">仅异动观察·不混严格买点</span>`;
+  el.innerHTML = `${lbl}${chips}<span class="arc-chip" style="border-color:rgba(249,115,22,0.55);background:rgba(249,115,22,0.16);color:#fed7aa;font-weight:900;cursor:pointer;" onclick="openLiveSurgeRadarPageV570('ALL')">全部 ${cnt.total} ›</span>`;
 }
 
 function quickAddHunterToStarV49(code) {
@@ -10305,8 +10567,9 @@ function getAiDeskCodesV526() {
 
 function openAiDiagDeskFromFabV526(fromDetailBack = false) {
   window.__RETURN_TO_AI_DESK = false;
+  window.__RETURN_TO_RADAR_V570 = false;
   V49.activePage = "aidesk";
-  document.body.classList.remove("v50-page-home", "v50-page-detail", "v50-page-history");
+  document.body.classList.remove("v50-page-home", "v50-page-detail", "v50-page-history", "v50-page-radar");
   document.body.classList.add("v50-page-aidesk");
   window.scrollTo({ top: 0, behavior: "instant" });
   renderAiDeskCardsV526();
@@ -10572,6 +10835,10 @@ function openHomePageV50(fromPopState = false) {
     openHistoryVerifyPageV534(null, true);
     return;
   }
+  if (window.__RETURN_TO_RADAR_V570 && V49.activePage === "detail") {
+    openLiveSurgeRadarPageV570(null, true);
+    return;
+  }
   if (window.__RETURN_TO_AI_DESK && V49.activePage === "detail") {
     openAiDiagDeskFromFabV526(true);
     return;
@@ -10579,8 +10846,9 @@ function openHomePageV50(fromPopState = false) {
   stopAiDeskAutoPollV526();
   window.__RETURN_TO_AI_DESK = false;
   window.__RETURN_TO_HISTORY_V534 = false;
+  window.__RETURN_TO_RADAR_V570 = false;
   V49.activePage = "home";
-  document.body.classList.remove("v50-page-detail", "v50-page-aidesk", "v50-page-history");
+  document.body.classList.remove("v50-page-detail", "v50-page-aidesk", "v50-page-history", "v50-page-radar");
   document.body.classList.add("v50-page-home");
   syncAiDeskPersistenceV526(false);
   syncStickyOffsetsV49();
@@ -10608,7 +10876,7 @@ function openStockDetailPageV50(code, pushHist = true) {
     window.__POOL_SCROLL_Y = window.scrollY || 0;
   }
   V49.activePage = "detail";
-  document.body.classList.remove("v50-page-home", "v50-page-aidesk", "v50-page-history");
+  document.body.classList.remove("v50-page-home", "v50-page-aidesk", "v50-page-history", "v50-page-radar");
   document.body.classList.add("v50-page-detail");
   updateDetailPoolPosBadgeV50();
   if (pushHist && window.history && window.history.pushState) {
@@ -13115,7 +13383,7 @@ async function openHistoryVerifyPageV534(initStrat = null, keepReturn = false) {
     HV_STATE_V534.outcome = "ALL";
   }
   V49.activePage = "history";
-  document.body.classList.remove("v50-page-home", "v50-page-detail", "v50-page-aidesk");
+  document.body.classList.remove("v50-page-home", "v50-page-detail", "v50-page-aidesk", "v50-page-radar");
   document.body.classList.add("v50-page-history");
   window.scrollTo({ top: 0, behavior: "instant" });
   if (!HV_STATE_V534.data) {

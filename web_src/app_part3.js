@@ -91,17 +91,129 @@
   if (typeof renderLiveSurgeStripV569 === "function") renderLiveSurgeStripV569();
 }
 
+function getLiveRadarCountsV570() {
+  const s = Array.isArray(V49.liveSurgeListV569) ? V49.liveSurgeListV569 : [];
+  const p = Array.isArray(V49.livePullbackListV570) ? V49.livePullbackListV570 : [];
+  const u = Array.isArray(V49.liveUnsealListV570) ? V49.liveUnsealListV570 : [];
+  const uniq = new Set([...s, ...p, ...u].map((x) => x.code));
+  return { surge: s.length, pull: p.length, unseal: u.length, total: uniq.size };
+}
+
+function updateLiveSurgeRadarBadgeV570() {
+  const el = document.getElementById("liveSurgeRadarFabBadgeV570");
+  if (!el) return;
+  el.textContent = String(getLiveRadarCountsV570().total || 0);
+}
+
+function openLiveSurgeRadarPageV570(tab = null, fromDetailBack = false) {
+  window.__RETURN_TO_RADAR_V570 = false;
+  if (tab) V49.radarTabV570 = tab;
+  if (!V49.radarTabV570) V49.radarTabV570 = "ALL";
+  V49.activePage = "radar";
+  document.body.classList.remove("v50-page-home", "v50-page-detail", "v50-page-aidesk", "v50-page-history");
+  document.body.classList.add("v50-page-radar");
+  if (!fromDetailBack) window.scrollTo({ top: 0, behavior: "instant" });
+  renderLiveSurgeRadarPageV570();
+  if (typeof runHunterPulse6s === "function") runHunterPulse6s(true);
+}
+
+function switchRadarTabV570(tab) {
+  V49.radarTabV570 = tab || "ALL";
+  renderLiveSurgeRadarPageV570();
+}
+
+function openStockFromRadarV570(code) {
+  const c = normalizeCode6(code);
+  if (!c) return;
+  window.__RETURN_TO_RADAR_V570 = true;
+  window.__RETURN_TO_AI_DESK = false;
+  selectFocusStockV49(c, true);
+}
+
+function renderRadarCardHtmlV570(it, kind) {
+  const chgCls = it.chg >= 0 ? "up" : "dn";
+  const chgStr = `${it.chg >= 0 ? "+" : ""}${Number(it.chg || 0).toFixed(2)}%`;
+  const amtStr = it.amtWan >= 10000 ? `${(it.amtWan / 10000).toFixed(2)}亿` : `${Math.round(it.amtWan || 0)}万`;
+  const netVal = Number(it.mainNetWan || 0);
+  const netStr = Math.abs(netVal) >= 10000 ? `${netVal > 0 ? "+" : ""}${(netVal / 10000).toFixed(2)}亿` : `${netVal > 0 ? "+" : ""}${Math.round(netVal)}万`;
+  const netCls = netVal >= 0 ? "up" : "dn";
+  const badges = [];
+  if (kind === "surge" || it.speed > 0) {
+    badges.push(`<span class="radar-badge surge">⚡涨速 ${it.speed > 0 ? "+" : ""}${Number(it.speed || 0).toFixed(2)}%</span>`);
+  }
+  if (kind === "pull") {
+    badges.push(`<span class="radar-badge pull">🌊距低反抽 +${Number(it.reboundPct || 0).toFixed(2)}%</span>`);
+  }
+  if (kind === "unseal") {
+    badges.push(`<span class="radar-badge unseal">🛟距跌停 +${Number(it.offLimitPct || 0).toFixed(2)}%</span>`);
+  }
+  if (it.aboveVwap) {
+    badges.push(`<span class="radar-badge vwap">站上均价</span>`);
+  }
+  const indStr = it.ind ? esc(it.ind.slice(0, 6)) : "主板";
+  return `<div class="radar-card kind-${kind}" onclick="openStockFromRadarV570('${it.code}')" title="点击进入 ${esc(it.name)}(${it.code}) 300日筹码与详情">
+    <div class="radar-card-top">
+      <div style="min-width:0;display:flex;align-items:baseline;">
+        <span class="radar-card-nm">${esc(it.name)}</span>
+        <span class="radar-card-code">${it.code}</span>
+      </div>
+      <span class="radar-card-chg ${chgCls}">${chgStr}</span>
+    </div>
+    <div class="radar-card-mid">${badges.join("")}</div>
+    <div class="radar-card-bot">
+      <span>${indStr} · 额 ${amtStr}</span>
+      <span>主力 <b class="${netCls}">${netStr}</b></span>
+    </div>
+  </div>`;
+}
+
+function renderLiveSurgeRadarPageV570() {
+  const tabsEl = document.getElementById("radarTabsV570");
+  const contentEl = document.getElementById("radarContentV570");
+  const statusEl = document.getElementById("radarStatusBadgeV570");
+  if (!tabsEl || !contentEl) return;
+  const s = Array.isArray(V49.liveSurgeListV569) ? V49.liveSurgeListV569 : [];
+  const p = Array.isArray(V49.livePullbackListV570) ? V49.livePullbackListV570 : [];
+  const u = Array.isArray(V49.liveUnsealListV570) ? V49.liveUnsealListV570 : [];
+  const cnt = getLiveRadarCountsV570();
+  const hms = V49.liveSurgeHmsV569 || "";
+  if (statusEl) statusEl.textContent = hms ? `自动每10秒扫盘 · ${hms}` : "自动每10秒实时扫盘中";
+  const curTab = V49.radarTabV570 || "ALL";
+  const tabDefs = [
+    ["ALL", "全部异动", cnt.total],
+    ["SURGE", "⚡全市场急涨", cnt.surge],
+    ["PULL", "🌊水下拉升", cnt.pull],
+    ["UNSEAL", "🛟水下开板", cnt.unseal],
+  ];
+  tabsEl.innerHTML = tabDefs.map(([k, lbl, n]) =>
+    `<button type="button" class="radar-tab ${curTab === k ? "active" : ""}" onclick="switchRadarTabV570('${k}')">${lbl}<span class="rt-cnt">${n}</span></button>`
+  ).join("");
+  const secs = [];
+  const pushSec = (show, title, sub, arr, kind, emptyTxt) => {
+    if (!show) return;
+    const body = arr.length
+      ? `<div class="radar-grid">${arr.map((it) => renderRadarCardHtmlV570(it, kind)).join("")}</div>`
+      : `<div class="radar-empty">${emptyTxt}</div>`;
+    secs.push(`<div class="radar-sec-hd"><span>${title} (${arr.length})</span><span style="font-size:10.4px;color:var(--txt-3);font-weight:700;">${sub}</span></div>${body}`);
+  };
+  pushSec(curTab === "ALL" || curTab === "SURGE", "⚡ 全市场急涨", "主板非ST · 涨速排行 · 额≥1500万", s, "surge", "暂未扫到急涨标的，盘中每10秒自动刷新…");
+  pushSec(curTab === "ALL" || curTab === "PULL", "🌊 水下拉升", "盘中低点≤-1.5% · 距低反抽≥2.0%或涨速≥0.8%", p, "pull", "暂未扫到符合条件的水下拉升标的，盘中每10秒自动刷新…");
+  pushSec(curTab === "ALL" || curTab === "UNSEAL", "🛟 水下开板 / 撬板", "曾触跌停附近(≤-9.5%) · 已脱离跌停 · 额≥2000万", u, "unseal", "暂未扫到撬板/开板标的，盘中每10秒自动刷新…");
+  contentEl.innerHTML = secs.join("");
+}
+
 function renderLiveSurgeStripV569() {
   const el = document.getElementById("arcLiveSurgeStrip");
   if (!el) return;
   const list = Array.isArray(V49.liveSurgeListV569) ? V49.liveSurgeListV569 : [];
+  const cnt = getLiveRadarCountsV570();
   const hms = V49.liveSurgeHmsV569 || "";
-  const lbl = `<span class="arc-lbl" style="background:rgba(249,115,22,0.16);color:#fdba74;border:1px solid rgba(249,115,22,0.45);" title="每10秒全自动直扫沪深主板涨速榜，仅异动观察，不混严格可买池">⚡全市场急涨${hms ? `·${hms.slice(0, 5)}` : ""}</span>`;
+  const lbl = `<span class="arc-lbl" style="background:rgba(249,115,22,0.16);color:#fdba74;border:1px solid rgba(249,115,22,0.45);cursor:pointer;" onclick="openLiveSurgeRadarPageV570('ALL')" title="点击进入独立异动雷达页（急涨 / 水下拉升 / 水下开板）">⚡全市场急涨${hms ? `·${hms.slice(0, 5)}` : ""}</span>`;
   if (!list.length) {
-    el.innerHTML = `${lbl}<span style="font-size:11.2px;color:var(--txt-3);">全自动直扫沪深主板涨速榜中（仅异动观察·不混严格买点）…</span>`;
+    el.innerHTML = `${lbl}<span style="font-size:11.2px;color:var(--txt-3);">全自动直扫沪深主板中…</span><span class="arc-chip" style="border-color:rgba(249,115,22,0.45);color:#fdba74;cursor:pointer;" onclick="openLiveSurgeRadarPageV570('ALL')">全部 ${cnt.total} ›</span>`;
     return;
   }
-  const chips = list.slice(0, 8).map((it) => {
+  const chips = list.slice(0, 6).map((it) => {
     const spdStr = it.speed > 0 ? `⚡+${it.speed.toFixed(1)}%` : "";
     const chgCls = it.chg >= 0 ? "up" : "dn";
     const chgStr = `${it.chg >= 0 ? "+" : ""}${it.chg.toFixed(1)}%`;
@@ -113,7 +225,7 @@ function renderLiveSurgeStripV569() {
       ${indStr}
     </span>`;
   }).join("");
-  el.innerHTML = `${lbl}${chips}<span style="font-size:10.4px;color:var(--txt-3);">仅异动观察·不混严格买点</span>`;
+  el.innerHTML = `${lbl}${chips}<span class="arc-chip" style="border-color:rgba(249,115,22,0.55);background:rgba(249,115,22,0.16);color:#fed7aa;font-weight:900;cursor:pointer;" onclick="openLiveSurgeRadarPageV570('ALL')">全部 ${cnt.total} ›</span>`;
 }
 
 function quickAddHunterToStarV49(code) {
@@ -2383,8 +2495,9 @@ function getAiDeskCodesV526() {
 
 function openAiDiagDeskFromFabV526(fromDetailBack = false) {
   window.__RETURN_TO_AI_DESK = false;
+  window.__RETURN_TO_RADAR_V570 = false;
   V49.activePage = "aidesk";
-  document.body.classList.remove("v50-page-home", "v50-page-detail", "v50-page-history");
+  document.body.classList.remove("v50-page-home", "v50-page-detail", "v50-page-history", "v50-page-radar");
   document.body.classList.add("v50-page-aidesk");
   window.scrollTo({ top: 0, behavior: "instant" });
   renderAiDeskCardsV526();

@@ -148,6 +148,10 @@ function openHomePageV50(fromPopState = false) {
     openHistoryVerifyPageV534(null, true);
     return;
   }
+  if (window.__RETURN_TO_RADAR_V570 && V49.activePage === "detail") {
+    openLiveSurgeRadarPageV570(null, true);
+    return;
+  }
   if (window.__RETURN_TO_AI_DESK && V49.activePage === "detail") {
     openAiDiagDeskFromFabV526(true);
     return;
@@ -155,8 +159,9 @@ function openHomePageV50(fromPopState = false) {
   stopAiDeskAutoPollV526();
   window.__RETURN_TO_AI_DESK = false;
   window.__RETURN_TO_HISTORY_V534 = false;
+  window.__RETURN_TO_RADAR_V570 = false;
   V49.activePage = "home";
-  document.body.classList.remove("v50-page-detail", "v50-page-aidesk", "v50-page-history");
+  document.body.classList.remove("v50-page-detail", "v50-page-aidesk", "v50-page-history", "v50-page-radar");
   document.body.classList.add("v50-page-home");
   syncAiDeskPersistenceV526(false);
   syncStickyOffsetsV49();
@@ -184,7 +189,7 @@ function openStockDetailPageV50(code, pushHist = true) {
     window.__POOL_SCROLL_Y = window.scrollY || 0;
   }
   V49.activePage = "detail";
-  document.body.classList.remove("v50-page-home", "v50-page-aidesk", "v50-page-history");
+  document.body.classList.remove("v50-page-home", "v50-page-aidesk", "v50-page-history", "v50-page-radar");
   document.body.classList.add("v50-page-detail");
   updateDetailPoolPosBadgeV50();
   if (pushHist && window.history && window.history.pushState) {
@@ -2691,7 +2696,7 @@ async function openHistoryVerifyPageV534(initStrat = null, keepReturn = false) {
     HV_STATE_V534.outcome = "ALL";
   }
   V49.activePage = "history";
-  document.body.classList.remove("v50-page-home", "v50-page-detail", "v50-page-aidesk");
+  document.body.classList.remove("v50-page-home", "v50-page-detail", "v50-page-aidesk", "v50-page-radar");
   document.body.classList.add("v50-page-history");
   window.scrollTo({ top: 0, behavior: "instant" });
   if (!HV_STATE_V534.data) {
