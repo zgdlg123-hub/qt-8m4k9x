@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-28 23:56",
+  "updated_at": "2026-12-29 00:21",
   "model": "gemini-helium",
   "mode": "gemini_api",
   "items": {
@@ -837,59 +837,30 @@
       "badge": "⚪近期无硬雷",
       "theme_core": "杂毛",
       "catalyst_stage": "无",
-      "summary": "12月22日公告常规董事会决议及日常关联交易预计，无实质利好或利空，属于尾盘防御型标的。",
+      "summary": "12月22日常规董事会及日常关联交易预计公告，无近期新闻与电报催化，亦无实质性硬利空。",
       "risks": [],
       "catalysts": [],
       "weekend_or_sector_catalyst": "无",
-      "action_hint": "冰点防御期轻仓低吸或观望，严禁追高",
-      "hold_advice": "冲高+4%卖半抬保本，破5日线果断离场",
+      "action_hint": "冰点防御期按尾盘策略轻仓试错，不追高。",
+      "hold_advice": "无催化防御标的，冲高+4%先卖半抬保本，破5日线离场。",
       "is_holding": false,
       "announcements": [
         {
           "date": "2026-12-22",
           "title": "绿色动力:第五届董事会第三十一次会议决议公告",
           "category": "董事会决议公告",
-          "age_days": "6"
+          "age_days": "7"
         },
         {
           "date": "2026-12-22",
           "title": "绿色动力:关于日常关联交易预计额度的公告",
           "category": "关联交易",
-          "age_days": "6"
+          "age_days": "7"
         },
         {
           "date": "2026-12-22",
           "title": "绿色动力:董事、高级管理人员离职管理规定",
           "category": "高管人员任职变动",
-          "age_days": "6"
-        }
-      ],
-      "news": [],
-      "sector_telegraphs": [],
-      "source_mode": "gemini_api",
-      "search_grounded": false,
-      "model": "gemini-helium",
-      "analyzed_at": "2026-12-28 23:56"
-    },
-    "002582": {
-      "code": "002582",
-      "name": "好想你",
-      "verdict": "NEUTRAL",
-      "badge": "⚪近期无硬雷",
-      "theme_core": "杂毛",
-      "catalyst_stage": "无",
-      "summary": "12月21日发布投资者调研记录表，近期无重大公告及新闻催化，纯量化尾盘蓄势防御。",
-      "risks": [],
-      "catalysts": [],
-      "weekend_or_sector_catalyst": "无",
-      "action_hint": "弱市防御小仓位试错，不追高",
-      "hold_advice": "冲高+4%卖半抬保本，余半格局盯5日线",
-      "is_holding": false,
-      "announcements": [
-        {
-          "date": "2026-12-21",
-          "title": "好想你:投资者活动关系记录表",
-          "category": "调研活动",
           "age_days": "7"
         }
       ],
@@ -898,21 +869,50 @@
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-helium",
-      "analyzed_at": "2026-12-28 23:56"
+      "analyzed_at": "2026-12-29 00:21"
+    },
+    "002582": {
+      "code": "002582",
+      "name": "好想你",
+      "verdict": "NEUTRAL",
+      "badge": "⚪近期无硬雷",
+      "theme_core": "杂毛",
+      "catalyst_stage": "无",
+      "summary": "仅12月21日投资者调研记录表，无近期新闻及行业电报催化，基本面近期无硬雷。",
+      "risks": [],
+      "catalysts": [],
+      "weekend_or_sector_catalyst": "无",
+      "action_hint": "情绪偏弱下仅做尾盘潜伏，严控仓位。",
+      "hold_advice": "弱势防御为主，遇冲高+4%及时兑现半仓，余半盯紧5日线。",
+      "is_holding": false,
+      "announcements": [
+        {
+          "date": "2026-12-21",
+          "title": "好想你:投资者活动关系记录表",
+          "category": "调研活动",
+          "age_days": "8"
+        }
+      ],
+      "news": [],
+      "sector_telegraphs": [],
+      "source_mode": "gemini_api",
+      "search_grounded": false,
+      "model": "gemini-helium",
+      "analyzed_at": "2026-12-29 00:21"
     },
     "000948": {
       "code": "000948",
       "name": "南天信息",
       "verdict": "NEUTRAL",
-      "badge": "⚪常规无硬雷",
-      "theme_core": "分支",
+      "badge": "⚪常规股东会",
+      "theme_core": "杂毛",
       "catalyst_stage": "无",
-      "summary": "12月29日公告临时股东会决议及市值管理制度，均为常规治理事项，无近端硬催化或黑天鹅。",
+      "summary": "12月29日临时股东会决议及法律意见、24日市值管理制度等均为常规公告，无硬利空也无重磅催化。",
       "risks": [],
       "catalysts": [],
-      "weekend_or_sector_catalyst": "电子信息当日涨停4家，板块有局部轮动",
-      "action_hint": "14:50现价附近小仓潜伏，严控仓位",
-      "hold_advice": "冲高+4%卖半抬保本，余半看板块持续性",
+      "weekend_or_sector_catalyst": "无",
+      "action_hint": "按14:50现价区间小仓位低吸，不恋战。",
+      "hold_advice": "常规公告无强驱动，冲高+4%先卖半落袋，余半不封顶但防回落。",
       "is_holding": false,
       "announcements": [
         {
@@ -931,13 +931,13 @@
           "date": "2026-12-24",
           "title": "南天信息:第十届董事会第五次会议决议公告",
           "category": "董事会决议公告",
-          "age_days": "4"
+          "age_days": "5"
         },
         {
           "date": "2026-12-24",
           "title": "南天信息:市值管理制度(2026年12月)",
           "category": "管理办法/制度",
-          "age_days": "4"
+          "age_days": "5"
         }
       ],
       "news": [],
@@ -945,7 +945,7 @@
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-helium",
-      "analyzed_at": "2026-12-28 23:56"
+      "analyzed_at": "2026-12-29 00:21"
     },
     "603257": {
       "code": "603257",
@@ -1006,51 +1006,51 @@
       "code": "600293",
       "name": "三峡新材",
       "verdict": "YELLOW_CAUTION",
-      "badge": "🟡异动龙虎榜净卖",
+      "badge": "🟡异动且龙虎榜净卖",
       "theme_core": "分支",
       "catalyst_stage": "见光死预警",
-      "summary": "12月26日发股票交易异常波动公告，12月28日盘中失守三连板且龙虎榜净卖2082万元，短线分歧剧烈。",
+      "summary": "12月24日披露收购珠海赛纬100%股份预案修订稿，但26日发异常波动公告，28日失守三连板且龙虎榜净卖2082万。",
       "risks": [
-        "12月28日龙虎榜净卖出2082万元，资金兑现明显",
-        "12月26日发布股票交易异常波动公告，监管关注度高"
+        "2026-12-28 龙虎榜净卖2082万元，盘中失守三连板",
+        "2026-12-26 发布股票交易异常波动公告"
       ],
       "catalysts": [
-        "12月24日公告拟跨界收购珠海赛纬电子100%股份并募集配套资金"
+        "2026-12-24 拟发行股份及现金收购赛纬电子100%股份并配套募资"
       ],
-      "weekend_or_sector_catalyst": "跨界收购锂电池电解液企业获新进展，但盘中炸板分歧",
-      "action_hint": "高位分歧且龙虎榜净卖，建议观望回避",
-      "hold_advice": "趁反抽果断减仓避险，严守纪律防大面",
+      "weekend_or_sector_catalyst": "跨界收购锂电池电解液企业获新进展，但高位分歧剧烈",
+      "action_hint": "龙虎榜净卖且炸板分歧，非深水不接，谨慎观望。",
+      "hold_advice": "短线见光死预警，趁反抽+4%内或无力回封先大幅减仓避险。",
       "is_holding": false,
       "announcements": [
         {
           "date": "2026-12-26",
           "title": "三峡新材:湖北三峡新型建材股份有限公司2026年第四次临时股东会会议资料",
           "category": "股东大会资料",
-          "age_days": "2"
+          "age_days": "3"
         },
         {
           "date": "2026-12-26",
           "title": "三峡新材:湖北三峡新型建材股份有限公司股票交易异常波动公告",
           "category": "股票交易异常波动",
-          "age_days": "2"
+          "age_days": "3"
         },
         {
           "date": "2026-12-24",
           "title": "三峡新材:湖北三峡新型建材股份有限公司董事会关于本次交易相关主体不存在《上市公司监管指引第7号——上市公司重大资产重组相关股票异常交易监管》第十二条不得参与任何上市公司重大资产重组",
           "category": "专项说明/独立意见",
-          "age_days": "4"
+          "age_days": "5"
         },
         {
           "date": "2026-12-24",
           "title": "三峡新材:湖北三峡新型建材股份有限公司关于本次交易方案调整构成重大调整的公告",
           "category": "其他",
-          "age_days": "4"
+          "age_days": "5"
         },
         {
           "date": "2026-12-24",
           "title": "三峡新材:湖北三峡新型建材股份有限公司董事会关于本次交易符合《上市公司监管指引第9号—上市公司筹划和实施重大资产重组的监管要求》第四条规定的说明",
           "category": "专项说明/独立意见",
-          "age_days": "4"
+          "age_days": "5"
         }
       ],
       "news": [
@@ -1058,32 +1058,32 @@
           "date": "2026-12-28 22:32",
           "title": "三峡新材盘中触及三连板 跨界收购锂电池电解液企业获新进展",
           "media": "上海证券报·中国证券网",
-          "age_days": "0"
+          "age_days": "1"
         },
         {
           "date": "2026-12-28 21:54",
           "title": "三峡新材龙虎榜数据（12月28日）",
           "media": "证券时报网",
-          "age_days": "0"
+          "age_days": "1"
         },
         {
           "date": "2026-12-28 16:57",
           "title": "三峡新材(600293)龙虎榜数据(12-28)",
           "media": "东方财富Choice数据",
-          "age_days": "0"
+          "age_days": "1"
         },
         {
           "date": "2026-12-28 10:56",
           "title": "600293，盘中失守“三连板”！此前自高点回撤逾四成",
           "media": "大众证券报",
-          "age_days": "0"
+          "age_days": "1"
         }
       ],
       "sector_telegraphs": [],
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-helium",
-      "analyzed_at": "2026-12-28 23:56"
+      "analyzed_at": "2026-12-29 00:21"
     },
     "600714": {
       "code": "600714",
@@ -1092,19 +1092,19 @@
       "badge": "⚪近期无硬雷",
       "theme_core": "杂毛",
       "catalyst_stage": "无",
-      "summary": "12月22日发布临时股东会会议资料，无其他近端公告、新闻或龙虎榜异常，筹码结构相对平稳。",
+      "summary": "仅12月22日临时股东会会议资料，无近期新闻与电报催化，煤炭板块当日无涨停梯队支撑。",
       "risks": [],
       "catalysts": [],
       "weekend_or_sector_catalyst": "无",
-      "action_hint": "按买带低吸试错，冰点期控制仓位",
-      "hold_advice": "冲高+4%卖半抬保本，破5日线止盈止损",
+      "action_hint": "缺乏主线助攻，仅在深水区间轻仓低吸博弈。",
+      "hold_advice": "无消息驱动，若反弹冲高+4%先卖半抬保本，破位果断止损。",
       "is_holding": false,
       "announcements": [
         {
           "date": "2026-12-22",
           "title": "金瑞矿业:青海金瑞矿业发展股份有限公司2026年第四次临时股东会会议资料",
           "category": "股东大会资料",
-          "age_days": "6"
+          "age_days": "7"
         }
       ],
       "news": [],
@@ -1112,7 +1112,7 @@
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-helium",
-      "analyzed_at": "2026-12-28 23:56"
+      "analyzed_at": "2026-12-29 00:21"
     },
     "000608": {
       "code": "000608",
