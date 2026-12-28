@@ -1,32 +1,32 @@
 {
   "schema": "DWL_FREE_FLOW_DB_V1",
-  "updated_at": "2026-12-25 16:27:36 CST",
+  "updated_at": "2026-12-28 16:46:30 CST",
   "last_mode": "stats",
-  "tracked_codes_last_run": 0,
+  "tracked_codes_last_run": 1,
   "tables": {
     "daily_sina": {
-      "files": 16,
-      "rows": 18193,
+      "files": 17,
+      "rows": 18214,
       "min_date": "2020-01-02",
-      "max_date": "2026-12-24"
+      "max_date": "2026-12-28"
     },
     "daily_eastmoney": {
-      "files": 9,
-      "rows": 530,
+      "files": 10,
+      "rows": 540,
       "min_date": "2026-06-26",
-      "max_date": "2026-12-24"
+      "max_date": "2026-12-28"
     },
     "daily_margin": {
-      "files": 7,
-      "rows": 860,
+      "files": 8,
+      "rows": 880,
       "min_date": "2026-02-26",
-      "max_date": "2026-12-22"
+      "max_date": "2026-12-25"
     },
     "daily_lhb": {
       "files": 1,
-      "rows": 325,
+      "rows": 376,
       "min_date": "2026-12-16",
-      "max_date": "2026-12-25"
+      "max_date": "2026-12-28"
     },
     "ticks_summary": {
       "files": 3,
@@ -36,7 +36,7 @@
     },
     "intraday_blackbox": {
       "files": 1,
-      "snapshots": 25
+      "snapshots": 30
     }
   },
   "notes": {
