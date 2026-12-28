@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-28 12:22",
+  "updated_at": "2026-12-28 12:29",
   "model": "gemini-3.5-flash-lite",
   "mode": "gemini_api",
   "items": {
@@ -10,15 +10,14 @@
       "badge": "🔴净资产为负雷",
       "theme_core": "杂毛",
       "catalyst_stage": "无",
-      "summary": "存在2026年三季度期末净资产为负的风险提示性公告，且频繁触发股票交易异常波动。",
+      "summary": "三季度期末存在净资产为负的风险提示性公告，且近期多次发生股票交易异常波动，基本面风险巨大。",
       "risks": [
-        "2026-10-28公告2026年三季度期末净资产为负风险提示",
-        "2026-12-25再次发布股票交易异常波动公告"
+        "2026-10-28发布关于第三季度期末净资产为负的风险提示性公告"
       ],
       "catalysts": [],
       "weekend_or_sector_catalyst": "无",
-      "action_hint": "基本面存在严重退市隐患，坚决回避。",
-      "hold_advice": "若持有务必借助盘中反抽果断清仓离场，切勿心存侥幸。",
+      "action_hint": "绝对规避，严禁参与此类高风险保壳垃圾股。",
+      "hold_advice": "若不幸持有应趁反抽坚决清仓离场，绝不恋战。",
       "is_holding": false,
       "announcements": [
         {
@@ -52,21 +51,21 @@
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-3.5-flash-lite",
-      "analyzed_at": "2026-12-28 12:22"
+      "analyzed_at": "2026-12-28 12:29"
     },
     "002682": {
       "code": "002682",
       "name": "龙洲股份",
       "verdict": "NEUTRAL",
-      "badge": "⚪急跌反核观察",
+      "badge": "⚪无近端实质利空",
       "theme_core": "杂毛",
       "catalyst_stage": "无",
-      "summary": "属于急跌反核池标的，近期无重大负面公告，市场情绪博弈为主。",
+      "summary": "近期暂无新披露的高危公告或立案调查，属于常规震荡走势，无明显基本面亮点。",
       "risks": [],
       "catalysts": [],
       "weekend_or_sector_catalyst": "无",
-      "action_hint": "仅限超短线高风险偏好者参与水下反核低吸。",
-      "hold_advice": "设好严格止损位，破位必须无条件离场。",
+      "action_hint": "缺乏独立逻辑支撑，建议以防守为主。",
+      "hold_advice": "若跟随板块反弹可择高兑现，切忌盲目格局。",
       "is_holding": false,
       "announcements": [],
       "news": [],
@@ -74,7 +73,7 @@
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-3.5-flash-lite",
-      "analyzed_at": "2026-12-28 12:22"
+      "analyzed_at": "2026-12-28 12:29"
     },
     "600408": {
       "code": "600408",
@@ -83,12 +82,12 @@
       "badge": "⚪日常关联交易",
       "theme_core": "杂毛",
       "catalyst_stage": "无",
-      "summary": "近期公告主要为召开临时股东会、二〇二七年度日常关联交易预计及提供担保等常规事项。",
+      "summary": "近期公告主要涉及召开临时股东会、日常关联交易预计及对外担保，属于例行日常披露。",
       "risks": [],
       "catalysts": [],
       "weekend_or_sector_catalyst": "无",
-      "action_hint": "常规日常公告多，缺乏弹性催化，谨慎参与。",
-      "hold_advice": "无持仓者无需关注，持仓者注意板块联动表现。",
+      "action_hint": "无突发催化，短线保持谨慎，不宜盲目介入。",
+      "hold_advice": "严格执行纪律，守好支撑位，破位及时离场。",
       "is_holding": false,
       "announcements": [
         {
@@ -127,23 +126,23 @@
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-3.5-flash-lite",
-      "analyzed_at": "2026-12-28 12:22"
+      "analyzed_at": "2026-12-28 12:29"
     },
     "603657": {
       "code": "603657",
       "name": "春光科技",
       "verdict": "YELLOW_CAUTION",
       "badge": "🟡定增终止警惕",
-      "theme_core": "分支",
+      "theme_core": "杂毛",
       "catalyst_stage": "见光死预警",
-      "summary": "公司于2026-12-19公告收到上交所关于终止2025年度向特定对象发行股票审核的决定并撤回申请。",
+      "summary": "公司于12月中旬正式收到上交所关于终止向特定对象发行股票审核的决定并撤回申请，且伴随诉讼纠纷传闻。",
       "risks": [
-        "2026-12-19公告终止2025年度定增审核并撤回申请文件"
+        "2026-12-19公告终止2025年度向特定对象发行A股股票并撤回申请"
       ],
       "catalysts": [],
       "weekend_or_sector_catalyst": "无",
-      "action_hint": "再融资事项终止，短期有情绪扰动，建议观望。",
-      "hold_advice": "已持仓者逢反抽减半仓位，规避定增终止引发的资金流出压力。",
+      "action_hint": "再融资事项告吹，短线人气受损，建议回避。",
+      "hold_advice": "趁反抽果断减仓避险，防范市场情绪负反馈。",
       "is_holding": false,
       "announcements": [
         {
@@ -189,23 +188,23 @@
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-3.5-flash-lite",
-      "analyzed_at": "2026-12-28 12:22"
+      "analyzed_at": "2026-12-28 12:29"
     },
     "002490": {
       "code": "002490",
       "name": "山东墨龙",
       "verdict": "YELLOW_CAUTION",
-      "badge": "🟡分歧双响警惕",
+      "badge": "🟡异动与分歧警惕",
       "theme_core": "分支",
-      "catalyst_stage": "持续发酵",
-      "summary": "属于分歧双响标的，近期盘面曾出现直线涨停与炸板异动，短线情绪承压。",
+      "catalyst_stage": "见光死预警",
+      "summary": "前期曾出现盘中直线涨停后炸板异动，属于典型的分歧双响震荡结构，需防范冲高回落风险。",
       "risks": [
-        "2026-12-23盘面出现炸板异动，追高资金面临回撤风险"
+        "2026-12-23盘中直线涨停后出现炸板回落"
       ],
       "catalysts": [],
       "weekend_or_sector_catalyst": "无",
-      "action_hint": "短线分歧较大，谨慎追高，等待低吸锚定。",
-      "hold_advice": "若已持仓遇冲高注意及时兑现利润，严控仓位风险。",
+      "action_hint": "短线谨慎追高，可等低吸大长腿机会或右侧回踩再看。",
+      "hold_advice": "若已持仓遇冲高注意及时兑现利润，严禁盲目格局。",
       "is_holding": false,
       "announcements": [],
       "news": [
@@ -220,25 +219,38 @@
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-3.5-flash-lite",
-      "analyzed_at": "2026-12-28 12:22"
+      "analyzed_at": "2026-12-28 12:29"
     },
     "000955": {
       "code": "000955",
       "name": "欣龙控股",
       "verdict": "YELLOW_CAUTION",
       "badge": "🟡资产出售减亏",
-      "theme_core": "分支",
-      "catalyst_stage": "无",
-      "summary": "业绩持续承压，公司于2026-12-22公告拟223万元出售子公司广东聚元堂以谋求减亏。",
+      "theme_core": "杂毛",
+      "catalyst_stage": "新催化",
+      "summary": "业绩持续承压，拟通过223万元出售子公司广东聚元堂股权以谋求减亏，反映主营业务经营依然困难。",
       "risks": [
-        "2026-12-22公告拟低价出售子公司股权，主业盈利能力持续承压"
+        "2026-12-23公告拟223万元出售子公司股权以缓解业绩压力"
       ],
       "catalysts": [],
-      "weekend_or_sector_catalyst": "纺织及低价股板块整体表现低迷",
-      "action_hint": "基本面偏弱，不建议左侧盲目买入。",
-      "hold_advice": "持有者注意支撑位，反抽动能不足时建议逢高择机出局。",
+      "weekend_or_sector_catalyst": "纺织行业局部偶有活跃",
+      "action_hint": "资产出售属于保盈减亏性质，非重大利好，谨慎低吸。",
+      "hold_advice": "反抽即是减仓机会，不宜恋战。",
       "is_holding": false,
-      "announcements": [],
+      "announcements": [
+        {
+          "date": "2026-12-23",
+          "title": "欣龙控股:关于出售子公司股权的公告",
+          "category": "收购出售资产/股权",
+          "age_days": "5"
+        },
+        {
+          "date": "2026-12-23",
+          "title": "欣龙控股:第九届董事会第十次会议决议公告",
+          "category": "董事会决议公告",
+          "age_days": "5"
+        }
+      ],
       "news": [
         {
           "date": "2026-12-22 23:56",
@@ -251,7 +263,7 @@
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-3.5-flash-lite",
-      "analyzed_at": "2026-12-28 12:22"
+      "analyzed_at": "2026-12-28 12:29"
     },
     "600802": {
       "code": "600802",
@@ -260,12 +272,12 @@
       "badge": "⚪近期无硬雷",
       "theme_core": "杂毛",
       "catalyst_stage": "无",
-      "summary": "福建水泥近期无重大公告与负面信息，基本面维持日常状态，暂无明确主线催化。",
+      "summary": "福建水泥近期无重大公告或负面新闻，市场表现跟随水泥板块震荡，暂无明显催化。",
       "risks": [],
       "catalysts": [],
       "weekend_or_sector_catalyst": "无",
-      "action_hint": "水泥板块交投清淡，建议场外观望。",
-      "hold_advice": "未持仓者切勿盲目跟风，持仓者注意板块弱势风险，逢高及时减仓。",
+      "action_hint": "水泥板块当前无强势主线效应，建议保持观望。",
+      "hold_advice": "未持仓，建议择机关注其他热点主线。",
       "is_holding": false,
       "announcements": [],
       "news": [],
@@ -273,21 +285,21 @@
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-3.5-flash-lite",
-      "analyzed_at": "2026-12-28 12:22"
+      "analyzed_at": "2026-12-28 12:29"
     },
     "601091": {
       "code": "601091",
       "name": "沈鼓集团",
       "verdict": "NEUTRAL",
-      "badge": "⚪次新无异动",
-      "theme_core": "杂毛",
+      "badge": "⚪无重大消息",
+      "theme_core": "分支",
       "catalyst_stage": "无",
-      "summary": "沈鼓集团近期仅披露临时股东会会议资料，无其他实质性利好或利空消息。",
+      "summary": "沈鼓集团近期仅披露常规股东大会资料，基本面平稳，无近端实质性利好或利空风险。",
       "risks": [],
       "catalysts": [],
       "weekend_or_sector_catalyst": "无",
-      "action_hint": "次新股分化剧烈，缺乏明确催化时建议谨慎观望。",
-      "hold_advice": "密切关注盘面量能，无趋势性行情时注意控制仓位。",
+      "action_hint": "作为次新股分支，盘中跟随情绪波动，谨慎追高。",
+      "hold_advice": "未持仓，建议密切关注盘中量能变化。",
       "is_holding": false,
       "announcements": [
         {
@@ -302,45 +314,50 @@
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-3.5-flash-lite",
-      "analyzed_at": "2026-12-28 12:22"
+      "analyzed_at": "2026-12-28 12:29"
     },
     "605287": {
       "code": "605287",
       "name": "德才股份",
       "verdict": "NEUTRAL",
-      "badge": "⚪装修无热点",
+      "badge": "⚪日常担保公告",
       "theme_core": "杂毛",
       "catalyst_stage": "无",
-      "summary": "德才股份近期无近端实质性利好或违规风险，装修装饰行业暂无强风口支持。",
+      "summary": "德才股份近期公告为子公司提供担保进展，属于日常经营范畴，无实质性风险。",
       "risks": [],
       "catalysts": [],
       "weekend_or_sector_catalyst": "无",
-      "action_hint": "板块弹性不足，缺乏大资金介入迹象，暂不建议介入。",
-      "hold_advice": "注意板块整体低迷风险，若无反弹量能建议择机离场。",
+      "action_hint": "装修装饰板块热度一般，多看少动。",
+      "hold_advice": "未持仓，不建议盲目参与。",
       "is_holding": false,
-      "announcements": [],
+      "announcements": [
+        {
+          "date": "2026-12-22",
+          "title": "德才股份:德才股份关于为子公司提供担保的进展公告",
+          "category": "提供/对外担保公告",
+          "age_days": "6"
+        }
+      ],
       "news": [],
       "sector_telegraphs": [],
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-3.5-flash-lite",
-      "analyzed_at": "2026-12-28 12:22"
+      "analyzed_at": "2026-12-28 12:29"
     },
     "605058": {
       "code": "605058",
       "name": "澳弘电子",
-      "verdict": "YELLOW_CAUTION",
-      "badge": "🟡可转债变动",
-      "theme_core": "杂毛",
+      "verdict": "NEUTRAL",
+      "badge": "⚪可转债变动",
+      "theme_core": "分支",
       "catalyst_stage": "无",
-      "summary": "澳弘电子于2026年12月18日公告控股股东及一致行动人可转债持有比例变动达10%，需防范相关减持或套现压力。",
-      "risks": [
-        "2026-12-18公告可转债持有比例变动达10%"
-      ],
+      "summary": "澳弘电子前期披露控股股东及其一致行动人可转债持有比例变动达10%公告，无新增风险。",
+      "risks": [],
       "catalysts": [],
       "weekend_or_sector_catalyst": "无",
-      "action_hint": "存在可转债变动引起的潜在抛压，建议逢低审慎关注，切勿追高。",
-      "hold_advice": "持仓者注意可转债变动带来的扰动，设置好防守点位。",
+      "action_hint": "电子元件板块分化明显，短线暂无较好买点。",
+      "hold_advice": "未持仓，保持观察为主。",
       "is_holding": false,
       "announcements": [
         {
@@ -355,24 +372,24 @@
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-3.5-flash-lite",
-      "analyzed_at": "2026-12-28 12:22"
+      "analyzed_at": "2026-12-28 12:29"
     },
     "600156": {
       "code": "600156",
       "name": "华升股份",
       "verdict": "YELLOW_CAUTION",
-      "badge": "🟡重组终止警惕",
-      "theme_core": "分支",
-      "catalyst_stage": "见光死预警",
-      "summary": "华升股份于2026年12月中旬公告正式收到上交所关于终止发行股份及支付现金购买资产并募集配套资金审核的决定，重组事项告吹。",
+      "badge": "🟡定增终止警惕",
+      "theme_core": "杂毛",
+      "catalyst_stage": "无",
+      "summary": "公司于2026年12月15日收到上交所关于终止发行股份及支付现金购买资产并募集配套资金审核的决定，且伴随股票交易异常波动公告。",
       "risks": [
-        "2026-12-15公告上交所终止资产重组审核",
-        "2026-12-16公告股票交易异常波动"
+        "2026年12月15日公告显示，6.62亿智算重大资产重组项目正式终止并撤回申请",
+        "此前于2026年12月16日披露股票交易异常波动公告"
       ],
       "catalysts": [],
       "weekend_or_sector_catalyst": "无",
-      "action_hint": "重组事项已正式终止，虽然前期受题材影响但利好落空，建议回避。",
-      "hold_advice": "重组终止后缺乏基本面支撑，若有反抽建议果断减仓避险。",
+      "action_hint": "重大资产重组告吹，重组预期落空，建议回避。",
+      "hold_advice": "已持仓者逢反抽果断减仓避险，切勿盲目格局。",
       "is_holding": false,
       "announcements": [
         {
@@ -436,21 +453,21 @@
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-3.5-flash-lite",
-      "analyzed_at": "2026-12-28 12:22"
+      "analyzed_at": "2026-12-28 12:29"
     },
     "002032": {
       "code": "002032",
       "name": "苏 泊 尔",
       "verdict": "NEUTRAL",
-      "badge": "⚪高管变动平稳",
+      "badge": "⚪高管正常变动",
       "theme_core": "分支",
       "catalyst_stage": "无",
-      "summary": "近期公告聘任公司总经理及召开董事会审议高管任职变动，属于日常治理范畴。",
+      "summary": "近期公告聘任公司总经理及董事会决议变动，属于正常的公司治理与高管调整，无负面风险。",
       "risks": [],
       "catalysts": [],
-      "weekend_or_sector_catalyst": "家电板块尾盘偶有避险防御资金关注",
-      "action_hint": "尾盘蓄势防御标的，稳健者可择机低吸。",
-      "hold_advice": "拿住格局，破5日线防守，震荡行情中抗跌属性较强。",
+      "weekend_or_sector_catalyst": "家电行业延续尾盘蓄势防御特征",
+      "action_hint": "防御属性偏强，可结合尾盘逢低适度吸纳。",
+      "hold_advice": "稳健持股，跌破5日线择机做好防守保护。",
       "is_holding": false,
       "announcements": [
         {
@@ -471,7 +488,7 @@
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-3.5-flash-lite",
-      "analyzed_at": "2026-12-28 12:22"
+      "analyzed_at": "2026-12-28 12:29"
     },
     "001221": {
       "code": "001221",
@@ -480,14 +497,14 @@
       "badge": "🔥可转债过会催化",
       "theme_core": "分支",
       "catalyst_stage": "新催化",
-      "summary": "公司于2026-12-21公告向不特定对象发行可转换公司债券（拟募资不超12亿元）申请获深交所审核通过。",
+      "summary": "拟募资不超12亿元的向不特定对象发行可转换公司债券申请于12月下旬获深交所上市审核委员会审核通过。",
       "risks": [],
       "catalysts": [
-        "2026-12-21公告可转债发行申请获得深交所审核通过"
+        "2026-12-21公告可转债发行申请获深交所上市审核委员会审议通过"
       ],
-      "weekend_or_sector_catalyst": "金属制品及家居建材板块局部有资金活跃",
-      "action_hint": "可转债过会利好落地，尾盘蓄势可适当逢低关注。",
-      "hold_advice": "持仓者冲高+4%可考虑减半锁利润，余半盯紧5日均线。",
+      "weekend_or_sector_catalyst": "无",
+      "action_hint": "再融资过会落地构成阶段性利好，可逢低积极关注。",
+      "hold_advice": "持仓者顺势拿住格局，盘中冲高溢价可适度兑现半仓。",
       "is_holding": false,
       "announcements": [
         {
@@ -515,23 +532,23 @@
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-3.5-flash-lite",
-      "analyzed_at": "2026-12-28 12:22"
+      "analyzed_at": "2026-12-28 12:29"
     },
     "601886": {
       "code": "601886",
       "name": "江河集团",
       "verdict": "NEUTRAL",
       "badge": "⚪大股东内部转让",
-      "theme_core": "分支",
+      "theme_core": "杂毛",
       "catalyst_stage": "无",
-      "summary": "公司于2026-12-26公告5%以上股东及其一致行动人之间内部转让股份完成过户登记，不涉及外部减持。",
+      "summary": "近期公告5%以上股东及其一致行动人之间内部转让股份完成过户登记，不涉及外部减持，属内部腾挪。",
       "risks": [],
       "catalysts": [
-        "2026-12-16公告拟8亿元在马来西亚投建绿色建筑智能制造产业基地"
+        "此前12月16日公告拟8亿元在马来西亚投建绿色建筑智能制造产业基地"
       ],
-      "weekend_or_sector_catalyst": "建筑建材海外出海逻辑持续受到市场关注",
-      "action_hint": "内部转让属中性事件，配合海外投资项目可逢低跟踪。",
-      "hold_advice": "持仓者保持稳健心态，依托海外基地投建预期积极做T或持股。",
+      "weekend_or_sector_catalyst": "建筑建材海外投建布局",
+      "action_hint": "内部转让不改基本面，可维持常规跟踪。",
+      "hold_advice": "按既定均线防守，冲高不破趋势则继续持有。",
       "is_holding": false,
       "announcements": [
         {
@@ -565,7 +582,7 @@
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-3.5-flash-lite",
-      "analyzed_at": "2026-12-28 12:22"
+      "analyzed_at": "2026-12-28 12:29"
     },
     "603200": {
       "code": "603200",
@@ -574,16 +591,16 @@
       "badge": "🟡实控人减持警惕",
       "theme_core": "分支",
       "catalyst_stage": "见光死预警",
-      "summary": "实控人翁晖岚于2026-12-18减持131.2万股，持股降至50.81%，近期伴随股份解除质押动作。",
+      "summary": "实控人近期存在减持动作（如12月18日披露减持131.2万股），同时伴随股份解除质押，需警惕筹码松动。",
       "risks": [
-        "2026-12-18披露实际控制人减持131.2万股"
+        "2026-12-18公告实控人翁晖岚减持131.2万股"
       ],
       "catalysts": [
         "2026-12-25公告控股股东部分股份解除质押253万股"
       ],
       "weekend_or_sector_catalyst": "无",
-      "action_hint": "存在大股东减持压制，短线操作宜轻仓。",
-      "hold_advice": "持仓者逢反抽应注意减仓避险，防范减持余波冲击。",
+      "action_hint": "因存在减持压力，短线参与需控制仓位，切勿重仓。",
+      "hold_advice": "若冲高缺乏量能支撑，建议逢高减半仓防范回撤风险。",
       "is_holding": false,
       "announcements": [
         {
@@ -617,7 +634,7 @@
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-3.5-flash-lite",
-      "analyzed_at": "2026-12-28 12:22"
+      "analyzed_at": "2026-12-28 12:29"
     },
     "002245": {
       "code": "002245",
@@ -626,14 +643,14 @@
       "badge": "🔥股份回购催化",
       "theme_core": "分支",
       "catalyst_stage": "新催化",
-      "summary": "公司于2026-12-22发布回购报告书，拟以4000万元至6000万元自有资金回购股份用于股权激励。",
+      "summary": "公司近期公告拟回购股份4000万元至6000万元，价格区间不超过15元/股，真金白银彰显信心。",
       "risks": [],
       "catalysts": [
-        "2026-12-22公告拟回购4000万元至6000万元股份"
+        "2026-12-22披露回购股份报告书，拟回购4000万至6000万元"
       ],
-      "weekend_or_sector_catalyst": "锂电池及科技股近期受情绪面整体扰动较多",
-      "action_hint": "依托回购支撑逢低关注，快进快出。",
-      "hold_advice": "持仓者注意均线支撑，冲高+4%可择机减半锁定胜果。",
+      "weekend_or_sector_catalyst": "无",
+      "action_hint": "回购利好护盘，可逢低关注回调契机参与短线。",
+      "hold_advice": "持仓者依托支撑位拿住格局，冲高适度止盈，守好底仓。",
       "is_holding": false,
       "announcements": [
         {
@@ -673,43 +690,50 @@
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-3.5-flash-lite",
-      "analyzed_at": "2026-12-28 12:22"
+      "analyzed_at": "2026-12-28 12:29"
     },
     "002912": {
       "code": "002912",
       "name": "中新赛克",
       "verdict": "NEUTRAL",
-      "badge": "⚪近期无硬雷",
+      "badge": "⚪日常理财公告",
       "theme_core": "杂毛",
       "catalyst_stage": "无",
-      "summary": "近期暂无重大公告披露及高危风险，股价跟随板块波动运行。",
+      "summary": "近期仅发布使用闲置自有资金进行现金管理的进展公告，属于日常经营范畴，无实质多空影响。",
       "risks": [],
       "catalysts": [],
       "weekend_or_sector_catalyst": "无",
-      "action_hint": "缺乏近端催化，保持观望。",
-      "hold_advice": "无持仓需求，保持耐心等待主线机会。",
+      "action_hint": "缺乏短线催化，建议移步主线关注强势品种。",
+      "hold_advice": "无重大消息干扰，按技术面均线指标正常滚动操作。",
       "is_holding": false,
-      "announcements": [],
+      "announcements": [
+        {
+          "date": "2026-12-25",
+          "title": "中新赛克:关于使用闲置自有资金进行现金管理的进展公告",
+          "category": "投资理财",
+          "age_days": "3"
+        }
+      ],
       "news": [],
       "sector_telegraphs": [],
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-3.5-flash-lite",
-      "analyzed_at": "2026-12-28 12:22"
+      "analyzed_at": "2026-12-28 12:29"
     },
     "002733": {
       "code": "002733",
       "name": "雄韬股份",
       "verdict": "NEUTRAL",
-      "badge": "⚪近期无硬雷",
+      "badge": "⚪近期无重大消息",
       "theme_core": "杂毛",
       "catalyst_stage": "无",
-      "summary": "近端无实质性利好及立案减持等风险，常规波动中。",
+      "summary": "近期无重大资产重组、减持或监管异动公告，市场关注度一般。",
       "risks": [],
       "catalysts": [],
       "weekend_or_sector_catalyst": "无",
-      "action_hint": "暂无交易价值，建议列入自选观察。",
-      "hold_advice": "无持仓，若盘中无量拉升切勿盲目上车。",
+      "action_hint": "暂无明确买点，建议保持观望。",
+      "hold_advice": "无持仓可暂不关注，持仓者注意随大盘弱势做好防守。",
       "is_holding": false,
       "announcements": [],
       "news": [],
@@ -717,7 +741,7 @@
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-3.5-flash-lite",
-      "analyzed_at": "2026-12-28 12:22"
+      "analyzed_at": "2026-12-28 12:29"
     },
     "003036": {
       "code": "003036",
@@ -726,12 +750,12 @@
       "badge": "⚪近期无硬雷",
       "theme_core": "杂毛",
       "catalyst_stage": "无",
-      "summary": "近期无重大公告及利空，盘面跟随大盘波动，暂无实质性消息刺激。",
+      "summary": "近期无重大公告或突发利好利空，经营情况正常，暂无明显资金关注迹象。",
       "risks": [],
       "catalysts": [],
       "weekend_or_sector_catalyst": "无",
-      "action_hint": "暂无催化，观望为主，等待盘中右侧信号。",
-      "hold_advice": "未持仓，严格按照量化纪律，无热点支撑不盲目建仓。",
+      "action_hint": "维持观望，等待盘面出现放量企稳信号再做打算。",
+      "hold_advice": "当前无持仓无需操作，若盘中无异动建议保持多看少动。",
       "is_holding": false,
       "announcements": [],
       "news": [],
@@ -739,7 +763,7 @@
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-3.5-flash-lite",
-      "analyzed_at": "2026-12-28 12:22"
+      "analyzed_at": "2026-12-28 12:29"
     }
   },
   "search_grounded": false,
@@ -748,9 +772,9 @@
   "search_grounded_cnt": 0,
   "market_context": {
     "trade_date": "2026-12-28",
-    "up_ratio": 41.8,
-    "zt_cnt": 50,
-    "dt_cnt": 43,
+    "up_ratio": 37.5,
+    "zt_cnt": 37,
+    "dt_cnt": 27,
     "hot_sectors": [
       {
         "industry": "机械行业",
