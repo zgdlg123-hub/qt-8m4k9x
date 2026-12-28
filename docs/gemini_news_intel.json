@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-28 17:36",
+  "updated_at": "2026-12-28 22:28",
   "model": "gemini-3.5-flash-lite",
   "mode": "gemini_api",
   "items": {
@@ -835,14 +835,14 @@
       "name": "绿色动力",
       "verdict": "NEUTRAL",
       "badge": "⚪近期无硬雷",
-      "theme_core": "分支",
+      "theme_core": "杂毛",
       "catalyst_stage": "无",
-      "summary": "绿色动力近期无重大风险提示或硬性催化，仅有例行董事会决议与日常关联交易预计公告，走势平稳。",
+      "summary": "公司近期公告日常关联交易预计额度及董事离职等常规事项，基本面无重大消息催化或潜在风险。",
       "risks": [],
       "catalysts": [],
       "weekend_or_sector_catalyst": "无",
-      "action_hint": "短线无明显主线催化，建议保持观望，等待放量突破信号。",
-      "hold_advice": "当前无持仓必要，若已持仓可依托5日均线谨慎防守待变。",
+      "action_hint": "处于尾盘蓄势状态，缺乏主线催化，建议场外多看少动。",
+      "hold_advice": "当前无持仓无需操作，若持有可轻仓观望或择机切换至强势主流。",
       "is_holding": false,
       "announcements": [
         {
@@ -869,7 +869,7 @@
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-3.5-flash-lite",
-      "analyzed_at": "2026-12-28 17:36"
+      "analyzed_at": "2026-12-28 22:28"
     },
     "002582": {
       "code": "002582",
@@ -878,12 +878,12 @@
       "badge": "⚪近期无硬雷",
       "theme_core": "杂毛",
       "catalyst_stage": "无",
-      "summary": "好想你近期无实质性利好及重大利空，仅有投资者关系活动记录表常规披露，缺乏资金合力。",
+      "summary": "近期披露投资者关系活动记录表，主营业务平稳，暂无重大实质性利好利空消息。",
       "risks": [],
       "catalysts": [],
       "weekend_or_sector_catalyst": "无",
-      "action_hint": "属于冷门防守标的，暂不建议主动介入。",
-      "hold_advice": "若已持有建议逢反抽逐步减仓，寻找强势主流品种。",
+      "action_hint": "热度偏低，缺乏独立大行情驱动，不建议盲目介入。",
+      "hold_advice": "当前无持仓无需操作，若持有可保持耐性，设好防守均线。",
       "is_holding": false,
       "announcements": [
         {
@@ -898,7 +898,7 @@
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-3.5-flash-lite",
-      "analyzed_at": "2026-12-28 17:36"
+      "analyzed_at": "2026-12-28 22:28"
     },
     "000948": {
       "code": "000948",
@@ -907,14 +907,26 @@
       "badge": "⚪近期无硬雷",
       "theme_core": "分支",
       "catalyst_stage": "无",
-      "summary": "南天信息近期无重大违规或利空披露，仅发布董事会决议及市值管理制度常规文件，交投一般。",
+      "summary": "近期顺利召开临时股东大会并通过相关治理制度，无重大风险事件及急迫利好刺激。",
       "risks": [],
       "catalysts": [],
       "weekend_or_sector_catalyst": "无",
-      "action_hint": "暂无板块效应跟随，建议多看少动。",
-      "hold_advice": "持仓者可根据均线支撑操作，无加速迹象前不加仓。",
+      "action_hint": "属于尾盘蓄势板块标的，宜保持跟踪等待盘面右侧信号。",
+      "hold_advice": "当前无持仓无需操作，若持有注意上方均线压制，择机灵活动态调整。",
       "is_holding": false,
       "announcements": [
+        {
+          "date": "2026-12-29",
+          "title": "南天信息:2026年第二次临时股东会的法律意见",
+          "category": "法律意见书",
+          "age_days": "0"
+        },
+        {
+          "date": "2026-12-29",
+          "title": "南天信息:2026年第二次临时股东会决议公告",
+          "category": "股东大会决议公告",
+          "age_days": "0"
+        },
         {
           "date": "2026-12-24",
           "title": "南天信息:第十届董事会第五次会议决议公告",
@@ -933,7 +945,7 @@
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-3.5-flash-lite",
-      "analyzed_at": "2026-12-28 17:36"
+      "analyzed_at": "2026-12-28 22:28"
     },
     "603257": {
       "code": "603257",
@@ -994,20 +1006,20 @@
       "code": "600293",
       "name": "三峡新材",
       "verdict": "YELLOW_CAUTION",
-      "badge": "🟡异动龙虎榜净卖",
+      "badge": "🟡龙虎榜净卖警惕",
       "theme_core": "分支",
       "catalyst_stage": "见光死预警",
-      "summary": "三峡新材近期披露重大资产重组预案修订稿并触及三连板，但12月26日发布股票交易异常波动公告，且12月28日龙虎榜净卖出2082万元，警惕短线冲高回落。",
+      "summary": "公司推进发行股份购买赛纬电子100%股份并募资重组事项，但12月28日龙虎榜呈现净卖出事实(-2082万)，且盘中震荡加剧。",
       "risks": [
-        "2026-12-28龙虎榜显示机构或游资大幅净卖出2082万元",
-        "2026-12-26披露股票交易异常波动公告"
+        "2026-12-28龙虎榜显示机构或主力资金净卖出2082万元",
+        "近期股价异动明显且经历大幅回撤后冲高受阻"
       ],
       "catalysts": [
-        "2026-12-24披露发行股份购买赛纬电子100%股份并募集配套资金预案(修订稿)"
+        "2026-12-24披露重大资产重组预案修订稿，拟收购赛纬电子100%股权"
       ],
-      "weekend_or_sector_catalyst": "重组收购赛纬电子受到市场关注，但近期高位震荡加剧。",
-      "action_hint": "涨幅过大且面临龙虎榜净卖压盘，切勿盲目追高。",
-      "hold_advice": "已持仓者注意冲高兑现利润，跌破5日线果断离场。",
+      "weekend_or_sector_catalyst": "重组并购题材近期分化明显，高位连板标的分歧加剧",
+      "action_hint": "龙虎榜呈大幅净卖且盘中炸板，短线风险较高，谨慎追高。",
+      "hold_advice": "若已持仓请逢高注意及时止盈避险，严格盯紧5日均线防守。",
       "is_holding": false,
       "announcements": [
         {
@@ -1043,6 +1055,12 @@
       ],
       "news": [
         {
+          "date": "2026-12-28 21:54",
+          "title": "三峡新材龙虎榜数据（12月28日）",
+          "media": "证券时报网",
+          "age_days": "0"
+        },
+        {
           "date": "2026-12-28 16:57",
           "title": "三峡新材(600293)龙虎榜数据(12-28)",
           "media": "东方财富Choice数据",
@@ -1059,19 +1077,13 @@
           "title": "3连板！600293直线涨停，网友：跨年妖来了",
           "media": "华夏时报",
           "age_days": "0"
-        },
-        {
-          "date": "2026-12-25 20:27",
-          "title": "三峡新材“两连板”背后：重组配套募资加码至12亿元，Q3单季亏7306万元",
-          "media": "每日经济新闻",
-          "age_days": "3"
         }
       ],
       "sector_telegraphs": [],
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-3.5-flash-lite",
-      "analyzed_at": "2026-12-28 17:36"
+      "analyzed_at": "2026-12-28 22:28"
     },
     "600714": {
       "code": "600714",
@@ -1080,12 +1092,12 @@
       "badge": "⚪近期无硬雷",
       "theme_core": "杂毛",
       "catalyst_stage": "无",
-      "summary": "金瑞矿业近期仅披露临时股东会会议资料，无其他显著风险提示或增量催化信息。",
+      "summary": "近期仅披露常规临时股东大会会议资料，主营业务及煤炭行业暂无最新强刺激催化。",
       "risks": [],
       "catalysts": [],
-      "weekend_or_sector_catalyst": "无",
-      "action_hint": "缺乏资金持续关注，建议在场外观察为主。",
-      "hold_advice": "若逢低潜伏应设定严格止损位，不宜重仓参与。",
+      "weekend_or_sector_catalyst": "煤炭行业近期整体波动有限，缺乏板块级联动上涨效应",
+      "action_hint": "缺乏近端强催化与主线资金加持，短线建议继续观望。",
+      "hold_advice": "当前无持仓无需操作，若持有建议控制仓位，不宜盲目加仓。",
       "is_holding": false,
       "announcements": [
         {
@@ -1100,7 +1112,7 @@
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-3.5-flash-lite",
-      "analyzed_at": "2026-12-28 17:36"
+      "analyzed_at": "2026-12-28 22:28"
     },
     "000608": {
       "code": "000608",
