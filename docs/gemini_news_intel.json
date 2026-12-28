@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-28 22:28",
-  "model": "gemini-3.5-flash-lite",
+  "updated_at": "2026-12-28 23:56",
+  "model": "gemini-helium",
   "mode": "gemini_api",
   "items": {
     "000890": {
@@ -837,12 +837,12 @@
       "badge": "⚪近期无硬雷",
       "theme_core": "杂毛",
       "catalyst_stage": "无",
-      "summary": "公司近期公告日常关联交易预计额度及董事离职等常规事项，基本面无重大消息催化或潜在风险。",
+      "summary": "12月22日公告常规董事会决议及日常关联交易预计，无实质利好或利空，属于尾盘防御型标的。",
       "risks": [],
       "catalysts": [],
       "weekend_or_sector_catalyst": "无",
-      "action_hint": "处于尾盘蓄势状态，缺乏主线催化，建议场外多看少动。",
-      "hold_advice": "当前无持仓无需操作，若持有可轻仓观望或择机切换至强势主流。",
+      "action_hint": "冰点防御期轻仓低吸或观望，严禁追高",
+      "hold_advice": "冲高+4%卖半抬保本，破5日线果断离场",
       "is_holding": false,
       "announcements": [
         {
@@ -868,8 +868,8 @@
       "sector_telegraphs": [],
       "source_mode": "gemini_api",
       "search_grounded": false,
-      "model": "gemini-3.5-flash-lite",
-      "analyzed_at": "2026-12-28 22:28"
+      "model": "gemini-helium",
+      "analyzed_at": "2026-12-28 23:56"
     },
     "002582": {
       "code": "002582",
@@ -878,12 +878,12 @@
       "badge": "⚪近期无硬雷",
       "theme_core": "杂毛",
       "catalyst_stage": "无",
-      "summary": "近期披露投资者关系活动记录表，主营业务平稳，暂无重大实质性利好利空消息。",
+      "summary": "12月21日发布投资者调研记录表，近期无重大公告及新闻催化，纯量化尾盘蓄势防御。",
       "risks": [],
       "catalysts": [],
       "weekend_or_sector_catalyst": "无",
-      "action_hint": "热度偏低，缺乏独立大行情驱动，不建议盲目介入。",
-      "hold_advice": "当前无持仓无需操作，若持有可保持耐性，设好防守均线。",
+      "action_hint": "弱市防御小仓位试错，不追高",
+      "hold_advice": "冲高+4%卖半抬保本，余半格局盯5日线",
       "is_holding": false,
       "announcements": [
         {
@@ -897,22 +897,22 @@
       "sector_telegraphs": [],
       "source_mode": "gemini_api",
       "search_grounded": false,
-      "model": "gemini-3.5-flash-lite",
-      "analyzed_at": "2026-12-28 22:28"
+      "model": "gemini-helium",
+      "analyzed_at": "2026-12-28 23:56"
     },
     "000948": {
       "code": "000948",
       "name": "南天信息",
       "verdict": "NEUTRAL",
-      "badge": "⚪近期无硬雷",
+      "badge": "⚪常规无硬雷",
       "theme_core": "分支",
       "catalyst_stage": "无",
-      "summary": "近期顺利召开临时股东大会并通过相关治理制度，无重大风险事件及急迫利好刺激。",
+      "summary": "12月29日公告临时股东会决议及市值管理制度，均为常规治理事项，无近端硬催化或黑天鹅。",
       "risks": [],
       "catalysts": [],
-      "weekend_or_sector_catalyst": "无",
-      "action_hint": "属于尾盘蓄势板块标的，宜保持跟踪等待盘面右侧信号。",
-      "hold_advice": "当前无持仓无需操作，若持有注意上方均线压制，择机灵活动态调整。",
+      "weekend_or_sector_catalyst": "电子信息当日涨停4家，板块有局部轮动",
+      "action_hint": "14:50现价附近小仓潜伏，严控仓位",
+      "hold_advice": "冲高+4%卖半抬保本，余半看板块持续性",
       "is_holding": false,
       "announcements": [
         {
@@ -944,8 +944,8 @@
       "sector_telegraphs": [],
       "source_mode": "gemini_api",
       "search_grounded": false,
-      "model": "gemini-3.5-flash-lite",
-      "analyzed_at": "2026-12-28 22:28"
+      "model": "gemini-helium",
+      "analyzed_at": "2026-12-28 23:56"
     },
     "603257": {
       "code": "603257",
@@ -1006,20 +1006,20 @@
       "code": "600293",
       "name": "三峡新材",
       "verdict": "YELLOW_CAUTION",
-      "badge": "🟡龙虎榜净卖警惕",
+      "badge": "🟡异动龙虎榜净卖",
       "theme_core": "分支",
       "catalyst_stage": "见光死预警",
-      "summary": "公司推进发行股份购买赛纬电子100%股份并募资重组事项，但12月28日龙虎榜呈现净卖出事实(-2082万)，且盘中震荡加剧。",
+      "summary": "12月26日发股票交易异常波动公告，12月28日盘中失守三连板且龙虎榜净卖2082万元，短线分歧剧烈。",
       "risks": [
-        "2026-12-28龙虎榜显示机构或主力资金净卖出2082万元",
-        "近期股价异动明显且经历大幅回撤后冲高受阻"
+        "12月28日龙虎榜净卖出2082万元，资金兑现明显",
+        "12月26日发布股票交易异常波动公告，监管关注度高"
       ],
       "catalysts": [
-        "2026-12-24披露重大资产重组预案修订稿，拟收购赛纬电子100%股权"
+        "12月24日公告拟跨界收购珠海赛纬电子100%股份并募集配套资金"
       ],
-      "weekend_or_sector_catalyst": "重组并购题材近期分化明显，高位连板标的分歧加剧",
-      "action_hint": "龙虎榜呈大幅净卖且盘中炸板，短线风险较高，谨慎追高。",
-      "hold_advice": "若已持仓请逢高注意及时止盈避险，严格盯紧5日均线防守。",
+      "weekend_or_sector_catalyst": "跨界收购锂电池电解液企业获新进展，但盘中炸板分歧",
+      "action_hint": "高位分歧且龙虎榜净卖，建议观望回避",
+      "hold_advice": "趁反抽果断减仓避险，严守纪律防大面",
       "is_holding": false,
       "announcements": [
         {
@@ -1055,6 +1055,12 @@
       ],
       "news": [
         {
+          "date": "2026-12-28 22:32",
+          "title": "三峡新材盘中触及三连板 跨界收购锂电池电解液企业获新进展",
+          "media": "上海证券报·中国证券网",
+          "age_days": "0"
+        },
+        {
           "date": "2026-12-28 21:54",
           "title": "三峡新材龙虎榜数据（12月28日）",
           "media": "证券时报网",
@@ -1071,19 +1077,13 @@
           "title": "600293，盘中失守“三连板”！此前自高点回撤逾四成",
           "media": "大众证券报",
           "age_days": "0"
-        },
-        {
-          "date": "2026-12-28 10:00",
-          "title": "3连板！600293直线涨停，网友：跨年妖来了",
-          "media": "华夏时报",
-          "age_days": "0"
         }
       ],
       "sector_telegraphs": [],
       "source_mode": "gemini_api",
       "search_grounded": false,
-      "model": "gemini-3.5-flash-lite",
-      "analyzed_at": "2026-12-28 22:28"
+      "model": "gemini-helium",
+      "analyzed_at": "2026-12-28 23:56"
     },
     "600714": {
       "code": "600714",
@@ -1092,12 +1092,12 @@
       "badge": "⚪近期无硬雷",
       "theme_core": "杂毛",
       "catalyst_stage": "无",
-      "summary": "近期仅披露常规临时股东大会会议资料，主营业务及煤炭行业暂无最新强刺激催化。",
+      "summary": "12月22日发布临时股东会会议资料，无其他近端公告、新闻或龙虎榜异常，筹码结构相对平稳。",
       "risks": [],
       "catalysts": [],
-      "weekend_or_sector_catalyst": "煤炭行业近期整体波动有限，缺乏板块级联动上涨效应",
-      "action_hint": "缺乏近端强催化与主线资金加持，短线建议继续观望。",
-      "hold_advice": "当前无持仓无需操作，若持有建议控制仓位，不宜盲目加仓。",
+      "weekend_or_sector_catalyst": "无",
+      "action_hint": "按买带低吸试错，冰点期控制仓位",
+      "hold_advice": "冲高+4%卖半抬保本，破5日线止盈止损",
       "is_holding": false,
       "announcements": [
         {
@@ -1111,8 +1111,8 @@
       "sector_telegraphs": [],
       "source_mode": "gemini_api",
       "search_grounded": false,
-      "model": "gemini-3.5-flash-lite",
-      "analyzed_at": "2026-12-28 22:28"
+      "model": "gemini-helium",
+      "analyzed_at": "2026-12-28 23:56"
     },
     "000608": {
       "code": "000608",
