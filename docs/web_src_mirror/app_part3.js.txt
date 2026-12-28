@@ -269,10 +269,12 @@ function renderRadarCardHtmlV570(it, kind) {
     </div>
     ${verdictHtml}
     ${aiStrip}
-    <div class="radar-card-acts">
+    <div class="radar-card-acts" style="flex-wrap:wrap;gap:4px;">
+      <button type="button" class="radar-act-btn" onclick="openBrokerAppWithCodeV50(event,'${it.code}','ths')" style="color:#fda4af;border-color:rgba(244,63,94,0.45);" title="复制代码并直达同花顺">📈同花顺</button>
+      <button type="button" class="radar-act-btn" onclick="openBrokerAppWithCodeV50(event,'${it.code}','tdx')" style="color:#86efac;border-color:rgba(34,197,94,0.45);" title="复制代码并直达通达信">💹通达信</button>
       <button type="button" class="radar-act-btn" onclick="copyStockForGeminiV56(event,'${it.code}')" title="复制该股全部量化数据+公告发给手机Gemini诊断">🤖问Gemini</button>
       <button type="button" class="radar-act-btn" onclick="event.stopPropagation();quickAddHunterToStarV49('${it.code}')" title="一键加入自选">⭐自选</button>
-      <span style="font-size:10px;color:var(--txt-3);font-weight:700;">进详情看暗盘 ›</span>
+      <span style="font-size:10px;color:var(--txt-3);font-weight:700;margin-left:auto;">进详情 ›</span>
     </div>
   </div>`;
 }
