@@ -1,6 +1,6 @@
 {
   "version": "V49.0",
-  "updated_at": "2026-12-28 10:12:15",
+  "updated_at": "2026-12-28 10:12:47",
   "records": [
     {
       "id": "HOLD_2026-12-25_002245",
@@ -11,34 +11,15 @@
       "buy_price": 10.94,
       "sell_date": "",
       "sell_price": null,
-      "last_price": 11.18,
+      "last_price": 11.22,
       "peak_price": 11.41,
       "max_pct": 4.3,
-      "gross_pct": 2.19,
-      "net_pct": 1.99,
+      "gross_pct": 2.56,
+      "net_pct": 2.36,
       "is_test": false,
       "strategy": "V55.6留半不封顶(+4.0%卖半抬+0.3%/回撤4.5%~6.5%止盈)",
       "note": "V49.0在持实时守护",
-      "updated_at": "2026-12-28 10:12:15"
-    },
-    {
-      "id": "HOLD_2026-12-25_002733",
-      "code": "002733",
-      "name": "雄韬股份",
-      "status": "OPEN",
-      "buy_date": "2026-12-25",
-      "buy_price": 14.745,
-      "sell_date": "",
-      "sell_price": null,
-      "last_price": 14.49,
-      "peak_price": 14.83,
-      "max_pct": 0.58,
-      "gross_pct": -1.73,
-      "net_pct": -1.93,
-      "is_test": false,
-      "strategy": "V55.6留半不封顶(+4.0%卖半抬+0.3%/回撤4.5%~6.5%止盈)",
-      "note": "V49.0在持实时守护",
-      "updated_at": "2026-12-28 10:12:15"
+      "updated_at": "2026-12-28 10:12:47"
     }
   ]
 }
