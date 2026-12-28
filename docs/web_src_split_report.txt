@@ -1,0 +1,18 @@
+# dashboard_template.html -> web_src/ 自动拆分报告
+- 执行时间: 2026-12-28 13:01:54 CST
+- 原文件体积: 1,240,620 B (1211.5 KB)
+- 拆出模块数: 9 个源码文件 + manifest.json
+- 最大单文件体积: 176,757 B (172.6 KB) ✅ 全部远低于 1MB 上限
+- 无损拼回校验: ✅ 100% 字节级一致 (SHA/Length exact match)
+- 语法完整性校验: OK (scripts=2, js_chars=1,026,658)
+
+## 生成的模块清单
+- web_src/shell.html (847 行, 67,569 B / 66.0 KB)
+- web_src/styles.css (1071 行, 62,397 B / 60.9 KB)
+- web_src/app_part1.js (2731 行, 176,757 B / 172.6 KB)
+- web_src/app_part2.js (3227 行, 176,197 B / 172.1 KB)
+- web_src/app_part3.js (2475 行, 175,748 B / 171.6 KB)
+- web_src/app_part4.js (3068 行, 176,298 B / 172.2 KB)
+- web_src/app_part5.js (3295 行, 175,806 B / 171.7 KB)
+- web_src/app_part6.js (2933 行, 176,699 B / 172.6 KB)
+- web_src/app_part7.js (886 行, 53,196 B / 51.9 KB)
