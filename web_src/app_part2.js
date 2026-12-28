@@ -2563,8 +2563,8 @@ function isExpiredT1PickV50(row) {
 function loadLocalPersistenceV49() {
   const bj = getBjNow();
   try {
-    const ap = localStorage.getItem(KEY_AUTO_POLL);
-    if (ap !== null) V49.autoPollOn = ap !== "0";
+    V49.autoPollOn = true;
+    localStorage.setItem(KEY_AUTO_POLL, "1");
     const vo = localStorage.getItem(KEY_VOICE_ON);
     if (vo !== null) V49.voiceOn = vo !== "0";
   } catch (_) {}

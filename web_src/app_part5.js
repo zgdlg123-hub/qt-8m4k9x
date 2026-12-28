@@ -2387,7 +2387,7 @@ async function fetchHunterCandidateSeedsV49(limit = 120) {
   }
 
   return Array.from(map.values())
-    .sort((a, b) => ((b.seedTag === "anc" ? 1 : 0) - (a.seedTag === "anc" ? 1 : 0)) || (Math.abs(b.speed || 0) * 2 + Math.max(0, b.chg || 0)) - (Math.abs(a.speed || 0) * 2 + Math.max(0, a.chg || 0)))
+    .sort((a, b) => ((b.seedTag === "em" ? 1 : 0) - (a.seedTag === "em" ? 1 : 0)) || (Math.abs(b.speed || 0) * 2 + Math.max(0, b.chg || 0)) - (Math.abs(a.speed || 0) * 2 + Math.max(0, a.chg || 0)))
     .slice(0, limit);
 }
 

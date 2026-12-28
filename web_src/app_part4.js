@@ -2529,6 +2529,9 @@ const TradingClockSchedulerV49 = {
       if (typeof refreshLiveMarketBreadthV568 === "function") refreshLiveMarketBreadthV568(false);
     }, 1200);
     setTimeout(() => {
+      if (typeof runHunterPulse6s === "function") runHunterPulse6s(true);
+    }, 1600);
+    setTimeout(() => {
       if (isTradingActiveSessionV49() && !V49.hunterScanning && Object.keys(V49.hunterArchive || {}).length === 0 && typeof scanHunterTodayRetroV49 === "function") {
         scanHunterTodayRetroV49(false);
       }

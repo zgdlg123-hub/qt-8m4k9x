@@ -1202,6 +1202,10 @@
       <span class="arc-lbl stream" onclick="openAlertStreamModal()" style="cursor:pointer;">🔔实时追击雷达 ▾</span>
       <span style="font-size:11.2px;color:var(--txt-3);">6年实证严苛起爆雷达待命（广度≥50%才开火 · 仅追低位g60&lt;15%+极轻筹Db≤1.0+起爆腰部+2.5~5.0%，大面率压至2.9~4.2%）</span>
     </div>
+    <div class="arc-row num" id="arcLiveSurgeStrip">
+      <span class="arc-lbl" style="background:rgba(249,115,22,0.16);color:#fdba74;border:1px solid rgba(249,115,22,0.45);">⚡全市场急涨</span>
+      <span style="font-size:11.2px;color:var(--txt-3);">盘中全自动每10秒直扫沪深主板涨速榜（仅实时异动观察，不混严格买点）…</span>
+    </div>
   </section>
 
   <!-- 3. 第三顺位：策略方格卡 + 小标签筛选舱（搜索看诊框放在扫今日猎手后） -->
@@ -4639,9 +4643,9 @@ let _hunterCandidateQueue = [];
 let _hunterPulseBusy = false;
 let _hunterAuditBusy = false;
 
-/* 6秒脉冲快扫：静默抓全市场沪深主板非 ST 活跃异动候选（自动排除 300/301/688/4/8/920 及 ST） */
-async function runHunterPulse6s() {
-  if (_hunterPulseBusy || !isTradingActiveSessionV49()) return;
+/* 10秒脉冲快扫：全自动静默抓全市场沪深主板非 ST 急速上涨异动候选（自动排除 300/301/688/4/8/920 及 ST） */
+async function runHunterPulse6s(forceRun = false) {
+  if (_hunterPulseBusy || (!forceRun && !isTradingActiveSessionV49())) return;
   _hunterPulseBusy = true;
   const _hpWdV5124 = setTimeout(() => { _hunterPulseBusy = false; }, 6000);
   try {
@@ -4651,24 +4655,39 @@ async function runHunterPulse6s() {
     const js = await fetchEastmoneyJsonWithJsonpV51(url, 3200);
     const list = (js && js.data && js.data.diff) || [];
     const cands = [];
+    const surgeTop = [];
     list.forEach((d) => {
       const c = normalizeCode6(d.f12);
       const nm = String(d.f14 || "").trim();
       const b = classifyStockBoardV49(c, nm);
       if (!b.isMainboardNonSt) return; // 严格锁死沪深主板非 ST
       const px = Number(d.f2 || 0), chg = Number(d.f3 || 0), amtWan = Number(d.f6 || 0) / 10000;
-      if (px <= 1.5 || amtWan < 1800 || chg > 9.4) return;
+      const spd = Number(d.f22 || 0);
+      if (px <= 1.5 || amtWan < 1500) return;
       const anc = ANCHOR_MAP[c] || {};
-      // 预筛直接剔除近60日涨>=52%妖股
-      if (Number(anc.g60 || 0) >= 52.0) return;
-      cands.push({
-        code: c, name: nm, px, chg, speed: Number(d.f22 || 0),
+      const item = {
+        code: c, name: nm, px, chg, speed: spd,
         vr: Number(d.f10 || 1.0), mainNetWan: Number(d.f62 || 0) / 10000,
         high: Number(d.f15 || px), low: Number(d.f16 || px), open: Number(d.f17 || px), prevClose: Number(d.f18 || px),
-        ind: String(d.f100 || anc.ind || "").trim()
-      });
+        ind: String(d.f100 || anc.ind || "").trim(),
+        seedTag: "em"
+      };
+      if (spd > 0 || chg >= 2.0) surgeTop.push(item);
+      if (amtWan < 1800 || chg > 9.4) return;
+      // 预筛直接剔除近60日涨>=52%妖股
+      if (Number(anc.g60 || 0) >= 52.0) return;
+      cands.push(item);
     });
-    const multiSeeds = await fetchHunterCandidateSeedsV49(36); _hunterCandidateQueue = (multiSeeds.length >= cands.length ? multiSeeds : cands).slice(0, 32);
+    surgeTop.sort((a, b) => (b.speed - a.speed) || (b.chg - a.chg));
+    V49.liveSurgeListV569 = surgeTop.slice(0, 10);
+    V49.liveSurgeHmsV569 = getBjNow().hms;
+    if (typeof renderLiveSurgeStripV569 === "function") renderLiveSurgeStripV569();
+
+    const multiSeeds = await fetchHunterCandidateSeedsV49(48);
+    const mergedMap = new Map();
+    cands.forEach((x) => { if (!mergedMap.has(x.code)) mergedMap.set(x.code, x); });
+    multiSeeds.forEach((x) => { if (!mergedMap.has(x.code)) mergedMap.set(x.code, x); });
+    _hunterCandidateQueue = Array.from(mergedMap.values()).slice(0, 48);
   } catch (_) {
   } finally {
     clearTimeout(_hpWdV5124);
@@ -7240,8 +7259,8 @@ function isExpiredT1PickV50(row) {
 function loadLocalPersistenceV49() {
   const bj = getBjNow();
   try {
-    const ap = localStorage.getItem(KEY_AUTO_POLL);
-    if (ap !== null) V49.autoPollOn = ap !== "0";
+    V49.autoPollOn = true;
+    localStorage.setItem(KEY_AUTO_POLL, "1");
     const vo = localStorage.getItem(KEY_VOICE_ON);
     if (vo !== null) V49.voiceOn = vo !== "0";
   } catch (_) {}
@@ -7988,9 +8007,35 @@ function renderAlertRiskCabinV49() {
       </span>`;
     }).join("");
 
-    const bodyHtml = (t1InBandChips.join("") + recentStream) || `<span style="font-size:11.2px;color:var(--txt-3);">盘中 6s脉冲快扫 + 15s全维精验静默巡航中（命中🟡蓄势预备哨 / 右侧突破 / 09:25昨选入带将0.1s响铃置顶）</span>`;
+    const bodyHtml = (t1InBandChips.join("") + recentStream) || `<span style="font-size:11.2px;color:var(--txt-3);">盘中 10s全市场急涨快扫 + 18s全维精验自动巡航中（命中严苛起爆/09:25昨选入带将0.1s响铃置顶）</span>`;
     streamEl.innerHTML = `<span class="arc-lbl stream" onclick="openAlertStreamModal()" style="cursor:pointer;">🔔实时哨舱(${V49.alertStream.length}) ▾</span>${bodyHtml}`;
   }
+  if (typeof renderLiveSurgeStripV569 === "function") renderLiveSurgeStripV569();
+}
+
+function renderLiveSurgeStripV569() {
+  const el = document.getElementById("arcLiveSurgeStrip");
+  if (!el) return;
+  const list = Array.isArray(V49.liveSurgeListV569) ? V49.liveSurgeListV569 : [];
+  const hms = V49.liveSurgeHmsV569 || "";
+  const lbl = `<span class="arc-lbl" style="background:rgba(249,115,22,0.16);color:#fdba74;border:1px solid rgba(249,115,22,0.45);" title="每10秒全自动直扫沪深主板涨速榜，仅异动观察，不混严格可买池">⚡全市场急涨${hms ? `·${hms.slice(0, 5)}` : ""}</span>`;
+  if (!list.length) {
+    el.innerHTML = `${lbl}<span style="font-size:11.2px;color:var(--txt-3);">全自动直扫沪深主板涨速榜中（仅异动观察·不混严格买点）…</span>`;
+    return;
+  }
+  const chips = list.slice(0, 8).map((it) => {
+    const spdStr = it.speed > 0 ? `⚡+${it.speed.toFixed(1)}%` : "";
+    const chgCls = it.chg >= 0 ? "up" : "dn";
+    const chgStr = `${it.chg >= 0 ? "+" : ""}${it.chg.toFixed(1)}%`;
+    const indStr = it.ind ? `<span style="color:var(--txt-3);font-size:10px;">${esc(it.ind.slice(0, 4))}</span>` : "";
+    return `<span class="arc-chip" style="border-color:rgba(249,115,22,0.35);background:rgba(249,115,22,0.08);" onclick="selectFocusStockV49('${it.code}', true)" title="点击看诊 ${esc(it.name)}(${it.code}) · 仅异动观察，不代表系统推荐买入">
+      <b>${esc(it.name)}</b>
+      ${spdStr ? `<span style="color:#fdba74;font-weight:900;">${spdStr}</span>` : ""}
+      <span class="${chgCls}" style="font-weight:800;">${chgStr}</span>
+      ${indStr}
+    </span>`;
+  }).join("");
+  el.innerHTML = `${lbl}${chips}<span style="font-size:10.4px;color:var(--txt-3);">仅异动观察·不混严格买点</span>`;
 }
 
 function quickAddHunterToStarV49(code) {
@@ -12908,6 +12953,9 @@ const TradingClockSchedulerV49 = {
       if (typeof refreshLiveMarketBreadthV568 === "function") refreshLiveMarketBreadthV568(false);
     }, 1200);
     setTimeout(() => {
+      if (typeof runHunterPulse6s === "function") runHunterPulse6s(true);
+    }, 1600);
+    setTimeout(() => {
       if (isTradingActiveSessionV49() && !V49.hunterScanning && Object.keys(V49.hunterArchive || {}).length === 0 && typeof scanHunterTodayRetroV49 === "function") {
         scanHunterTodayRetroV49(false);
       }
@@ -15845,7 +15893,7 @@ async function fetchHunterCandidateSeedsV49(limit = 120) {
   }
 
   return Array.from(map.values())
-    .sort((a, b) => ((b.seedTag === "anc" ? 1 : 0) - (a.seedTag === "anc" ? 1 : 0)) || (Math.abs(b.speed || 0) * 2 + Math.max(0, b.chg || 0)) - (Math.abs(a.speed || 0) * 2 + Math.max(0, a.chg || 0)))
+    .sort((a, b) => ((b.seedTag === "em" ? 1 : 0) - (a.seedTag === "em" ? 1 : 0)) || (Math.abs(b.speed || 0) * 2 + Math.max(0, b.chg || 0)) - (Math.abs(a.speed || 0) * 2 + Math.max(0, a.chg || 0)))
     .slice(0, limit);
 }
 
