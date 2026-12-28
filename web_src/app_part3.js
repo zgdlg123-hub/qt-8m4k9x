@@ -282,22 +282,41 @@ function renderLiveSurgeRadarPageV570() {
   tabsEl.innerHTML = tabDefs.map(([k, lbl, n]) =>
     `<button type="button" class="radar-tab ${curTab === k ? "active" : ""}" onclick="switchRadarTabV570('${k}')">${lbl}<span class="rt-cnt">${n}</span></button>`
   ).join("");
+  const curTier = V49.radarTierFilterV571 || "ALL";
+  const tierMeta = {
+    TRUE: { lbl: "🟢真起爆", bd: "#22c55e", bg: "rgba(34,197,94,0.22)", fg: "#86efac" },
+    WATCH: { lbl: "🟡待确认", bd: "#eab308", bg: "rgba(234,179,8,0.22)", fg: "#fde047" },
+    FAKE: { lbl: "🔴骗炮/派发", bd: "#ef4444", bg: "rgba(239,68,68,0.22)", fg: "#fca5a5" },
+  };
+  const mkTierPill = (tier, icon, n) => {
+    const m = tierMeta[tier];
+    const active = curTier === tier;
+    return `<button type="button" onclick="toggleRadarTierFilterV571('${tier}')" title="点击只看${m.lbl}（再次点击显示全部）" style="display:inline-flex;align-items:center;gap:2px;padding:1px 6px;border-radius:999px;font-size:10.5px;font-weight:800;cursor:pointer;line-height:1.35;border:1px solid ${active ? m.bd : "rgba(148,163,184,0.28)"};background:${active ? m.bg : "rgba(15,23,42,0.45)"};color:${active ? m.fg : "var(--txt-2)"};">${icon}${n}</button>`;
+  };
   const secs = [];
   const pushSec = (show, title, sub, arr, kind, emptyTxt) => {
     if (!show) return;
     const tCnt = arr.filter(x => x.radarTier === "TRUE").length;
     const wCnt = arr.filter(x => x.radarTier === "WATCH" || !x.radarTier).length;
     const fCnt = arr.filter(x => x.radarTier === "FAKE").length;
-    const statPill = `🟢${tCnt} · 🟡${wCnt} · 🔴${fCnt}`;
-    const body = arr.length
-      ? `<div class="radar-grid">${arr.map((it) => renderRadarCardHtmlV570(it, kind)).join("")}</div>`
-      : `<div class="radar-empty">${emptyTxt}</div>`;
-    secs.push(`<div class="radar-sec-hd"><span>${title} (${arr.length}) <small style="font-weight:800;margin-left:4px;">${statPill}</small></span><span style="font-size:10.4px;color:var(--txt-3);font-weight:700;">${sub}</span></div>${body}`);
+    const statPill = `<span style="display:inline-flex;align-items:center;gap:4px;margin-left:6px;vertical-align:middle;">${mkTierPill("TRUE", "🟢", tCnt)}${mkTierPill("WATCH", "🟡", wCnt)}${mkTierPill("FAKE", "🔴", fCnt)}${curTier !== "ALL" ? `<button type="button" onclick="toggleRadarTierFilterV571('ALL')" style="padding:1px 6px;border-radius:999px;font-size:10px;font-weight:800;cursor:pointer;border:1px solid rgba(148,163,184,0.35);background:transparent;color:var(--txt-3);">全部</button>` : ""}</span>`;
+    const filtered = curTier === "ALL" ? arr : arr.filter(x => (x.radarTier || "WATCH") === curTier);
+    const tierEmptyTxt = curTier !== "ALL" && arr.length ? `当前暂无 ${tierMeta[curTier].lbl} 标的，点击上方标签可切回全部` : emptyTxt;
+    const body = filtered.length
+      ? `<div class="radar-grid">${filtered.map((it) => renderRadarCardHtmlV570(it, kind)).join("")}</div>`
+      : `<div class="radar-empty">${tierEmptyTxt}</div>`;
+    secs.push(`<div class="radar-sec-hd"><span>${title} (${filtered.length}${curTier !== "ALL" ? `/${arr.length}` : ""}) ${statPill}</span><span style="font-size:10.4px;color:var(--txt-3);font-weight:700;">${sub}</span></div>${body}`);
   };
   pushSec(curTab === "ALL" || curTab === "SURGE", "⚡ 全市场急涨", "主板非ST · 涨速排行 · 额≥1500万", s, "surge", "暂未扫到急涨标的，盘中每10秒自动刷新…");
   pushSec(curTab === "ALL" || curTab === "PULL", "🌊 水下拉升", "急拉未封板优先置顶 · 已涨停沉底 · 盘中低点≤-1.5%", p, "pull", "暂未扫到符合条件的水下拉升标的，盘中每10秒自动刷新…");
   pushSec(curTab === "ALL" || curTab === "UNSEAL", "🛟 水下开板 / 撬板", "急拉未封板优先置顶 · 曾触跌停(≤-9.5%) · 额≥2000万", u, "unseal", "暂未扫到撬板/开板标的，盘中每10秒自动刷新…");
   contentEl.innerHTML = secs.join("");
+}
+
+function toggleRadarTierFilterV571(tier) {
+  const cur = V49.radarTierFilterV571 || "ALL";
+  V49.radarTierFilterV571 = (tier === "ALL" || cur === tier) ? "ALL" : tier;
+  renderLiveSurgeRadarPageV570();
 }
 
 function renderLiveSurgeStripV569() {
