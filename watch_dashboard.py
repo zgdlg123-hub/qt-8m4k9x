@@ -2173,9 +2173,12 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
                 for h in s2_hits:
                     h["hist_dark_audit"] = _s2_eval_hist_dark_3d(h["cond_id"], recent3)
 
-        if (not fl_hits) and (s1_hit is None) and (not s2_hits):
-            return None
         _chip_st_cur = getattr(v98._TLS, "last_chip_state", None)
+        _keep_aux = bool(isinstance(s, dict) and int(s.get("n") or 0) >= 65 and float(q.get("amt_wan") or q.get("amount") or 0.0) >= 3000.0)
+        if (not fl_hits) and (s1_hit is None) and (not s2_hits):
+            if not _keep_aux:
+                return None
+            return ("AUX_ONLY", q, s, _chip_st_cur)
         return (q, fl_hits, r0_val, s1_hit, s2_hits, df, has_real_amt, s, _chip_st_cur)
 
     fl_buckets = {"P1_ZT_LOW": [], "P2_GAP_K3": [], "P4_QUAD_K3": []}
@@ -2183,6 +2186,8 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
     s2_flat_hits = []
     df_cache = {}
     s_cache = {}
+    aux_s_cache = {}
+    aux_q_by_code = {}
     q_by_code = {}
     fl_lines_by_code = {}
 
@@ -2196,11 +2201,19 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
                 continue
             if res is None:
                 continue
+            if isinstance(res, tuple) and len(res) == 4 and res[0] == "AUX_ONLY":
+                _, q_aux, s_aux, cs_aux = res
+                c_aux = str(q_aux["code"]).strip()
+                aux_s_cache[c_aux] = (s_aux, cs_aux)
+                aux_q_by_code[c_aux] = q_aux
+                continue
             q, fl_hits, r0_val, s1_h, s2_h_list, df_one, has_amt_one, s_one, chip_st_one = res
             c_code = str(q["code"]).strip()
             df_cache[c_code] = (df_one, has_amt_one)
             s_cache[c_code] = (s_one, chip_st_one)
+            aux_s_cache[c_code] = (s_one, chip_st_one)
             q_by_code[c_code] = q
+            aux_q_by_code[c_code] = q
             if fl_hits:
                 fl_lines_by_code[c_code] = list(fl_hits)
                 for lk in fl_hits:
@@ -2315,15 +2328,15 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
                 if c in s2_by_code:
                     full_s2_picked.append((res, s2_by_code[c][1]))
 
-    # V53.0 独立全市场关键词共振(超短)零成本扫描（直接复用 s_cache，不污染 P1/P2/P3 池）
+    # V53.0/V56.8 独立全市场关键词共振(超短)扫描（使用全量 aux_s_cache，绝不只扫 P1/P2/P3 入围股！）
     _v53_kw_hits = []
     _v53_up_r = float((market_breadth or {}).get("up_ratio") or 50.0)
     _v53_sec_zt = dict((market_breadth or {}).get("sector_zt_map") or {})
-    for _kc, (_ks, _kcs) in s_cache.items():
+    for _kc, (_ks, _kcs) in aux_s_cache.items():
         if not isinstance(_ks, dict) or int(_ks.get("n") or 0) <= 0:
             continue
         _ki = int(_ks["n"]) - 1
-        _kq = q_by_code.get(_kc) or {}
+        _kq = aux_q_by_code.get(_kc) or q_by_code.get(_kc) or {}
         _kind = str(_ks.get("peer_name") or stock_to_hy.get(_kc) or "").strip()
         _k_rw = v98.calc_res_wall_v521(_ks, idx=_ki) if hasattr(v98, "calc_res_wall_v521") else {}
         _k_rec = {
@@ -2369,13 +2382,13 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
             })
     globals()["_V53_KW_SCAN_CACHE"] = _v53_kw_hits
 
-    # V53.3 第8独立策略卡「🦵 09:25 反核大长腿」零成本全市场扫描（复用 s_cache + CYQ_V2 + 广度<40%防守）
+    # V53.3/V56.8 第8独立策略卡「🦵 09:25 反核大长腿」全市场扫描（使用全量 aux_s_cache + CYQ_V2 + 广度<40%防守）
     _v53_anll_hits = []
-    for _ac, (_as, _acs) in s_cache.items():
+    for _ac, (_as, _acs) in aux_s_cache.items():
         if not isinstance(_as, dict) or int(_as.get("n") or 0) < 25:
             continue
         _ai = int(_as["n"]) - 1
-        _aq = q_by_code.get(_ac) or {}
+        _aq = aux_q_by_code.get(_ac) or q_by_code.get(_ac) or {}
         _aind = str(_as.get("peer_name") or stock_to_hy.get(_ac) or "").strip()
         _a_rw = v98.calc_res_wall_v521(_as, idx=_ai) if hasattr(v98, "calc_res_wall_v521") else {}
         _aC = _as["C"]; _aO = _as["O"]; _aH = _as["H"]; _aL = _as["L"]; _aPct = _as["pct"]
@@ -2442,17 +2455,17 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
             })
     globals()["_V53_ANLL_SCAN_CACHE"] = _v53_anll_hits
 
-    # V56.7 第10大策略池「🌊 14:50 尾盘蓄势(3模式动态切换·B版)」零成本全市场扫描（复用 s_cache，零额外请求）
+    # V56.7/V56.8 第10大策略池「🌊 14:50 尾盘蓄势(3模式动态切换·B版)」全市场扫描（使用全量 aux_s_cache，覆盖全部主板流通股！）
     _v567_xs_cands = []
     _v567_mb = market_breadth if isinstance(market_breadth, dict) else {}
     _v567_up_r = float(_v567_mb.get("up_ratio") if _v567_mb.get("up_ratio") is not None else 50.0)
     _v567_zt_cnt = float(_v567_mb.get("zt_cnt") or 40.0)
     _v567_svb = float(_v567_mb.get("small_vs_big_spread_pct") if _v567_mb.get("small_vs_big_spread_pct") is not None else 0.0)
     _v567_sec_zt = dict(_v567_mb.get("sector_zt_map") or {})
-    for _xc, (_xs, _xcs) in s_cache.items():
+    for _xc, (_xs, _xcs) in aux_s_cache.items():
         if not isinstance(_xs, dict) or int(_xs.get("n") or 0) < 65:
             continue
-        _xq = q_by_code.get(_xc) or {}
+        _xq = aux_q_by_code.get(_xc) or q_by_code.get(_xc) or {}
         _xnm = str(_xq.get("name") or _xc)
         if "ST" in _xnm.upper():
             continue
@@ -4061,7 +4074,15 @@ def build_dark_inflow_and_shallow_gold_pools_py(state_obj: dict) -> None:
                 with open(DAILY_ANCHOR_LITE_OUT, "r", encoding="utf-8") as _af_sg:
                     _anc_obj_sg = json.load(_af_sg)
                 if isinstance(_anc_obj_sg, dict) and isinstance(_anc_obj_sg.get("map"), dict):
-                    _anchor_map_sg = _anc_obj_sg["map"]
+                    _anc_fields_sg = _anc_obj_sg.get("fields") if isinstance(_anc_obj_sg.get("fields"), list) else []
+                    for _ak_sg, _av_sg in _anc_obj_sg["map"].items():
+                        if isinstance(_av_sg, dict):
+                            _anchor_map_sg[_ak_sg] = _av_sg
+                        elif isinstance(_av_sg, (list, tuple)) and _anc_fields_sg:
+                            _anchor_map_sg[_ak_sg] = {
+                                str(_anc_fields_sg[_fi]): _av_sg[_fi]
+                                for _fi in range(min(len(_anc_fields_sg), len(_av_sg)))
+                            }
             except Exception:
                 _anchor_map_sg = {}
 
@@ -4085,6 +4106,8 @@ def build_dark_inflow_and_shallow_gold_pools_py(state_obj: dict) -> None:
                 continue
             ind_r = _ind_latest_map.get(c) or {}
             anc_r = _anchor_map_sg.get(c) or {}
+            if not isinstance(anc_r, dict):
+                anc_r = {}
             # 严格使用真实 ov05 / 第一有效阻力空间 / 距60日低点涨幅，禁止假兜底 ov05=8.0 绕过门禁
             _ov_cand = ind_r.get("ov05")
             if _ov_cand is None and anc_r.get("ov05") is not None:
