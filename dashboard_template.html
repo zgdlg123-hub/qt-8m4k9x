@@ -8163,6 +8163,16 @@ function renderAlertRiskCabinV49() {
   if (typeof renderLiveSurgeStripV569 === "function") renderLiveSurgeStripV569();
 }
 
+function getXushiTailLatestSigDateV570() {
+  const xm = V49.xushiTailMap || {};
+  let maxDt = String((V49.xushiTailMeta && V49.xushiTailMeta.signal_date) || (STATE && STATE.xushi_tail_meta && STATE.xushi_tail_meta.signal_date) || "");
+  Object.values(xm).forEach((it) => {
+    const sd = String((it && it.signal_date) || "");
+    if (sd && sd > maxDt) maxDt = sd;
+  });
+  return maxDt;
+}
+
 function getLiveRadarCountsV570() {
   const s = Array.isArray(V49.liveSurgeListV569) ? V49.liveSurgeListV569 : [];
   const p = Array.isArray(V49.livePullbackListV570) ? V49.livePullbackListV570 : [];
@@ -8621,6 +8631,14 @@ function renderFilterCabinCountsV49() {
       const xsG603d = xsMeta.t10_g60_3d != null ? `g60 ${Number(xsMeta.t10_g60_3d).toFixed(1)}%` : "";
       const xsDt = xsMeta.dt_cnt != null ? `跌停${xsMeta.dt_cnt}家` : "";
       const xsThermoTxt = [xsTurn3d, xsG603d, xsDt].filter(Boolean).join(" · ");
+      const xsTodayYmd = getBjNow().ymd;
+      const xsSigDt = getXushiTailLatestSigDateV570();
+      const xsIsToday = Boolean(xsSigDt && xsSigDt === xsTodayYmd);
+      const xsDatePill = xsSigDt
+        ? (xsIsToday
+            ? `<span class="f-pill" style="border-color:rgba(52,211,153,0.68);background:rgba(16,185,129,0.16);color:#6ee7b7;cursor:default;">🟢 今日${xsSigDt.slice(5)}已重算</span>`
+            : `<span class="f-pill" style="border-color:rgba(251,191,36,0.62);background:rgba(245,158,11,0.14);color:#fde68a;cursor:default;" title="当前展示的是上一个交易日云端28维特征选股结果；14:48会自动重算，也可点右侧云端重算立即更新">📅 上日${xsSigDt.slice(5)}信号·待14:48重算</span>`)
+        : `<span class="f-pill" style="border-color:rgba(148,163,184,0.45);color:#cbd5e1;cursor:default;">⏳ 待14:48云端扫描</span>`;
       const xsBanner = xsClean > 0
         ? `<span class="v50-res-banner" style="background:rgba(6,182,212,0.20);border-color:rgba(6,182,212,0.65);color:#67e8f9;">🌊 ${esc(xsMode)}${xsThermoTxt ? ` (${esc(xsThermoTxt)})` : ""}</span>`
         : `<span class="f-pill" style="border-color:rgba(148,163,184,0.45);color:#cbd5e1;cursor:default;">🛡️ ${esc(xsMode)}${xsThermoTxt ? ` (${esc(xsThermoTxt)})` : ""}</span>`;
@@ -8636,10 +8654,12 @@ function renderFilterCabinCountsV49() {
       }).join("");
       r2.innerHTML = `
         <span class="sub-lbl" style="color:#67e8f9;font-weight:800;">[🌊14:50尾盘蓄势 · 📌T+1未大涨不破底→拿至T+2高抛]</span>
+        ${xsDatePill}
         ${xsBanner}
         <button type="button" class="f-pill ${V49.subCond === "NONE" ? "active" : ""}" onclick="setMasterFilterV49('XUSHI_TAIL')">全部(${cntXushi})</button>
         ${xsBtns}
-        <button type="button" class="pill-btn gold-act" onclick="refreshSinglePoolV534('XUSHI_TAIL')" style="margin-left:auto;border-color:rgba(6,182,212,0.68);color:#67e8f9;">🔄刷新尾盘蓄势</button>
+        <button type="button" class="pill-btn gold-act" onclick="refreshSinglePoolV534('XUSHI_TAIL')" style="margin-left:auto;border-color:rgba(6,182,212,0.68);color:#67e8f9;" title="拉取最新云端文件并同步盘中实时均价/破底状态">🔄刷行情+快筛</button>
+        <button type="button" class="pill-btn" onclick="triggerXushiTailCloudRescreenV570()" style="border-color:rgba(168,85,247,0.68);color:#d8b4fe;" title="立即触发云端Python重算今日28维尾盘蓄势选股，约1~2分钟写回">🚀云端重算今日</button>
         <button type="button" class="pill-btn" onclick="openHistoryVerifyPageV534('XUSHI_TAIL')" style="border-color:rgba(52,211,153,0.55);color:#6ee7b7;">📜回看本池历史</button>
       `;
       r2.style.display = "flex";
@@ -8877,7 +8897,9 @@ function renderFilterCabinCountsV49() {
         const _xsMeta = V49.xushiTailMeta || (STATE && STATE.xushi_tail_meta) || {};
         const _xsClean = _xsCodes.filter(c => !(V49.xushiTailMap[c] && V49.xushiTailMap[c].is_gray)).length;
         const _xsModeShort = String(_xsMeta.active_mode || "3模式切换").replace(/^M1_/, "🔥M1").replace(/^M2_/, "💎M2").replace(/^M3_/, "🛡️M3");
-        return { m: "XUSHI_TAIL", s: "NONE", rKey: "XUSHI_TAIL", dot: "#06b6d4", tierBadge: "🏆主力层", tierTone: "main", act: V49.masterPool === "XUSHI_TAIL", ttl: "🌊 14:50 尾盘蓄势(3模式)", cnt: _xsCodes.length, rule: "14:50尾盘买 · M1抱团/M2水下/M3空仓 · 📌T+1未涨不破底→拿至T+2", stat: `6年T+2+74%(OOS+45%/PF1.64) · ${_xsModeShort} · 亮${_xsClean}/灰${Math.max(0, _xsCodes.length - _xsClean)}` };
+        const _xsSigDt = getXushiTailLatestSigDateV570();
+        const _xsDtLbl = _xsSigDt ? (_xsSigDt === getBjNow().ymd ? `🟢今日${_xsSigDt.slice(5)}` : `⏳上日${_xsSigDt.slice(5)}`) : "待14:48";
+        return { m: "XUSHI_TAIL", s: "NONE", rKey: "XUSHI_TAIL", dot: "#06b6d4", tierBadge: "🏆主力层", tierTone: "main", act: V49.masterPool === "XUSHI_TAIL", ttl: "🌊 14:50 尾盘蓄势(3模式)", cnt: _xsCodes.length, rule: "14:50尾盘买 · M1抱团/M2水下/M3空仓 · 📌T+1未涨不破底→拿至T+2", stat: `${_xsDtLbl} · ${_xsModeShort} · 亮${_xsClean}/灰${Math.max(0, _xsCodes.length - _xsClean)} · 6年+74%` };
       })(),
       (() => {
         const holdUrgCnt = cntHold > 0
@@ -10322,11 +10344,32 @@ function renderLeftPoolCardsV49(autoSelectFirst = false) {
             ? `<span style="display:inline-block;padding:1px 7px;border-radius:99px;font-size:10.5px;font-weight:800;margin:0 4px 3px 0;background:rgba(148,163,184,0.16);border:1px solid rgba(148,163,184,0.45);color:#cbd5e1;">⚪防守空仓0%</span>`
             : `<span style="display:inline-block;padding:1px 7px;border-radius:99px;font-size:10.5px;font-weight:800;margin:0 4px 3px 0;background:rgba(248,207,92,0.16);border:1px solid rgba(248,207,92,0.48);color:#fde68a;">🟡常规轻仓25%</span>`;
           const holdTipPill = `<span style="display:inline-block;padding:1px 7px;border-radius:99px;font-size:10.5px;font-weight:900;margin:0 4px 3px 0;background:rgba(16,185,129,0.18);border:1px solid rgba(16,185,129,0.55);color:#6ee7b7;">${esc(xs.hold_tip_badge || "📌 T+1未大涨且不破底→多拿1天到T+2高抛")}</span>`;
+          const xsCardDt = String(xs.signal_date || (V49.xushiTailMeta && V49.xushiTailMeta.signal_date) || "");
+          const xsCardIsToday = Boolean(xsCardDt && xsCardDt === getBjNow().ymd);
+          const xsDtPill = xsCardDt
+            ? `<span style="display:inline-block;padding:1px 7px;border-radius:99px;font-size:10.5px;font-weight:800;margin:0 4px 3px 0;${xsCardIsToday ? "background:rgba(16,185,129,0.18);border:1px solid rgba(52,211,153,0.55);color:#6ee7b7;" : "background:rgba(245,158,11,0.16);border:1px solid rgba(251,191,36,0.52);color:#fde68a;"}">${xsCardIsToday ? `🟢今日${xsCardDt.slice(5)}选出` : `📅上日${xsCardDt.slice(5)}信号`}</span>`
+            : "";
+          const _qPx = Number((qt && (qt.price || qt.px)) || 0);
+          const _qVwap = Number((qt && qt.vwap) || 0);
+          const _qChg = Number((qt && qt.chg) || 0);
+          const _xsLowNum = Number(xs.low_px || xs.stop_px || 0);
+          let xsLivePill = "";
+          if (_qPx > 0) {
+            if (_xsLowNum > 0 && _qPx < _xsLowNum) {
+              xsLivePill = `<span style="display:inline-block;padding:1px 7px;border-radius:99px;font-size:10.5px;font-weight:900;margin:0 4px 3px 0;background:rgba(239,68,68,0.18);border:1px solid rgba(239,68,68,0.55);color:#fca5a5;">⚠️实时破底${_xsLowNum.toFixed(2)}·偏离</span>`;
+            } else if (_qVwap > 0 && _qPx >= _qVwap && _qChg >= -0.5) {
+              xsLivePill = `<span style="display:inline-block;padding:1px 7px;border-radius:99px;font-size:10.5px;font-weight:900;margin:0 4px 3px 0;background:rgba(34,197,94,0.16);border:1px solid rgba(34,197,94,0.52);color:#86efac;">🟢实时站上均价·有效</span>`;
+            } else if (_qChg <= -3.0) {
+              xsLivePill = `<span style="display:inline-block;padding:1px 7px;border-radius:99px;font-size:10.5px;font-weight:800;margin:0 4px 3px 0;background:rgba(249,115,22,0.18);border:1px solid rgba(249,115,22,0.52);color:#fdba74;">🟠深水回撤${_qChg.toFixed(1)}%·观望</span>`;
+            } else {
+              xsLivePill = `<span style="display:inline-block;padding:1px 7px;border-radius:99px;font-size:10.5px;font-weight:800;margin:0 4px 3px 0;background:rgba(148,163,184,0.16);border:1px solid rgba(148,163,184,0.42);color:#cbd5e1;">⚪实时震荡${_qChg >= 0 ? "+" : ""}${_qChg.toFixed(1)}%</span>`;
+            }
+          }
           const grayHtml = (isG && xs.gray_reason) ? `<div style="margin-bottom:3px;"><span class="v50-gray-pill">${esc(xs.gray_reason)}</span></div>` : "";
           const lowPxS = Number(xs.low_px || xs.stop_px || 0).toFixed(2);
           return `<div style="margin-top:6px;padding:7px 9px;border-radius:8px;background:${bgC};border:1px solid ${bdC};font-size:11px;color:var(--txt-2);line-height:1.55;text-align:left;">
             ${grayHtml}
-            <div><span style="display:inline-block;padding:1px 7px;border-radius:99px;font-size:10.5px;font-weight:900;margin:0 4px 3px 0;${modePillSt}">${esc(xs.track_label || "🌊14:50尾盘蓄势")}</span>${posPill}${holdTipPill}</div>
+            <div>${xsDtPill}${xsLivePill}<span style="display:inline-block;padding:1px 7px;border-radius:99px;font-size:10.5px;font-weight:900;margin:0 4px 3px 0;${modePillSt}">${esc(xs.track_label || "🌊14:50尾盘蓄势")}</span>${posPill}${holdTipPill}</div>
             <div>14:50尾盘买带 <b>${esc(xs.buy_band || "14:50现价±0.3%")}</b>（目标价 <b>${Number(xs.buy_lo_px || xs.price || 0).toFixed(2)}~${Number(xs.buy_hi_px || xs.price || 0).toFixed(2)}</b>）｜ 蓄势分 <b>${Number(xs.xs_score || 0).toFixed(1)}</b> · 模型分 <b>${Number(xs.mf_score || 0) >= 0 ? "+" : ""}${Number(xs.mf_score || 0).toFixed(3)}</b> · 底价止损 <b>${lowPxS}</b></div>
             <div style="color:var(--txt-3);font-size:10.5px;">卖法：${esc(xs.sell_rule || "T+1冲+3%~+4%高抛锁利；若T+1未大涨且未破底→多拿1天到T+2冲高卖")} ｜ 实测：${esc(xs.bench_txt || "6年T+2复利+74.0%/OOS+45.2%/PF1.64")}</div>
           </div>`;
@@ -13364,13 +13407,30 @@ async function refreshSinglePoolV534(poolKey) {
     const mKey = (poolKey === "P2_GAP_K3" || poolKey === "P4_QUAD_K3") ? "THREE_LINE" : ((poolKey === "AN_ANTI_NUKE" || poolKey === "LL_LONG_LEG") ? "ANTI_NUKE_LONGLEG" : poolKey);
     const sKey = (poolKey === "P2_GAP_K3" || poolKey === "P4_QUAD_K3" || poolKey === "AN_ANTI_NUKE" || poolKey === "LL_LONG_LEG") ? poolKey : "NONE";
     const cnt = filterCodesByActiveCabinV49(mKey, sKey, V49.threeLineCohort).length;
-    showToast(`✅ 【${labels[poolKey] || poolKey}】独立刷新完成（当前 ${cnt} 只）`, "ok", 2400);
+    if (poolKey === "XUSHI_TAIL") {
+      const _xsSig = typeof getXushiTailLatestSigDateV570 === "function" ? getXushiTailLatestSigDateV570() : "";
+      const _xsToday = getBjNow().ymd;
+      if (_xsSig && _xsSig !== _xsToday) {
+        showToast(`📅 尾盘蓄势当前为上日 ${_xsSig.slice(5)} 信号（已同步盘中均价/破底状态；点「🚀云端重算今日」可立即重选今日票）`, "warn", 3800);
+      } else {
+        showToast(`✅ 【🌊14:50尾盘蓄势】已是今日最新（${cnt} 只）`, "ok", 2400);
+      }
+    } else {
+      showToast(`✅ 【${labels[poolKey] || poolKey}】独立刷新完成（当前 ${cnt} 只）`, "ok", 2400);
+    }
   } catch (e) {
     showToast(`⚠️ 刷新失败：${(e && e.message) || "请稍后重试"}`, "warn", 2400);
   } finally {
     V49.singleRefreshingKey = null;
     try { renderFilterCabinCountsV49(); } catch (_) {}
   }
+}
+
+async function triggerXushiTailCloudRescreenV570() {
+  if (typeof triggerCloudWorkflowV49 !== "function") {
+    return showToast("⚠️ 云端重算入口未就绪", "warn", 2000);
+  }
+  await triggerCloudWorkflowV49("screen_and_watch");
 }
 
 async function openHistoryVerifyPageV534(initStrat = null, keepReturn = false) {
