@@ -5112,35 +5112,42 @@ async function refreshLiveMarketBreadthV568(force = false) {
     if (!force && prev && prev.ymd === bj.ymd && (Date.now() - Number(prev.ts || 0) < 25000)) return prev;
     _liveBreadthBusyV568 = true;
     const _rT = (p, ms = 3600) => Promise.race([Promise.resolve(p).catch(() => null), new Promise((r) => setTimeout(() => r(null), ms))]);
-    const uIdx = `https://push2.eastmoney.com/api/qt/ulist.np/get?fltt=2&invt=2&secids=1.000001,0.399001&fields=f12,f2,f3,f17,f18,f104,f105,f106&_=${Date.now()}`;
-    const fsMain = encodeURIComponent("m:0+t:6,m:0+t:13,m:1+t:2");
-    const uZt = `https://push2.eastmoney.com/api/qt/clist/get?pn=1&pz=150&po=1&np=1&fltt=2&invt=2&fid=f3&fs=${fsMain}&fields=f12,f14,f3,f100&_=${Date.now()}`;
-    const uDt = `https://push2.eastmoney.com/api/qt/clist/get?pn=1&pz=100&po=0&np=1&fltt=2&invt=2&fid=f3&fs=${fsMain}&fields=f12,f14,f3&_=${Date.now()}`;
+    const uIdx = `https://push2.eastmoney.com/api/qt/ulist.np/get?fltt=2&invt=2&secids=1.000001,0.399001,0.899050,1.000300,1.000852&fields=f12,f2,f3,f17,f18,f104,f105,f106&_=${Date.now()}`;
+    const fsAll = encodeURIComponent("m:0+t:6,m:0+t:80,m:1+t:2,m:1+t:23,m:0+t:81+s:2048");
+    const uZt = `https://push2.eastmoney.com/api/qt/clist/get?pn=1&pz=150&po=1&np=1&fltt=2&invt=2&fid=f3&fs=${fsAll}&fields=f12,f14,f3,f100&_=${Date.now()}`;
+    const uDt = `https://push2.eastmoney.com/api/qt/clist/get?pn=1&pz=150&po=0&np=1&fltt=2&invt=2&fid=f3&fs=${fsAll}&fields=f12,f14,f3&_=${Date.now()}`;
     const [jsIdx, jsZt, jsDt] = await Promise.all([
       _rT(fetchEastmoneyJsonWithJsonpV51(uIdx, 3400), 3800),
       _rT(fetchEastmoneyJsonWithJsonpV51(uZt, 3400), 3800),
       _rT(fetchEastmoneyJsonWithJsonpV51(uDt, 3400), 3800),
     ]);
-    let upCnt = 0, dnCnt = 0, flatCnt = 0, shChg = null;
+    let upCnt = 0, dnCnt = 0, flatCnt = 0, shChg = null, hs300Chg = null, zz1000Chg = null;
     const idxList = (jsIdx && jsIdx.data && jsIdx.data.diff) || [];
     idxList.forEach((d) => {
-      upCnt += Math.max(0, Number(d && d.f104 || 0));
-      dnCnt += Math.max(0, Number(d && d.f105 || 0));
-      flatCnt += Math.max(0, Number(d && d.f106 || 0));
-      if (String(d && d.f12 || "") === "000001" && Number.isFinite(Number(d.f3))) shChg = Number(d.f3);
+      const id = String(d && d.f12 || "");
+      if (id === "000001" || id === "399001" || id === "899050") {
+        upCnt += Math.max(0, Number(d && d.f104 || 0));
+        dnCnt += Math.max(0, Number(d && d.f105 || 0));
+        flatCnt += Math.max(0, Number(d && d.f106 || 0));
+      }
+      if (id === "000001" && Number.isFinite(Number(d.f3))) shChg = Number(d.f3);
+      if (id === "000300" && Number.isFinite(Number(d.f3))) hs300Chg = Number(d.f3);
+      if (id === "000852" && Number.isFinite(Number(d.f3))) zz1000Chg = Number(d.f3);
     });
     const tot = upCnt + dnCnt;
-    if (tot < 1000) return prev || null;
+    if (tot < 3500) return prev || null;
     const upRatio = Number(((upCnt / tot) * 100).toFixed(1));
     let ztCnt = 0, dtCnt = 0;
     const secZtMap = {};
     const ztList = (jsZt && jsZt.data && jsZt.data.diff) || [];
     ztList.forEach((d) => {
-      const c = normalizeCode6(d && d.f12);
+      const c = String(d && d.f12 || "").trim();
       const nm = String(d && d.f14 || "");
       const chg = Number(d && d.f3);
-      if (!c || !Number.isFinite(chg) || !classifyStockBoardV49(c, nm).isMainboardNonSt) return;
-      if (chg >= 9.6) {
+      if (!c || !Number.isFinite(chg)) return;
+      const isSt = /ST/i.test(nm) || nm.startsWith("*");
+      const thr = /^[489]/.test(c) ? 29.5 : (/^(30|68)/.test(c) ? 19.5 : (isSt ? 4.85 : 9.75));
+      if (chg >= thr) {
         ztCnt++;
         const ind = String(d && d.f100 || "").trim();
         if (ind && ind !== "-") secZtMap[ind] = (secZtMap[ind] || 0) + 1;
@@ -5148,11 +5155,13 @@ async function refreshLiveMarketBreadthV568(force = false) {
     });
     const dtList = (jsDt && jsDt.data && jsDt.data.diff) || [];
     dtList.forEach((d) => {
-      const c = normalizeCode6(d && d.f12);
+      const c = String(d && d.f12 || "").trim();
       const nm = String(d && d.f14 || "");
       const chg = Number(d && d.f3);
-      if (!c || !Number.isFinite(chg) || !classifyStockBoardV49(c, nm).isMainboardNonSt) return;
-      if (chg <= -9.6) dtCnt++;
+      if (!c || !Number.isFinite(chg)) return;
+      const isSt = /ST/i.test(nm) || nm.startsWith("*");
+      const thr = /^[489]/.test(c) ? 29.5 : (/^(30|68)/.test(c) ? 19.5 : (isSt ? 4.85 : 9.75));
+      if (chg <= -thr) dtCnt++;
     });
     const hotGe4 = Object.keys(secZtMap)
       .filter((k) => secZtMap[k] >= 4)
@@ -5176,7 +5185,10 @@ async function refreshLiveMarketBreadthV568(force = false) {
       sector_zt_map: Object.keys(secZtMap).length ? secZtMap : ((prev && prev.sector_zt_map) || {}),
       hot_sectors_ge4: hotGe4,
       sh_chg: shChg,
-      src: lockedOpenRatio != null ? `全A股${tot}家09:25实时` : `全A股${tot}家实时广度`,
+      hs300_chg: hs300Chg,
+      zz1000_chg: zz1000Chg,
+      small_vs_big_spread_pct: (zz1000Chg != null && hs300Chg != null) ? Number((zz1000Chg - hs300Chg).toFixed(2)) : null,
+      src: lockedOpenRatio != null ? `全A股${tot}家09:25实时(三市)` : `全A股${tot}家实时广度(三市)`,
       ts: Date.now()
     };
     const changed = !prev || prev.ymd !== snap.ymd || Math.abs(Number(prev.up_ratio || 0) - snap.up_ratio) >= 2.0 || prev.zt_cnt !== snap.zt_cnt || prev.dt_cnt !== snap.dt_cnt;
