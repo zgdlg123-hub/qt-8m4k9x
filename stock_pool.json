@@ -23,9 +23,9 @@
     "exec_date": "2026-12-29",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "14:24",
-    "intraday_last_hm": "14:24",
+    "intraday_last_hm": "14:41",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 2,
+    "intraday_hit_count": 4,
     "sys2_hits": [
       {
         "cond_id": "COND_F05_LOCK",
@@ -35,16 +35,16 @@
         "score": 91.0,
         "final_score": 91.0,
         "sub_tag": "F05_LOCK_BUILTIN",
-        "turnover_pct": 4.45,
+        "turnover_pct": 4.49,
         "pos_250": 16.1,
         "gain60": 24.2,
-        "udv10": 2.17,
+        "udv10": 2.18,
         "stop_hard_px": 5.38,
         "exit_mode": "M4",
         "hist_dark_audit": {
           "passed": true,
           "summary": "暗盘历史无异常",
-          "days": 0
+          "days": 1
         }
       }
     ],
