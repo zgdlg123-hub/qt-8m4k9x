@@ -2769,6 +2769,29 @@ async function runHunterPulse6s(forceRun = false) {
     const mbSecZt = effMbR.sector_zt_map || {};
     const bjNowR = (typeof getBjNow === "function") ? getBjNow() : { hm: "10:00" };
     const inGoldWinR = (bjNowR.hm >= "09:35" && bjNowR.hm <= "10:30") || (bjNowR.hm >= "13:05" && bjNowR.hm <= "14:15");
+    // V57.2 实时市场情绪、热门板块Top5、领涨身位与池内共振
+    const indLeaderMap = {};
+    allItems.forEach((it) => {
+      if (!it.ind) return;
+      const cur = indLeaderMap[it.ind];
+      if (!cur || it.chg > cur.chg) indLeaderMap[it.ind] = it;
+    });
+    const sectorScoreMap = {};
+    Object.keys(mbSecZt).forEach((k) => {
+      const zt = Number(mbSecZt[k] || 0);
+      if (zt > 0) sectorScoreMap[k] = { ind: k, secZt: zt, surgeCnt: Number(indSurgeCnt[k] || 0), score: zt * 3 + Number(indSurgeCnt[k] || 0) };
+    });
+    Object.keys(indSurgeCnt).forEach((k) => {
+      const sc = Number(indSurgeCnt[k] || 0);
+      if (!sectorScoreMap[k]) sectorScoreMap[k] = { ind: k, secZt: Number(mbSecZt[k] || 0), surgeCnt: sc, score: Number(mbSecZt[k] || 0) * 3 + sc };
+    });
+    const hotSectors = Object.values(sectorScoreMap).sort((a, b) => b.score - a.score || b.secZt - a.secZt).slice(0, 5);
+    const marketMood = (mbUpR < 35.0 || mbDtCnt >= 20) ? "EBB" : ((mbUpR >= 55.0 && mbDtCnt < 8 && hotSectors.some((x) => x.secZt >= 3)) ? "HOT" : "ROTATE");
+    V49.radarMetaV572 = { marketMood, mbUpR, mbDtCnt, hotSectors };
+    const poolRows = (typeof STATE !== "undefined" && STATE && Array.isArray(STATE.rows)) ? STATE.rows : [];
+    const poolCodeSet = new Set(poolRows.map((r) => normalizeCode6(r.code || r.symbol || "")));
+    const holdCodeSet = new Set((typeof getActiveHoldingsV49 === "function" ? getActiveHoldingsV49() : (Array.isArray(V49.holdings) ? V49.holdings : [])).map((h) => normalizeCode6(h.code || "")));
+    const starCodeSet = new Set(Array.isArray(V49.starCodes) ? V49.starCodes.map((c) => normalizeCode6(c)) : []);
     const enrichRadarVerdict = (it, kind) => {
       const anc = ANCHOR_MAP[it.code] || {};
       const g60 = Number(anc.g60 ?? 0);
@@ -2782,7 +2805,13 @@ async function runHunterPulse6s(forceRun = false) {
       const gIntel = (typeof getGeminiIntelForCodeV56 === "function") ? getGeminiIntelForCodeV56(it.code) : null;
       const hasRedSwan = Boolean(gIntel && (gIntel.level === "RED_BLACK_SWAN" || /硬雷|净资产为负|立案|退市/.test(String(gIntel.badge || ""))));
       const secZt = Number(mbSecZt[it.ind] || 0);
-      const indRes = (secZt >= 1) || ((indSurgeCnt[it.ind] || 0) >= 2);
+      const secSurge = Number(indSurgeCnt[it.ind] || 0);
+      const indRes = (secZt >= 1) || (secSurge >= 2);
+      const flowTag = (mbUpR < 35.0 || mbDtCnt >= 20) ? "EBB" : ((secZt >= 3 || secSurge >= 4) ? "MAIN" : (indRes ? "ROTATE" : "LONE"));
+      const leaderObj = it.ind ? indLeaderMap[it.ind] : null;
+      const leaderTag = (leaderObj && (secZt >= 1 || secSurge >= 2)) ? (leaderObj.code === it.code ? "LEAD" : "FOLLOW") : "";
+      const volTag = it.vr >= 1.8 ? "BIG" : (it.vr > 0 && it.vr < 1.2 ? "LOW" : "");
+      const resonance = holdCodeSet.has(it.code) ? "HOLD" : (poolCodeSet.has(it.code) ? "POOL" : (starCodeSet.has(it.code) ? "STAR" : ""));
       const streak = Number(nextStreak[it.code] || 0);
       const fakeReasons = [];
       if (kind === "unseal") fakeReasons.push("撬板高危(6年43.9%)");
@@ -2807,7 +2836,7 @@ async function runHunterPulse6s(forceRun = false) {
       if (hasDark && ((outerR != null && outerR < 55.0) || it.mainNetWan < 0 || darkW < 0)) missing.push("明暗/外盘未齐");
       const tier = fakeReasons.length > 0 ? "FAKE" : (missing.length === 0 ? "TRUE" : "WATCH");
       const limPx = it.prevClose > 0 ? Number(Math.min(it.px * 1.003, it.prevClose * 1.055).toFixed(2)) : Number((it.px * 1.003).toFixed(2));
-      return Object.assign({}, it, { radarTier: tier, radarFakeReasons: fakeReasons, radarMissing: missing, radarStreak: streak, radarLimitPx: limPx, radarG60: g60, radarDb: dBreak, radarSecZt: secZt });
+      return Object.assign({}, it, { radarTier: tier, radarFakeReasons: fakeReasons, radarMissing: missing, radarStreak: streak, radarLimitPx: limPx, radarG60: g60, radarDb: dBreak, radarDRes: dRes, radarSecZt: secZt, radarSecSurge: secSurge, radarFlowTag: flowTag, radarLeaderTag: leaderTag, radarVolTag: volTag, radarResonance: resonance });
     };
     const _radarTierSort = (a, b) => {
       const ord = { TRUE: 0, WATCH: 1, FAKE: 2 };
@@ -2815,6 +2844,9 @@ async function runHunterPulse6s(forceRun = false) {
       if (ta !== tb) return ta - tb;
       const sa = a.chg >= 9.85 ? 1 : 0, sb = b.chg >= 9.85 ? 1 : 0;
       if (sa !== sb) return sa - sb;
+      const ford = { MAIN: 0, ROTATE: 1, LONE: 2, EBB: 3 };
+      const fa = ford[a.radarFlowTag] ?? 2, fb = ford[b.radarFlowTag] ?? 2;
+      if (fa !== fb) return fa - fb;
       return (b.speed - a.speed) || (b.chg - a.chg);
     };
     const surgeTop = allItems.filter((it) => it.speed > 0 || it.chg >= 2.0).map((it) => enrichRadarVerdict(it, "surge"));
@@ -2827,6 +2859,19 @@ async function runHunterPulse6s(forceRun = false) {
     V49.livePullbackListV570 = pullTop.slice(0, 24);
     V49.liveUnsealListV570 = unsealTop.slice(0, 24);
     V49.liveSurgeHmsV569 = getBjNow().hms;
+    // V57.2 真起爆强提醒（每次扫盘发现🟢TRUE即强提醒，不静默冷却）
+    const trueAlerts = [];
+    const _seenTrue = new Set();
+    [...surgeTop, ...pullTop].forEach((x) => {
+      if (x.radarTier === "TRUE" && !_seenTrue.has(x.code)) {
+        _seenTrue.add(x.code);
+        trueAlerts.push(x);
+      }
+    });
+    V49.radarTrueAlertListV572 = trueAlerts;
+    if (trueAlerts.length > 0 && typeof triggerRadarTrueStrongAlertV572 === "function") {
+      triggerRadarTrueStrongAlertV572(trueAlerts);
+    }
     if (typeof updateLiveSurgeRadarBadgeV570 === "function") updateLiveSurgeRadarBadgeV570();
     if (typeof renderLiveSurgeStripV569 === "function") renderLiveSurgeStripV569();
     if (V49.activePage === "radar" && typeof renderLiveSurgeRadarPageV570 === "function") renderLiveSurgeRadarPageV570();

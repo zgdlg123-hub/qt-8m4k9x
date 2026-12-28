@@ -226,6 +226,21 @@ function renderRadarCardHtmlV570(it, kind) {
   if (it.aboveVwap) {
     badges.push(`<span class="radar-badge vwap">站上均价</span>`);
   }
+  const fMapV572 = {
+    MAIN: `<span class="radar-badge" style="background:rgba(239,68,68,0.22);color:#fca5a5;border:1px solid rgba(248,113,113,0.5);">🔥合力主线</span>`,
+    ROTATE: `<span class="radar-badge" style="background:rgba(56,189,248,0.18);color:#7dd3fc;border:1px solid rgba(56,189,248,0.45);">🔄轮动启动</span>`,
+    LONE: `<span class="radar-badge" style="background:rgba(148,163,184,0.18);color:#cbd5e1;border:1px solid rgba(148,163,184,0.4);">🧊冷门孤狼</span>`,
+    EBB: `<span class="radar-badge" style="background:rgba(245,158,11,0.18);color:#fcd34d;border:1px solid rgba(245,158,11,0.45);">⚠️退潮冰点</span>`,
+  };
+  if (it.radarFlowTag && fMapV572[it.radarFlowTag]) badges.push(fMapV572[it.radarFlowTag]);
+  if (it.radarLeaderTag === "LEAD") badges.push(`<span class="radar-badge" style="background:rgba(250,204,21,0.2);color:#fde047;border:1px solid rgba(250,204,21,0.5);">👑领涨</span>`);
+  else if (it.radarLeaderTag === "FOLLOW") badges.push(`<span class="radar-badge" style="background:rgba(100,116,139,0.2);color:#94a3b8;border:1px solid rgba(100,116,139,0.35);">🔗后排</span>`);
+  if (it.radarVolTag === "BIG") badges.push(`<span class="radar-badge" style="background:rgba(16,185,129,0.18);color:#6ee7b7;border:1px solid rgba(52,211,153,0.45);">⚡放量${Number(it.vr || 0).toFixed(1)}</span>`);
+  else if (it.radarVolTag === "LOW") badges.push(`<span class="radar-badge" style="background:rgba(245,158,11,0.14);color:#fde68a;border:1px solid rgba(251,191,36,0.35);">⚠️缩量${Number(it.vr || 0).toFixed(1)}</span>`);
+  if (it.radarResonance === "HOLD") badges.push(`<span class="radar-badge" style="background:rgba(234,179,8,0.25);color:#fef08a;border:1px solid rgba(250,204,21,0.7);">💼持仓</span>`);
+  else if (it.radarResonance === "POOL") badges.push(`<span class="radar-badge" style="background:rgba(168,85,247,0.25);color:#e9d5ff;border:1px solid rgba(192,132,252,0.65);">⭐池内共振</span>`);
+  else if (it.radarResonance === "STAR") badges.push(`<span class="radar-badge" style="background:rgba(59,130,246,0.22);color:#bfdbfe;border:1px solid rgba(96,165,250,0.55);">★自选</span>`);
+  const posMetaTxt = `60日${Number(it.radarG60 || 0) >= 0 ? "+" : ""}${Number(it.radarG60 || 0).toFixed(0)}% · 距压+${Number(it.radarDRes || 0).toFixed(1)}%`;
   const rTier = it.radarTier || "WATCH";
   let verdictHtml = "";
   if (rTier === "TRUE") {
@@ -249,13 +264,14 @@ function renderRadarCardHtmlV570(it, kind) {
     </div>
     <div class="radar-card-mid">${badges.join("")}</div>
     <div class="radar-card-bot">
-      <span>${indStr} · 额 ${amtStr}</span>
+      <span>${indStr} · 额 ${amtStr} · ${posMetaTxt}</span>
       <span style="display:inline-flex;gap:6px;align-items:center;"><span>明盘 <b class="${mingCls}">${mingStr}</b></span>${darkHtml}</span>
     </div>
     ${verdictHtml}
     ${aiStrip}
     <div class="radar-card-acts">
       <button type="button" class="radar-act-btn" onclick="copyStockForGeminiV56(event,'${it.code}')" title="复制该股全部量化数据+公告发给手机Gemini诊断">🤖问Gemini</button>
+      <button type="button" class="radar-act-btn" onclick="event.stopPropagation();quickAddHunterToStarV49('${it.code}')" title="一键加入自选">⭐自选</button>
       <span style="font-size:10px;color:var(--txt-3);font-weight:700;">进详情看暗盘 ›</span>
     </div>
   </div>`;
@@ -283,6 +299,43 @@ function renderLiveSurgeRadarPageV570() {
     `<button type="button" class="radar-tab ${curTab === k ? "active" : ""}" onclick="switchRadarTabV570('${k}')">${lbl}<span class="rt-cnt">${n}</span></button>`
   ).join("");
   const curTier = V49.radarTierFilterV571 || "ALL";
+  const curFlow = V49.radarFlowFilterV572 || "ALL";
+  const curSec = V49.radarSecFilterV572 || "";
+  const muted = Boolean(V49.radarStrongAlertMutedV572);
+  const meta = V49.radarMetaV572 || { marketMood: "ROTATE", mbUpR: 50, mbDtCnt: 0, hotSectors: [] };
+  const moodMap = {
+    HOT: { txt: "🔥主升合力", bd: "rgba(239,68,68,0.55)", bg: "rgba(239,68,68,0.16)", fg: "#fca5a5" },
+    ROTATE: { txt: "🔄电风扇轮动", bd: "rgba(56,189,248,0.5)", bg: "rgba(56,189,248,0.14)", fg: "#7dd3fc" },
+    EBB: { txt: "🧊退潮冰点", bd: "rgba(245,158,11,0.5)", bg: "rgba(245,158,11,0.16)", fg: "#fde047" },
+  };
+  const mm = moodMap[meta.marketMood] || moodMap.ROTATE;
+  const hotSecHtml = (meta.hotSectors || []).map((hs) => {
+    const act = curSec === hs.ind;
+    return `<button type="button" onclick="toggleRadarSecFilterV572('${esc(hs.ind)}')" style="padding:2px 7px;border-radius:999px;font-size:10.3px;font-weight:800;cursor:pointer;border:1px solid ${act ? "#f97316" : "rgba(148,163,184,0.3)"};background:${act ? "rgba(249,115,22,0.22)" : "rgba(15,23,42,0.45)"};color:${act ? "#fed7aa" : "var(--txt-2)"};">${esc(hs.ind.slice(0, 6))} 涨停${hs.secZt}/急${hs.surgeCnt}</button>`;
+  }).join("");
+  const flowBtns = [
+    ["MAIN", "🔥合力"],
+    ["ROTATE", "🔄轮动"],
+    ["LONE", "🧊孤狼"],
+    ["EBB", "⚠️退潮"],
+  ].map(([k, lbl]) => {
+    const act = curFlow === k;
+    return `<button type="button" onclick="toggleRadarFlowFilterV572('${k}')" style="padding:2px 7px;border-radius:999px;font-size:10.3px;font-weight:800;cursor:pointer;border:1px solid ${act ? "#38bdf8" : "rgba(148,163,184,0.28)"};background:${act ? "rgba(56,189,248,0.2)" : "rgba(15,23,42,0.4)"};color:${act ? "#e0f2fe" : "var(--txt-2)"};">${lbl}</button>`;
+  }).join("");
+  const moodBarHtml = `<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding:7px 10px;margin-bottom:8px;border-radius:10px;background:rgba(15,23,42,0.55);border:1px solid rgba(148,163,184,0.2);">
+    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:5px;">
+      <span style="padding:2px 8px;border-radius:999px;font-size:10.8px;font-weight:900;border:1px solid ${mm.bd};background:${mm.bg};color:${mm.fg};">${mm.txt} · 广度${Number(meta.mbUpR || 0).toFixed(0)}%/跌停${Number(meta.mbDtCnt || 0)}</span>
+      ${flowBtns}
+      ${hotSecHtml}
+      ${(curFlow !== "ALL" || curSec) ? `<button type="button" onclick="clearRadarExtraFiltersV572()" style="padding:2px 7px;border-radius:999px;font-size:10px;font-weight:800;cursor:pointer;border:1px solid rgba(148,163,184,0.35);background:transparent;color:var(--txt-3);">清除筛选</button>` : ""}
+    </div>
+    <button type="button" onclick="toggleRadarStrongAlertMuteV572()" style="padding:2px 8px;border-radius:999px;font-size:10.3px;font-weight:800;cursor:pointer;border:1px solid ${muted ? "rgba(148,163,184,0.35)" : "rgba(34,197,94,0.6)"};background:${muted ? "rgba(30,41,59,0.5)" : "rgba(34,197,94,0.18)"};color:${muted ? "var(--txt-3)" : "#86efac"};">${muted ? "🔕强提醒已静音" : "🔔真起爆强提醒:开"}</button>
+  </div>`;
+  const trueList = Array.isArray(V49.radarTrueAlertListV572) ? V49.radarTrueAlertListV572 : [];
+  const trueBannerHtml = trueList.length ? `<div style="margin-bottom:8px;padding:8px 12px;border-radius:10px;background:rgba(16,185,129,0.18);border:1px solid rgba(52,211,153,0.7);color:#a7f3d0;font-size:11.5px;font-weight:900;display:flex;align-items:center;justify-content:space-between;gap:8px;">
+    <span>🚨 🟢真起爆强提醒 (${trueList.length}只)：${trueList.slice(0, 4).map((x) => `${esc(x.name)}(${x.chg >= 0 ? "+" : ""}${Number(x.chg || 0).toFixed(1)}%)`).join(" · ")}</span>
+    <span style="font-size:10px;color:#6ee7b7;white-space:nowrap;">每次扫盘持续响铃提醒</span>
+  </div>` : "";
   const tierMeta = {
     TRUE: { lbl: "🟢真起爆", bd: "#22c55e", bg: "rgba(34,197,94,0.22)", fg: "#86efac" },
     WATCH: { lbl: "🟡待确认", bd: "#eab308", bg: "rgba(234,179,8,0.22)", fg: "#fde047" },
@@ -296,27 +349,80 @@ function renderLiveSurgeRadarPageV570() {
   const secs = [];
   const pushSec = (show, title, sub, arr, kind, emptyTxt) => {
     if (!show) return;
-    const tCnt = arr.filter(x => x.radarTier === "TRUE").length;
-    const wCnt = arr.filter(x => x.radarTier === "WATCH" || !x.radarTier).length;
-    const fCnt = arr.filter(x => x.radarTier === "FAKE").length;
+    const baseArr = arr.filter((x) => (curFlow === "ALL" || x.radarFlowTag === curFlow) && (!curSec || x.ind === curSec));
+    const tCnt = baseArr.filter(x => x.radarTier === "TRUE").length;
+    const wCnt = baseArr.filter(x => x.radarTier === "WATCH" || !x.radarTier).length;
+    const fCnt = baseArr.filter(x => x.radarTier === "FAKE").length;
     const statPill = `<span style="display:inline-flex;align-items:center;gap:4px;margin-left:6px;vertical-align:middle;">${mkTierPill("TRUE", "🟢", tCnt)}${mkTierPill("WATCH", "🟡", wCnt)}${mkTierPill("FAKE", "🔴", fCnt)}${curTier !== "ALL" ? `<button type="button" onclick="toggleRadarTierFilterV571('ALL')" style="padding:1px 6px;border-radius:999px;font-size:10px;font-weight:800;cursor:pointer;border:1px solid rgba(148,163,184,0.35);background:transparent;color:var(--txt-3);">全部</button>` : ""}</span>`;
-    const filtered = curTier === "ALL" ? arr : arr.filter(x => (x.radarTier || "WATCH") === curTier);
-    const tierEmptyTxt = curTier !== "ALL" && arr.length ? `当前暂无 ${tierMeta[curTier].lbl} 标的，点击上方标签可切回全部` : emptyTxt;
+    const filtered = curTier === "ALL" ? baseArr : baseArr.filter(x => (x.radarTier || "WATCH") === curTier);
+    const tierEmptyTxt = curTier !== "ALL" && baseArr.length ? `当前暂无 ${tierMeta[curTier].lbl} 标的，点击上方标签可切回全部` : ((curFlow !== "ALL" || curSec) && arr.length ? "当前情绪/板块筛选下暂无标的，点「清除筛选」查看全部" : emptyTxt);
     const body = filtered.length
       ? `<div class="radar-grid">${filtered.map((it) => renderRadarCardHtmlV570(it, kind)).join("")}</div>`
       : `<div class="radar-empty">${tierEmptyTxt}</div>`;
-    secs.push(`<div class="radar-sec-hd"><span>${title} (${filtered.length}${curTier !== "ALL" ? `/${arr.length}` : ""}) ${statPill}</span><span style="font-size:10.4px;color:var(--txt-3);font-weight:700;">${sub}</span></div>${body}`);
+    secs.push(`<div class="radar-sec-hd"><span>${title} (${filtered.length}${(curTier !== "ALL" || curFlow !== "ALL" || curSec) ? `/${arr.length}` : ""}) ${statPill}</span><span style="font-size:10.4px;color:var(--txt-3);font-weight:700;">${sub}</span></div>${body}`);
   };
   pushSec(curTab === "ALL" || curTab === "SURGE", "⚡ 全市场急涨", "主板非ST · 涨速排行 · 额≥1500万", s, "surge", "暂未扫到急涨标的，盘中每10秒自动刷新…");
   pushSec(curTab === "ALL" || curTab === "PULL", "🌊 水下拉升", "急拉未封板优先置顶 · 已涨停沉底 · 盘中低点≤-1.5%", p, "pull", "暂未扫到符合条件的水下拉升标的，盘中每10秒自动刷新…");
   pushSec(curTab === "ALL" || curTab === "UNSEAL", "🛟 水下开板 / 撬板", "急拉未封板优先置顶 · 曾触跌停(≤-9.5%) · 额≥2000万", u, "unseal", "暂未扫到撬板/开板标的，盘中每10秒自动刷新…");
-  contentEl.innerHTML = secs.join("");
+  contentEl.innerHTML = trueBannerHtml + moodBarHtml + secs.join("");
 }
 
 function toggleRadarTierFilterV571(tier) {
   const cur = V49.radarTierFilterV571 || "ALL";
   V49.radarTierFilterV571 = (tier === "ALL" || cur === tier) ? "ALL" : tier;
   renderLiveSurgeRadarPageV570();
+}
+
+function toggleRadarFlowFilterV572(flow) {
+  const cur = V49.radarFlowFilterV572 || "ALL";
+  V49.radarFlowFilterV572 = (flow === "ALL" || cur === flow) ? "ALL" : flow;
+  renderLiveSurgeRadarPageV570();
+}
+
+function toggleRadarSecFilterV572(ind) {
+  V49.radarSecFilterV572 = (V49.radarSecFilterV572 === ind) ? "" : ind;
+  renderLiveSurgeRadarPageV570();
+}
+
+function clearRadarExtraFiltersV572() {
+  V49.radarFlowFilterV572 = "ALL";
+  V49.radarSecFilterV572 = "";
+  renderLiveSurgeRadarPageV570();
+}
+
+function toggleRadarStrongAlertMuteV572() {
+  V49.radarStrongAlertMutedV572 = !V49.radarStrongAlertMutedV572;
+  renderLiveSurgeRadarPageV570();
+}
+
+function triggerRadarTrueStrongAlertV572(trueList) {
+  if (!Array.isArray(trueList) || !trueList.length || V49.radarStrongAlertMutedV572) return;
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (AudioCtx) {
+      const ctx = new AudioCtx();
+      [880, 1175, 1568].forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.001, ctx.currentTime + idx * 0.14);
+        gain.gain.exponentialRampToValueAtTime(0.28, ctx.currentTime + idx * 0.14 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.14 + 0.13);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + idx * 0.14);
+        osc.stop(ctx.currentTime + idx * 0.14 + 0.15);
+      });
+    }
+  } catch (_) {}
+  const msg = `🚨 真起爆(${trueList.length}只)：${trueList.slice(0, 3).map((x) => `${x.name} ${x.chg >= 0 ? "+" : ""}${Number(x.chg || 0).toFixed(1)}%`).join(" · ")}`;
+  if (typeof showToast === "function") showToast(msg, "ok", 6500);
+  try {
+    if (typeof Notification !== "undefined" && Notification.permission === "granted") {
+      new Notification("🚨 🟢真起爆强提醒", { body: msg });
+    }
+  } catch (_) {}
 }
 
 function renderLiveSurgeStripV569() {
