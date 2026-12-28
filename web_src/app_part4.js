@@ -463,14 +463,26 @@ function refreshRightCabinLiveHeaderAndOb5V49() {
   // V53.7 同花顺傻瓜挂单教学卡（仅非持仓且未被风控拦截时显示，教你怎么稳买到且绝不买贵）
   const _holdChkDet = (V49.holdingsMap && V49.holdingsMap[c] && !V49.holdingsMap[c].sold) ? V49.holdingsMap[c] : null;
   const _ogDet = (!_holdChkDet && uv.verdictTone !== "ban" && typeof buildFoolproofOrderGuideV537 === "function") ? buildFoolproofOrderGuideV537(c) : null;
+  const _isDetDefenseV569 = Boolean(uv.verdictTone === "defense");
   const _ogDetHtml = (_ogDet && _ogDet.orderPx > 0)
-    ? `<div style="margin-bottom:7px;padding:8px 10px;border-radius:9px;background:linear-gradient(135deg,rgba(248,207,92,0.12),rgba(16,185,129,0.08));border:1px solid rgba(248,207,92,0.48);font-size:11.3px;line-height:1.55;">
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:4px;">
-          <b style="color:#fde68a;">📱 同花顺傻瓜挂单指南（怎么稳买到、绝不买贵）</b>
-          <button type="button" class="pill-btn gold-act" style="padding:2px 8px;font-size:10.8px;" onclick="copyText('${_ogDet.orderPx.toFixed(2)}','挂单上限价 ${_ogDet.orderPx.toFixed(2)} 元')">📋 一键复制挂单价 ${_ogDet.orderPx.toFixed(2)} 元</button>
-        </div>
-        ${(_ogDet.detailSteps || []).map(s => `<div style="color:var(--txt-1);">${s}</div>`).join("")}
-      </div>`
+    ? (_isDetDefenseV569
+      ? `<details class="v569-def-ref-details" style="margin-bottom:7px;">
+          <summary class="v569-def-ref-toggle">👁️ 查看参考价（系统不推荐 · 大盘防守空仓观望）</summary>
+          <div class="v569-def-ref-body" style="padding:8px 10px;border-radius:9px;font-size:11.3px;line-height:1.55;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:4px;">
+              <b style="color:#cbd5e1;">🛡️ 大盘防守参考挂单（系统不推荐，仅供查看）</b>
+              <button type="button" class="pill-btn" style="padding:2px 8px;font-size:10.8px;background:rgba(148,163,184,0.18);border-color:rgba(148,163,184,0.45);color:#e2e8f0;" onclick="copyText('${_ogDet.orderPx.toFixed(2)}','参考挂单价 ${_ogDet.orderPx.toFixed(2)} 元')">📋 复制参考价 ${_ogDet.orderPx.toFixed(2)} 元</button>
+            </div>
+            ${(_ogDet.detailSteps || []).map(s => `<div style="color:#cbd5e1;">${s}</div>`).join("")}
+          </div>
+        </details>`
+      : `<div style="margin-bottom:7px;padding:8px 10px;border-radius:9px;background:linear-gradient(135deg,rgba(248,207,92,0.12),rgba(16,185,129,0.08));border:1px solid rgba(248,207,92,0.48);font-size:11.3px;line-height:1.55;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:4px;">
+            <b style="color:#fde68a;">📱 同花顺傻瓜挂单指南（怎么稳买到、绝不买贵）</b>
+            <button type="button" class="pill-btn gold-act" style="padding:2px 8px;font-size:10.8px;" onclick="copyText('${_ogDet.orderPx.toFixed(2)}','挂单上限价 ${_ogDet.orderPx.toFixed(2)} 元')">📋 一键复制挂单价 ${_ogDet.orderPx.toFixed(2)} 元</button>
+          </div>
+          ${(_ogDet.detailSteps || []).map(s => `<div style="color:var(--txt-1);">${s}</div>`).join("")}
+        </div>`)
     : "";
   document.getElementById("rdPlain3Sentences").innerHTML = `
     ${_ogDetHtml}
