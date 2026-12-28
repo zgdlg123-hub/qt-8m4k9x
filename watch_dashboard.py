@@ -272,7 +272,8 @@ SINGLE_CODE_RAW = os.environ.get("SINGLE_CODE", "").strip()
 FORCE_FULL_RECALC = v98.env_flag("FORCE_FULL_RECALC", False)
 CLEAR_OLD_AUTO = v98.env_flag("CLEAR_OLD_AUTO", True)
 USE_SYS1 = v98.env_flag("USE_SYS1", True)
-USE_SYS2 = v98.env_flag("USE_SYS2", True)
+# P1首板回踩/首板纯锁已下架停用
+USE_SYS2 = False
 USE_SYS3 = v98.env_flag("USE_SYS3", True)
 V19_RISK_MODE = os.environ.get("RISK_MODE", os.environ.get("V19_RISK_MODE", "conservative")).strip().lower()
 F05_EXIT_MODE = (os.environ.get("F05_EXIT_MODE") or _get_s2_cfg_parts()[2]["default_exit_mode"] or "M4").strip().upper()
@@ -5442,7 +5443,7 @@ def main():
     }
 
     if not pool:
-        _keep_rows = list(prev_rows_map.values()) if isinstance(prev_rows_map, dict) and prev_rows_map else []
+        _keep_rows = [r for r in (prev_rows_map.values() if isinstance(prev_rows_map, dict) else []) if isinstance(r, dict) and (v98.to_float(r.get("hold_cost"), 0.0) > 0 or bool(r.get("user_added")) or str(((r.get("four_lines") or {}).get("primary") or "")) in ("P2_GAP_K3", "P4_QUAD_K3"))]
         _keep_charts = prev_charts_map if isinstance(prev_charts_map, dict) and _keep_rows else {}
         render_outputs({
             "version": str(v98.STRATEGY_RULES.get("version") or "V42.3_PURE_3SWORDS_D1_SSOT"), "strategy_rules": v98.STRATEGY_RULES, "update_time": now_str, "trade_date": trade_date,

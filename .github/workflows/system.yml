@@ -227,7 +227,7 @@ jobs:
           SINGLE_CODE: ${{ github.event_name == 'schedule' && '' || github.event.inputs.single_code }}
           FORCE_FULL_RECALC: ${{ env.EFF_FORCE_RECALC }}
           USE_SYS1: ${{ github.event_name == 'schedule' && 'true' || github.event.inputs.use_sys1 }}
-          USE_SYS2: ${{ github.event_name == 'schedule' && 'true' || github.event.inputs.use_sys2 }}
+          USE_SYS2: 'false'
           USE_SYS3: ${{ github.event_name == 'schedule' && 'true' || github.event.inputs.use_sys3 }}
           RISK_MODE: ${{ github.event_name == 'schedule' && 'conservative' || github.event.inputs.risk_mode }}
           CLEAR_OLD_AUTO: ${{ github.event_name == 'schedule' && env.EFF_CLEAR_OLD_AUTO || github.event.inputs.clear_old_auto }}

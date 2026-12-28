@@ -545,9 +545,9 @@ def run_daily_review() -> int:
             tmrw_3l.append((sc, f"{r.get('name', c)}(`{c}`)[{lbl}·{sc}分·收{px_c:.2f}·带{b_lo:.2f}~{b_hi:.2f}]"))
         tmrw_3l.sort(key=lambda x: x[0], reverse=True)
         if tmrw_3l:
-            lines.append(f"- **🔥 明日纯三线备战（P1/P2/P3 共 {len(tmrw_3l)} 只）**：" + " ｜ ".join(x[1] for x in tmrw_3l[:10]))
+            lines.append(f"- **🔥 明日双盾备战（P2/P3 共 {len(tmrw_3l)} 只）**：" + " ｜ ".join(x[1] for x in tmrw_3l[:10]))
         else:
-            lines.append("- **🔥 明日纯三线备战（P1/P2/P3）**：今日收盘暂无合规纯三线备战标的。")
+            lines.append("- **🔥 明日双盾备战（P2/P3）**：今日收盘暂无合规 P2/P3 备战标的。")
 
         dc_obj = data.get("auction_dual_core") or {}
         dc_all = dc_obj.get("items") or []
