@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-28 17:26",
-  "model": "gemini-3.1-flash-lite",
+  "updated_at": "2026-12-28 17:33",
+  "model": "gemini-3.5-flash-lite",
   "mode": "gemini_api",
   "items": {
     "000890": {
@@ -837,12 +837,12 @@
       "badge": "⚪近期无硬雷",
       "theme_core": "杂毛",
       "catalyst_stage": "无",
-      "summary": "公司近期无重大经营变动或财务风险提示，关联交易及离职公告均属常规事项，处于低位震荡整理期。",
+      "summary": "绿色动力近期无重大消息，仅披露例行董事会会议及关联交易预计，整体维持日常经营。",
       "risks": [],
       "catalysts": [],
       "weekend_or_sector_catalyst": "无",
-      "action_hint": "观望为主，等待放量突破信号",
-      "hold_advice": "目前无异动，可暂持观望，防守位设在8.4元",
+      "action_hint": "尾盘蓄势防守标的，短线关注量能，逢低轻仓参与。",
+      "hold_advice": "无持仓观望即可，若盘中无量冲高注意择机高抛。",
       "is_holding": false,
       "announcements": [
         {
@@ -868,8 +868,8 @@
       "sector_telegraphs": [],
       "source_mode": "gemini_api",
       "search_grounded": false,
-      "model": "gemini-3.1-flash-lite",
-      "analyzed_at": "2026-12-28 17:26"
+      "model": "gemini-3.5-flash-lite",
+      "analyzed_at": "2026-12-28 17:33"
     },
     "002582": {
       "code": "002582",
@@ -878,12 +878,12 @@
       "badge": "⚪近期无硬雷",
       "theme_core": "杂毛",
       "catalyst_stage": "无",
-      "summary": "近期仅有投资者调研记录，无明显利好或利空消息释放，股价处于磨底阶段。",
+      "summary": "好想你近期发布投资者关系活动记录表，基本面平稳，无近端实质性利空或重磅催化。",
       "risks": [],
       "catalysts": [],
       "weekend_or_sector_catalyst": "无",
-      "action_hint": "轻仓参与，严控仓位",
-      "hold_advice": "趋势不明朗，若股价有效跌破10日线应果断减仓",
+      "action_hint": "处于尾盘蓄势防御阵营，短线缺乏主动进攻弹性。",
+      "hold_advice": "无持仓者建议多看少动，等待大盘企稳信号。",
       "is_holding": false,
       "announcements": [
         {
@@ -897,8 +897,8 @@
       "sector_telegraphs": [],
       "source_mode": "gemini_api",
       "search_grounded": false,
-      "model": "gemini-3.1-flash-lite",
-      "analyzed_at": "2026-12-28 17:26"
+      "model": "gemini-3.5-flash-lite",
+      "analyzed_at": "2026-12-28 17:33"
     },
     "000948": {
       "code": "000948",
@@ -907,12 +907,12 @@
       "badge": "⚪近期无硬雷",
       "theme_core": "杂毛",
       "catalyst_stage": "无",
-      "summary": "公司发布市值管理制度属于常规动作，缺乏实质性业绩催化，短期走势依赖市场热度带动。",
+      "summary": "南天信息近期审议通过市值管理制度及董事会决议，常规披露无重大异常风险。",
       "risks": [],
       "catalysts": [],
       "weekend_or_sector_catalyst": "无",
-      "action_hint": "不宜盲目追涨，关注成交量",
-      "hold_advice": "持仓者建议冲高减磅，保留底仓观察即可",
+      "action_hint": "尾盘蓄势防守股，缺乏热点板块联动，谨慎追高。",
+      "hold_advice": "持仓者注意均线压力，反抽动能不足时逢高减仓。",
       "is_holding": false,
       "announcements": [
         {
@@ -932,8 +932,8 @@
       "sector_telegraphs": [],
       "source_mode": "gemini_api",
       "search_grounded": false,
-      "model": "gemini-3.1-flash-lite",
-      "analyzed_at": "2026-12-28 17:26"
+      "model": "gemini-3.5-flash-lite",
+      "analyzed_at": "2026-12-28 17:33"
     },
     "603257": {
       "code": "603257",
@@ -994,20 +994,20 @@
       "code": "600293",
       "name": "三峡新材",
       "verdict": "YELLOW_CAUTION",
-      "badge": "🟡龙虎榜大幅卖出",
+      "badge": "🟡异动龙虎榜净卖",
       "theme_core": "分支",
       "catalyst_stage": "见光死预警",
-      "summary": "虽然涉及重组配套募资加码，但近期自高点回撤幅度大且12月28日龙虎榜净卖出2082万，有短期见顶风险。",
+      "summary": "三峡新材近期披露重组预案及股票交易异常波动，12月28日龙虎榜净卖出2082万元，盘中失守三连板。",
       "risks": [
-        "12月28日龙虎榜净卖出2082万元",
-        "Q3单季亏损7306万元风险压制"
+        "2026-12-28龙虎榜显示机构或主力净卖出2082万元",
+        "Q3单季亏损7306万元且面临高位回撤压力"
       ],
       "catalysts": [
-        "重组预案修订稿涉及12亿元募资"
+        "拟发行股份购买赛纬电子100%股份并募集配套资金12亿元"
       ],
-      "weekend_or_sector_catalyst": "玻璃行业近期受重组预期驱动，但需警惕监管问询风险",
-      "action_hint": "高风险偏好者轻仓博弈，避开早盘急冲",
-      "hold_advice": "龙虎榜资金出逃，反弹至压力位建议减半仓位锁定利润",
+      "weekend_or_sector_catalyst": "重组收购赛纬电子推进中，但短期涨幅过大面临龙虎榜资金流出警惕。",
+      "action_hint": "高位连板分歧加大伴随龙虎榜净卖，短期需严控回撤风险。",
+      "hold_advice": "已持仓者注意冲高兑现利润，跌破5日线果断择机离场。",
       "is_holding": false,
       "announcements": [
         {
@@ -1070,8 +1070,8 @@
       "sector_telegraphs": [],
       "source_mode": "gemini_api",
       "search_grounded": false,
-      "model": "gemini-3.1-flash-lite",
-      "analyzed_at": "2026-12-28 17:26"
+      "model": "gemini-3.5-flash-lite",
+      "analyzed_at": "2026-12-28 17:33"
     },
     "600714": {
       "code": "600714",
@@ -1080,12 +1080,12 @@
       "badge": "⚪近期无硬雷",
       "theme_core": "杂毛",
       "catalyst_stage": "无",
-      "summary": "近期除临时股东会资料外无特殊公告，公司基本面平淡，短期走势多受行业板块联动影响。",
+      "summary": "金瑞矿业近期仅发布临时股东会会议资料，无其他重大突发利好或黑天鹅风险。",
       "risks": [],
       "catalysts": [],
-      "weekend_or_sector_catalyst": "煤炭行业整体波动平稳，缺乏爆发点",
-      "action_hint": "若板块异动可关注，否则不建议入场",
-      "hold_advice": "持有者关注5日均线得失，跌破建议离场",
+      "weekend_or_sector_catalyst": "无",
+      "action_hint": "煤炭行业板块表现平平，竞价双核标的观望为主。",
+      "hold_advice": "无持仓者暂不盲目跟进，耐心等待板块情绪回暖。",
       "is_holding": false,
       "announcements": [
         {
@@ -1099,8 +1099,8 @@
       "sector_telegraphs": [],
       "source_mode": "gemini_api",
       "search_grounded": false,
-      "model": "gemini-3.1-flash-lite",
-      "analyzed_at": "2026-12-28 17:26"
+      "model": "gemini-3.5-flash-lite",
+      "analyzed_at": "2026-12-28 17:33"
     },
     "000608": {
       "code": "000608",
