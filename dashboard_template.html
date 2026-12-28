@@ -5283,15 +5283,20 @@ function evalLivePoolDefenseV568(rec, chip, kind = "AN") {
     return { isDef, unfrozen, is0925Weak, is0925Unfreeze, prevUpR, liveUpR, ouObj, dbVal, reason: isDef ? (rawReason || `大盘广度${prevUpR.toFixed(0)}%<40%(今09:25红盘≥55%自动解冻)`) : "" };
   }
   if (kind === "AN") {
-    const unfrozen = Boolean(is0925Unfreeze && dbLightOk && !hasHardStockDefect);
+    const isSvbBleed = /小盘.*失血/.test(rawReason);
+    const isExtremeReversal65 = Boolean((ouObj.valid && ouObj.ratio >= 65.0) || (effMb.isLive && liveUpR >= 65.0));
+    const canUnfreezeAn = isSvbBleed ? isExtremeReversal65 : is0925Unfreeze;
+    const unfrozen = Boolean(canUnfreezeAn && dbLightOk && !hasHardStockDefect);
     const blockedByDualA = Boolean(!dualCtrlAOk || is0925Weak);
     const isDef = Boolean(hasHardStockDefect || (onlyMarketGray && !unfrozen) || (blockedByDualA && !unfrozen));
     const reason = hasHardStockDefect
       ? rawReason
       : (is0925Weak
         ? `今日全市场红盘仅${ouObj.ratio.toFixed(0)}%<35%（双控A停火）`
-        : (rawReason || `昨广度${prevUpR.toFixed(0)}%<40%(今09:25全市场红盘≥55%自动解冻)`));
-    return { isDef, unfrozen, is0925Weak, is0925Unfreeze, prevUpR, liveUpR, ouObj, dbVal, reason: isDef ? reason : "" };
+        : (rawReason || (isSvbBleed
+          ? "V55小盘失血防守(需09:25全市场红盘≥65%极阴转极阳解冻)"
+          : `昨广度${prevUpR.toFixed(0)}%<40%(今09:25全市场红盘≥55%自动解冻)`)));
+    return { isDef, unfrozen, is0925Weak, is0925Unfreeze: canUnfreezeAn, prevUpR, liveUpR, ouObj, dbVal, reason: isDef ? reason : "" };
   }
   return { isDef: rawGray, unfrozen: false, is0925Weak, is0925Unfreeze, prevUpR, liveUpR, ouObj, dbVal, reason: rawReason };
 }
@@ -9118,12 +9123,14 @@ function evalEffectiveAdGrayV532(adRec, chip) {
       softNote: `均线轻压(CYQ筹码极轻易破·Db=${chip.dBreak.toFixed(2)}天)`
     };
   }
-  // V56.8 仅因昨日弱市退潮单条灰显，且今日全A股09:25实时红盘率>=55%强反抽 + 轻筹(Db<=0.8)时自动解冻
-  const onlyWeakMkt = rawReasons.length > 0 && rawReasons.every(r => /弱市|退潮|广度/.test(String(r)));
+  // V56.8 仅因昨日弱市退潮/小盘失血灰显：普通弱市红盘>=55%解冻；小盘失血严格卡>=65%极阴转极阳解冻（与core_v98.py 100%对齐）
+  const onlySvbBleed = rawReasons.length > 0 && rawReasons.every(r => /小盘.*失血/.test(String(r)));
+  const onlyWeakMkt = rawReasons.length > 0 && rawReasons.every(r => /弱市|退潮|广度|小盘.*失血/.test(String(r)));
   const ouAd = (typeof getLive0925OpenBreadthV536 === "function") ? getLive0925OpenBreadthV536() : { valid: false, ratio: null };
+  const needRatioAd = onlySvbBleed ? 65.0 : 55.0;
   const dbAd = (chip && Number.isFinite(chip.dBreak) && chip.dBreak > 0) ? chip.dBreak : Number((adRec && adRec.d_break != null) ? adRec.d_break : 0.5);
-  if (onlyWeakMkt && ouAd.valid && ouAd.ratio >= 55.0 && Number.isFinite(dbAd) && dbAd >= 0 && dbAd <= 0.8 && !(chip && chip.dBreakIsIron)) {
-    return { isGray: false, reasons: [], softWallDowngraded: false, softNote: "🔥今日全A股强反抽自动解冻" };
+  if (onlyWeakMkt && ouAd.valid && ouAd.ratio >= needRatioAd && Number.isFinite(dbAd) && dbAd >= 0 && dbAd <= 0.8 && !(chip && chip.dBreakIsIron)) {
+    return { isGray: false, reasons: [], softWallDowngraded: false, softNote: onlySvbBleed ? "🔥极阴转极阳(≥65%)自动解冻" : "🔥今日全A股强反抽自动解冻" };
   }
   return { isGray: true, reasons: rawReasons, softWallDowngraded: false, softNote: "" };
 }
