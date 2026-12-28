@@ -454,7 +454,7 @@ def calc_sh_macro_lines(idx_map, sh_close, market_breadth=None, now_bj=None):
     mb = market_breadth or {}
     up_r = v98.to_float(mb.get("up_ratio"), 50.0)
     ma3_r = v98.to_float(mb.get("ma3_up_ratio"), up_r)
-    dt_cnt = int(mb.get("dt_cnt") or 0)
+    dt_cnt = int(mb.get("dt_cnt_nonst") if mb.get("dt_cnt_nonst") is not None else (mb.get("dt_cnt") or 0))
     # V26.2 分策略独立星期闸：首板避周一买(-0.68%)，四核避周五买(42.1%)，超短圣杯不禁周五(周四PF4.08/周五PF4.16)！
     if now_bj is not None:
         _hm = now_bj.hour * 60 + now_bj.minute
@@ -2024,6 +2024,18 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
                 print(f"🚨 [盘前熔断保护] 盘前有效成交快照仅 {_active_mb_cnt} 只且本地库({_lv_max_d})非最新({_latest_td})，中止选股保护原池！", flush=True)
                 return [], [], {"auction_skip": True, "abort_merge": True, "snapshot_incomplete": True, "valid_mb_cnt": _active_mb_cnt, "market_breadth": None, "scan_ts": ""}
     market_breadth = v98.calc_market_breadth(quotes)
+    try:
+        _em_mb_scr = v98._fetch_em_full_a_breadth_v568() if hasattr(v98, "_fetch_em_full_a_breadth_v568") else None
+        if isinstance(_em_mb_scr, dict) and int(_em_mb_scr.get("total") or 0) >= 3500:
+            _em_mb_scr["mainboard_total"] = int(market_breadth.get("total") or 0)
+            _em_mb_scr["mainboard_up_ratio"] = market_breadth.get("up_ratio")
+            _em_mb_scr["mainboard_zt_cnt"] = market_breadth.get("zt_cnt")
+            _em_mb_scr["mainboard_dt_cnt"] = market_breadth.get("dt_cnt")
+            _em_mb_scr["verify_status"] = "dual_verified" if int(market_breadth.get("total") or 0) >= 2850 else "single_em_qq_drop"
+            _em_mb_scr["source_label"] = f"东财全A({_em_mb_scr['total']})+腾讯主板({market_breadth.get('total')})双源核验"
+            market_breadth = _em_mb_scr
+    except Exception:
+        pass
     _today_zt_list = []
     for _qz in quotes.values():
         _nmz = str(_qz.get("name", "")).upper()
@@ -4611,8 +4623,8 @@ def build_v53_kw_resonance_pool_py(state_obj: dict) -> None:
                     if os.path.isfile(_al_p):
                         with open(_al_p, "r", encoding="utf-8") as _alf:
                             _al_j = json.load(_alf)
-                        if isinstance(_al_j, dict) and isinstance(_al_j.get("anchors"), dict):
-                            _anc_fallback = _al_j["anchors"]
+                        if isinstance(_al_j, dict) and isinstance(_al_j.get("map"), dict):
+                            _anc_fallback = _al_j["map"]
                 except Exception:
                     _anc_fallback = {}
             for zc in zt_codes:
@@ -4838,7 +4850,7 @@ def build_v567_xushi_tail_pool_py(state_obj: dict) -> None:
             return
         mb = state_obj.get("market_breadth") if isinstance(state_obj.get("market_breadth"), dict) else {}
         td = str(state_obj.get("trade_date") or "").strip()[:10]
-        dt_cnt = int(float(mb.get("dt_cnt") or 0))
+        dt_cnt = int(float(mb.get("dt_cnt_nonst") if mb.get("dt_cnt_nonst") is not None else (mb.get("dt_cnt") or 0)))
         up_ratio = float(mb.get("up_ratio") if mb.get("up_ratio") is not None else 50.0)
 
         # 读取已有 data.json 中的历史池与温度计3日滚动队列（防 --watch 覆盖丢失）
@@ -5025,7 +5037,7 @@ def render_outputs(state_obj, charts_map):
         return
     data_str = (
         json.dumps(state_obj, ensure_ascii=False, separators=(",", ":"))
-        .replace("</", "<\/")
+        .replace("</", r"<\/")
         .replace("\u2028", "\\u2028")
         .replace("\u2029", "\\u2029")
     )
@@ -5114,7 +5126,7 @@ def _inject_saved_custom_app_icon_html(page_html: str) -> str:
         },
         ensure_ascii=False,
         separators=(",", ":"),
-    ).replace("</", "<\/")
+    ).replace("</", r"<\/")
     page_html = page_html.replace("/*__V457_SERVER_CUSTOM_ICON__*/null", inline_meta, 1)
     if fav64:
         page_html = page_html.replace('/*__V457_DEFAULT_FAV_64__*/""', json.dumps(fav64, ensure_ascii=False), 1)
@@ -5366,7 +5378,7 @@ def main():
                             _al_p2 = os.path.join(BASE_DIR, "docs", "daily_anchor_lite.json")
                             if os.path.isfile(_al_p2):
                                 with open(_al_p2, "r", encoding="utf-8") as _alf2:
-                                    _anc2 = (json.load(_alf2) or {}).get("anchors") or {}
+                                    _anc2 = (json.load(_alf2) or {}).get("map") or {}
                                 _szt2 = {}
                                 for _zc2 in live_mb["zt_codes"]:
                                     _arr2 = _anc2.get(str(_zc2 or "").strip().zfill(6))

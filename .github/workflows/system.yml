@@ -8,6 +8,7 @@ on:
       - 'core_v98.py'
       - 'audit_ssot.py'
       - 'dashboard_template.html'
+      - 'web_src/**'
       - 'watch_dashboard.py'
       - 'gemini_news_intel.py'
       - 'radar_rules_v1.json'
@@ -28,9 +29,7 @@ on:
     - cron: '30 5 * * 1-5'
     # 北京时间 14:25（UTC 06:25）：尾盘三核同步选股
     - cron: '25 6 * * 1-5'
-    # 北京时间 14:38（UTC 06:38）：V56.7 14:50尾盘蓄势(3模式动态切换)提前快扫（跳过慢速前向分账）
-    - cron: '38 6 * * 1-5'
-    # 北京时间 15:05（UTC 07:05）：盘后收盘定格全池收盘K线/筹码 + 三核前向分账结算
+    # 北京时间 15:05（UTC 07:05）：盘后收盘定格全池收盘K线/筹码 + 三核前向分账结算（14:42 尾盘蓄势由 xushi_tail_fast.yml 独立并发）
     - cron: '5 7 * * 1-5'
   workflow_dispatch:
     inputs:

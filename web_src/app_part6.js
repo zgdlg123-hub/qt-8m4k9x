@@ -1872,7 +1872,7 @@ function renderDetailGeminiIntelBoxV56(code) {
   if (!box) return;
   const c = normalizeCode6(code);
   const g = getGeminiIntelForCodeV56(c);
-  const hasLocalKey = Boolean((() => { try { return localStorage.getItem(GEMINI_LOCAL_KEY_LS_V56); } catch (_) { return ""; } })());
+  const hasLocalKey = Boolean(getVaultSecretV568(GEMINI_LOCAL_KEY_LS_V56));
   if (!g) {
     box.innerHTML = `<div style="padding:9px 11px;border-radius:10px;background:rgba(99,102,241,0.08);border:1px solid rgba(99,102,241,0.34);font-size:11.4px;color:#cbd5e1;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
       <span>🤖 <b>Gemini 实时公告新闻排雷</b>：该股暂未纳入今日云端批次缓存</span>

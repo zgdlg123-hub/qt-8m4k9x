@@ -62,10 +62,10 @@
   - 前端同时支持「🤖问Gemini」/「🤖全池问Gemini」一键复制提示词给手机 Gemini 深析，以及可选本机 Key 现场直连重扫。
 - `strategy_rules.json`：策略参数单一真源（SSOT）。
 - `watch_dashboard.py`：选股+盯盘主引擎 → 生成 `docs/data.json` 并编译网页。
-- `dashboard_template.html`：网页源码。**只改它**，`docs/index.html` 是编译产物。
+- `web_src/`：模块化前端源码（`shell.html` + `styles.css` + `app_part1~7.js`）。改完运行 `python scripts/build_web_from_src.py --write-template` 拼装到 `dashboard_template.html`，`docs/index.html` 是编译产物。
 - `build_history_verify.py` → `docs/history_verify.json`：60 日历史验真（同时回填最新交易日备战票到 `docs/data.json`）。
 - `core_v98.py` 指标库；`hold_monitor.py` 持仓守护；`market_data_vault.py` 6 年行情库（同步 Release + 云盘）。
-- `audit_ssot.py`：79 项门禁；`.github/scripts/mobile_qa_robot.py`：手机端自动验收。
+- `audit_ssot.py`：89 项门禁；`.github/scripts/mobile_qa_robot.py`：手机端自动验收。
 - **V56.8 四大史诗级实盘根源修复（2026-12-28 盘中热修）**：
   1. **全A股实时广度直连 & 彻底废除池内抽样伪造 13% 红盘率**：新增 `refreshLiveMarketBreadthV568()` 盘中每 30 秒通过东财全A股指数 (`1.000001+0.399001` 约 5000 家涨跌统计 + 主板涨跌停 + 板块梯队) 实时更新广度，物理删除 `getLive0925OpenBreadthV536()` 里用池内低吸股抽样伪造 13% 导致双控A误停火全拦周一好票的灾难 Bug；新增 `evalLivePoolDefenseV568()` 与 `buildLive0925VerifyBadgeV568()` 统一驱动 `evalUnifiedBuyVerdictV51`、`classifyUnifiedTierV52` 与卡片渲染，彻底消除周五静态 `is_gray` 锁死周一可买好票及周一盘中仍傻显示「⏳待次日09:25验真」的问题（同时修复 `dBreak===0` 零套牢被误拒 Bug）。
   2. **盘中猎手 & AI 盯盘诊股台全面复活**：`runHunterPulse6s` / `fetchHunterCandidateSeedsV49` 统一升级 `fetchEastmoneyJsonWithJsonpV51` 防移动端 CORS 失败；`evalV496VerifiedHunters` / `scanHunterTodayRetroV49` / `runHunterDeepAudit15s` 全面改读全A股实时广度与板块涨停梯队，并在东财4档资金流超时未返回时不再误杀腾讯L1达标好票；开屏 4.5s 自动补扫猎手；`AI 盯盘诊股台` 修复切页残留 class，无自选/持仓时支持一键导入今日策略池标的。
@@ -77,6 +77,6 @@
 ## 7. 任何 AI 修改代码的铁律
 1. 改策略参数前必须先做 **6 年 IS/OOS 双段验证**，OOS 胜率/均盈/PF 不能变差，否则不改。
 2. 每次改动必须**同步所有版本号**（顶栏、防守横幅、标题、导出文字、`audit_ssot.py` 允许列表），并更新本文件顶部版本。版本号避开以 4 结尾。
-3. 推送前必须 `python audit_ssot.py` 通过（79/79）。
+3. 推送前必须 `python audit_ssot.py` 通过（89/89）。
 4. 推送后等 GitHub Actions 跑完，核对线上 `docs/data.json` 与页面，确认没有被 `--watch` 覆盖。
 5. 不确定用户意图时先问，不要乱改。
