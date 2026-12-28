@@ -969,12 +969,6 @@ function setSubCondFilterV49(parentMaster, sKey) {
   _scheduleTabRenderV5118();
 }
 
-function setThreeLineCohortV49(coh) {
-  V49.threeLineCohort = coh;
-  V49.masterPool = "THREE_LINE";
-  _scheduleTabRenderV5118();
-}
-
 function setPoolSortV49(mode) {
   V49.sortMode = mode || "SMART";
   renderLeftPoolCardsV49(false);
@@ -986,63 +980,6 @@ function clearDiagPoolV49() {
   renderFilterCabinCountsV49();
   renderLeftPoolCardsV49(true);
   showToast("🧹 已清空临时新诊池", "info", 1800);
-}
-
-async function quickAddStarPromptV50() {
-  const raw = window.prompt("输入要加入⭐自选的 6 位股票代码或名称（多个可用空格分隔）：", "");
-  if (!raw || !String(raw).trim()) return;
-  const tokens = String(raw).trim().split(/[\s,;，；、|\n]+/).map(s => s.trim()).filter(Boolean);
-  const found = [];
-  for (const tk of tokens.slice(0, 20)) {
-    const m6 = tk.match(/^(\d{6})$/);
-    if (m6) {
-      const anc = ANCHOR_MAP[m6[1]];
-      found.push({ code: m6[1], name: (anc && anc.name) || m6[1] });
-      continue;
-    }
-    const hitLocal = SEARCH_DICT.find(x => x.name === tk || x.code === tk || (x.name && x.name.includes(tk)));
-    if (hitLocal) {
-      found.push({ code: hitLocal.code, name: hitLocal.name });
-      continue;
-    }
-    try {
-      const cb = "_dwlAddStarCb" + Math.floor(Math.random() * 1e6);
-      await new Promise((resolve) => {
-        window[cb] = (res) => {
-          const d0 = res && res.QuotationCodeTable && res.QuotationCodeTable.Data && res.QuotationCodeTable.Data[0];
-          if (d0 && /^\d{6}$/.test(String(d0.Code))) found.push({ code: String(d0.Code), name: String(d0.Name || d0.Code) });
-          delete window[cb];
-          resolve();
-        };
-        loadJsonpScript(`https://searchapi.eastmoney.com/api/suggest/get?input=${encodeURIComponent(tk)}&type=14&token=D43BF722C8E33BDC906FB84D85E326E8&count=2&cb=${cb}`, 1600).catch(resolve);
-      });
-    } catch (_) {}
-  }
-  if (!found.length) return showToast("⚠️ 未识别到有效股票代码或名称", "warn", 2200);
-
-  const bj = getBjNow();
-  const codes = [];
-  found.forEach((it) => {
-    const c = normalizeCode6(it.code);
-    if (!c) return;
-    V49.starSet.add(c);
-    if (V49.dismissedTodaySet) V49.dismissedTodaySet.delete(c);
-    if (!codes.includes(c)) codes.push(c);
-  });
-  try {
-    localStorage.setItem(KEY_STAR_CODES, JSON.stringify(Array.from(V49.starSet)));
-    localStorage.setItem(`DWL_V50_DISMISSED_${bj.ymd}`, JSON.stringify(Array.from(V49.dismissedTodaySet || [])));
-  } catch (_) {}
-
-  try {
-    const [l1, em] = await Promise.all([fetchTencentL1Batch(codes), fetchEastmoney4TierBatch(codes)]);
-    codes.forEach(c => mergeFourSourceQuoteV49(c, l1[c], em[c]));
-  } catch (_) {}
-  V49.masterPool = "STAR";
-  V49.subCond = "NONE";
-  renderFilterCabinCountsV49();
-  renderLeftPoolCardsV49(false);
-  showToast(`⭐ 已加入自选 ${codes.length} 只`, "info", 2200);
 }
 
 function toggleStarFromCardV50(ev, code) {

@@ -2641,14 +2641,14 @@ function isWechatCatEnabledV49(patKey) {
 function syncWechatTopBtnStateV49() {
   const btn = document.getElementById("btnWechatPushQuick");
   if (!btn) return;
-  const hasTk = Boolean((localStorage.getItem(KEY_PP_TOKEN_V453) || "").trim());
+  const hasTk = Boolean(getVaultSecretV568(KEY_PP_TOKEN_V453));
   const on = hasTk && isWechatPushMasterEnabledV49();
   btn.classList.toggle("on", on);
   btn.textContent = on ? "📲微信推送:开" : (hasTk ? "📲微信推送:停" : "📲微信推送");
 }
 function openWechatPushQuickModalV49() {
   const inp = document.getElementById("quickPushPlusInp");
-  if (inp) inp.value = (localStorage.getItem(KEY_PP_TOKEN_V453) || "").trim();
+  if (inp) inp.value = getVaultSecretV568(KEY_PP_TOKEN_V453);
   const mBtn = document.getElementById("btnWechatMasterToggle");
   const mOn = isWechatPushMasterEnabledV49();
   if (mBtn) {
@@ -2673,7 +2673,7 @@ function toggleWechatPushMasterV49() {
 function saveQuickPushPlusTokenV49() {
   const inp = document.getElementById("quickPushPlusInp");
   const v = inp ? String(inp.value || "").trim() : "";
-  try { localStorage.setItem(KEY_PP_TOKEN_V453, v); } catch (_) {}
+  setVaultSecretV568(KEY_PP_TOKEN_V453, v);
   const cfgInp = document.getElementById("cfgPushPlusInp");
   if (cfgInp) cfgInp.value = v;
   syncWechatTopBtnStateV49();
@@ -2686,34 +2686,6 @@ function saveWechatCatPrefsV49() {
   });
   try { localStorage.setItem(KEY_WECHAT_CATS_V495, JSON.stringify(prefs)); } catch (_) {}
   showToast("✅ 微信直推分类开关已更新", "info", 1400);
-}
-
-/* 一键刷新三线选股：热拉最新 docs/data.json + 实时行情刷新三线池 */
-async function refreshThreeLinePoolV49() {
-  const btn = document.getElementById("btnRefreshThreeLine");
-  if (btn) btn.textContent = "⏳刷新中…";
-  showToast("🔄 正在热拉最新三线选股数据与实时行情…", "info", 2000);
-  try {
-    const res = await fetchLocalDataJsonSafeV5119(6000);
-    syncSafePoolsFromStateV515();
-    V49.masterPool = "THREE_LINE";
-    V49.subCond = "NONE";
-    if (typeof pollWatchPoolNow === "function") {
-      try { await pollWatchPoolNow(true); } catch (_) {}
-    }
-    renderFilterCabinCountsV49();
-    renderLeftPoolCardsV49(true);
-    if (res.ok) {
-      const hasPat = Boolean((localStorage.getItem(KEY_PAT) || "").trim());
-      showToast(hasPat ? "✅ 三线选股已刷新至最新（如需云端重算可在⚙️设置一键触发）" : "✅ 三线选股与实时行情已刷新", "info", 2600);
-    } else {
-      showToast("✅ 三线实时行情已刷新（云端快照暂未联通，已沿用当前选股池）", "info", 2800);
-    }
-  } catch (_) {
-    showToast("⚠️ 刷新三线异常，请稍后重试", "warn", 2200);
-  } finally {
-    renderFilterCabinCountsV49();
-  }
 }
 
 /* V51.21 四级自动接力水下暗吸扫描：腾讯主扫全主板(2~4秒无防封) -> 东财单次双主机精补 -> 腾讯主动盘降级兜底 -> 云端快照兜底 -> 本地永不归零 */

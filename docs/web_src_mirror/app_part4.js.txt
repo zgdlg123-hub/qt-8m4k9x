@@ -2138,11 +2138,6 @@ function renderLedgerDrawerBodyV49() {
   }
 }
 
-function toggleManualLedgerAddBox() {
-  const b = document.getElementById("manualLedgerAddBox");
-  if (b) b.style.display = b.style.display === "none" ? "block" : "none";
-}
-
 function submitManualLedgerEntry() {
   const c = normalizeCode6(document.getElementById("mlCodeInp").value);
   const nm = String(document.getElementById("mlNameInp").value || (ANCHOR_MAP[c] && ANCHOR_MAP[c].name) || c).trim();
@@ -2275,7 +2270,7 @@ function sendPushPlusCloudFirstV556(payload, onOk, onErr, isAuto = false) {
     }).then(() => {
       if (typeof onOk === "function") onOk("cloud");
     }).catch(() => {
-      const tokFb = (localStorage.getItem(KEY_PP_TOKEN_V453) || localStorage.getItem("DWL_PUSHPLUS_TOKEN") || localStorage.getItem("PUSHPLUS_TOKEN") || "").trim();
+      const tokFb = (getVaultSecretV568(KEY_PP_TOKEN_V453) || localStorage.getItem("DWL_PUSHPLUS_TOKEN") || localStorage.getItem("PUSHPLUS_TOKEN") || "").trim();
       if (tokFb && typeof fetch === "function") {
         const firstTok = tokFb.split(/[,;\s]+/)[0];
         const bodyObj = { token: firstTok, title: cleanTitle, content: cleanContent, template: "markdown" };
@@ -2293,7 +2288,7 @@ function sendPushPlusCloudFirstV556(payload, onOk, onErr, isAuto = false) {
     });
     return true;
   }
-  const tok = String((document.getElementById("cfgPushPlusInp") && document.getElementById("cfgPushPlusInp").value) || localStorage.getItem(KEY_PP_TOKEN_V453) || localStorage.getItem("DWL_PUSHPLUS_TOKEN") || localStorage.getItem("PUSHPLUS_TOKEN") || "").trim();
+  const tok = String((document.getElementById("cfgPushPlusInp") && document.getElementById("cfgPushPlusInp").value) || getVaultSecretV568(KEY_PP_TOKEN_V453) || localStorage.getItem("DWL_PUSHPLUS_TOKEN") || localStorage.getItem("PUSHPLUS_TOKEN") || "").trim();
   if (tok && typeof fetch === "function") {
     const firstTok = tok.split(/[,;\s]+/)[0];
     const bodyObj = { token: firstTok, title: cleanTitle, content: cleanContent, template: "markdown" };
@@ -3027,23 +3022,6 @@ function renderHistoryVerifyPageV534() {
     </div>`;
   }).join("");
 }
-
-window.runV49SuperCockpitSelfCheck = function () {
-  const reqIds = ["v49TopShell", "liveAlertRiskCabin", "dualRowFilterCabin", "v49MainGrid", "leftPoolList", "rightDetailCabin", "ledgerDrawerModal", "holdEditModal"];
-  const domOk = reqIds.every(id => Boolean(document.getElementById(id)));
-  // 自检防飞刀四道铁闸：模拟近60日涨50%高位跌停撬板股必须被一票否决并打上钓鱼红警！
-  const fakeKnife = evalUnderwaterAntiKnife4Gates("002685", { price: 9.2, prevClose: 10.0, low: 9.0, vwap: 9.35, outerRatio: 48, activeNetWan: -200 }, { g60: 52.0, ov05: 22.0, res: 9.6 }, {});
-  const knifeBlockedOk = fakeKnife.passed === false && fakeKnife.isFishingKnifeTrap === true && fakeKnife.badge.includes("严禁接刀");
-  // 自检评分硬雷熔断 <=49
-  const singleTimerOk = TradingClockSchedulerV49.timerId !== null;
-  return {
-    version: EMBEDDED_TPL_VER_SHORT,
-    domOk,
-    knifeBlockedOk,
-    singleTimerOk,
-    allPassed: Boolean(domOk && knifeBlockedOk && singleTimerOk)
-  };
-};
 
 /* ==================== 全站启动初始化（读取 daily_anchor_lite.json + data.json + URL ?code= 直达） ==================== */
 function renderAllV49() {

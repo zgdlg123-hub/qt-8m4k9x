@@ -170,7 +170,7 @@ function recordHunterHitV49(code, qt, ind, patKey, note, allowWechat) {
 /* 同轮多股自动合并 1 条 PushPlus 微信直推 + 附带买价/五档挂单/退出尺 + 同股当日防刷屏冷却 */
 async function pushMergedWechatHunterBatchV49(batch) {
   if (!isWechatPushMasterEnabledV49()) return;
-  const rawTokens = (localStorage.getItem(KEY_PP_TOKEN_V453) || "").trim();
+  const rawTokens = getVaultSecretV568(KEY_PP_TOKEN_V453);
   if (!rawTokens) return;
   const bj = getBjNow();
   const fresh = batch.filter((it) => {
@@ -419,43 +419,6 @@ function getUnifiedChipAndResV51(code) {
     sup010,
     mainPeakPx
   };
-}
-
-function buildNextDayBuyPlanTextV51(code, row, rul, sch) {
-  const c = normalizeCode6(code);
-  const lk = detectThreeLineKeyV49(row);
-  const pr = getPoolRule(lk || "P2_GAP_K3");
-  const v51 = getV51CombatSsot();
-  const baseClose = Number((row && (row.fl_signal_close || row.sys2_signal_close || row.prev_close)) || (row && row.price) || 0);
-  const loPct = Number(pr.buy_lo_pct ?? (lk === "P1_ZT_LOW" ? -2.5 : -3.5));
-  const hiPct = Number(pr.buy_hi_pct ?? (lk === "P1_ZT_LOW" ? -1.0 : 0.0));
-  const loPx = baseClose > 0 ? (baseClose * (1 + loPct / 100)).toFixed(2) : "--";
-  const hiPx = baseClose > 0 ? (baseClose * (1 + hiPct / 100)).toFixed(2) : "--";
-  const exS = formatExitTrackShortV50(getRecommendedExitTrackV50(c));
-  const stopStr = rul.stopPx > 0 ? `${rul.stopPx.toFixed(2)}` : "--";
-  const csStr = rul.closeStopPx > 0 ? `${rul.closeStopPx.toFixed(2)}` : "--";
-  const halfStr = rul.halfPx > 0 ? `${rul.halfPx.toFixed(2)}` : "--";
-  const fullStr = rul.fullPx > 0 ? `${rul.fullPx.toFixed(2)}` : "--";
-  const g60 = Number((row && (row.gain60 ?? (row.deep_audit && row.deep_audit.gain60))) ?? (ANCHOR_MAP[c] && ANCHOR_MAP[c].g60) ?? 0);
-  const pt = classifyPosTierV51(g60);
-  const _nukeLbl = Number(v51.empty_hard_nuke_pct ?? -6.5).toFixed(1);
-  const _csLbl = Number(v51.empty_close_stop_pct ?? -3.0).toFixed(1);
-  if (lk === "P2_GAP_K3") {
-    return `买法：${pt.fullBadge} ${sch.prepShort} 09:25 绿开 -3.5%~0%（${loPx}~${hiPx}元）直接低吸，10:30锁窗；若错过则14:45~14:56缩量绿盘守MA10买｜禁买：红开>+0.5%后砸绿禁接｜防核 ${stopStr}(${_nukeLbl}%)/尾盘损 ${csStr}(${_csLbl}%) / 卖半 ${halfStr}(+4.0%) / 目标 ${fullStr}｜${exS}`;
-  }
-  if (lk === "P1_ZT_LOW") {
-    if (pt.tier === "LOW") {
-      return `买法：${pt.fullBadge} ${sch.prepShort} 温热低位高开 +1%~+5.5% 且盘中上攻≥开盘+1.5%确认买（09:35~10:15）；或 09:25~10:15 绿开 -2.5%~-1.0%（${loPx}~${hiPx}元）低吸｜禁买：平开[-1%,+0.5%]或红开砸绿禁接｜防核 ${stopStr}(${_nukeLbl}%)/尾盘损 ${csStr}(${_csLbl}%) / 卖半 ${halfStr} / 目标 ${fullStr}｜${exS}`;
-    }
-    return `买法：${pt.fullBadge} 中位禁追高开（防三羊马）！仅 ${sch.prepShort} 平/绿开≤+0.5% 回踩 -2.5%~-1.0%（${loPx}~${hiPx}元，10:15锁窗）极轻仓试错｜禁买：高开>+0.5%或平开[-1%,+0.5%]｜防核 ${stopStr}(${_nukeLbl}%)/尾盘损 ${csStr}(${_csLbl}%) / 卖半 ${halfStr} / 目标 ${fullStr}｜${exS}`;
-  }
-  if (lk === "P4_QUAD_K3") {
-    if (pt.tier === "HIGH") {
-      return `🚫 ${pt.fullBadge} P3高位（≥35% 6年大面28%）纪律弃买，勿挂单！`;
-    }
-    return `买法：${pt.fullBadge} ${sch.prepShort} 09:25 绿开 -3.5%~-1.0%（${loPx}~${hiPx}元）轻套低吸，10:30锁窗｜禁买：红开>+0.5%砸绿或满5~6灯过热禁接｜防核 ${stopStr}(${_nukeLbl}%)/尾盘损 ${csStr}(${_csLbl}%) / 卖半 ${halfStr} / 目标 ${fullStr}｜${exS}`;
-  }
-  return `买法：${pt.fullBadge} ${sch.prepShort} 守均线低吸（参考锚 ${rul.anchorPx > 0 ? rul.anchorPx.toFixed(2) : "--"}元）｜防核 ${stopStr} / 卖半 ${halfStr} / 目标 ${fullStr}｜${exS}`;
 }
 
 // V56.8 全市场实时广度/涨跌停/板块主线直拉器（彻底废除用池内低吸股抽样伪造13%红盘率的灾难性Bug！）
@@ -1861,39 +1824,6 @@ function applyV457WebIconsToDom(meta) {
   } catch (_) {}
 }
 
-function applyActiveCustomIconToCompiledHtml(tplHtml) {
-  try {
-    const meta = getActiveV457IconMeta();
-    if (!meta || !meta.custom || !meta.fav_64) return tplHtml;
-    let out = String(tplHtml || "");
-    out = out.replace(
-      /(<link id="v457FaviconLink"[^>]*href=")data:image\/png;base64,[^"]+(")/,
-      (_, p1, p2) => p1 + "data:image/png;base64," + meta.fav_64 + p2
-    );
-    out = out.replace(
-      /(<img id="v457TopBrandImg"[^>]*src=")data:image\/png;base64,[^"]+(")/,
-      (_, p1, p2) => p1 + "data:image/png;base64," + meta.fav_64 + p2
-    );
-    if (meta.pwa_180) {
-      out = out.replace(
-        /(<link id="v457AppleTouchLink"[^>]*href=")data:image\/png;base64,[^"]+(")/,
-        (_, p1, p2) => p1 + "data:image/png;base64," + meta.pwa_180 + p2
-      );
-    }
-    const liteMeta = {
-      custom: true,
-      updated_at: meta.updated_at || "",
-      app_name: meta.app_name || "双核驾驶舱",
-      bg_hex: meta.bg_hex || "#131A29",
-    };
-    const safeJson = JSON.stringify(liteMeta).replace(/<\//g, "<\/");
-    out = out.replace("/*__V457_SERVER_CUSTOM_ICON__*/null", () => safeJson);
-    return out;
-  } catch (_) {
-    return tplHtml;
-  }
-}
-
 (function bootV457CustomIconOnLoad() {
   const meta = getActiveV457IconMeta();
   applyV457WebIconsToDom(meta);
@@ -1983,7 +1913,6 @@ function openV457AvatarIconModal() {
   renderV457PreviewCanvases();
   openModal("apkAvatarIconModal");
 }
-function openApkGoldIconModal() { openV457AvatarIconModal(); }
 
 function triggerV457GalleryPicker() {
   const inp = document.getElementById("v457AvatarFileInput");

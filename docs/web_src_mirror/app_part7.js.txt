@@ -764,8 +764,7 @@ triggerGeminiNewsIntelRefreshV56 = async function (onlyHoldings = false) {
   renderFilterCabinCountsV49();
   try {
     const holdCodes = Object.keys(V49.holdingsMap || {}).filter(c => V49.holdingsMap[c] && !V49.holdingsMap[c].sold);
-    let localKey = "";
-    try { localKey = localStorage.getItem(GEMINI_LOCAL_KEY_LS_V56) || ""; } catch (_) {}
+    const localKey = getVaultSecretV568(GEMINI_LOCAL_KEY_LS_V56);
     const hasPat = Boolean(typeof getPat === "function" && getPat() && REPO && REPO.indexOf("/") !== -1);
 
     if (onlyHoldings && holdCodes.length && localKey) {
