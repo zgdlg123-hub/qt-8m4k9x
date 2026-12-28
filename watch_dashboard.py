@@ -4361,12 +4361,12 @@ def build_dark_inflow_and_shallow_gold_pools_py(state_obj: dict) -> None:
         dark_inflow_pool = dark_inflow_pool[:25]
 
         state_obj.pop("steady_box_pool", None)
-        state_obj["shallow_gold_pool"] = shallow_gold_pool
+        state_obj["shallow_gold_pool"] = []  # 独立浅水低开金矿已下架（基因已并入P3）
         state_obj["dark_inflow_pool"] = dark_inflow_pool
         state_obj["safe_pools_meta"] = {
             "updated_at": now_s,
             "trade_date": trade_date,
-            "shallow_gold_cnt": len(shallow_gold_pool),
+            "shallow_gold_cnt": 0,
             "dark_cnt": len(dark_inflow_pool),
             "dual_cnt": sum(1 for r in dark_inflow_pool if r.get("dual_resonance_safe")),
             "probed_cnt": len(dark_probe_codes),

@@ -207,7 +207,7 @@ def run_daily_review() -> int:
             continue
         fl = r.get("four_lines") or {}
         primary = str(fl.get("primary") or "")
-        if primary not in ("P1_ZT_LOW", "P2_GAP_K3", "P4_QUAD_K3"):
+        if primary not in ("P2_GAP_K3", "P4_QUAD_K3"):
             continue
         cohort = str(r.get("pool_cohort") or "")
         sig_date = str(r.get("fl_signal_date") or r.get("added_date") or "").strip()[:10]
@@ -226,7 +226,7 @@ def run_daily_review() -> int:
             if not code or code in seen_codes:
                 continue
             fl_line = str(p_item.get("fl_line") or "").strip()
-            if fl_line not in ("P1_ZT_LOW", "P2_GAP_K3", "P4_QUAD_K3"):
+            if fl_line not in ("P2_GAP_K3", "P4_QUAD_K3"):
                 continue
             sig_d = str(p_item.get("fl_signal_date") or p_item.get("added_date") or "").strip()[:10]
             ex_d = str(p_item.get("exec_date") or "").strip()[:10]
@@ -528,7 +528,7 @@ def run_daily_review() -> int:
                 continue
             fl = r.get("four_lines") or {}
             pri = str(fl.get("primary") or "")
-            if pri not in ("P1_ZT_LOW", "P2_GAP_K3", "P4_QUAD_K3"):
+            if pri not in ("P2_GAP_K3", "P4_QUAD_K3"):
                 continue
             if fl.get("promoted_2b") or (pri == "P1_ZT_LOW" and int(fl.get("board_cnt") or r.get("board_cnt") or 0) >= 2):
                 continue
@@ -568,7 +568,7 @@ def run_daily_review() -> int:
             )
             lines.append(f"- **⚪ 明日竞价双核·灰显避险区（{len(dc_gray)} 只）**：{dc_g_str}")
 
-        sg_all = data.get("shallow_gold_pool") or []
+        sg_all = []  # 独立浅水低开金矿已下架（基因已并入P3）
         if sg_all:
             def _dr_v526_tag(it_x):
                 db_x = _sf(it_x.get("d_break"), 0.0)

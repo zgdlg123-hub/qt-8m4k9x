@@ -1700,7 +1700,7 @@ def run_auction_brief() -> int:
         ),
         reverse=True,
     )
-    candidates = candidates[:10]
+    candidates = [r for r in candidates if str((r.get("four_lines") or {}).get("primary") or "") != "P1_ZT_LOW"][:10]
 
     live_quotes = fetch_tx_quotes([str(r.get("code", "")) for r in candidates])
     e3_gate = resolve_e3_emotion_gate(data)
@@ -1926,7 +1926,7 @@ def run_auction_brief() -> int:
     dual_clean_hits, dual_gray_hits, dual_good_cnt, dual_is_res = scan_auction_dual_core_0926(
         lhb_mines=lhb_mines, telegraphs=telegraphs, is_m1_retreat=is_m1_retreat, data_obj=data
     )
-    sg_hits = scan_shallow_low_open_gold_0926(data_obj=data, lhb_mines=lhb_mines, telegraphs=telegraphs)
+    sg_hits = []  # 独立浅水低开金矿已下架（基因已并入P3）
 
     # 盘前/昨收串天校验：任何拉取行情日期 != 今日，标题明确标注 [昨收预览·非今日竞价]
     is_prev_close_preview = bool(sh_q.get("date") and str(sh_q.get("date"))[:10] != today_str)
@@ -2485,7 +2485,7 @@ def _collect_intraday_watch_universe(data: dict, panel: dict, today_str: str) ->
         }
 
     # 3) 🌊 浅水低开金矿（[-3.0%, -0.3%)）
-    for it in (data.get("shallow_gold_pool") or []):
+    for it in []:  # 独立浅水低开金矿已下架
         code = str(it.get("code") or "").strip().zfill(6)
         if not code or code == "000000" or code in blacklist or code in items_by_code:
             continue
@@ -2523,7 +2523,7 @@ def _collect_intraday_watch_universe(data: dict, panel: dict, today_str: str) ->
             "exit_tip": "V55.6(+4.0%卖半抬+0.3%保本/余半不封顶回撤4.5%止盈/ATR自适应止损)",
         }
 
-    return list(items_by_code.values())
+    return [v for v in items_by_code.values() if "P1" not in str(v.get("pool") or "")]
 
 
 def run_intraday_buy_zone_sentinel(end_hm: str = "09:45", interval_sec: int = 15, shift_name: str = "第一班") -> int:
