@@ -1102,11 +1102,11 @@ def backfill_30d_from_vault():
     scoreboard, dates_list = summarize_records(capped, date_breadth_map)
     attribution = compute_attribution_v535(capped, dates_list)
     payload = {
-        "version": "V56.7",
+        "version": "V56.8",
         "updated_at": datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))).strftime("%Y-%m-%d %H:%M:%S"),
         "window_days": len(target_dates),
         "date_range": f"{target_dates[0]} ~ {target_dates[-1]}",
-        "friction_note": "V56.7（十大策略池2×5全量对齐 · 新增🌊14:50尾盘蓄势3模式动态切换B版）：09:25系扣0.80%摩擦，14:50尾盘蓄势扣0.20%真实滑点佣金（T+1未大涨未破底持有至T+2高抛）。",
+        "friction_note": "V56.8（十大策略池2×5全量对齐 · 新增🌊14:50尾盘蓄势3模式动态切换B版）：09:25系扣0.80%摩擦，14:50尾盘蓄势扣0.20%真实滑点佣金（T+1未大涨未破底持有至T+2高抛）。",
         "scoreboard": scoreboard,
         "attribution": attribution,
         "dates": dates_list,
@@ -1376,11 +1376,11 @@ def update_from_live_data(data_path=None):
     d_min = min(keep_d) if keep_d else td
     d_max = max(keep_d) if keep_d else td
     payload = {
-        "version": "V56.7",
+        "version": "V56.8",
         "updated_at": datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))).strftime("%Y-%m-%d %H:%M:%S"),
         "window_days": len(keep_d),
         "date_range": f"{d_min} ~ {d_max}",
-        "friction_note": "V56.7十大策略池全量对齐：09:25系按SW2/SW3扣0.80%摩擦，14:50尾盘蓄势扣0.20%真实滑点佣金（T+1未大涨未破底持有至T+2高抛），自动保留近120交易日。",
+        "friction_note": "V56.8十大策略池全量对齐：09:25系按SW2/SW3扣0.80%摩擦，14:50尾盘蓄势扣0.20%真实滑点佣金（T+1未大涨未破底持有至T+2高抛），自动保留近120交易日。",
         "scoreboard": scoreboard,
         "attribution": attribution,
         "dates": dates_list,

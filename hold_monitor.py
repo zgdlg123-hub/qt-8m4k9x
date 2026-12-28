@@ -1064,6 +1064,7 @@ def main():
         holdings = {}
     # V50.0 根治已卖出持仓仍提示 Bug：启动强制交叉核对 holdings_journal.json 与 trade_ledger.json
     _journal_obj = load_json("holdings_journal.json", {})
+    _journal_reset_at = str(_journal_obj.get("reset_at") or "").strip()[:10] if isinstance(_journal_obj, dict) else ""
     _journal_recs = _journal_obj.get("records") if isinstance(_journal_obj, dict) else (_journal_obj if isinstance(_journal_obj, list) else [])
     _ledger_obj = load_json("trade_ledger.json", {})
     _ledger_recs = _ledger_obj.get("trades") if isinstance(_ledger_obj, dict) else (_ledger_obj if isinstance(_ledger_obj, list) else [])
@@ -1097,8 +1098,10 @@ def main():
             _holdings_purged.append(_hc)
             continue
         _hdate = str(_hv.get("hold_date") or "")[:10]
+        _hupd = str(_hv.get("updated_at") or "")[:10]
         _csd = _closed_latest.get(_hc, "")
-        if _csd and (not _hdate or _csd >= _hdate):
+        _pre_reset = bool(_journal_reset_at and _hdate and _hdate < _journal_reset_at and (not _hupd or _hupd < _journal_reset_at))
+        if _pre_reset or (_csd and (not _hdate or _csd >= _hdate)):
             holdings.pop(_hc, None)
             holdings_dirty_pre = True
             _holdings_purged.append(_hc)
@@ -1118,7 +1121,7 @@ def main():
         if hc > 0 and c not in holdings:
             _it_hd = str(it.get("hold_date") or "")[:10]
             _it_csd = _closed_latest.get(c, "")
-            if _it_csd and (not _it_hd or _it_csd >= _it_hd):
+            if (_journal_reset_at and _it_hd and _it_hd < _journal_reset_at) or (_it_csd and (not _it_hd or _it_csd >= _it_hd)):
                 continue
             holdings[c] = {
                 "code": c, "name": str(it.get("name") or c), "hold_cost": round(hc, 3),
@@ -1239,6 +1242,14 @@ def main():
             pass
 
     alert_state = load_json(ALERT_STATE_FILE, {})
+    if isinstance(alert_state, dict):
+        # V56.8 清理已平仓/已移出持仓的残留告警态，杜绝旧股继续提醒
+        _active_set = set(hold_codes)
+        for _sk in ("hold_states", "hold_last_pnl"):
+            if isinstance(alert_state.get(_sk), dict):
+                for _k0 in list(alert_state[_sk].keys()):
+                    if _k0 not in _active_set:
+                        alert_state[_sk].pop(_k0, None)
     if not isinstance(alert_state, dict) or alert_state.get("date") != trade_date:
         alert_state = {"date": trade_date, "sent": {}, "hold_states": {}, "hold_last_pnl": {}, "hunter_pushed": {}}
     sent_map = alert_state.setdefault("sent", {})

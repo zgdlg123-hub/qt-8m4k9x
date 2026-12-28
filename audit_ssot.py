@@ -321,7 +321,7 @@ def main():
 
     check(core_v98.DEFAULT_STRATEGY_RULES == sr, "后端 core_v98.DEFAULT_STRATEGY_RULES 与 strategy_rules.json 100% 一致")
     check(str(getattr(core_v98, "SYSTEM_VERSION", "")) == "V51.2", f"core_v98.SYSTEM_VERSION 同步为 V51.2 (actual={getattr(core_v98, 'SYSTEM_VERSION', '')})")
-    check(any((f'const EMBEDDED_TPL_VER_SHORT = "{v}";' in html_txt and f">{v}</span>" in html_txt) for v in ("V56.7", "V56.6", "V56.5", "V56.4", "V56.3", "V56.2", "V56.1", "V56.0", "V55.6", "V55.5", "V55.4", "V55.3", "V55.2", "V55.1", "V55.0", "V52.6", "V52.5", "V52.3", "V52.2", "V52.1", "V52.0", "V51.5", "V51.4", "V51.3", "V51.2")), "dashboard_template.html 模板版本号与顶栏标已同步(V56.7)")
+    check(any((f'const EMBEDDED_TPL_VER_SHORT = "{v}";' in html_txt and f">{v}</span>" in html_txt) for v in ("V56.8", "V56.7", "V56.6", "V56.5", "V56.4", "V56.3", "V56.2", "V56.1", "V56.0", "V55.6", "V55.5", "V55.4", "V55.3", "V55.2", "V55.1", "V55.0", "V52.6", "V52.5", "V52.3", "V52.2", "V52.1", "V52.0", "V51.5", "V51.4", "V51.3", "V51.2")), "dashboard_template.html 模板版本号与顶栏标已同步(V56.8)")
 
     # =========================================================================
     # [3/10] 后端实时加载 + 四池基准价/价格标尺/持仓尺/退出档案全链路一致性断言
@@ -1175,6 +1175,22 @@ def main():
         and "repeat(5, minmax(0, 1fr))" in html_txt
         and "T+1未大涨且不破底" in html_txt,
         f"V56.7 第10大策略池(尾盘蓄势3模式切换B版 + T+1未大涨不破底拿至T+2 + 2×5十池布局 + 全链路联动)验真通过 (t1t2={_t1t2_ret}%)",
+    )
+    # =========================================================================
+    # [24/24] V56.8 全市场实时广度解冻 × 猎手复活 × 净池防串货 × 幽灵持仓清零门禁
+    # =========================================================================
+    print("\n[24/24] 检查 V56.8 全A股实时广度防锁死、猎手JSONP复活、净池隔离与已平仓幽灵提醒清零...")
+    check(
+        ("function refreshLiveMarketBreadthV568(" in html_txt)
+        and ("function getEffectiveMarketBreadthV568(" in html_txt)
+        and ("function evalLivePoolDefenseV568(" in html_txt)
+        and ("function buildLive0925VerifyBadgeV568(" in html_txt)
+        and ("实盘${tot}股09:25抽样" not in html_txt)
+        and ("const isProtectedActive = Boolean(h || hRec || isSpecialActivePool);" in html_txt)
+        and ("const isProtectedActive = Boolean(h || V49.starSet.has(c)" not in html_txt)
+        and ("_journal_reset_at" in hold_txt)
+        and ("_active_set = set(hold_codes)" in hold_txt),
+        "V56.8 四大实盘根源修复(全A股实时广度/动态09:25解冻验真/猎手复活/ALL净池隔离/双端幽灵持仓清零)全部就位",
     )
     if FAILS:
         print(f"❌ Gate-V55.6 门禁拦截！共发现 {len(FAILS)} 项不一致/违规，禁止上线！")

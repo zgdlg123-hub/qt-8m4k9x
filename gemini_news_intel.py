@@ -30,7 +30,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
-INTEL_VERSION = "V56.7"
+INTEL_VERSION = "V56.8"
 INTEL_CACHE_PATH = Path("docs/gemini_news_intel.json")
 DEFAULT_MODELS = ("gemini-helium", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-4-hydrogen")
 SEARCH_MODELS = ("gemini-helium", "gemini-3.5-flash-lite")

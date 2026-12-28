@@ -1,8 +1,8 @@
-# 选股器 AI 同步手册（AGENTS.md）· 当前版本 V56.7
+# 选股器 AI 同步手册（AGENTS.md）· 当前版本 V56.8
 
 > 这是本系统**唯一的最新真相说明书**。Gemini / Gems / Jules / Antigravity 等任何 AI 在回答或修改前，必须先读本文件。
 > 若与 `MAP.md`、`README.md`、旧聊天记忆或旧 Gemini「已保存的信息」冲突，**一律以本文件为准**（旧文档停留在 V51.2，仅作历史参考）。
-> 最后更新：2026-12-28 ｜ 版本：V56.7
+> 最后更新：2026-12-28 ｜ 版本：V56.8
 > 同步机制：GitHub 提交瞬间由 `.github/workflows/sync_ai_context_instant.yml` 触发 Apps Script V9.0 秒推（3~5 秒覆写云盘《选股器_AI同步手册（最新）》与可读源码索引），同时保留 1 分钟定时兜底。**AI 升级系统时只需更新本文件**，不要直接改云盘文档。
 
 ---
@@ -66,6 +66,11 @@
 - `build_history_verify.py` → `docs/history_verify.json`：60 日历史验真（同时回填最新交易日备战票到 `docs/data.json`）。
 - `core_v98.py` 指标库；`hold_monitor.py` 持仓守护；`market_data_vault.py` 6 年行情库（同步 Release + 云盘）。
 - `audit_ssot.py`：79 项门禁；`.github/scripts/mobile_qa_robot.py`：手机端自动验收。
+- **V56.8 四大史诗级实盘根源修复（2026-12-28 盘中热修）**：
+  1. **全A股实时广度直连 & 彻底废除池内抽样伪造 13% 红盘率**：新增 `refreshLiveMarketBreadthV568()` 盘中每 30 秒通过东财全A股指数 (`1.000001+0.399001` 约 5000 家涨跌统计 + 主板涨跌停 + 板块梯队) 实时更新广度，物理删除 `getLive0925OpenBreadthV536()` 里用池内低吸股抽样伪造 13% 导致双控A误停火全拦周一好票的灾难 Bug；新增 `evalLivePoolDefenseV568()` 与 `buildLive0925VerifyBadgeV568()` 统一驱动 `evalUnifiedBuyVerdictV51`、`classifyUnifiedTierV52` 与卡片渲染，彻底消除周五静态 `is_gray` 锁死周一可买好票及周一盘中仍傻显示「⏳待次日09:25验真」的问题（同时修复 `dBreak===0` 零套牢被误拒 Bug）。
+  2. **盘中猎手 & AI 盯盘诊股台全面复活**：`runHunterPulse6s` / `fetchHunterCandidateSeedsV49` 统一升级 `fetchEastmoneyJsonWithJsonpV51` 防移动端 CORS 失败；`evalV496VerifiedHunters` / `scanHunterTodayRetroV49` / `runHunterDeepAudit15s` 全面改读全A股实时广度与板块涨停梯队，并在东财4档资金流超时未返回时不再误杀腾讯L1达标好票；开屏 4.5s 自动补扫猎手；`AI 盯盘诊股台` 修复切页残留 class，无自选/持仓时支持一键导入今日策略池标的。
+  3. **全站总池 (ALL) 净池防串货**：`filterCodesByActiveCabinV49` 物理禁止把历史旧自选 (`starSet`) 与旧诊股 (`diagMap`) 混入全站总池（保留在各自专属标签页）；`hydrateShadowArenaV511` 改为整表替换 `auctionDualMap`，杜绝隔日旧票累积。
+  4. **已平仓幽灵持仓与误提醒双端清零**：前端 `enforceLedgerFreshStartEpochV566` + `isHoldingActiveV500` 自动清退启新日(`2026-12-27`)前本地 `localStorage` 残留僵尸持仓并交叉核对 `ledgerList` 已平仓记录；后端 `hold_monitor.py` 同步校验 `holdings_journal.json["reset_at"]` 并自动清理 `hold_alert_state.json` 已平仓僵尸键，彻底根治已卖股票继续弹微信/语音提醒。
 - **实盘作战账本启新基准（V56.6）**：2026-12-27 已按用户指令物理清空此前所有旧交割历史，`trade_ledger.json` 与 `holdings_journal.json` 自 2026-12-27 起作为全新实盘账本重新记录，前端同步硬拦截 2026-12-27 之前的旧缓存记录防复活。
 - **个人资产文件禁止 AI 改动**（除用户明确指令外）：`holdings.json`、`holdings_journal.json`、`trade_ledger.json`、`paper_trade_ledger.json`、`stock_pool.json`、`app_custom_icon.json`、`user_control_panel.json`。
 
