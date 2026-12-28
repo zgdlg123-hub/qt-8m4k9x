@@ -4865,24 +4865,29 @@ def build_v567_xushi_tail_pool_py(state_obj: dict) -> None:
             print(f"🌊 [V56.7 尾盘蓄势] 构建完成: 模式={xs_meta['active_mode']} | 选出 {len(xs_pool)} 只 (高亮 {xs_meta['clean_cnt']} / 灰显 {xs_meta['gray_cnt']}) | 3日换手={xs_meta['t10_turn_3d']}% g60={xs_meta['t10_g60_3d']}%", flush=True)
             return
 
-        # --watch / push 保鲜模式：保留已有 xushi_tail_pool
-        if prev_pool:
-            state_obj["xushi_tail_pool"] = prev_pool
-            state_obj["xushi_tail_meta"] = prev_meta or {"version": "V56.7", "trade_date": td, "count": len(prev_pool), "clean_cnt": sum(1 for x in prev_pool if not x.get("is_gray")), "gray_cnt": sum(1 for x in prev_pool if x.get("is_gray")), "active_mode": "M1_慢牛抱团风口"}
-            print(f"🌊 [V56.7 尾盘蓄势保鲜] 保留已有 {len(prev_pool)} 只 (模式={state_obj['xushi_tail_meta'].get('active_mode')})", flush=True)
+        # --watch / push 保鲜模式：仅保留【今日同日】xushi_tail_pool（严禁把上周五等跨日旧票当今日尾盘池展示！）
+        _prev_td = str((prev_meta or {}).get("trade_date") or "")[:10]
+        _same_day_pool = [
+            x for x in (prev_pool or [])
+            if isinstance(x, dict) and str(x.get("signal_date") or _prev_td)[:10] == td
+        ] if td else []
+        if _same_day_pool:
+            state_obj["xushi_tail_pool"] = _same_day_pool
+            state_obj["xushi_tail_meta"] = prev_meta or {"version": "V56.7", "trade_date": td, "count": len(_same_day_pool), "clean_cnt": sum(1 for x in _same_day_pool if not x.get("is_gray")), "gray_cnt": sum(1 for x in _same_day_pool if x.get("is_gray")), "active_mode": "M1_慢牛抱团风口"}
+            print(f"🌊 [V56.7 尾盘蓄势保鲜] 保留今日({td}) {len(_same_day_pool)} 只 (模式={state_obj['xushi_tail_meta'].get('active_mode')})", flush=True)
             return
 
-        # 兜底：从 docs/history_verify.json 最新交易日同源回填
+        # 兜底：仅当 history_verify.json 存在【今日同日】XUSHI_TAIL 记录时才回填（跨日历史票仅在「历史验真」查看）
         _hv_fp = os.path.join(os.path.dirname(os.path.abspath(__file__)), "docs", "history_verify.json")
-        if os.path.exists(_hv_fp):
+        if os.path.exists(_hv_fp) and td:
             with open(_hv_fp, "r", encoding="utf-8") as _hf:
                 _hv_obj = json.load(_hf)
             _hv_recs = _hv_obj.get("records") if isinstance(_hv_obj, dict) else None
             if isinstance(_hv_recs, list) and _hv_recs:
-                _xs_all = [r for r in _hv_recs if r.get("strategy") == "XUSHI_TAIL"]
+                _xs_all = [r for r in _hv_recs if r.get("strategy") == "XUSHI_TAIL" and str(r.get("signal_date") or "")[:10] == td]
                 if _xs_all:
-                    _lat_d = max((str(r.get("signal_date") or "") for r in _xs_all), default="")
-                    _lat_xs = [r for r in _xs_all if str(r.get("signal_date") or "") == _lat_d]
+                    _lat_d = td
+                    _lat_xs = _xs_all
                     _cfg_xs = v98.get_v567_xushi_tail_ssot()
                     _htip = str(_cfg_xs.get("hold_tip_badge") or "📌 T+1未大涨且不破底→多拿1天到T+2高抛")
                     _fb_pool = []
@@ -4930,8 +4935,27 @@ def build_v567_xushi_tail_pool_py(state_obj: dict) -> None:
                     }
                     print(f"🔗 [V56.7 尾盘蓄势回填] 已从 history_verify.json({_lat_d}) 同步 {len(_fb_pool)} 只", flush=True)
                     return
-        state_obj.setdefault("xushi_tail_pool", [])
-        state_obj.setdefault("xushi_tail_meta", {"version": "V56.7", "trade_date": td, "count": 0, "clean_cnt": 0, "gray_cnt": 0, "active_mode": "待14:50扫描", "mode_key": "M3_DEFENSE"})
+        _th_hist_keep = prev_meta.get("thermometer_hist") if isinstance(prev_meta.get("thermometer_hist"), list) else []
+        _is_m3_now = bool(dt_cnt >= 30 or not zz_bull)
+        _now_bj_s = (datetime.datetime.utcnow() + datetime.timedelta(hours=8)).strftime("%Y-%m-%d %H:%M:%S")
+        state_obj["xushi_tail_pool"] = []
+        state_obj["xushi_tail_meta"] = {
+            "version": "V56.7",
+            "trade_date": td,
+            "updated_at": _now_bj_s,
+            "count": 0,
+            "clean_cnt": 0,
+            "gray_cnt": 0,
+            "raw_pool_cnt": 0,
+            "active_mode": "M3_恐慌空仓" if _is_m3_now else "今日暂无命中",
+            "mode_key": "M3_DEFENSE" if _is_m3_now else "M2_DIP_MF",
+            "mode_reason": f"M3恐慌空仓(跌停{dt_cnt}家·{'中证1000破MA20' if not zz_bull else '情绪防守'})·今日暂无可买蓄势票" if _is_m3_now else f"今日({td})尾盘蓄势暂无命中标的",
+            "dt_cnt": dt_cnt,
+            "zz1000_above_ma20": zz_bull,
+            "up_ratio": up_ratio,
+            "thermometer_hist": _th_hist_keep,
+        }
+        print(f"🧹 [V56.7 尾盘蓄势] 已清空跨日旧票({_prev_td or '无'} -> {td})，今日暂为 0 只", flush=True)
     except Exception as _xs_err:
         print(f"ℹ️ [V56.7 尾盘蓄势] 构建跳过: {_xs_err}", flush=True)
         state_obj.setdefault("xushi_tail_pool", [])

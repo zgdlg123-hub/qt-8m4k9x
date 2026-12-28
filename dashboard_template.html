@@ -8195,9 +8195,12 @@ function renderAlertRiskCabinV49() {
 
 function getXushiTailLatestSigDateV570() {
   const xm = V49.xushiTailMap || {};
-  let maxDt = String((V49.xushiTailMeta && V49.xushiTailMeta.signal_date) || (STATE && STATE.xushi_tail_meta && STATE.xushi_tail_meta.signal_date) || "");
+  let maxDt = String(
+    (V49.xushiTailMeta && (V49.xushiTailMeta.trade_date || V49.xushiTailMeta.signal_date)) ||
+    (STATE && STATE.xushi_tail_meta && (STATE.xushi_tail_meta.trade_date || STATE.xushi_tail_meta.signal_date)) || ""
+  ).slice(0, 10);
   Object.values(xm).forEach((it) => {
-    const sd = String((it && it.signal_date) || "");
+    const sd = String((it && it.signal_date) || "").slice(0, 10);
     if (sd && sd > maxDt) maxDt = sd;
   });
   return maxDt;
@@ -8501,9 +8504,13 @@ function syncSafePoolsFromStateV515() {
   V49.antiNukeLongLegMap = anllMap;
   V49.antiNukeLongLegMeta = (STATE && STATE.anti_nuke_longleg_meta) || { version: "V53.3", count: Object.keys(anllMap).length, clean_cnt: Object.values(anllMap).filter(x => !x.is_gray).length, is_resonance_day: false };
   const xsMap = {};
+  const _xsTodayYmd = (typeof getBjNow === "function" ? getBjNow().ymd : "");
   ((STATE && Array.isArray(STATE.xushi_tail_pool)) ? STATE.xushi_tail_pool : []).forEach((it) => {
     const c = normalizeCode6(it && it.code);
-    if (c) xsMap[c] = it;
+    if (!c) return;
+    const _sd = String((it && it.signal_date) || "").slice(0, 10);
+    if (_xsTodayYmd && _sd && _sd < _xsTodayYmd) return; // 过滤跨日过期旧票（如上周五票不再出现在今日尾盘蓄势池）
+    xsMap[c] = it;
   });
   V49.xushiTailMap = xsMap;
   V49.xushiTailMeta = (STATE && STATE.xushi_tail_meta) || { version: "V56.7", count: Object.keys(xsMap).length, clean_cnt: Object.values(xsMap).filter(x => !x.is_gray).length, active_mode: "待14:50扫描", mode_key: "M3_DEFENSE" };
@@ -14007,7 +14014,7 @@ async function mergeLatestHistoryVerifyIntoHomePoolsV556(forceReload = false) {
           STATE.kw_resonance_pool = Array.isArray(STATE.kw_resonance_pool) ? STATE.kw_resonance_pool : [];
           if (!STATE.kw_resonance_pool.some((x) => normalizeCode6(x && x.code) === c)) STATE.kw_resonance_pool.push(it);
         }
-      } else if (r.strategy === "XUSHI_TAIL" && !V49.xushiTailMap[c]) {
+      } else if (r.strategy === "XUSHI_TAIL" && !V49.xushiTailMap[c] && latDt === (typeof getBjNow === "function" ? getBjNow().ymd : "")) {
         const px = Number(r.signal_close || 0);
         const lpx = Number(r.buy_low_px || (px > 0 ? Number((px * 0.97).toFixed(2)) : 0));
         const trS = String(r.track || "🌊14:50尾盘蓄势");
