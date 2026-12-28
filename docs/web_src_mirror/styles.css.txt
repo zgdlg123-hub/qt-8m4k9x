@@ -392,19 +392,25 @@
     body.v50-page-home #leftPoolPane { display: flex; }
     body.v50-page-home #rightDetailCabin,
     body.v50-page-home #aiDiagDeskPage,
+    body.v50-page-home #liveSurgeRadarPageV570,
     body.v50-page-home #foldQuickSwitchFab { display: none !important; }
-    body.v50-page-home #aiDiagFloatingFab { display: inline-flex; }
+    body.v50-page-home #aiDiagFloatingFab,
+    body.v50-page-home #liveSurgeRadarFabV570 { display: inline-flex; }
     body.v50-page-detail #dualRowFilterCabin,
     body.v50-page-detail #leftPoolPane,
     body.v50-page-detail #aiDiagDeskPage,
+    body.v50-page-detail #liveSurgeRadarPageV570,
     body.v50-page-detail #foldQuickSwitchFab,
-    body.v50-page-detail #aiDiagFloatingFab { display: none !important; }
+    body.v50-page-detail #aiDiagFloatingFab,
+    body.v50-page-detail #liveSurgeRadarFabV570 { display: none !important; }
     body.v50-page-detail #rightDetailCabin { display: flex; }
     body.v50-page-aidesk #dualRowFilterCabin,
     body.v50-page-aidesk #leftPoolPane,
     body.v50-page-aidesk #rightDetailCabin,
+    body.v50-page-aidesk #liveSurgeRadarPageV570,
     body.v50-page-aidesk #foldQuickSwitchFab,
-    body.v50-page-aidesk #aiDiagFloatingFab { display: none !important; }
+    body.v50-page-aidesk #aiDiagFloatingFab,
+    body.v50-page-aidesk #liveSurgeRadarFabV570 { display: none !important; }
     body.v50-page-aidesk #aiDiagDeskPage { display: flex; }
 
     /* 第四独立二级页：📊 策略历史验真与收益复盘台 (V53.4) */
@@ -413,9 +419,22 @@
     body.v50-page-history #leftPoolPane,
     body.v50-page-history #rightDetailCabin,
     body.v50-page-history #aiDiagDeskPage,
+    body.v50-page-history #liveSurgeRadarPageV570,
     body.v50-page-history #foldQuickSwitchFab,
-    body.v50-page-history #aiDiagFloatingFab { display: none !important; }
+    body.v50-page-history #aiDiagFloatingFab,
+    body.v50-page-history #liveSurgeRadarFabV570 { display: none !important; }
     body.v50-page-history #historyVerifyPageV534 { display: flex; }
+
+    /* 第五独立二级页：⚡ 全市场实时异动雷达页 (V57.0) */
+    body.v50-page-radar #dualRowFilterCabin,
+    body.v50-page-radar #leftPoolPane,
+    body.v50-page-radar #rightDetailCabin,
+    body.v50-page-radar #aiDiagDeskPage,
+    body.v50-page-radar #historyVerifyPageV534,
+    body.v50-page-radar #foldQuickSwitchFab,
+    body.v50-page-radar #aiDiagFloatingFab,
+    body.v50-page-radar #liveSurgeRadarFabV570 { display: none !important; }
+    body.v50-page-radar #liveSurgeRadarPageV570 { display: flex; }
     .hv-page { display: none; flex-direction: column; gap: 10px; width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; overflow-x: hidden; padding: 4px 0 28px; }
     .hv-page > * { min-width: 0; max-width: 100%; box-sizing: border-box; }
     .hv-hero {
@@ -1050,18 +1069,95 @@
       box-shadow: 0 6px 18px rgba(0,0,0,0.48); cursor: pointer;
     }
     #aiDiagFloatingFab {
-      position: fixed; right: 12px; bottom: calc(74px + env(safe-area-inset-bottom, 0px));
-      z-index: 130; display: none; align-items: center; gap: 6px;
+      position: fixed; right: 12px; bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+      z-index: 130; display: none; align-items: center; gap: 5px;
       background: linear-gradient(135deg, rgba(20,27,42,0.96) 0%, rgba(11,15,24,0.98) 100%);
       color: #fde68a; border: 1.5px solid rgba(248,207,92,0.82);
-      border-radius: 999px; padding: 9px 14px; font-size: 12.2px; font-weight: 900;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.58), 0 0 14px rgba(248,207,92,0.24);
+      border-radius: 999px; padding: 7px 12px; font-size: 11.6px; font-weight: 900;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.58), 0 0 14px rgba(248,207,92,0.22);
       cursor: pointer; backdrop-filter: blur(8px); transition: transform 0.16s ease, box-shadow 0.16s ease;
     }
     #aiDiagFloatingFab:active { transform: scale(0.95); }
     #aiDiagFloatingFab .ai-fab-dot {
       width: 7px; height: 7px; border-radius: 50%; background: #22e58b;
       box-shadow: 0 0 8px #22e58b; display: inline-block; flex-shrink: 0;
+    }
+    #liveSurgeRadarFabV570 {
+      position: fixed; right: 12px; bottom: calc(114px + env(safe-area-inset-bottom, 0px));
+      z-index: 131; display: none; align-items: center; gap: 5px;
+      background: linear-gradient(135deg, rgba(46,24,14,0.96) 0%, rgba(20,13,11,0.98) 100%);
+      color: #fdba74; border: 1.5px solid rgba(249,115,22,0.82);
+      border-radius: 999px; padding: 7px 12px; font-size: 11.6px; font-weight: 900;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.58), 0 0 14px rgba(249,115,22,0.26);
+      cursor: pointer; backdrop-filter: blur(8px); transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+    #liveSurgeRadarFabV570:active { transform: scale(0.95); }
+    #liveSurgeRadarFabV570 .radar-fab-dot {
+      width: 7px; height: 7px; border-radius: 50%; background: #fb923c;
+      box-shadow: 0 0 8px #fb923c; display: inline-block; flex-shrink: 0;
+      animation: radarDotPulseV570 1.4s ease-in-out infinite;
+    }
+    @keyframes radarDotPulseV570 {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.82); }
+    }
+    .radar-page {
+      display: none; flex-direction: column; gap: 10px;
+      width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; padding: 4px 0 32px;
+    }
+    .radar-hero {
+      border-radius: 14px; padding: 12px 14px;
+      background: linear-gradient(135deg, rgba(38,22,14,0.96) 0%, rgba(16,20,30,0.98) 100%);
+      border: 1px solid rgba(249,115,22,0.42);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.34);
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .radar-tabs { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .radar-tab {
+      border-radius: 999px; padding: 5px 11px; font-size: 11.4px; font-weight: 800;
+      border: 1px solid rgba(148,163,184,0.32); background: rgba(15,23,42,0.72);
+      color: var(--txt-2); cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+    }
+    .radar-tab.active {
+      border-color: rgba(249,115,22,0.8); background: rgba(249,115,22,0.18); color: #fed7aa;
+    }
+    .radar-tab .rt-cnt {
+      background: rgba(255,255,255,0.1); border-radius: 99px; padding: 0 6px; font-size: 10.2px;
+    }
+    .radar-sec-hd {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 2px 2px 0; font-size: 12.2px; font-weight: 900; color: var(--txt-1);
+    }
+    .radar-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px;
+    }
+    .radar-card {
+      border-radius: 11px; padding: 9px 11px; cursor: pointer;
+      background: linear-gradient(180deg, rgba(22,29,44,0.96) 0%, rgba(14,19,30,0.98) 100%);
+      border: 1px solid rgba(148,163,184,0.22);
+      display: flex; flex-direction: column; gap: 5px; transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+    .radar-card:active { transform: scale(0.98); }
+    .radar-card.kind-surge { border-color: rgba(249,115,22,0.42); }
+    .radar-card.kind-pull { border-color: rgba(56,189,248,0.42); }
+    .radar-card.kind-unseal { border-color: rgba(234,179,8,0.48); }
+    .radar-card-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .radar-card-nm { font-size: 13.2px; font-weight: 900; color: var(--txt-1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .radar-card-code { font-size: 10.2px; color: var(--txt-3); margin-left: 4px; font-weight: 700; }
+    .radar-card-chg { font-size: 13.2px; font-weight: 900; white-space: nowrap; }
+    .radar-card-mid { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; font-size: 10.8px; }
+    .radar-badge {
+      display: inline-flex; align-items: center; border-radius: 5px; padding: 1px 6px;
+      font-size: 10.2px; font-weight: 800; line-height: 1.4;
+    }
+    .radar-badge.surge { background: rgba(249,115,22,0.18); color: #fdba74; border: 1px solid rgba(249,115,22,0.38); }
+    .radar-badge.pull { background: rgba(56,189,248,0.16); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.38); }
+    .radar-badge.unseal { background: rgba(234,179,8,0.18); color: #fde047; border: 1px solid rgba(234,179,8,0.42); }
+    .radar-badge.vwap { background: rgba(34,197,94,0.16); color: #86efac; border: 1px solid rgba(34,197,94,0.36); }
+    .radar-card-bot { display: flex; align-items: center; justify-content: space-between; font-size: 10.2px; color: var(--txt-3); }
+    .radar-empty {
+      border: 1px dashed rgba(148,163,184,0.28); border-radius: 12px; padding: 18px 14px;
+      text-align: center; font-size: 11.6px; color: var(--txt-3);
     }
     .detail-quick-diag-bar {
       display: flex; align-items: center; gap: 4px; flex: 1 1 210px; max-width: 310px;

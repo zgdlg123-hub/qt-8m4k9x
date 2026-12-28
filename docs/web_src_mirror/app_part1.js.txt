@@ -2700,37 +2700,67 @@ async function runHunterPulse6s(forceRun = false) {
   try {
     const fs = "m:0+t:6,m:0+t:13,m:1+t:2";
     const fields = "f12,f14,f2,f3,f5,f6,f8,f10,f15,f16,f17,f18,f22,f62,f100";
-    const url = `https://push2.eastmoney.com/api/qt/clist/get?pn=1&pz=70&po=1&np=1&fltt=2&invt=2&fid=f22&fs=${encodeURIComponent(fs)}&fields=${fields}&_=${Date.now()}`;
-    const js = await fetchEastmoneyJsonWithJsonpV51(url, 3200);
-    const list = (js && js.data && js.data.diff) || [];
+    const _tsNow = Date.now();
+    const urlSpd = `https://push2.eastmoney.com/api/qt/clist/get?pn=1&pz=80&po=1&np=1&fltt=2&invt=2&fid=f22&fs=${encodeURIComponent(fs)}&fields=${fields}&_=${_tsNow}`;
+    const urlAmp = `https://push2.eastmoney.com/api/qt/clist/get?pn=1&pz=100&po=1&np=1&fltt=2&invt=2&fid=f7&fs=${encodeURIComponent(fs)}&fields=${fields}&_=${_tsNow + 1}`;
+    const [rSpd, rAmp] = await Promise.allSettled([
+      fetchEastmoneyJsonWithJsonpV51(urlSpd, 3200),
+      fetchEastmoneyJsonWithJsonpV51(urlAmp, 3200)
+    ]);
+    const listSpd = (rSpd.status === "fulfilled" && rSpd.value && rSpd.value.data && rSpd.value.data.diff) || [];
+    const listAmp = (rAmp.status === "fulfilled" && rAmp.value && rAmp.value.data && rAmp.value.data.diff) || [];
+    const allMap = new Map();
     const cands = [];
-    const surgeTop = [];
-    list.forEach((d) => {
+    const parseItem = (d) => {
       const c = normalizeCode6(d.f12);
       const nm = String(d.f14 || "").trim();
       const b = classifyStockBoardV49(c, nm);
-      if (!b.isMainboardNonSt) return; // 严格锁死沪深主板非 ST
-      const px = Number(d.f2 || 0), chg = Number(d.f3 || 0), amtWan = Number(d.f6 || 0) / 10000;
-      const spd = Number(d.f22 || 0);
-      if (px <= 1.5 || amtWan < 1500) return;
+      if (!b.isMainboardNonSt) return null; // 严格锁死沪深主板非 ST
+      const px = Number(d.f2 || 0), chg = Number(d.f3 || 0);
+      const volHand = Number(d.f5 || 0), amt = Number(d.f6 || 0), amtWan = amt / 10000;
+      const spd = Number(d.f22 || 0), tr = Number(d.f8 || 0);
+      const high = Number(d.f15 || px), low = Number(d.f16 || px), open = Number(d.f17 || px), prevClose = Number(d.f18 || px);
+      if (px <= 1.5 || amtWan < 1500) return null;
+      const vwap = volHand > 0 ? amt / (volHand * 100) : 0;
+      const reboundPct = (prevClose > 0 && low > 0) ? ((px - low) / prevClose * 100) : 0;
+      const limitDnPx = prevClose > 0 ? prevClose * 0.90 : 0;
+      const offLimitPct = (limitDnPx > 0 && px > 0) ? ((px / limitDnPx - 1) * 100) : 0;
       const anc = ANCHOR_MAP[c] || {};
-      const item = {
-        code: c, name: nm, px, chg, speed: spd,
+      return {
+        code: c, name: nm, px, chg, speed: spd, amtWan, tr,
         vr: Number(d.f10 || 1.0), mainNetWan: Number(d.f62 || 0) / 10000,
-        high: Number(d.f15 || px), low: Number(d.f16 || px), open: Number(d.f17 || px), prevClose: Number(d.f18 || px),
+        high, low, open, prevClose, vwap, aboveVwap: vwap > 0 && px >= vwap,
+        reboundPct, offLimitPct,
         ind: String(d.f100 || anc.ind || "").trim(),
         seedTag: "em"
       };
-      if (spd > 0 || chg >= 2.0) surgeTop.push(item);
-      if (amtWan < 1800 || chg > 9.4) return;
-      // 预筛直接剔除近60日涨>=52%妖股
-      if (Number(anc.g60 || 0) >= 52.0) return;
-      cands.push(item);
+    };
+    listSpd.forEach((d) => {
+      const it = parseItem(d);
+      if (!it) return;
+      allMap.set(it.code, it);
+      const anc = ANCHOR_MAP[it.code] || {};
+      if (it.amtWan >= 1800 && it.chg <= 9.4 && Number(anc.g60 || 0) < 52.0) cands.push(it);
     });
+    listAmp.forEach((d) => {
+      const it = parseItem(d);
+      if (!it) return;
+      if (!allMap.has(it.code)) allMap.set(it.code, it);
+    });
+    const allItems = Array.from(allMap.values());
+    const surgeTop = allItems.filter((it) => it.speed > 0 || it.chg >= 2.0);
     surgeTop.sort((a, b) => (b.speed - a.speed) || (b.chg - a.chg));
-    V49.liveSurgeListV569 = surgeTop.slice(0, 10);
+    const pullTop = allItems.filter((it) => it.prevClose > 0 && it.low > 0 && it.low <= it.prevClose * 0.985 && (it.reboundPct >= 2.0 || it.speed >= 0.8));
+    pullTop.sort((a, b) => (b.reboundPct - a.reboundPct) || (b.speed - a.speed));
+    const unsealTop = allItems.filter((it) => it.prevClose > 0 && it.low > 0 && it.amtWan >= 2000 && it.low <= it.prevClose * 0.905 && it.px > it.prevClose * 0.91);
+    unsealTop.sort((a, b) => (b.offLimitPct - a.offLimitPct) || (b.amtWan - a.amtWan));
+    V49.liveSurgeListV569 = surgeTop.slice(0, 24);
+    V49.livePullbackListV570 = pullTop.slice(0, 24);
+    V49.liveUnsealListV570 = unsealTop.slice(0, 24);
     V49.liveSurgeHmsV569 = getBjNow().hms;
+    if (typeof updateLiveSurgeRadarBadgeV570 === "function") updateLiveSurgeRadarBadgeV570();
     if (typeof renderLiveSurgeStripV569 === "function") renderLiveSurgeStripV569();
+    if (V49.activePage === "radar" && typeof renderLiveSurgeRadarPageV570 === "function") renderLiveSurgeRadarPageV570();
 
     const multiSeeds = await fetchHunterCandidateSeedsV49(48);
     const mergedMap = new Map();

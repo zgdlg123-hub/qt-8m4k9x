@@ -223,6 +223,25 @@
       </div>
     </section>
 
+    <!-- 第五独立二级页：⚡ 全市场实时异动雷达（急涨 / 水下拉升 / 水下开板 · 自动每10秒直扫） -->
+    <section class="radar-page num" id="liveSurgeRadarPageV570">
+      <div class="radar-hero">
+        <div class="ai-desk-topbar">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="v50-back-btn" onclick="openHomePageV50()">← 返回选股主页</button>
+            <span style="display:inline-flex;align-items:center;gap:5px;font-size:13.8px;font-weight:900;color:#fed7aa;">
+              <span style="width:8px;height:8px;border-radius:50%;background:#fb923c;box-shadow:0 0 8px #fb923c;display:inline-block;"></span>
+              ⚡ 全市场实时异动雷达
+            </span>
+            <span id="radarStatusBadgeV570" style="font-size:10.4px;font-weight:800;padding:2px 8px;border-radius:99px;background:rgba(249,115,22,0.16);color:#fdba74;border:1px solid rgba(249,115,22,0.4);">自动每10秒实时扫盘中</span>
+          </div>
+          <span style="font-size:10.4px;color:var(--txt-3);">仅全市场异动观察 · 不混主战严格买点</span>
+        </div>
+        <div class="radar-tabs" id="radarTabsV570"></div>
+      </div>
+      <div id="radarContentV570" style="display:flex;flex-direction:column;gap:12px;"></div>
+    </section>
+
     <!-- 第二页：AI盯盘终端风格个股深度详情页 -->
     <section class="right-detail-pane" id="rightDetailCabin">
       <div class="v50-detail-nav num" id="detailPageNavBar">
@@ -404,10 +423,15 @@
 </div>
 
 <button type="button" id="foldQuickSwitchFab" onclick="toggleNarrowViewportJump()">⇅ 看详情图</button>
+<button type="button" id="liveSurgeRadarFabV570" onclick="openLiveSurgeRadarPageV570()" title="独立入口：点击进入全市场实时异动雷达（急涨 / 水下拉升 / 水下开板）">
+  <span class="radar-fab-dot"></span>
+  <span>⚡ 异动雷达</span>
+  <span id="liveSurgeRadarFabBadgeV570" style="background:rgba(249,115,22,0.24);color:#ffedd5;border:1px solid rgba(249,115,22,0.55);border-radius:99px;padding:0 6px;font-size:10.2px;font-weight:900;">0</span>
+</button>
 <button type="button" id="aiDiagFloatingFab" onclick="openAiDiagDeskFromFabV526()" title="独立入口：点击进入 AI 盯盘诊股台 · LIVE 股票标签墙">
   <span class="ai-fab-dot"></span>
-  <span>🩺 AI盯盘诊股台</span>
-  <span id="aiDiagFabBadge" style="background:rgba(248,207,92,0.22);color:#fef08a;border:1px solid rgba(248,207,92,0.55);border-radius:99px;padding:0 6px;font-size:10.5px;font-weight:900;">0</span>
+  <span>🩺 诊股台</span>
+  <span id="aiDiagFabBadge" style="background:rgba(248,207,92,0.22);color:#fef08a;border:1px solid rgba(248,207,92,0.55);border-radius:99px;padding:0 6px;font-size:10.2px;font-weight:900;">0</span>
 </button>
 <div id="v49Toast"></div>
 
