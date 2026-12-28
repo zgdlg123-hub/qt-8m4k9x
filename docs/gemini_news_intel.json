@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-28 16:35",
-  "model": "gemini-helium",
+  "updated_at": "2026-12-28 17:26",
+  "model": "gemini-3.1-flash-lite",
   "mode": "gemini_api",
   "items": {
     "000890": {
@@ -834,15 +834,15 @@
       "code": "601330",
       "name": "绿色动力",
       "verdict": "NEUTRAL",
-      "badge": "⚪常规公告无雷",
+      "badge": "⚪近期无硬雷",
       "theme_core": "杂毛",
       "catalyst_stage": "无",
-      "summary": "12月22日披露日常关联交易预计及高管离职规定，属常规公司治理，近期无实质利好或重大利空。",
+      "summary": "公司近期无重大经营变动或财务风险提示，关联交易及离职公告均属常规事项，处于低位震荡整理期。",
       "risks": [],
       "catalysts": [],
       "weekend_or_sector_catalyst": "无",
-      "action_hint": "防御蓄势票，轻仓低吸不追高",
-      "hold_advice": "按14:50尾盘策略拿住，盯5日线防守",
+      "action_hint": "观望为主，等待放量突破信号",
+      "hold_advice": "目前无异动，可暂持观望，防守位设在8.4元",
       "is_holding": false,
       "announcements": [
         {
@@ -868,8 +868,8 @@
       "sector_telegraphs": [],
       "source_mode": "gemini_api",
       "search_grounded": false,
-      "model": "gemini-helium",
-      "analyzed_at": "2026-12-28 16:35"
+      "model": "gemini-3.1-flash-lite",
+      "analyzed_at": "2026-12-28 17:26"
     },
     "002582": {
       "code": "002582",
@@ -878,12 +878,12 @@
       "badge": "⚪近期无硬雷",
       "theme_core": "杂毛",
       "catalyst_stage": "无",
-      "summary": "仅12月21日披露投资者关系活动记录表，近期无重大公告、新闻或电报催化，也无明显黑天鹅风险。",
+      "summary": "近期仅有投资者调研记录，无明显利好或利空消息释放，股价处于磨底阶段。",
       "risks": [],
       "catalysts": [],
       "weekend_or_sector_catalyst": "无",
-      "action_hint": "无突发消息，按技术面低吸潜伏",
-      "hold_advice": "冲高+4%卖半抬保本，破5日线离场",
+      "action_hint": "轻仓参与，严控仓位",
+      "hold_advice": "趋势不明朗，若股价有效跌破10日线应果断减仓",
       "is_holding": false,
       "announcements": [
         {
@@ -897,22 +897,22 @@
       "sector_telegraphs": [],
       "source_mode": "gemini_api",
       "search_grounded": false,
-      "model": "gemini-helium",
-      "analyzed_at": "2026-12-28 16:35"
+      "model": "gemini-3.1-flash-lite",
+      "analyzed_at": "2026-12-28 17:26"
     },
     "000948": {
       "code": "000948",
       "name": "南天信息",
       "verdict": "NEUTRAL",
-      "badge": "⚪市值管理常规",
+      "badge": "⚪近期无硬雷",
       "theme_core": "杂毛",
       "catalyst_stage": "无",
-      "summary": "12月24日公告董事会决议及制定市值管理制度，属合规常规举措，短期无直接业绩或大单催化。",
+      "summary": "公司发布市值管理制度属于常规动作，缺乏实质性业绩催化，短期走势依赖市场热度带动。",
       "risks": [],
       "catalysts": [],
       "weekend_or_sector_catalyst": "无",
-      "action_hint": "防御轨道蓄势，不追高可低吸",
-      "hold_advice": "依托5日线持有，冲高+4%卖半落袋",
+      "action_hint": "不宜盲目追涨，关注成交量",
+      "hold_advice": "持仓者建议冲高减磅，保留底仓观察即可",
       "is_holding": false,
       "announcements": [
         {
@@ -932,8 +932,8 @@
       "sector_telegraphs": [],
       "source_mode": "gemini_api",
       "search_grounded": false,
-      "model": "gemini-helium",
-      "analyzed_at": "2026-12-28 16:35"
+      "model": "gemini-3.1-flash-lite",
+      "analyzed_at": "2026-12-28 17:26"
     },
     "603257": {
       "code": "603257",
@@ -994,20 +994,20 @@
       "code": "600293",
       "name": "三峡新材",
       "verdict": "YELLOW_CAUTION",
-      "badge": "🟡异动炸板警惕",
+      "badge": "🟡龙虎榜大幅卖出",
       "theme_core": "分支",
       "catalyst_stage": "见光死预警",
-      "summary": "12月26日发股票交易异常波动公告；12月24日重组方案重大调整并拟购赛纬电子100%股份。28日盘中失守三连板，分歧加大。",
+      "summary": "虽然涉及重组配套募资加码，但近期自高点回撤幅度大且12月28日龙虎榜净卖出2082万，有短期见顶风险。",
       "risks": [
-        "12-26发布股票交易异常波动公告",
-        "12-25媒体指出Q3单季亏7306万元且28日盘中炸板"
+        "12月28日龙虎榜净卖出2082万元",
+        "Q3单季亏损7306万元风险压制"
       ],
       "catalysts": [
-        "12-24推进发行股份购赛纬电子100%股份及配套募资"
+        "重组预案修订稿涉及12亿元募资"
       ],
-      "weekend_or_sector_catalyst": "12-24重组配套募资加码至12亿元",
-      "action_hint": "炸板分歧大，切勿盲目接飞刀",
-      "hold_advice": "趁盘中反抽优先兑现，防范见光死",
+      "weekend_or_sector_catalyst": "玻璃行业近期受重组预期驱动，但需警惕监管问询风险",
+      "action_hint": "高风险偏好者轻仓博弈，避开早盘急冲",
+      "hold_advice": "龙虎榜资金出逃，反弹至压力位建议减半仓位锁定利润",
       "is_holding": false,
       "announcements": [
         {
@@ -1043,6 +1043,12 @@
       ],
       "news": [
         {
+          "date": "2026-12-28 16:57",
+          "title": "三峡新材(600293)龙虎榜数据(12-28)",
+          "media": "东方财富Choice数据",
+          "age_days": "0"
+        },
+        {
           "date": "2026-12-28 10:56",
           "title": "600293，盘中失守“三连板”！此前自高点回撤逾四成",
           "media": "大众证券报",
@@ -1059,19 +1065,13 @@
           "title": "三峡新材“两连板”背后：重组配套募资加码至12亿元，Q3单季亏7306万元",
           "media": "每日经济新闻",
           "age_days": "3"
-        },
-        {
-          "date": "2026-12-25 16:57",
-          "title": "三峡新材(600293)龙虎榜数据(12-25)",
-          "media": "东方财富Choice数据",
-          "age_days": "3"
         }
       ],
       "sector_telegraphs": [],
       "source_mode": "gemini_api",
       "search_grounded": false,
-      "model": "gemini-helium",
-      "analyzed_at": "2026-12-28 16:35"
+      "model": "gemini-3.1-flash-lite",
+      "analyzed_at": "2026-12-28 17:26"
     },
     "600714": {
       "code": "600714",
@@ -1080,12 +1080,12 @@
       "badge": "⚪近期无硬雷",
       "theme_core": "杂毛",
       "catalyst_stage": "无",
-      "summary": "仅12月22日披露第四次临时股东会会议资料，近期无重大新闻或行业电报催化，无明显利空。",
+      "summary": "近期除临时股东会资料外无特殊公告，公司基本面平淡，短期走势多受行业板块联动影响。",
       "risks": [],
       "catalysts": [],
-      "weekend_or_sector_catalyst": "无",
-      "action_hint": "所属煤炭无涨停梯队，观望为主",
-      "hold_advice": "冲高+4%卖半抬保本，弱势则及时撤",
+      "weekend_or_sector_catalyst": "煤炭行业整体波动平稳，缺乏爆发点",
+      "action_hint": "若板块异动可关注，否则不建议入场",
+      "hold_advice": "持有者关注5日均线得失，跌破建议离场",
       "is_holding": false,
       "announcements": [
         {
@@ -1099,8 +1099,109 @@
       "sector_telegraphs": [],
       "source_mode": "gemini_api",
       "search_grounded": false,
-      "model": "gemini-helium",
-      "analyzed_at": "2026-12-28 16:35"
+      "model": "gemini-3.1-flash-lite",
+      "analyzed_at": "2026-12-28 17:26"
+    },
+    "000608": {
+      "code": "000608",
+      "name": "阳光股份",
+      "verdict": "NEUTRAL",
+      "badge": "⚪近期无硬雷",
+      "theme_core": "杂毛",
+      "catalyst_stage": "无",
+      "summary": "涉及重大合同进展但明确提示业绩不确定性风险，处于行业政策敏感期，建议谨慎观察。",
+      "risks": [
+        "合同履行存在收入确认不确定性风险",
+        "服务器采购面临供应链稳定性影响"
+      ],
+      "catalysts": [],
+      "weekend_or_sector_catalyst": "房地产行业政策博弈中，关注后续宽松力度",
+      "action_hint": "观望，避免在下行趋势中左侧进场",
+      "hold_advice": "持仓者宜趁小反抽减仓，切勿重仓博弈",
+      "is_holding": false,
+      "announcements": [
+        {
+          "date": "2026-12-09",
+          "title": "阳光股份:关于签署日常经营重大合同的进展公告",
+          "category": "重大合同",
+          "age_days": "19"
+        }
+      ],
+      "news": [],
+      "sector_telegraphs": [],
+      "source_mode": "gemini_api",
+      "search_grounded": false,
+      "model": "gemini-3.1-flash-lite",
+      "analyzed_at": "2026-12-28 17:26"
+    },
+    "603616": {
+      "code": "603616",
+      "name": "韩建河山",
+      "verdict": "RED_BLACK_SWAN",
+      "badge": "🔴控股股东股份冻结",
+      "theme_core": "杂毛",
+      "catalyst_stage": "无",
+      "summary": "控股股东股份被100%司法冻结及轮候冻结，且此前重组终止，基本面风险显著，处于行业弱势区域。",
+      "risks": [
+        "控股股东100%持股遭司法冻结",
+        "曾终止重大资产重组，经营业绩持续低迷"
+      ],
+      "catalysts": [],
+      "weekend_or_sector_catalyst": "建材板块近期表现偏弱",
+      "action_hint": "建议回避该类高风险标的",
+      "hold_advice": "控股股东风险高企，应趁有流动性时果断卖出避险",
+      "is_holding": false,
+      "announcements": [
+        {
+          "date": "2026-12-25",
+          "title": "韩建河山:韩建河山独立董事专门会议2026年第六次会议审核意见",
+          "category": "专项说明/独立意见",
+          "age_days": "3"
+        },
+        {
+          "date": "2026-12-25",
+          "title": "韩建河山:关于向关联方购买资产暨关联交易的公告",
+          "category": "收购出售资产/股权",
+          "age_days": "3"
+        },
+        {
+          "date": "2026-12-25",
+          "title": "韩建河山:河北吉泰河山新材料科技有限公司拟资产转让涉及的部分实物资产市场价值资产评估报告",
+          "category": "其他",
+          "age_days": "3"
+        },
+        {
+          "date": "2026-12-25",
+          "title": "韩建河山:关于出售参股公司股权的公告",
+          "category": "收购出售资产/股权",
+          "age_days": "3"
+        },
+        {
+          "date": "2026-12-25",
+          "title": "韩建河山:关于控股股东新增轮候冻结的公告",
+          "category": "股份质押、冻结",
+          "age_days": "3"
+        }
+      ],
+      "news": [
+        {
+          "date": "2026-12-24 19:59",
+          "title": "韩建河山：控股股东韩建集团新增55万股轮候冻结 累计轮候冻结1885.5万股",
+          "media": "深圳商报·读创",
+          "age_days": "4"
+        },
+        {
+          "date": "2026-11-27 13:12",
+          "title": "改善业绩“梦碎”！历时10个月，韩建河山终止重大资产重组！公司已亏损多年",
+          "media": "深圳商报·读创",
+          "age_days": "31"
+        }
+      ],
+      "sector_telegraphs": [],
+      "source_mode": "gemini_api",
+      "search_grounded": false,
+      "model": "gemini-3.1-flash-lite",
+      "analyzed_at": "2026-12-28 17:26"
     }
   },
   "search_grounded": false,
