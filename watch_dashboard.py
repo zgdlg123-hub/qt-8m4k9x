@@ -4580,12 +4580,25 @@ def build_v53_kw_resonance_pool_py(state_obj: dict) -> None:
         sec_zt_map = dict(mb.get("sector_zt_map") or {})
         if not sec_zt_map:
             zt_codes = mb.get("zt_codes") or []
+            _anc_fallback = anc_map
+            if not _anc_fallback:
+                try:
+                    _al_p = os.path.join(BASE_DIR, "docs", "daily_anchor_lite.json")
+                    if os.path.isfile(_al_p):
+                        with open(_al_p, "r", encoding="utf-8") as _alf:
+                            _al_j = json.load(_alf)
+                        if isinstance(_al_j, dict) and isinstance(_al_j.get("anchors"), dict):
+                            _anc_fallback = _al_j["anchors"]
+                except Exception:
+                    _anc_fallback = {}
             for zc in zt_codes:
                 cs = str(zc or "").strip().zfill(6)
-                arr = anc_map.get(cs)
+                arr = _anc_fallback.get(cs)
                 ind_n = str(arr[9]).strip() if (isinstance(arr, (list, tuple)) and len(arr) > 9 and arr[9]) else ""
-                if ind_n:
+                if ind_n and ind_n not in ("未知", "A股", "其他"):
                     sec_zt_map[ind_n] = int(sec_zt_map.get(ind_n, 0)) + 1
+            if sec_zt_map and isinstance(mb, dict):
+                mb["sector_zt_map"] = sec_zt_map
         state_obj["sector_zt_map"] = sec_zt_map
 
         kw_items = list(globals().get("_V53_KW_SCAN_CACHE") or [])
@@ -5296,6 +5309,22 @@ def main():
                             live_mb["sector_zt_map"] = market_breadth["sector_zt_map"]
                         if not live_mb.get("zt_codes") and isinstance(market_breadth.get("zt_codes"), list):
                             live_mb["zt_codes"] = market_breadth["zt_codes"]
+                    if not live_mb.get("sector_zt_map") and isinstance(live_mb.get("zt_codes"), list) and live_mb.get("zt_codes"):
+                        try:
+                            _al_p2 = os.path.join(BASE_DIR, "docs", "daily_anchor_lite.json")
+                            if os.path.isfile(_al_p2):
+                                with open(_al_p2, "r", encoding="utf-8") as _alf2:
+                                    _anc2 = (json.load(_alf2) or {}).get("anchors") or {}
+                                _szt2 = {}
+                                for _zc2 in live_mb["zt_codes"]:
+                                    _arr2 = _anc2.get(str(_zc2 or "").strip().zfill(6))
+                                    _ind2 = str(_arr2[9]).strip() if (isinstance(_arr2, (list, tuple)) and len(_arr2) > 9 and _arr2[9]) else ""
+                                    if _ind2 and _ind2 not in ("未知", "A股", "其他"):
+                                        _szt2[_ind2] = int(_szt2.get(_ind2, 0)) + 1
+                                if _szt2:
+                                    live_mb["sector_zt_map"] = _szt2
+                        except Exception:
+                            pass
                     market_breadth = live_mb
                     print(f"极速广度同步：{live_mb['label']}(涨{live_mb['up_ratio']}%)", flush=True)
             except Exception as _mb_err:

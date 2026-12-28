@@ -322,6 +322,15 @@
       opacity: 0.54; filter: grayscale(0.55); border-style: dashed !important;
       border-color: rgba(148,163,184,0.35) !important;
     }
+    .stk-card2.v50-defense-row {
+      opacity: 0.90; border-style: dashed !important;
+      border-color: rgba(56,189,248,0.42) !important;
+      background: linear-gradient(145deg, rgba(15,23,42,0.88) 0%, rgba(30,41,59,0.52) 100%);
+    }
+    .v50-defense-pill {
+      display: inline-block; padding: 1px 6px; border-radius: 99px; font-size: 10.2px; font-weight: 800;
+      background: rgba(56,189,248,0.14); border: 1px solid rgba(56,189,248,0.45); color: #bae6fd; margin-right: 4px;
+    }
     .v50-gray-pill {
       display: inline-block; padding: 1px 6px; border-radius: 99px; font-size: 10.2px; font-weight: 800;
       background: rgba(148,163,184,0.18); border: 1px solid rgba(148,163,184,0.48); color: #cbd5e1; margin-right: 4px;
@@ -9140,10 +9149,18 @@ function classifyUnifiedTierV52(it, ctx) {
     (_v525RecT && _v525RecT.v525_is_gray === true && !_v525OnlyResWallT && !_isLiveUnfreezeT) ||
     (hRec && _v525WeakDay)
   );
+  const _hasStockHardDefectDefT = Boolean(
+    _v526IronT ||
+    (it.anRec && (it.anRec.track_key === "DW_BOTH" || /上影|铁板|高位|g60|炸板|分歧|DW_BOTH|极阳兑现|跌停|黑天鹅|禁买|排雷|破位/.test(String(it.anRec.gray_reason || "")))) ||
+    (it.kwRec && /上影|铁板|高位|g60|炸板|分歧|极阳兑现|跌停|黑天鹅|禁买|排雷|破位/.test(String(it.kwRec.gray_reason || "")))
+  );
   if (_v525IsDefenseT) {
     return {
-      tier: 7, effSortTier: 7, prioBucket: 2, subRole: "V525_DEFENSE",
-      badge: "⚪ 防守观望", badgeStyle: "background:rgba(148,163,184,0.18);color:#cbd5e1;border:1px solid rgba(148,163,184,0.42);font-weight:800;",
+      tier: 7, effSortTier: 7, prioBucket: 2, subRole: _hasStockHardDefectDefT ? "V525_DEFENSE" : "MACRO_DEFENSE_CLEAN",
+      badge: _hasStockHardDefectDefT ? "⚪ 防守观望" : "🛡️ 大盘防守·可参考",
+      badgeStyle: _hasStockHardDefectDefT
+        ? "background:rgba(148,163,184,0.18);color:#cbd5e1;border:1px solid rgba(148,163,184,0.42);font-weight:800;"
+        : "background:rgba(56,189,248,0.16);color:#bae6fd;border:1px solid rgba(56,189,248,0.48);font-weight:800;",
       holdUrgRank: 9, holdPnlPct: 0,
       adInBand, adIsGray: Boolean(adIsGray), adGrayCnt: Math.max(1, adGrayReasons.length), adScore: Number((adRec && adRec.score) || 0),
       sgInBand, sgPosOb: false, sgNegOb, liveWeibi, sgScore: Number((sgRec && sgRec.score) || 0),
@@ -9151,11 +9168,11 @@ function classifyUnifiedTierV52(it, ctx) {
     };
   }
 
-  // 7b. ⚪ 灰·仅大盘弱（竞价双核自身无硬伤、仅前日大盘退潮1条灰显）
+  // 7b. 🛡️ 仅大盘弱（竞价双核自身无硬伤、仅前日大盘退潮/小盘失血）
   if (adOnlyWeakMarket && !it.lineKey && !hRec && !diRec && !sgPosOb) {
     return {
-      tier: 7, effSortTier: 7, prioBucket: 2, subRole: "GRAY_WEAK_MKT",
-      badge: "⚪ 灰·仅大盘弱", badgeStyle: "background:rgba(148,163,184,0.18);color:#cbd5e1;border:1px solid rgba(148,163,184,0.42);font-weight:800;",
+      tier: 7, effSortTier: 7, prioBucket: 2, subRole: "MACRO_DEFENSE_CLEAN",
+      badge: "🛡️ 大盘防守·可参考", badgeStyle: "background:rgba(56,189,248,0.16);color:#bae6fd;border:1px solid rgba(56,189,248,0.48);font-weight:800;",
       holdUrgRank: 9, holdPnlPct: 0,
       adInBand, adIsGray: true, adGrayCnt: 1, adScore: Number((adRec && adRec.score) || 0),
       sgInBand, sgPosOb, sgNegOb, liveWeibi, sgScore: Number((sgRec && sgRec.score) || 0),
@@ -9661,8 +9678,12 @@ function renderLeftPoolCardsV49(autoSelectFirst = false) {
     const _v525RawRsnsC = (_v525Rec && Array.isArray(_v525Rec.v525_reasons)) ? _v525Rec.v525_reasons.filter(Boolean) : [];
     const _v525OnlyResWallC = Boolean(_adGrayEffC.softWallDowngraded && _v525RawRsnsC.length > 0 && _v525RawRsnsC.every(r => /共振强墙/.test(String(r))));
     const _v525IsGray = Boolean(!it.isHold && _v525Rec && _v525Rec.v525_is_gray === true && !_v525OnlyResWallC);
+    const _isMacroDefCleanCard = Boolean(!it.isHold && _ti.tier === 7 && _ti.subRole === "MACRO_DEFENSE_CLEAN" && !(it.uv && it.uv.verdictTone === "ban"));
+    const _isHardBanCardV568 = Boolean(!it.isHold && (_ti.tier === 8 || (it.uv && it.uv.verdictTone === "ban") || it.dBreakIsIron || it.falseStop));
     const _isBlockedCardV532 = Boolean(!it.isHold && (_ti.tier >= 7 || (it.uv && it.uv.verdictTone === "ban") || _isDualGray || _v525IsGray));
-    const dimCls = (_ti.tier === 7 || _isDualGray || _v525IsGray) ? "is-dimmed v50-gray-row" : (_ti.tier === 8 ? "is-dimmed" : "");
+    const dimCls = _isMacroDefCleanCard
+      ? "v50-defense-row"
+      : ((_ti.tier === 7 || _isDualGray || _v525IsGray) ? "is-dimmed v50-gray-row" : (_ti.tier === 8 ? "is-dimmed" : ""));
     const actTxt = it.uv ? it.uv.verdictBadge : (it.qualTier === 0 ? `⚪不符合 · ${it.sc.actTag}` : it.sc.actTag);
     const actBadgeCls = it.qualTier === 0 ? "act-sell" : (it.uv && it.uv.verdictTone === "buy" ? "act-buy" : (it.uv && it.uv.verdictTone === "lock" ? "act-lock" : it.sc.actCls));
     const endLbl = rul.isFastT1 ? "目标" : "首压";
@@ -9711,19 +9732,19 @@ function renderLeftPoolCardsV49(autoSelectFirst = false) {
       }
     }
     // V52.6 全股票统一透出大白话双尺标签（V53.2：禁买/灰显防守卡不再亮绿色催买标签，避免一边喊不买一边喊轻松好拉）
-    if (it.uv && it.uv.chip && it.uv.chip.isBreakoutRevived && !_isBlockedCardV532) {
+    if (it.uv && it.uv.chip && it.uv.chip.isBreakoutRevived && !_isHardBanCardV568) {
       v31Badges.push(`<span class="sc2-tag" onclick="openResWallDetailV521(event,'${it.code}')" style="cursor:pointer;background:linear-gradient(90deg,rgba(245,158,11,0.34),rgba(34,197,94,0.28));color:#fef08a;border:1px solid rgba(251,191,36,0.85);font-weight:900;">⚡突破复活(冲穿铁板)</span>`);
     }
     if (it.dBreakIsIron) {
       v31Badges.push(`<span class="sc2-tag act-sell" onclick="openResWallDetailV521(event,'${it.code}')" style="cursor:pointer;">🔴头顶铁板(需${Number(it.dBreak || 0).toFixed(1)}天)</span>`);
-    } else if (!_isBlockedCardV532 && Number.isFinite(it.dBreak) && it.dBreak > 0) {
+    } else if (!_isHardBanCardV568 && Number.isFinite(it.dBreak) && it.dBreak > 0) {
       const _dbStyle = it.dBreak < 0.6 ? "background:rgba(34,197,94,0.14);color:#86efac;border:1px solid rgba(34,197,94,0.38);" : (it.dBreak <= 1.2 ? "background:rgba(245,158,11,0.14);color:#fde68a;border:1px solid rgba(245,158,11,0.38);" : "background:rgba(249,115,22,0.16);color:#fdba74;border:1px solid rgba(249,115,22,0.42);");
       const _dbShortPlain = it.dBreak < 0.6 ? "🟢轻松好拉" : (it.dBreak <= 1.2 ? "🟡中等阻力" : "🟠上方偏重");
       v31Badges.push(`<span class="sc2-tag" onclick="openResWallDetailV521(event,'${it.code}')" style="cursor:pointer;${_dbStyle}">${_dbShortPlain}(${Number(it.dBreak).toFixed(1)}天)</span>`);
     }
     if (it.falseStop) {
       v31Badges.push(`<span class="sc2-tag act-sell" onclick="openResWallDetailV521(event,'${it.code}')" style="cursor:pointer;">🔴放量假止跌</span>`);
-    } else if (!_isBlockedCardV532 && (it.supA || it.b1Stop)) {
+    } else if (!_isHardBanCardV568 && (it.supA || it.b1Stop)) {
       v31Badges.push(`<span class="sc2-tag" onclick="openResWallDetailV521(event,'${it.code}')" style="cursor:pointer;background:rgba(16,185,129,0.14);color:#6ee7b7;border:1px solid rgba(16,185,129,0.38);">🛡️${it.supA ? "底仓托底" : ""}${it.supA && it.b1Stop ? "+" : ""}${it.b1Stop ? "放量抄底" : ""}</span>`);
     }
     if (!it.isHold && _v525Rec && _v525Rec.v525_tier) {
@@ -9771,7 +9792,7 @@ function renderLeftPoolCardsV49(autoSelectFirst = false) {
           ${_limitPxPillV52}
           <span class="v50-tm-bdg ${tmBdg.cls}">${tmBdg.text}</span>
           <span class="v51-pos-bdg ${classifyPosTierV51(it.uv ? it.uv.chip.g60 : 0).cls}">${classifyPosTierV51(it.uv ? it.uv.chip.g60 : 0).fullBadge}</span>
-          <span class="sc2-tag cond">${esc(it.sc.condTag)} · ${_isBlockedCardV532 ? (_ti.tier === 8 || (it.uv && it.uv.verdictTone === "ban") ? "⛔风控拦截·暂不买" : "⚪防守观望") : `综合${it.sc.score}分`}</span>
+          <span class="sc2-tag cond">${esc(it.sc.condTag)} · ${_isHardBanCardV568 ? "⛔个股硬雷·禁买" : (_isMacroDefCleanCard ? `🛡️大盘防守(个股${it.sc.score}分)` : (_isBlockedCardV532 ? "⚪防守观望" : `综合${it.sc.score}分`))}</span>
           <span class="sc2-tag ${actBadgeCls} audit-click" onclick="openRiskAuditDetailModalV50(event,'${it.code}')" title="点击查看具体符合项与排雷拦截明细">🔍 ${esc(actTxt)}</span>
           ${exitPill}
           ${v31BadgesHtml}
@@ -9801,11 +9822,15 @@ function renderLeftPoolCardsV49(autoSelectFirst = false) {
           ${lightsNum > 0 ? `<span>${_orthoL > 0 ? `新${_orthoL}灯` : `${lightsNum}灯`}</span>` : (_orthoL > 0 ? `<span>新${_orthoL}灯</span>` : "")}
           ${mingW !== 0 ? `<span class="${mingW >= 0 ? "up" : "dn"}">明${mingW >= 0 ? "+" : ""}${Math.round(mingW)}万</span>` : ""}
         </div>
-        ${(!it.isHold && !_isBlockedCardV532 && typeof buildFoolproofOrderGuideV537 === "function") ? (() => {
+        ${(!it.isHold && (!_isBlockedCardV532 || _isMacroDefCleanCard) && typeof buildFoolproofOrderGuideV537 === "function") ? (() => {
           const og = buildFoolproofOrderGuideV537(it.code);
           if (!og || !og.orderPx) return "";
-          return `<div onclick="event.stopPropagation();copyText('${og.orderPx.toFixed(2)}','挂单上限价 ${og.orderPx.toFixed(2)} 元')" title="点击一键复制挂单价格到同花顺" style="margin-top:6px;padding:5px 8px;border-radius:7px;background:rgba(248,207,92,0.11);border:1px solid rgba(248,207,92,0.42);font-size:10.8px;color:#fde68a;line-height:1.45;text-align:left;cursor:pointer;">
-            ${esc(og.shortTip)} <span style="display:inline-block;margin-left:4px;padding:0 5px;border-radius:4px;background:rgba(248,207,92,0.22);color:#fff;font-weight:900;">点此复制 ${og.orderPx.toFixed(2)}</span>
+          const _ogBg = _isMacroDefCleanCard ? "rgba(56,189,248,0.10)" : "rgba(248,207,92,0.11)";
+          const _ogBd = _isMacroDefCleanCard ? "rgba(56,189,248,0.42)" : "rgba(248,207,92,0.42)";
+          const _ogClr = _isMacroDefCleanCard ? "#bae6fd" : "#fde68a";
+          const _ogPrefix = _isMacroDefCleanCard ? "🛡️大盘防守参考挂单（自主轻仓·非推荐）：" : "";
+          return `<div onclick="event.stopPropagation();copyText('${og.orderPx.toFixed(2)}','挂单上限价 ${og.orderPx.toFixed(2)} 元')" title="点击一键复制挂单价格到同花顺" style="margin-top:6px;padding:5px 8px;border-radius:7px;background:${_ogBg};border:1px solid ${_ogBd};font-size:10.8px;color:${_ogClr};line-height:1.45;text-align:left;cursor:pointer;">
+            ${_ogPrefix}${esc(og.shortTip)} <span style="display:inline-block;margin-left:4px;padding:0 5px;border-radius:4px;background:rgba(248,207,92,0.22);color:#fff;font-weight:900;">点此复制 ${og.orderPx.toFixed(2)}</span>
           </div>`;
         })() : ""}
         ${(V49.kwResonanceMap && V49.kwResonanceMap[it.code]) ? (() => {
