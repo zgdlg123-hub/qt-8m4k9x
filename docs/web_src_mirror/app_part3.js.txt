@@ -28,7 +28,7 @@
         if (ov05 > goldOvMax) return;
         if (indKey && (seenDipInd[indKey] || 0) >= maxPerInd) return;
         if (indKey) seenDipInd[indKey] = (seenDipInd[indKey] || 0) + 1;
-        battleChips.push(`<span class="arc-chip buy" onclick="selectFocusStockV49('${c}', true)">🟢三线水下 <b>${esc(r.name)}</b> <span style="color:var(--ok);">${esc(od.shortBadge)}</span> <span style="color:var(--gold);font-size:10.2px;">·${esc(recExit)}</span></span>`);
+        if (lk === "P2_GAP_K3" || lk === "P4_QUAD_K3") battleChips.push(`<span class="arc-chip buy" onclick="selectFocusStockV49('${c}', true)">🟢P2/P3水下 <b>${esc(r.name)}</b> <span style="color:var(--ok);">${esc(od.shortBadge)}</span> <span style="color:var(--gold);font-size:10.2px;">·${esc(recExit)}</span></span>`);
       } else if (lk === "P1_ZT_LOW" && (od.codeTag === "P1_HIGH_OPEN_RELAY" || od.codeTag === "P1_STRONG_HIGH_OPEN_WAIT")) {
         /* P1高开接力已下架 */
       } else if (lk === "P2_GAP_K3" && od.codeTag === "P2_TAIL_SHRINK_WIN") {
