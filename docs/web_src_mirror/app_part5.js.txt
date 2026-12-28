@@ -52,7 +52,7 @@ async function mergeLatestHistoryVerifyIntoHomePoolsV556(forceReload = false) {
         half_px: px > 0 ? Number((px * 1.04).toFixed(2)) : 0,
         full_px: px > 0 ? Number((px * 1.07).toFixed(2)) : 0,
         sell_rule: "V56.3留半不封顶 · +4%卖半抬+0.3%保本 / 反核&水下回撤6.5%移动止盈",
-        badges: [String(r.pos_tier || "🟡常规轻仓25%"), "⏳待次日09:25验真(红盘≥65%极阴转极阳自动解冻)"],
+        badges: [String(r.pos_tier || "🟡常规轻仓25%"), `📅${String(latDt || "").slice(5)}选·待15:05换批`, "⏳待次日09:25验真(红盘≥65%极阴转极阳自动解冻)"],
         is_gray: Boolean(r.is_defense), gray_reason: String(r.defense_reason || ""),
         signal_date: latDt, side: sk === "AUCTION_DUAL" ? "under" : undefined,
         upper_sh: r.upper_sh, had_crash10: Boolean(r.had_crash10),
