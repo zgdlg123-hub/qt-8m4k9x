@@ -226,9 +226,20 @@ function renderRadarCardHtmlV570(it, kind) {
   if (it.aboveVwap) {
     badges.push(`<span class="radar-badge vwap">站上均价</span>`);
   }
+  const rTier = it.radarTier || "WATCH";
+  let verdictHtml = "";
+  if (rTier === "TRUE") {
+    verdictHtml = `<div style="margin-top:4px;padding:4px 7px;border-radius:6px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.58);font-size:10.5px;color:#6ee7b7;font-weight:800;">🟢真起爆·30秒确认｜挂限价≤<b>${Number(it.radarLimitPx || it.px).toFixed(2)}</b>(+4%卖半/-3%损/2日)</div>`;
+  } else if (rTier === "FAKE") {
+    const fTxt = (Array.isArray(it.radarFakeReasons) && it.radarFakeReasons.length) ? it.radarFakeReasons.slice(0, 2).join(" · ") : "高危诱多/脉冲";
+    verdictHtml = `<div style="margin-top:4px;padding:3px 7px;border-radius:6px;background:rgba(239,68,68,0.14);border:1px solid rgba(239,68,68,0.45);font-size:10.3px;color:#fca5a5;font-weight:800;">🔴骗炮隔离：${esc(fTxt)}</div>`;
+  } else if (Array.isArray(it.radarMissing) && it.radarMissing.length) {
+    verdictHtml = `<div style="margin-top:4px;padding:3px 7px;border-radius:6px;background:rgba(245,158,11,0.10);border:1px solid rgba(251,191,36,0.35);font-size:10.2px;color:#fde68a;">🟡验真差：${esc(it.radarMissing.slice(0, 3).join(" / "))}</div>`;
+  }
+  const cardDimStyle = rTier === "FAKE" ? ' style="opacity:0.62;border-style:dashed;"' : "";
   const aiStrip = (typeof buildGeminiIntelCardStripV56 === "function") ? buildGeminiIntelCardStripV56(it.code) : "";
   const indStr = it.ind ? esc(it.ind.slice(0, 6)) : "主板";
-  return `<div class="radar-card kind-${kind}" onclick="openStockFromRadarV570('${it.code}')" title="点击进入 ${esc(it.name)}(${it.code}) 300日筹码与详情">
+  return `<div class="radar-card kind-${kind}"${cardDimStyle} onclick="openStockFromRadarV570('${it.code}')" title="点击进入 ${esc(it.name)}(${it.code}) 300日筹码与详情">
     <div class="radar-card-top">
       <div style="min-width:0;display:flex;align-items:baseline;">
         <span class="radar-card-nm">${esc(it.name)}</span>
@@ -241,6 +252,7 @@ function renderRadarCardHtmlV570(it, kind) {
       <span>${indStr} · 额 ${amtStr}</span>
       <span style="display:inline-flex;gap:6px;align-items:center;"><span>明盘 <b class="${mingCls}">${mingStr}</b></span>${darkHtml}</span>
     </div>
+    ${verdictHtml}
     ${aiStrip}
     <div class="radar-card-acts">
       <button type="button" class="radar-act-btn" onclick="copyStockForGeminiV56(event,'${it.code}')" title="复制该股全部量化数据+公告发给手机Gemini诊断">🤖问Gemini</button>
@@ -273,10 +285,14 @@ function renderLiveSurgeRadarPageV570() {
   const secs = [];
   const pushSec = (show, title, sub, arr, kind, emptyTxt) => {
     if (!show) return;
+    const tCnt = arr.filter(x => x.radarTier === "TRUE").length;
+    const wCnt = arr.filter(x => x.radarTier === "WATCH" || !x.radarTier).length;
+    const fCnt = arr.filter(x => x.radarTier === "FAKE").length;
+    const statPill = `🟢${tCnt} · 🟡${wCnt} · 🔴${fCnt}`;
     const body = arr.length
       ? `<div class="radar-grid">${arr.map((it) => renderRadarCardHtmlV570(it, kind)).join("")}</div>`
       : `<div class="radar-empty">${emptyTxt}</div>`;
-    secs.push(`<div class="radar-sec-hd"><span>${title} (${arr.length})</span><span style="font-size:10.4px;color:var(--txt-3);font-weight:700;">${sub}</span></div>${body}`);
+    secs.push(`<div class="radar-sec-hd"><span>${title} (${arr.length}) <small style="font-weight:800;margin-left:4px;">${statPill}</small></span><span style="font-size:10.4px;color:var(--txt-3);font-weight:700;">${sub}</span></div>${body}`);
   };
   pushSec(curTab === "ALL" || curTab === "SURGE", "⚡ 全市场急涨", "主板非ST · 涨速排行 · 额≥1500万", s, "surge", "暂未扫到急涨标的，盘中每10秒自动刷新…");
   pushSec(curTab === "ALL" || curTab === "PULL", "🌊 水下拉升", "急拉未封板优先置顶 · 已涨停沉底 · 盘中低点≤-1.5%", p, "pull", "暂未扫到符合条件的水下拉升标的，盘中每10秒自动刷新…");
