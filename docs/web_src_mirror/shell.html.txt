@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <title>双核驾驶舱 V56.8 · 全市场实时广度解冻 × 猎手复活 × 净池防串货 × 幽灵持仓清零</title>
+  <meta name="theme-color" content="#131A29" id="v457ThemeColorMeta">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="双核驾驶舱">
+  <link id="v457FaviconLink" rel="icon" type="image/png" sizes="64x64" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=">
+  <link id="v457AppleTouchLink" rel="apple-touch-icon" sizes="180x180" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=">
+  <script src="https://registry.npmmirror.com/echarts/5.5.0/files/dist/echarts.min.js"></script>
+  <script>
+    (function fallbackEcharts(urls, idx) {
+      if (window.echarts || idx >= urls.length) return;
+      var s = document.createElement("script");
+      s.src = urls[idx];
+      s.onerror = function() { fallbackEcharts(urls, idx + 1); };
+      document.head.appendChild(s);
+    })([
+      "https://cdn.staticfile.net/echarts/5.5.0/echarts.min.js",
+      "https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"
+    ], 0);
+    (function initSavedSkinEarly() {
+      try {
+        var sk = localStorage.getItem("DWL_V197_SKIN") || "obsidian_gold";
+        var mig = { ivory_gold: "apple_ios", sapphire_plat: "sapphire_bank" };
+        if (mig[sk]) sk = mig[sk];
+        document.documentElement.setAttribute("data-theme", sk);
+      } catch (_) {}
+    })();
+  </script>
+  <style>/*__WEB_SRC_CSS_SLOT__*/</style>
+</head>
+<body class="v50-page-home">
+<div class="wrap">
+  <!-- 1. 顶栏（1~2行极简高密度） -->
+  <header class="v49-topbar" id="v49TopShell">
+    <div class="tb-row1">
+      <div class="brand-chip" onclick="showVersionToastV49()" title="qt-8m4k9x × FlowRadar × StockDoctor × ForwardLedger 四页合一大一统主站">
+        <img id="v457TopBrandImg" alt="" style="width:18px;height:18px;border-radius:4px;display:none;">
+        <span>⚡ 双核驾驶舱</span>
+        <span class="brand-ver">V56.8</span>
+      </div>
+
+      <div class="status-pill ok num" id="clockStatusPill" onclick="pollWatchPoolNow(true)" title="点击立即手动刷新盘口">
+        <span class="dot-pulse" id="clockDot"></span>
+        <span id="clockStatusTxt">3s极速并发</span>
+      </div>
+
+      <div class="status-pill num" id="m1MacroGatePill" onclick="showM1MacroDetailToast()" title="M1+ 科学情绪总闸（仅拦高潮3天与跌停潮股灾）">
+        <span id="m1MacroGateTxt">🟢 M1+满火力</span>
+      </div>
+
+      <div class="status-pill num" id="buyClockLockPill" title="方案B双段低吸窗(09:25~09:45黄金窗 / 09:46~10:15·10:30尾段轻仓 / P2尾盘14:45~14:56) + 高开类09:35均线外盘体检">
+        <span id="buyClockLockTxt">方案B双段低吸 ｜ 高开09:35体检</span>
+      </div>
+
+      <div class="status-pill num" id="dataFreshnessPillV5114" onclick="forceHardRefreshDataV5114()" style="cursor:pointer;" title="点击清空临时缓存并强制重拉最新快照与实时行情（绝不动持仓/账本/自选）">
+        <span id="dataFreshnessTxtV5114">🟢 实时优先 · 检测中</span>
+      </div>
+
+      <div class="status-pill warn num" id="appVersionUpdatePillV5114" onclick="reloadLatestAppVersionV5114()" style="display:none;cursor:pointer;border-color:rgba(248,207,92,0.75);background:rgba(245,158,11,0.22);color:#fde68a;font-weight:900;" title="检测到新版网页，点击立即强刷加载最新代码">
+        <span id="appVersionUpdateTxtV5114">🆕 有新版 · 点此强刷</span>
+      </div>
+
+      <div class="ctrl-cluster">
+        <button type="button" class="t-btn" id="btnOpenHistoryVerifyV534" onclick="openHistoryVerifyPageV534('ALL')" style="border-color:rgba(52,211,153,0.58);color:#6ee7b7;font-weight:900;" title="回看近60日全部策略选股、T+1~T+5真实走势、6维吃肉vs吃面归因与防守拦截对照账">📊历史验真</button>
+        <button type="button" class="t-btn" id="btnOpenLedger" onclick="openLedgerDrawer('journal')" title="你的个人实盘持仓与交割账本（系统策略准度请点左侧「📊历史验真」）">📒实盘账本</button>
+        <button type="button" class="t-btn" id="btnWechatPushQuick" onclick="openWechatPushQuickModalV49()" title="PushPlus 微信推送控制台（实时买点直推 + 次日选股池推送）">📲微信推送</button>
+        <button type="button" class="t-btn" id="btnOpenSettings" onclick="openSettingsModal()">⚙️设置</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 1b. V52.5 今日作战气象条（主攻日/防守日 + 行业涨停>=4主线） -->
+  <div id="v525DefenseBannerBar" style="display:none;margin:6px 0 4px;padding:7px 11px;border-radius:10px;font-size:12px;line-height:1.5;font-weight:700;border:1px solid rgba(148,163,184,0.32);background:rgba(15,23,42,0.72);color:#e2e8f0;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;">
+    <span id="v525DefenseBannerTxt">🛡️ V56.3 气象同步中…</span>
+    <span id="v525HotSectorsTxt" style="font-size:11px;font-weight:600;color:#fde68a;"></span>
+  </div>
+
+  <!-- 2. 第二顺位常驻：🔔 实时提醒与持仓风控舱 -->
+  <section class="alert-risk-cabin" id="liveAlertRiskCabin">
+    <div class="arc-row num" id="arcHoldingsStrip">
+      <span class="arc-lbl hold">💼持仓安危</span>
+      <span style="font-size:11.2px;color:var(--txt-3);">正在同步实盘持仓风控状态…</span>
+    </div>
+    <div class="arc-row num" id="arcBattleLaunchStrip">
+      <span class="arc-lbl buy">🚀四轨发车</span>
+      <span style="font-size:11.2px;color:var(--txt-3);">正在扫描今日四轨主战买点（三线水下 / P1温热高开 / S·A+独立猎手 / P2尾盘窗）…</span>
+    </div>
+    <div class="arc-row num" id="arcHunterStreamStrip">
+      <span class="arc-lbl stream" onclick="openAlertStreamModal()" style="cursor:pointer;">🔔实时追击雷达 ▾</span>
+      <span style="font-size:11.2px;color:var(--txt-3);">6年实证严苛起爆雷达待命（广度≥50%才开火 · 仅追低位g60&lt;15%+极轻筹Db≤1.0+起爆腰部+2.5~5.0%，大面率压至2.9~4.2%）</span>
+    </div>
+  </section>
+
+  <!-- 3. 第三顺位：策略方格卡 + 小标签筛选舱（搜索看诊框放在扫今日猎手后） -->
+  <section class="filter-cabin" id="dualRowFilterCabin">
+    <div class="v50-strat-grid num" id="v50StrategyCardsGrid"></div>
+    <div class="fc-row-main-wrap num">
+      <div class="fc-row-contents" id="filterRow1Master"></div>
+      <div class="omni-box fc-omni-inline">
+        <input type="text" id="omniSearchInput" class="omni-inp" autocomplete="off"
+               placeholder="搜代码/中文名/拼音 · 空格批量诊 · Ctrl+V贴截图识股">
+        <input type="file" id="omniOcrFileInput" accept="image/*" style="display:none;" onchange="handleOmniOcrFile(this)">
+        <button type="button" class="omni-btn" id="btnOmniOcr" onclick="document.getElementById('omniOcrFileInput').click()" title="相册选图或直接Ctrl+V粘贴截图OCR识股（支持主板/20cm/30cm/ST看诊）">📷识图</button>
+        <button type="button" class="omni-btn primary" onclick="submitOmniSearch()">🩺搜诊</button>
+        <div class="sug-drop" id="omniSugDropdown"></div>
+      </div>
+    </div>
+    <div class="fc-row fc-row-sep num" id="filterRow2Sub"></div>
+    <div class="fc-row fc-row-sep num" id="filterRow3Hunter"></div>
+    <div class="fc-row fc-row-sep num" id="filterRow4Yesterday"></div>
+  </section>
+
+  <!-- 4. 下方双栏独立视口 -->
+  <main class="v49-main-grid" id="v49MainGrid">
+    <!-- 左栏：极简 2 行股票卡列表 + 左栏独立 4 模式复制/截图入口 -->
+    <aside class="left-pool-pane" id="leftPoolPane">
+      <div class="lp-head num">
+        <span id="leftPoolTitle" style="font-weight:900;color:var(--txt-1);">🌐 全站总池 (0)</span>
+        <div style="display:flex;gap:3px;align-items:center;margin-left:auto;flex-wrap:wrap;justify-content:flex-end;">
+          <button type="button" class="pill-btn" id="btnToggleHideGrayV532" onclick="toggleHideGrayV532()" title="一键隐藏所有灰显/防守/排雷不可买标的，只保留优先可买与观察票">🙈只看可买</button>
+          <button type="button" class="pill-btn gold-act" id="btnLeftSyncCyqV526" onclick="batchRefreshPoolCyqV526()" title="按最新实时现价一键重算当前池全部股票筹码并同步评分、压力位与双尺结论">🔄刷筹码</button>
+          <button type="button" class="pill-btn" id="btnRefreshGeminiIntelV566" onclick="triggerGeminiNewsIntelRefreshV56(false)" style="border-color:rgba(52,211,153,0.58);color:#6ee7b7;background:rgba(16,185,129,0.14);" title="随时刷新全池+持仓股最新Gemini消息催化、周末利好与操盘建议">🤖刷AI催化</button>
+          <button type="button" class="pill-btn" id="btnCopyPoolGeminiV56" onclick="copyAllPoolForGeminiV56()" style="border-color:rgba(99,102,241,0.58);color:#c7d2fe;background:rgba(99,102,241,0.14);" title="把当前池全部股票数据+公告打包复制，直接粘贴进手机Gemini选股器助手深析">🤖全池问Gemini</button>
+          <button type="button" class="pill-btn gold-act" id="btnLeftCopy4" onclick="openShareExportModalV49('pool','text_detail')" title="4模式导出当前条件池全部股票文字">📋复制</button>
+          <button type="button" class="pill-btn gold-act" id="btnLeftSnap4" onclick="openShareExportModalV49('pool','img_detail')" title="生成当前条件池2x高清黑金战报图/名片图">📸截图</button>
+          <button type="button" class="pill-btn" id="btnClearDiagPool" style="display:none;padding:2px 5px;font-size:10px;" onclick="clearDiagPoolV49()">🧹清</button>
+          <select id="poolSortSelect" onchange="setPoolSortV49(this.value)" style="background:var(--inset);color:var(--txt-2);border:1px solid var(--border);border-radius:6px;font-size:10.2px;font-weight:800;padding:2px 4px;">
+            <option value="SMART">🏆同源梯队</option>
+            <option value="DARK_ALPHA">🧲暗吸优选</option>
+            <option value="SCORE">评分</option>
+            <option value="CHG">涨幅</option>
+            <option value="TIME">最新</option>
+            <option value="FLOW">资金</option>
+          </select>
+        </div>
+      </div>
+      <div class="lp-list num" id="leftPoolList"></div>
+    </aside>
+
+    <!-- 第三独立页：炫酷黑金 AI 盯盘诊股台（选出来的股标签墙 · 实时行情 · 永久防丢 · 点卡片进详情） -->
+    <section class="ai-desk-page num" id="aiDiagDeskPage">
+      <div class="ai-desk-hero">
+        <div class="ai-desk-topbar">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="v50-back-btn" onclick="openHomePageV50()">← 返回选股主页</button>
+            <span class="ai-desk-title"><span class="ai-desk-pulse"></span>AI 盯盘诊股台 · LIVE</span>
+            <span id="aiDeskLiveStatus" style="font-size:10.6px;font-weight:800;color:#6ee7b7;background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.34);padding:2px 7px;border-radius:99px;">实时同步中…</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+            <button type="button" class="pill-btn gold-act" id="btnAiDeskRefreshAll" onclick="refreshAiDeskLiveAndCyqV526(true)" title="立即拉取全部诊股最新实时行情并重算筹码双尺">🔄 刷行情+筹码</button>
+            <button type="button" class="pill-btn" id="btnAiDeskAutoToggle" onclick="toggleAiDeskAutoPollV526()">⚡自动刷新:开</button>
+            <button type="button" class="pill-btn" onclick="importStarAndHoldToAiDeskV526()" title="一键把自选股和持仓股同步进诊股台">📥导自选/持仓</button>
+          </div>
+        </div>
+        <div class="ai-desk-addbar">
+          <input type="text" id="aiDeskAddInput" autocomplete="off" placeholder="输入代码或名称批量加入诊股台（空格分隔，如 002912 002245 603200），永久保存不丢失…" onkeydown="if(event.key==='Enter'){event.preventDefault();submitAiDeskAddV526();}">
+          <button type="button" class="pill-btn gold-act" onclick="submitAiDeskAddV526()" style="padding:7px 12px;font-weight:900;">➕ 诊股入台</button>
+          <button type="button" class="pill-btn" onclick="document.getElementById('omniOcrFileInput').click()" style="padding:7px 10px;">📷 识图入台</button>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:10.8px;color:var(--txt-3);">
+          <span id="aiDeskCountSummary">共 0 只诊股标的 · 已开启本地双保险持久化（刷新不丢失）</span>
+          <span>点击任意股票卡片 → 进入该股深度详情与 300 日筹码图</span>
+        </div>
+      </div>
+      <div class="ai-desk-grid" id="aiDeskCardsGrid"></div>
+    </section>
+
+    <!-- 第四独立二级页：📊 策略历史验真与收益复盘台 (V53.4) -->
+    <section class="hv-page num" id="historyVerifyPageV534">
+      <div class="hv-hero">
+        <div class="ai-desk-topbar">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="v50-back-btn" onclick="openHomePageV50()">← 返回选股主页</button>
+            <span class="ai-desk-title">📊 策略历史验真与收益复盘台</span>
+            <span id="hvRangeBadgeV534" style="font-size:10.6px;font-weight:800;color:#6ee7b7;background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.34);padding:2px 7px;border-radius:99px;">加载近30日真实数据…</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+            <button type="button" class="pill-btn gold-act" onclick="loadHistoryVerifyDataV534(true)">🔄 刷新历史账本</button>
+            <button type="button" class="pill-btn" onclick="openShadowArenaModalV513('picks')" title="查看影子模拟擂台7账户对比">⚔️ 影子擂台</button>
+            <button type="button" class="pill-btn" onclick="setHistoryVerifyFilterV534('ALL','ALL','ALL')">🧹 重置筛选</button>
+          </div>
+        </div>
+        <div id="hvFrictionNoteV534" style="font-size:11px;color:var(--txt-3);line-height:1.5;">
+          严格按 SW2/SW3 机械纪律计算（已扣双边 0.80% 摩擦，零未来函数）；同时单列「⚪防守拦截对照账」与「🔬6维归因找错台」，直观验证风控刹车准不准、哪一档因子在拖后腿。
+        </div>
+      </div>
+
+      <!-- 第一段：🏆 各策略横向记分牌 -->
+      <div>
+        <div style="font-size:12px;font-weight:900;color:var(--gold);margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+          <span>🏆 一、全策略实盘准度记分牌（区分🏆主力层 / 🧪观察层 · 点击任意卡片筛选下方逐票）</span>
+          <span style="font-size:10.6px;color:var(--txt-3);font-weight:600;">绿字=实盘可买真实战绩 ｜ 蓝字=防守拦截躲坑率</span>
+        </div>
+        <div class="hv-sb-grid" id="hvScoreboardGridV534"></div>
+      </div>
+
+      <!-- 第一段B（V53.5）：🔬 吃肉 vs 吃面 6 维自动归因找错台 & 防过拟合样本成熟度 -->
+      <div id="hvAttributionBoxV535"></div>
+
+      <!-- 第二段：📅 日期时间轴 + 快捷筛选 -->
+      <div style="background:rgba(13,18,30,0.86);border:1px solid var(--border);border-radius:11px;padding:9px 11px;display:flex;flex-direction:column;gap:7px;">
+        <div style="font-size:11.6px;font-weight:800;color:var(--txt-2);">📅 二、按交易日回看（括号内为当日全市场上涨广度% · 灰底为广度&lt;40%防守日）</div>
+        <div class="hv-date-strip" id="hvDateStripV534"></div>
+        <div class="hv-filter-row" id="hvOutcomeFilterRowV534"></div>
+      </div>
+
+      <!-- 第三段：🧾 逐票全生命周期透明成绩单 -->
+      <div>
+        <div id="hvRecHeaderV534" style="font-size:12px;font-weight:900;color:var(--txt-1);margin-bottom:6px;">🧾 三、逐票收益与系统自评明细</div>
+        <div class="hv-rec-list" id="hvRecListV534"></div>
+      </div>
+    </section>
+
+    <!-- 第二页：AI盯盘终端风格个股深度详情页 -->
+    <section class="right-detail-pane" id="rightDetailCabin">
+      <div class="v50-detail-nav num" id="detailPageNavBar">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="v50-back-btn" id="btnDetailBackHome" onclick="openHomePageV50()">← 返回选股主页</button>
+          <span style="display:inline-flex;align-items:center;gap:4px;font-size:10.8px;font-weight:800;color:var(--txt-3);">
+            <span style="width:7px;height:7px;border-radius:50%;background:#ef4444;display:inline-block;"></span>
+            <span style="width:7px;height:7px;border-radius:50%;background:#f59e0b;display:inline-block;"></span>
+            <span style="width:7px;height:7px;border-radius:50%;background:#22c55e;display:inline-block;"></span>
+            <span style="margin-left:3px;color:var(--txt-2);">AI 盯盘诊股台 · LIVE</span>
+          </span>
+        </div>
+        <div class="detail-quick-diag-bar">
+          <input type="text" id="detailQuickDiagInput" autocomplete="off" placeholder="输入代码/名称直接诊股…" onkeydown="if(event.key==='Enter'){event.preventDefault();submitDetailQuickDiagV526();}">
+          <button type="button" class="pill-btn gold-act" onclick="submitDetailQuickDiagV526()" style="padding:4px 8px;white-space:nowrap;">🩺诊股</button>
+          <button type="button" class="pill-btn" onclick="document.getElementById('omniOcrFileInput').click()" title="识图诊股" style="padding:4px 6px;">📷</button>
+        </div>
+        <span id="detailPoolPosBadge" style="font-size:11.2px;font-weight:800;color:var(--gold);">个股深度详情舱</span>
+        <div style="display:flex;gap:5px;align-items:center;">
+          <button type="button" class="pill-btn" onclick="stepDetailStockV50(-1)">◀ 上一只</button>
+          <button type="button" class="pill-btn" onclick="stepDetailStockV50(1)">下一只 ▶</button>
+        </div>
+      </div>
+      <div class="rd-head num" id="rdIdentityHeader">
+        <div class="rd-title-grp">
+          <span class="rd-nm" id="rdStockName">--</span>
+          <span class="rd-cd" id="rdStockCode">------</span>
+          <span class="bdg" id="rdBoardBadge">主板10cm</span>
+          <span class="bdg" id="rdIndustryBadge">--</span>
+          <span class="bdg" id="rdPosTierBadge">--</span>
+          <span class="bdg gold-b" id="rdCondWinBadge">待选标的</span>
+        </div>
+        <div class="rd-quote-grp">
+          <span class="rd-big-px" id="rdLivePx">--</span>
+          <span class="rd-big-chg" id="rdLiveChg">--%</span>
+          <span style="font-size:10.8px;color:var(--txt-3);" id="rdTurnVrMeta">换手--% · 量比--</span>
+          <button type="button" class="pill-btn" id="btnStarToggle" onclick="toggleStarCurrentStock()">➕入池</button>
+          <button type="button" class="pill-btn" onclick="openBrokerAppWithCodeV50(event,V49.focusCode,'ths')" title="复制代码并前往同花顺下单">📈同花顺</button>
+          <button type="button" class="pill-btn" onclick="openBrokerAppWithCodeV50(event,V49.focusCode,'tdx')" title="复制代码并前往通达信下单">💹通达信</button>
+          <button type="button" class="pill-btn gold-act" id="btnRightCopy4" onclick="openShareExportModalV49('single','text_detail')" title="当前焦点单股4模式文字复制/下载TXT">📋复制</button>
+          <button type="button" class="pill-btn gold-act" id="btnRightSnap4" onclick="openShareExportModalV49('single','img_detail')" title="当前焦点单股2x高清同屏战报图/极简名片图">📸截图</button>
+          <button type="button" class="pill-btn" onclick="forceRefreshCurrentCyq()" title="清空该股260日底仓缓存并重新拉取">🔄重算</button>
+        </div>
+      </div>
+
+      <!-- 模块1：单评分圆章 + 三句操盘裁决与触发式排雷（同一信息只留一个模块） -->
+      <div class="v50-term-cockpit num">
+        <div class="v50-score-only-panel">
+          <div style="font-size:10.4px;font-weight:900;color:var(--txt-3);">综合评分</div>
+          <div class="score-ring-box num">
+            <svg width="68" height="68" viewBox="0 0 68 68">
+              <circle cx="34" cy="34" r="29" fill="none" stroke="rgba(148,163,184,0.18)" stroke-width="5.5"></circle>
+              <circle id="rdScoreArc" cx="34" cy="34" r="29" fill="none" stroke="#f8cf5c" stroke-width="5.5"
+                      stroke-linecap="round" stroke-dasharray="182.2" stroke-dashoffset="45"></circle>
+            </svg>
+            <div class="sr-num" id="rdScoreNum">--</div>
+            <div class="sr-grd" id="rdScoreGrade">待评</div>
+          </div>
+          <span id="rdCyqCacheTag" style="font-size:9.8px;font-weight:800;color:var(--blue);">⚡底仓就绪</span>
+          <div id="rdStratScorePill" style="display:none;margin-top:4px;padding:3px 6px;border-radius:7px;font-size:9.8px;font-weight:800;text-align:center;line-height:1.3;"></div>
+        </div>
+
+        <div class="v50-term-panel">
+          <div class="v50-term-hd">
+            <span>数字化体检矩阵与排雷 · V51 REALTIME</span>
+            <span style="color:var(--dn);">100分制 · 蓝=6年实证 / 黄=盘口</span>
+          </div>
+          <div class="v51-kpi8-grid num" id="rdDigitalKpi8"></div>
+          <div class="verdict-3lines" id="rdPlain3Sentences">
+            <div class="v3-line">① <b>盘口资金</b>：正在拉取腾讯五档内外盘与东财四档挂单对账…</div>
+            <div class="v3-line">② <b>筹码空间</b>：正在读取260日对数筹码底仓与3.8%因果压力尺…</div>
+            <div class="v3-line">③ <b>操作裁决</b>：请在主页点选股票或在顶部搜诊框输入代码/名称。</div>
+          </div>
+          <div class="dim-fold-body open num" id="rdDimFoldBody">
+            <div class="risk9-wrap" id="rdRisk9Wrap"></div>
+          </div>
+          <div id="rdPlainRuleDynamic" style="margin-top:8px;padding:9px 11px;border-radius:10px;background:rgba(15,23,42,0.72);border:1px solid rgba(148,163,184,0.22);font-size:11.6px;line-height:1.68;color:#cbd5e1;"></div>
+          <div id="rdGeminiIntelBoxV56" style="margin-top:8px;"></div>
+          <div id="rdPhasePanoramaCardV513" style="margin-top:8px;"></div>
+        </div>
+      </div>
+
+      <!-- 模块2：统一价格执行尺 + 四要素点即复制 + 档位秒挂单 + 记持仓/平仓 -->
+      <div class="ruler-sec num">
+        <div class="prog-track-row">
+          <span id="rdProgLeftLbl">止损 --</span>
+          <div class="prog-bar-bg">
+            <div class="prog-seg seg-stop" id="rdSegStop" style="width:22%;"></div>
+            <div class="prog-seg seg-buy" id="rdSegBuy" style="width:26%;"></div>
+            <div class="prog-seg seg-half" id="rdSegHalf" style="width:27%;"></div>
+            <div class="prog-seg seg-res" id="rdSegRes" style="width:25%;"></div>
+            <div class="prog-tick" id="rdTickBuy" style="left:22%;"><span class="prog-tick-lbl" id="rdTickBuyLbl">低吸</span></div>
+            <div class="prog-tick" id="rdTickHalf" style="left:48%;"><span class="prog-tick-lbl" id="rdTickHalfLbl">+4.0%</span></div>
+            <div class="prog-tick" id="rdTickRes" style="left:75%;"><span class="prog-tick-lbl" id="rdTickResLbl">3.8%压</span></div>
+            <div class="prog-thumb" id="rdProgThumb" style="left:50%;"></div>
+          </div>
+          <span id="rdProgRightLbl">目标/压力 --</span>
+          <span id="rdProgCurPill" class="prog-cur-pill zone-buy">现价待同步</span>
+        </div>
+        <div class="v51-band-strip num" id="rdDigitalBandStrip">正在计算精确买卖带与交易时间窗…</div>
+        <div class="order4-grid">
+          <div class="ord-box" onclick="copyRulerBoxPrice(0)" title="点击复制价格">
+            <span class="ord-k" id="ordK0">🎯 参考低吸/防守锚</span>
+            <span class="ord-v dn" id="ordV0">--</span>
+            <span class="ord-p" id="ordP0">点即复制</span>
+          </div>
+          <div class="ord-box" onclick="copyRulerBoxPrice(1)" title="点击复制止损/防核价">
+            <span class="ord-k" id="ordK1">🔴 止损/防核底线</span>
+            <span class="ord-v up" id="ordV1">--</span>
+            <span class="ord-p" id="ordP1">点即复制</span>
+          </div>
+          <div class="ord-box" onclick="copyRulerBoxPrice(2)" title="点击复制+4.0%卖半价">
+            <span class="ord-k" id="ordK2">🟡 +4.0%卖半保本</span>
+            <span class="ord-v gold" id="ordV2">--</span>
+            <span class="ord-p" id="ordP2">点即复制</span>
+          </div>
+          <div class="ord-box" onclick="copyRulerBoxPrice(3)" title="点击复制第一压力/留半参考价">
+            <span class="ord-k" id="ordK3">💰 首压/留半不封顶</span>
+            <span class="ord-v" style="color:var(--blue);" id="ordV3">--</span>
+            <span class="ord-p" id="ordP3">点即复制</span>
+          </div>
+          <div class="hold-act-col">
+            <button type="button" class="hold-act-btn" style="flex:1;" onclick="openHoldEditModalForCurrent()">
+            <span id="btnHoldActMain">💼 记持仓</span>
+            <span style="font-size:9.8px;opacity:0.85;" id="btnHoldActSub">改成本/平仓</span>
+            </button>
+            <button type="button" class="hold-sell-btn" id="btnQuickSellHold" onclick="openHoldSellQuickV49()" title="一键卖出/平仓结算">🔴 卖出/平仓</button>
+          </div>
+        </div>
+        <div class="order-gear-bar num" id="orderGearHintBar">
+          <span style="font-weight:900;color:var(--gold);">⚡档位秒成交挂单：</span>
+          <span class="gear-chip buy" id="gearBuyChip" onclick="copyOrderGearPriceV49('buy')" title="点击复制急买档位价">🟢急买挂卖二/卖三 --（按卖一实价扫货）</span>
+          <span class="gear-chip sell" id="gearSellChip" onclick="copyOrderGearPriceV49('sell')" title="点击复制急卖档位价">🔴急卖挂买三/买四 --（按买一最高价秒清）</span>
+        </div>
+      </div>
+
+      <!-- 模块3：形态结构与全宽4标签唯一主图 -->
+      <div class="space-layer-bar num" id="spaceLayerToolbar">
+        <button type="button" class="pill-btn gold-act" id="btnToggleSpaceLayer" onclick="toggleSpaceLayerV49()">📐空间&amp;猎手图层:开</button>
+        <div id="stockPatternCapsules" style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">
+          <span class="pat-cap">形态结构就绪</span>
+        </div>
+      </div>
+
+      <div class="v49-chart-split">
+        <div class="chart-card">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
+            <div class="ch-tabs">
+              <button type="button" class="ch-tab active" data-ltab="fs" onclick="switchLeftMainChartTab('fs')">⚡三联分时</button>
+              <button type="button" class="ch-tab" data-ltab="dk" onclick="switchLeftMainChartTab('dk')">🕯️前复权日K</button>
+              <button type="button" class="ch-tab" data-ltab="d30" onclick="switchLeftMainChartTab('d30')">📈15日分时</button>
+              <button type="button" class="ch-tab" data-ltab="cyq" onclick="switchLeftMainChartTab('cyq')">📊筹码&盘口</button>
+            </div>
+            <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;"><span id="d15SpanToggle" style="display:none;align-items:center;gap:2px;background:rgba(15,23,42,.65);border:1px solid var(--border-sub);border-radius:999px;padding:1px;"><button type="button" class="pill-btn" id="btnD15M5" onclick="switchFineTrendSpanV500('15d5m')" style="padding:1px 6px;font-size:10px;border:none;background:rgba(248,207,92,.22);color:#f8cf5c;">15日(5分)</button><button type="button" class="pill-btn" id="btnD15M1" onclick="switchFineTrendSpanV500('5d1m')" style="padding:1px 6px;font-size:10px;border:none;background:transparent;color:var(--txt-3);">5日(1分)</button></span><button type="button" class="pill-btn" id="btnToggleKlineMa" onclick="toggleKlineMaLinesV53()" style="display:none;padding:1px 6px;font-size:10px;" title="默认极简去均线，只留压力线与止损线；点击可按需显示MA5/10/20/60">📈均线:关</button><button type="button" class="pill-btn" id="btnToggleKline12Words" onclick="toggleKline12WordsV50()" style="display:none;padding:1px 6px;font-size:10px;" title="切换极简核心点(底/伏/启/炸/破)与全提纯标注(含吸/⚠攻)">🏷️全字:关</button><span style="font-size:10.4px;font-weight:800;color:var(--txt-3);" id="leftChartSubNote">两阶段竞速就绪</span><button type="button" class="pill-btn" id="btnZoomLeftChart" onclick="openChartZoomModalV49(V49.leftChartTab==='cyq'?'right':'left')" title="全屏高清放大看图">🔍放大</button></div>
+          </div>
+          <div id="chLeftMain" class="main-echart-dom"></div>
+          <div id="v50CyqOb5Panel" style="display:none;padding-top:4px;">
+            <div class="v50-cyq-subtabs">
+              <button type="button" class="ch-tab active" data-rtab="cyq" onclick="switchRightSideTab('cyq')">📊300日筹码峰</button>
+              <button type="button" class="ch-tab" data-rtab="ob5" onclick="switchRightSideTab('ob5')">🧱五档盘口</button>
+            </div>
+            <div class="v50-cyq-ob5-grid">
+              <div id="rightCyqWrap">
+                <div id="chRightCyq" class="side-echart-dom"></div>
+                <div class="cyq-metrics-strip num" id="cyqMetricsStrip">
+                  <span>获利盘: --%</span>
+                  <span>近套0~5%: --%</span>
+                  <span>SCR: --</span>
+                  <span>距压: --%</span>
+                </div>
+              </div>
+              <div id="rightOb5Wrap" class="ob5-box num"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<button type="button" id="foldQuickSwitchFab" onclick="toggleNarrowViewportJump()">⇅ 看详情图</button>
+<button type="button" id="aiDiagFloatingFab" onclick="openAiDiagDeskFromFabV526()" title="独立入口：点击进入 AI 盯盘诊股台 · LIVE 股票标签墙">
+  <span class="ai-fab-dot"></span>
+  <span>🩺 AI盯盘诊股台</span>
+  <span id="aiDiagFabBadge" style="background:rgba(248,207,92,0.22);color:#fef08a;border:1px solid rgba(248,207,92,0.55);border-radius:99px;padding:0 6px;font-size:10.5px;font-weight:900;">0</span>
+</button>
+<div id="v49Toast"></div>
+
+<!-- V49.5 全站图表高清全屏放大镜弹窗 -->
+<div class="modal-bg" id="chartZoomModal" onclick="if(event.target===this) closeChartZoomModalV49()">
+  <div class="modal-card zoom-modal-card" onclick="event.stopPropagation()">
+    <div class="modal-hd">
+      <h3 id="chartZoomTitle">🔍 高清全屏看图（支持双指/滚轮缩放与十字光标）</h3>
+      <button class="modal-x" onclick="closeChartZoomModalV49()">✕</button>
+    </div>
+    <div id="chZoomCanvas"></div>
+  </div>
+</div>
+
+<!-- V49.5 顶栏微信直推快捷配置与分类开关弹窗 -->
+<div class="modal-bg" id="wechatPushQuickModal" onclick="if(event.target===this) closeModal('wechatPushQuickModal')">
+  <div class="modal-card" onclick="event.stopPropagation()">
+    <div class="modal-hd">
+      <h3>📲 PushPlus 微信直推快捷控制台（全量开通）</h3>
+      <button class="modal-x" onclick="closeModal('wechatPushQuickModal')">✕</button>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:9px;font-size:12px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--inset);padding:8px 10px;border-radius:9px;border:1px solid var(--border-sub);">
+        <span style="font-weight:900;color:var(--txt-1);line-height:1.35;">网页端独立直推开关<br/><span style="font-size:10.4px;font-weight:700;color:#6ee7b7;">云端已开启全天候锁屏直推，网页端默认静默防重复，如需浏览器独立直推可手动开启</span></span>
+        <button type="button" class="pill-btn" id="btnWechatMasterToggle" onclick="toggleWechatPushMasterV49()">⚪ 仅云端推送</button>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <input type="password" id="quickPushPlusInp" class="f-inp" placeholder="PushPlus Token（多Token逗号分隔）">
+        <button type="button" class="btn btn-green" style="white-space:nowrap;" onclick="saveQuickPushPlusTokenV49()">保存</button>
+        <button type="button" class="btn btn-gray" style="white-space:nowrap;" onclick="testPushPlusWechatV49()">测试</button>
+      </div>
+      <div style="background:var(--inset);padding:9px;border-radius:9px;border:1px solid var(--border-sub);display:grid;grid-template-columns:1fr 1fr;gap:7px;" id="wechatCatSwitchGrid">
+        <label style="display:flex;align-items:center;gap:5px;cursor:pointer;color:#fde68a;font-weight:700;"><input type="checkbox" data-wcat="TRACK_P2_GOLD" checked onchange="saveWechatCatPrefsV49()"> 👑 P2 跳空直入带 &amp; 14:45 尾盘守MA10</label>
+        <label style="display:flex;align-items:center;gap:5px;cursor:pointer;color:#7dd3fc;font-weight:700;"><input type="checkbox" data-wcat="TRACK_P1_RELAY" checked onchange="saveWechatCatPrefsV49()"> 🔥 P1 温热低位高开 +1.5% 确认接力</label>
+        <label style="display:flex;align-items:center;gap:5px;cursor:pointer;color:#d8b4fe;font-weight:700;"><input type="checkbox" data-wcat="TRACK_P3_LIGHT" checked onchange="saveWechatCatPrefsV49()"> ⚡ P3 轻套起势 3~4灯 (ov05≤15%)</label>
+        <label style="display:flex;align-items:center;gap:5px;cursor:pointer;color:#6ee7b7;font-weight:700;"><input type="checkbox" data-wcat="HUNTER_SA_6Y" checked onchange="saveWechatCatPrefsV49()"> 📡 6年 S/A 独立猎手 &amp; 三图共振</label>
+        <label style="display:flex;align-items:center;gap:5px;cursor:pointer;color:#fca5a5;font-weight:700;"><input type="checkbox" data-wcat="HOLD_RISK" checked onchange="saveWechatCatPrefsV49()"> 🛡️ 实盘持仓 SW3/SW2/FAST_T1 止盈止损与黑天鹅急警</label>
+        <label style="display:flex;align-items:center;gap:5px;cursor:pointer;color:#93c5fd;font-weight:700;"><input type="checkbox" data-wcat="NEXT_DAY_T0_POOL" checked onchange="saveWechatCatPrefsV49()"> 📋 次日备战选股推送 (盘后T0新选·群001)</label>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <button type="button" class="btn btn-gold" id="btnStockPushTopic001" style="flex:1;" onclick="pushStockPoolToTopic001V49()">📤 立即推送选股池 / 次日备战票 (群组001)</button>
+      </div>
+      <div style="font-size:10.6px;color:var(--txt-3);line-height:1.5;">
+        推送内容自动附带「实时买带/确认价 + 五档挂单建议 + 退出尺」；同轮多票合并 1 条防刷屏，在持股亏损加深 &ge;0.8% 穿透冷却追报。
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 🔍 排雷与买点合规明细弹窗 -->
+<div class="modal-bg" id="riskAuditDetailModal" onclick="if(event.target===this) closeModal('riskAuditDetailModal')">
+  <div class="modal-card" onclick="event.stopPropagation()" style="max-width:560px;">
+    <div class="modal-hd">
+      <h3 id="riskAuditModalTitle">🔍 排雷与买点合规明细</h3>
+      <button class="modal-x" onclick="closeModal('riskAuditDetailModal')">✕</button>
+    </div>
+    <div id="riskAuditModalBody" style="display:flex;flex-direction:column;gap:9px;max-height:72vh;overflow-y:auto;font-size:12px;"></div>
+    <div id="riskAuditModalFoot" style="display:flex;gap:7px;flex-wrap:wrap;margin-top:10px;"></div>
+  </div>
+</div>
+
+<!-- 📋📸 左右独立 4 模式复制 & 2x Retina 高清黑金截图中心 -->
+<div class="modal-bg" id="shareExportModal" onclick="if(event.target===this) closeModal('shareExportModal')">
+  <div class="modal-card wide" onclick="event.stopPropagation()">
+    <div class="modal-hd">
+      <h3 id="shareModalTitle">📋📸 4 模式复制与 2x 高清黑金战报导出</h3>
+      <button class="modal-x" onclick="closeModal('shareExportModal')">✕</button>
+    </div>
+    <div class="mode4-tabs">
+      <button type="button" class="m4-tab active" data-smode="text_detail" onclick="switchShareExportModeV49('text_detail')">① 文字·详细版</button>
+      <button type="button" class="m4-tab" data-smode="text_min" onclick="switchShareExportModeV49('text_min')">② 文字·极简版</button>
+      <button type="button" class="m4-tab" data-smode="img_detail" onclick="switchShareExportModeV49('img_detail')">③ 图片·详细战报</button>
+      <button type="button" class="m4-tab" data-smode="img_min" onclick="switchShareExportModeV49('img_min')">④ 图片·极简名片</button>
+    </div>
+    <div id="shareTextWrap">
+      <textarea id="shareTextOutput" class="share-txt-area num" readonly></textarea>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:9px;">
+        <button type="button" class="btn btn-gold" style="flex:1;" onclick="copyActiveShareTextV49()">📋 一键复制内容</button>
+        <button type="button" class="btn btn-blue" onclick="downloadActiveShareTxtV49()">💾 下载 .TXT</button>
+      </div>
+    </div>
+    <div id="shareImgWrap" style="display:none;">
+      <div class="share-img-stage" id="shareImgPreviewBox"></div>
+      <div style="font-size:10.8px;color:var(--txt-3);text-align:center;margin-top:6px;">
+        💡 安卓 APP 点下方直存系统相册（Pictures/双核驾驶舱）；手机微信/浏览器也可直接长按上方高清图转发好友
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+        <button type="button" class="btn btn-gold" style="flex:1;" onclick="saveExportImageToAlbumOrDownloadV49()">📲 直存系统相册 / 下载高清 PNG</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 💼 记买入 / 改成本 / 平仓弹窗（双向同步 GitHub 三账本 + 本地墓碑） -->
+<div class="modal-bg" id="holdEditModal" onclick="if(event.target===this) closeModal('holdEditModal')">
+  <div class="modal-card" onclick="event.stopPropagation()">
+    <div class="modal-hd">
+      <h3 id="holdModalTitle">💼 记持仓 / 改成本 / 平仓结算</h3>
+      <button class="modal-x" onclick="closeModal('holdEditModal')">✕</button>
+    </div>
+    <div id="holdStockPickRow" style="margin-bottom:9px;background:var(--inset);padding:8px 9px;border-radius:9px;border:1px solid var(--border-sub);"><label style="display:block;font-size:11.2px;font-weight:800;color:var(--gold);margin-bottom:4px;">持仓股票（输入 6 位代码或股票名，任意 A 股均可录入）*</label><div style="display:flex;gap:6px;align-items:center;"><input type="text" id="holdStockInput" class="f-inp num" autocomplete="off" placeholder="例如 600519 或 贵州茅台" onkeydown="if(event.key==='Enter'){event.preventDefault();lookupHoldModalStockV564();}"><button type="button" class="btn btn-blue" style="white-space:nowrap;padding:6px 10px;" onclick="lookupHoldModalStockV564()">🔍 查现价</button></div><div id="holdStockResolvedHint" style="font-size:10.8px;color:var(--txt-3);margin-top:4px;">输入代码或名称后点「🔍查现价」自动填入名称与现价，也可直接填成本保存</div></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:9px;"><div><label style="font-size:11.2px;font-weight:800;color:var(--txt-2);">买入日期 (区分T+0锁仓)</label><input type="date" id="holdDateInp" class="f-inp num"></div><div><label style="font-size:11.2px;font-weight:800;color:var(--txt-2);">持股股数 (选填 · 算盈亏金额)</label><input type="number" step="100" id="holdSharesInp" class="f-inp num" placeholder="如 1000 股，可留空"></div></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:9px;">
+      <div>
+        <label style="font-size:11.2px;font-weight:800;color:var(--txt-2);">买入成本价 (元) *</label>
+        <input type="number" step="0.001" id="holdCostInp" class="f-inp num" placeholder="例如 12.35">
+      </div>
+      <div>
+        <label style="font-size:11.2px;font-weight:800;color:var(--txt-2);">退出纪律档位</label>
+        <select id="holdExitTrackSel" class="f-inp">
+          <option value="SW3_MA5_H35">V55.6 留半不封顶 (+4.0%卖半抬+0.3%保本/回撤4.5%~6.5%止盈)</option>
+          <option value="SW2_MA5_H35">SW2 两日快周转 (T+2洗盘替补仓)</option>
+          <option value="FAST_T1">FAST_T1 次日快刀 (+2%竞价/+4%全清·反包/高开专属)</option>
+        </select>
+      </div>
+      <div>
+        <label style="font-size:11.2px;font-weight:800;color:var(--txt-2);">已卖半价 (选填，填后抬+0.3%保本)</label>
+        <input type="number" step="0.001" id="holdHalfPxInp" class="f-inp num" placeholder="未卖半留空">
+      </div>
+      <div>
+        <label style="font-size:11.2px;font-weight:800;color:var(--txt-2);">持仓最高价 (自动追踪)</label>
+        <input type="number" step="0.001" id="holdPeakPxInp" class="f-inp num" placeholder="默认按现价">
+      </div>
+    </div>
+    <label style="display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:800;color:var(--warn);margin-bottom:10px;cursor:pointer;">
+      <input type="checkbox" id="holdIsTestChk"> 🧪 标记为模拟测试单（保留记录但不计入实盘胜率）
+    </label>
+    <div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px;">
+      <button type="button" class="btn btn-gold" style="flex:1;" onclick="saveHoldingUnifiedV49()">💾 保存持仓并同步云端三账本</button>
+      <button type="button" class="btn btn-red" id="btnHoldDeleteMistake" onclick="clearMistakeHoldingV49()">🗑️ 删除持仓</button>
+    </div>
+    <div style="border-top:1px solid var(--border-sub);padding-top:10px;">
+      <div id="holdCloseSectionHdr" style="font-size:12px;font-weight:900;color:var(--dn);margin-bottom:7px;">💰 平仓卖出结算（自动扣0.20%费写入交割账本 & 移出持仓）</div>
+      <div style="display:grid;grid-template-columns:1fr 1.3fr auto;gap:7px;align-items:end;">
+        <div>
+          <label style="font-size:10.8px;color:var(--txt-3);">卖出成交价</label>
+          <input type="number" step="0.001" id="holdSellPxInp" class="f-inp num" placeholder="卖出均价">
+        </div>
+        <div>
+          <label style="font-size:10.8px;color:var(--txt-3);">平仓备注</label>
+          <input type="text" id="holdSellNoteInp" class="f-inp" placeholder="如 +4%卖半 / 移动回撤止盈 / 破-3%止损">
+        </div>
+        <button type="button" class="btn btn-green" onclick="confirmClosePositionUnifiedV49()">✅ 确认平仓</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 📊 V51.11 水下暗吸次日观察统计池（09:25集合竞价 → 早盘10:30 双节点胜率追踪） -->
+<div class="modal-bg" id="darkObsModalV5111" onclick="if(event.target===this) closeModal('darkObsModalV5111')">
+  <div class="modal-card wide" onclick="event.stopPropagation()">
+    <div class="modal-hd">
+      <h3>📊 水下暗吸 · 次日 09:25 竞价 &amp; 10:30 早盘观察统计池</h3>
+      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+        <button type="button" class="t-btn" onclick="snapshotCurrentDarkToObsV5111(true)">📥 收入当前合格股</button>
+        <button type="button" class="t-btn" onclick="refreshDarkObsStatsV5111(true)">🔄 拉取09:25/10:30行情</button>
+        <button type="button" class="t-btn" onclick="clearDarkObsLedgerV5111()" style="color:#fca5a5;">🗑️ 清空</button>
+        <button class="modal-x" onclick="closeModal('darkObsModalV5111')">✕</button>
+      </div>
+    </div>
+    <div id="darkObsSummaryBarV5111" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:10px;"></div>
+    <div id="darkObsMetaBarV5111" style="font-size:11.2px;color:var(--txt-3);margin-bottom:8px;line-height:1.5;"></div>
+    <div id="darkObsTableBodyV5111" style="max-height:62vh;overflow:auto;font-size:11.5px;"></div>
+  </div>
+</div>
+
+<!-- ⚔️ V51.2现役 vs V51.3影子 · 7账户选股池与实盘模拟擂台（零侵入独立抽屉） -->
+<div class="modal-bg" id="shadowArenaModal" onclick="if(event.target===this) closeModal('shadowArenaModal')">
+  <div class="modal-card wide" onclick="event.stopPropagation()">
+    <div class="modal-hd">
+      <h3>⚔️ 6大资金相态选股 & 💥双击起爆模拟擂台</h3>
+      <div style="display:flex;gap:6px;align-items:center;">
+        <button type="button" class="t-btn" onclick="loadShadowArenaDataV513(true)">🔄 刷新行情</button>
+        <button class="modal-x" onclick="closeModal('shadowArenaModal')">✕</button>
+      </div>
+    </div>
+    <div id="shadowArenaMetaBar" style="font-size:11.5px;color:var(--txt-3);margin-bottom:6px;line-height:1.5;">正在读取最新 6 大资金相态数据…</div>
+    <div id="shadowPermLegendV513" style="display:flex;flex-wrap:wrap;gap:6px;padding:7px 9px;border-radius:8px;background:rgba(15,23,42,0.75);border:1px solid var(--border-sub);margin-bottom:8px;font-size:11px;line-height:1.45;">
+      <span style="padding:2px 6px;border-radius:5px;background:rgba(248,207,92,0.16);color:var(--gold);border:1px solid rgba(248,207,92,0.35);"><b>🧪 仅模拟测试·暂勿实盘</b>：💥双击起爆（唯一模拟开仓，近3月回撤大勿跟买）</span>
+      <span style="padding:2px 6px;border-radius:5px;background:rgba(148,163,184,0.14);color:var(--txt-2);border:1px solid rgba(148,163,184,0.28);"><b>👀 只看不买·观察池</b>：👻幽灵吸筹、🧲逢低关注（严禁开仓）</span>
+      <span style="padding:2px 6px;border-radius:5px;background:rgba(239,68,68,0.16);color:#fca5a5;border:1px solid rgba(239,68,68,0.4);"><b>🚫 绝对禁买·避雷红牌</b>：🪤诱多陷阱、⚠️高位兑现、🐸温水煮蛙（持仓预警）</span>
+    </div>
+    <div class="ldg3-tabs" id="shadowArenaTabs">
+      <button type="button" class="m4-tab active" data-shdtab="picks" onclick="switchShadowArenaTabV513('picks')">🎯 6大资金相态</button>
+      <button type="button" class="m4-tab" data-shdtab="rank" onclick="switchShadowArenaTabV513('rank')">🏆 模拟战绩&避雷</button>
+      <button type="button" class="m4-tab" data-shdtab="holdings" onclick="switchShadowArenaTabV513('holdings')">💼 双击起爆在持&交割</button>
+    </div>
+    <div id="shadowArenaBody" style="max-height:70vh;overflow-y:auto;padding-right:2px;font-size:12px;"></div>
+  </div>
+</div>
+
+<!-- 📒 页内整合「账本&复盘」三合一极速抽屉（原 forward.html 全功能内聚：永久账本改价/清测试单 + 昨选4时段与猎手溢价结算 + 精品股D1~D5追踪） -->
+<div class="modal-bg" id="ledgerDrawerModal" onclick="if(event.target===this) closeModal('ledgerDrawerModal')">
+  <div class="modal-card wide" onclick="event.stopPropagation()">
+    <div class="modal-hd">
+      <h3>📒 实盘作战账本 · 在持盯盘 × 交割复盘 × AI盘后剧本</h3>
+      <div style="display:flex;gap:6px;align-items:center;">
+        <button type="button" class="pill-btn" style="border-color:rgba(52,211,153,0.55);color:#6ee7b7;" onclick="closeModal('ledgerDrawerModal');openHistoryVerifyPageV534('ALL')">📊历史验真</button><button type="button" class="pill-btn" onclick="syncCloudHoldingsAndLedger(true)">🔄 同步云端</button>
+        <button class="modal-x" onclick="closeModal('ledgerDrawerModal')">✕</button>
+      </div>
+    </div>
+    <div class="ldg3-tabs">
+      <button type="button" class="m4-tab active" data-ldgtab="journal" onclick="switchLedgerTabV49('journal')">💼 在持盯盘</button>
+      <button type="button" class="m4-tab" data-ldgtab="closed" onclick="switchLedgerTabV49('closed')">📜 交割复盘</button>
+      <button type="button" class="m4-tab" data-ldgtab="brief" onclick="switchLedgerTabV49('brief')">🤖 AI盘后与明日</button>
+      
+    </div>
+
+    <!-- Tab 1: 实盘持仓与交割永久账本 -->
+    <div id="ldgPaneJournal">
+      <div id="ledgerSyncStatusBarV565" style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;padding:6px 9px;border-radius:8px;background:var(--inset);border:1px solid var(--border-sub);font-size:11px;margin-bottom:8px;"></div><div id="ledgerKpiSummary" class="num" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-bottom:10px;"></div>
+      <div style="margin-bottom:10px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px;"><span style="font-size:12px;font-weight:900;color:var(--blue);">💼 当前在持仓位（点股名0秒切图 · 可随时改成本/平仓/删除）</span><button type="button" class="pill-btn gold-act" onclick="closeModal('ledgerDrawerModal');openAddHoldingModalV564(event)">➕ 录入新持仓</button></div>
+        <div id="ledgerOpenHoldBox" class="num"></div><div id="ledgerRecentClosedMiniV565" class="num" style="margin-top:10px;"></div>
+      </div>
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
+          <span style="display:none;"></span>
+          <div style="display:flex;gap:5px;">
+            
+            
+          </div>
+        </div>
+        <div id="manualLedgerAddBox" style="display:none;background:var(--inset);padding:9px;border-radius:9px;margin-bottom:8px;">
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(108px,1fr));gap:6px;margin-bottom:7px;">
+            <input type="text" id="mlCodeInp" class="f-inp num" placeholder="代码 如600519">
+            <input type="text" id="mlNameInp" class="f-inp" placeholder="名称">
+            <input type="number" step="0.001" id="mlBuyPxInp" class="f-inp num" placeholder="买入价">
+            <input type="number" step="0.001" id="mlSellPxInp" class="f-inp num" placeholder="卖出价">
+            <input type="text" id="mlDateInp" class="f-inp num" placeholder="日期 YYYY-MM-DD">
+          </div>
+          <button type="button" class="btn btn-gold" onclick="submitManualLedgerEntry()">💾 写入账本并同步云端</button>
+        </div>
+        <div id="ledgerClosedListBox" class="num" style="display:none;"></div>
+      </div>
+    </div>
+
+    <!-- Tab 2: 昨选4时段动态结算 & 今日猎手命中溢价自检 -->
+    <div id="ldgPaneSettlement" style="display:none;">
+      <div id="settlementBodyBox" class="num" style="max-height:62vh;overflow-y:auto;display:flex;flex-direction:column;gap:10px;"></div>
+    </div>
+
+    <!-- Tab 3: 精品股 D1~D5 五日滚动追踪 -->
+    <div id="ldgPaneWatch5d" style="display:none;">
+      <div id="watch5dBodyBox" class="num" style="max-height:62vh;overflow-y:auto;display:flex;flex-direction:column;gap:8px;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ⚙️ 工具设置弹窗（相册换APP图标编APK / PushPlus微信 / 7套高定主题 / GitHub钥匙 / 云端选股 / 单文件原子升级导入） -->
+<div class="modal-bg" id="settingsToolboxModal" onclick="if(event.target===this) closeModal('settingsToolboxModal')">
+  <div class="modal-card wide" onclick="event.stopPropagation()">
+    <div class="modal-hd">
+      <h3>⚙️ 驾驶舱工具设置中心（系统体检 · 主题 · 同步钥匙 · 微信直推）</h3>
+      <button class="modal-x" onclick="closeModal('settingsToolboxModal')">✕</button>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px;font-size:12px;">
+      <!-- 0. V53.5 系统健康 4 盏体检灯 -->
+      <div style="background:var(--inset);padding:10px;border-radius:10px;border:1px solid rgba(52,211,153,0.34);">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:7px;">
+          <span style="font-weight:900;color:#6ee7b7;">🩺 系统健康 4 盏体检灯（实时检测新库、6年库、钥匙与微信）</span>
+          <button type="button" class="pill-btn" style="padding:2px 8px;font-size:10.6px;" onclick="runSystemHealthCheckV535(true)">🔍 立即体检</button>
+        </div>
+        <div id="v535HealthLightsBox" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:6px;font-size:11px;">
+          <div style="padding:6px 8px;border-radius:8px;background:rgba(15,23,42,0.65);border:1px solid var(--border-sub);color:var(--txt-3);">⏳ 正在检测新库与6年库状态…</div>
+        </div>
+      </div>
+
+      <!-- 1. 7套高定主题完整切换 -->
+      <div style="background:var(--inset);padding:10px;border-radius:10px;border:1px solid var(--border-sub);">
+        <div style="font-weight:900;color:var(--gold);margin-bottom:6px;">🎨 7 套高定主题皮肤一键切换</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;" id="theme7BtnGroup">
+          <button type="button" class="pill-btn" data-skin="obsidian_gold" onclick="applyThemeV49('obsidian_gold')">🖤 黑金尊享</button>
+          <button type="button" class="pill-btn" data-skin="crimson_black" onclick="applyThemeV49('crimson_black')">❤️‍🔥 绯红黑曜</button>
+          <button type="button" class="pill-btn" data-skin="sapphire_bank" onclick="applyThemeV49('sapphire_bank')">🌌 蓝金私行</button>
+          <button type="button" class="pill-btn" data-skin="emerald_jade" onclick="applyThemeV49('emerald_jade')">💚 墨玉鎏金</button>
+          <button type="button" class="pill-btn" data-skin="windows_fluent" onclick="applyThemeV49('windows_fluent')">💠 深空蓝钻</button>
+          <button type="button" class="pill-btn" data-skin="android_m3" onclick="applyThemeV49('android_m3')">🪐 钛灰星河</button>
+          <button type="button" class="pill-btn" data-skin="apple_ios" onclick="applyThemeV49('apple_ios')">🤍 象牙白昼</button>
+        </div>
+      </div>
+
+      <!-- 2. GitHub PAT 云端钥匙 -->
+      <div style="background:var(--inset);padding:10px;border-radius:10px;border:1px solid var(--border-sub);">
+        <div style="font-weight:900;color:var(--gold);margin-bottom:5px;">🔑 GitHub 云端同步钥匙（双向同步持仓/三账本/自选/编译APK）</div>
+        <div style="display:flex;gap:6px;">
+          <input type="password" id="cfgGithubPatInp" class="f-inp" placeholder="ghp_... 或 github_pat_...">
+          <button type="button" class="btn btn-gold" style="white-space:nowrap;" onclick="saveGithubPatV49()">保存钥匙</button>
+        </div>
+        <div style="font-size:10.8px;color:var(--txt-3);margin-top:4px;" id="cfgPatStatusTxt">状态：检测中…</div>
+      </div>
+
+      <!-- 3. PushPlus 微信直推 -->
+      <div style="background:var(--inset);padding:10px;border-radius:10px;border:1px solid var(--border-sub);">
+        <div style="font-weight:900;color:var(--dn);margin-bottom:5px;">📲 PushPlus 微信直推配置（盘中四闸全过右侧猎手首命直推微信）</div>
+        <div style="display:flex;gap:6px;">
+          <input type="password" id="cfgPushPlusInp" class="f-inp" placeholder="输入 PushPlus Token（多Token逗号分隔）">
+          <button type="button" class="btn btn-green" style="white-space:nowrap;" onclick="savePushPlusTokenV49()">保存</button>
+          <button type="button" class="btn btn-gray" style="white-space:nowrap;" onclick="testPushPlusWechatV49()">测试</button>
+        </div>
+        <div style="font-size:10.5px;color:var(--txt-3);margin-top:4px;">同股当日冷却防刷屏，同轮多只自动合并1条微信；深水撬板默认静默不推微信。</div>
+      </div>
+
+      <!-- 3.5 V56.0 本地 Gemini 实时个股分析 Key（可选，仅存本机浏览器） -->
+      <div style="background:var(--inset);padding:10px;border-radius:10px;border:1px solid rgba(99,102,241,0.38);">
+        <div style="font-weight:900;color:#c7d2fe;margin-bottom:5px;">🤖 本地 Gemini API Key（可选 · 仅存本机浏览器，不上传云端）</div>
+        <div style="display:flex;gap:6px;">
+          <input type="password" id="cfgGeminiKeyInpV56" class="f-inp" placeholder="选填：粘贴 Google AI Studio Key，支持详情页 1 秒现场直连重扫单股">
+          <button type="button" class="btn btn-blue" style="white-space:nowrap;" onclick="saveLocalGeminiKeyV56()">保存</button>
+          <button type="button" class="btn btn-gray" style="white-space:nowrap;" onclick="clearLocalGeminiKeyV56()">清空</button>
+        </div>
+        <div style="font-size:10.5px;color:var(--txt-3);margin-top:4px;" id="cfgGeminiKeyStatV56">云端 09:25 竞价与 15:20 盘后已自动用你 GitHub 密钥分析全池并展示；这里不填也能看全部自动研判，仅当你想盘中对任意单股现场直连重扫时才需填写。</div>
+      </div>
+
+      <!-- 4. 相册换图标编 APK & 手动触发云端选股 -->
+      <div style="background:var(--inset);padding:10px;border-radius:10px;border:1px solid var(--border-sub);">
+        <div style="font-weight:900;color:var(--blue);margin-bottom:6px;">📱 原生安卓 APP 图标定制 & 云端任务遥控</div>
+        <div style="display:flex;gap:7px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-gold" onclick="closeModal('settingsToolboxModal');openV457AvatarIconModal();">🖼️ 相册选图换 APP 图标 & 编 APK</button>
+          <button type="button" class="btn btn-blue" onclick="triggerCloudWorkflowV49('screen_and_watch')">🚀 触发云端三线选股</button>
+          <button type="button" class="btn btn-green" onclick="triggerCloudWorkflowV49('forward_track')">📊 刷新云端5日分账</button>
+          <button type="button" class="btn btn-gray" onclick="closeModal('settingsToolboxModal');openShadowArenaModalV513('picks');">⚔️ 影子模拟擂台</button>
+          <button type="button" class="btn btn-gray" onclick="hardReloadBustCacheV49()">🔄 穿透缓存强刷</button>
+        </div>
+      </div>
+
+      <!-- 5. 单文件原子升级导入（折叠收纳进高级维护，不占首屏空间） -->
+      <details style="background:var(--inset);padding:9px 10px;border-radius:10px;border:1px solid var(--border-sub);">
+        <summary style="cursor:pointer;font-weight:800;color:var(--txt-2);user-select:none;">🔧 高级维护：单文件原子升级导入（日常已由云端自动同步，仅离线应急使用 ▾）</summary>
+        <div style="margin-top:8px;">
+          <input type="file" id="singleUpgradeFileInp" accept=".json,.txt,application/json,text/plain,*/*" style="display:none;" onchange="handleSingleFileUpgradePickV49(this)">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
+            <button type="button" class="btn btn-gold" onclick="document.getElementById('singleUpgradeFileInp').click()">📂 选择升级包文件 (.json / .json.txt)</button>
+            <button type="button" class="btn btn-blue" onclick="applyPastedUpgradeBundleV49()">⚡ 执行粘贴区升级包</button>
+          </div>
+          <textarea id="singleUpgradePasteInp" class="f-inp num" rows="2" placeholder="或在此直接粘贴 DWL_RELEASE_BUNDLE_V1 升级包 JSON 文本…" style="font-family:monospace;font-size:11px;"></textarea>
+          <div id="upLogBox" class="up-log-box" style="margin-top:6px;"></div>
+        </div>
+      </details>
+    </div>
+  </div>
+</div>
+
+<!-- 📜 今日实时哨舱全日志弹窗 -->
+<div class="modal-bg" id="alertStreamModal" onclick="if(event.target===this) closeModal('alertStreamModal')">
+  <div class="modal-card wide" onclick="event.stopPropagation()">
+    <div class="modal-hd">
+      <h3>🔔 今日实时哨舱与猎手触发全记录</h3>
+      <div style="display:flex;gap:6px;">
+        <button type="button" class="pill-btn" onclick="clearTodayAlertStreamV49()">🧹清空今日日志</button>
+        <button class="modal-x" onclick="closeModal('alertStreamModal')">✕</button>
+      </div>
+    </div>
+    <div id="alertStreamFullList" class="num" style="max-height:60vh;overflow-y:auto;display:flex;flex-direction:column;gap:6px;"></div>
+  </div>
+</div>
+
+<!-- 🎨 V45.7 相册选图换 APP 图标 & 全自动出新 APK 弹窗 -->
+<div class="modal-bg" id="apkAvatarIconModal" onclick="if(event.target===this && !APK_ICON_PATCH_BUSY) closeModal('apkAvatarIconModal')">
+  <div class="modal-card wide" onclick="event.stopPropagation()">
+    <div class="modal-hd">
+      <h3>🎨 换 APP 图标（相册选图 · 全自动出新 APK）</h3>
+      <button class="modal-x" onclick="if(!APK_ICON_PATCH_BUSY) closeModal('apkAvatarIconModal')">✕</button>
+    </div>
+    <div class="v457-studio-card">
+      <div class="v457-preview-row">
+        <div class="v457-stage-pair">
+          <div style="text-align:center;">
+            <canvas id="v457SqPreviewCanvas" class="v457-sq-canvas" width="192" height="192" title="手指拖动可微调头像位置"></canvas>
+            <div style="font-size:10px;color:var(--txt-3);margin-top:3px;">三星圆角(可拖移)</div>
+          </div>
+          <div style="text-align:center;">
+            <canvas id="v457RdPreviewCanvas" class="v457-rd-canvas" width="144" height="144"></canvas>
+            <div style="font-size:10px;color:var(--txt-3);margin-top:3px;">圆形遮罩</div>
+          </div>
+        </div>
+        <div class="v457-pick-zone">
+          <div style="font-size:12.6px;font-weight:900;color:var(--gold);" id="v457IconSourceLabel">👑 当前图标：24K 流光金默认款</div>
+          <div style="font-size:11.3px;color:var(--txt-2);line-height:1.5;">
+            从<b>手机相册选任意图片</b>，系统自动吸取四周底色铺满 <code>108dp</code> 出血层（零黑边），网页秒换并自动让云端打出新图标 APK！
+          </div>
+          <input type="file" id="v457AvatarFileInput" accept="image/*" style="display:none;" onchange="handleV457AvatarFilePick(this)">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:2px;">
+            <button type="button" class="btn btn-gold" onclick="triggerV457GalleryPicker()">🖼️ 从手机相册选新图片</button>
+            <button type="button" class="btn btn-gray" onclick="resetV457ToDefault24KGold()">👑 恢复24K金标</button>
+          </div>
+        </div>
+      </div>
+      <div class="v457-ctrl-grid">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;">
+            <span style="color:var(--txt-2);font-weight:700;">🔍 图案大小：<b id="v457ZoomValLbl" style="color:var(--gold);">100%</b></span>
+            <button type="button" class="pill-btn" onclick="resetV457PanZoom()">居中复位</button>
+          </div>
+          <input type="range" id="v457ZoomSlider" min="68" max="142" step="1" value="100" style="width:100%;accent-color:#f8cf5c;" oninput="onV457TransformInput()">
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+            <span style="color:var(--txt-2);font-weight:700;">🎨 边缘融合底色：</span>
+            <code id="v457BgHexLbl" style="font-size:10.5px;color:var(--gold);">#131A29</code>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <button type="button" class="pill-btn" onclick="autoSampleV457EdgeColor()">✨自动吸色</button>
+            <button type="button" class="v457-color-dot" style="background:#131A29;" onclick="setV457BgColor('#131A29')"></button>
+            <button type="button" class="v457-color-dot" style="background:#05070C;" onclick="setV457BgColor('#05070C')"></button>
+            <button type="button" class="v457-color-dot" style="background:#1F160A;" onclick="setV457BgColor('#1F160A')"></button>
+            <input type="color" id="v457BgColorInput" value="#131A29" style="width:26px;height:24px;padding:0;border:none;background:none;cursor:pointer;" oninput="setV457BgColor(this.value)">
+          </div>
+        </div>
+        <div>
+          <div style="color:var(--txt-2);font-weight:700;margin-bottom:3px;">🏷️ 桌面名称：</div>
+          <input type="text" id="v457AppNameInput" maxlength="12" class="f-inp" value="双核驾驶舱">
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:9px;">
+      <button type="button" class="btn btn-gold" id="btnRunV457AutoApk" style="flex:1;" onclick="runV457ApplyAvatarAndBuildApk()">🚀 设为新图标并全自动重编 APP</button>
+      <button type="button" class="btn btn-green" onclick="applyV457InstantWebAndShortcut()">⚡ 0秒快换网页标</button>
+      <button type="button" class="btn btn-blue" onclick="fetchLatestGoldApkDownload()">📥 查最新 APK 下载</button>
+    </div>
+    <div id="apkGoldDlBox" style="display:none;margin-bottom:9px;padding:10px 12px;border-radius:10px;background:rgba(16,185,129,0.12);border:1px solid rgba(52,211,153,0.45);font-size:12px;"></div>
+    <div id="apkGoldLogBox" class="up-log-box"></div>
+    <div style="display:flex;justify-content:space-between;margin-top:10px;">
+      <button type="button" class="btn btn-gray" onclick="downloadV457CurrentIconPng()">💾 导出图标 PNG</button>
+      <button type="button" class="btn btn-gray" id="btnCloseApkGoldModal" onclick="if(!APK_ICON_PATCH_BUSY) closeModal('apkAvatarIconModal')">关闭</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="tagExplainModalV514" onclick="if(event.target===this) closeModal('tagExplainModalV514')">
+  <div class="modal-card wide" style="max-width:680px;width:95vw;max-height:88vh;overflow-y:auto;padding:14px 16px;" onclick="event.stopPropagation()">
+    <div class="modal-hd" style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding-bottom:8px;border-bottom:1px solid var(--border-sub);">
+      <strong id="tagExplainTitleV514" style="font-size:15px;color:var(--gold);">🏷️ 指标评价与 6 年实证说明书</strong>
+      <button class="modal-x" onclick="closeModal('tagExplainModalV514')">✕</button>
+    </div>
+    <div id="tagExplainBodyV514" style="margin-top:10px;font-size:12.5px;line-height:1.65;color:var(--txt-1);"></div>
+  </div>
+</div>
+<script>/*__WEB_SRC_JS_SLOT__*/</script>
+</body>
+</html>
+
