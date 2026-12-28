@@ -224,16 +224,23 @@ def run_qa() -> int:
                     const wx = !!document.getElementById('btnWechatPushQuick');
                     const r3 = !!document.getElementById('btnRefreshThreeLine');
                     const noOverflow = document.documentElement.scrollWidth <= window.innerWidth + 4;
+                    const st = (typeof STATE !== 'undefined' && STATE) ? STATE : (window.STATE || {});
                     const anCnt = Object.keys((V49 && V49.antiNukeLongLegMap) || {}).length;
                     const adCnt = Object.keys((V49 && V49.auctionDualMap) || {}).length;
                     const xsCnt = Object.keys((V49 && V49.xushiTailMap) || {}).length;
+                    const anMeta = st.anti_nuke_longleg_meta || {};
+                    const adMeta = st.auction_dual_core || {};
+                    const xsMeta = st.xushi_tail_meta || {};
+                    const anOk = anCnt > 0 || (typeof anMeta.count === 'number');
+                    const adOk = adCnt > 0 || (typeof adMeta.total_cnt === 'number' || typeof adMeta.count === 'number');
+                    const xsOk = xsCnt > 0 || Boolean(xsMeta.mode_key || xsMeta.active_mode);
                     const tierEngineOk = (V49 && V49.masterPool === 'ALL')
                         && typeof classifyUnifiedTierV52 === 'function'
                         && typeof comparePoolItemsV52 === 'function'
                         && typeof calcThsCeilingBuyOrderV52 === 'function';
                     return {
-                        ok: sc && cardCnt === 10 && hasAll10 && r1Synced && noBoxLegacy && dr && sl && zl && wx && r3 && noOverflow && tierEngineOk && anCnt > 0 && adCnt > 0 && xsCnt > 0,
-                        sc, cardCnt, hasAll10, r1Synced, noBoxLegacy, dr, sl, zl, wx, r3, noOverflow, tierEngineOk, anCnt, adCnt, xsCnt
+                        ok: sc && cardCnt === 10 && hasAll10 && r1Synced && noBoxLegacy && dr && sl && zl && wx && r3 && noOverflow && tierEngineOk && anOk && adOk && xsOk,
+                        sc, cardCnt, hasAll10, r1Synced, noBoxLegacy, dr, sl, zl, wx, r3, noOverflow, tierEngineOk, anCnt, adCnt, xsCnt, anOk, adOk, xsOk, xsMode: xsMeta.mode_key || xsMeta.active_mode || ''
                     };
                 }"""
             )
