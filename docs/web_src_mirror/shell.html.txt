@@ -235,7 +235,15 @@
             </span>
             <span id="radarStatusBadgeV570" style="font-size:10.4px;font-weight:800;padding:2px 8px;border-radius:99px;background:rgba(249,115,22,0.16);color:#fdba74;border:1px solid rgba(249,115,22,0.4);">自动每10秒实时扫盘中</span>
           </div>
-          <span style="font-size:10.4px;color:var(--txt-3);">仅全市场异动观察 · 不混主战严格买点</span>
+          <div class="radar-hero-acts">
+            <button type="button" class="pill-btn" onclick="copyRadarPoolForGeminiV570()" style="border-color:rgba(99,102,241,0.68);background:rgba(99,102,241,0.16);color:#c7d2fe;font-weight:900;" title="打包当前雷达页前15只异动标的，一键复制发给手机Gemini排雷与分析">🤖全池问Gemini</button>
+            <button type="button" class="pill-btn" onclick="triggerGeminiNewsIntelRefreshV56()" style="border-color:rgba(52,211,153,0.62);background:rgba(16,185,129,0.14);color:#6ee7b7;font-weight:900;" title="刷新AI催化与黑天鹅公告扫盘">⚡AI扫新闻</button>
+            <button type="button" class="pill-btn gold-act" onclick="openAiDiagDeskFromFabV526()" title="前往AI盯盘诊股台">🩺诊股台</button>
+          </div>
+        </div>
+        <div style="font-size:10.2px;color:var(--txt-3);display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px;">
+          <span>仅全市场异动观察 · 不混主战严格买点 · 急拉未封板自动置顶</span>
+          <span>口径说明：明盘=东财f62大单 ｜ 暗盘=详情页四源校准净额</span>
         </div>
         <div class="radar-tabs" id="radarTabsV570"></div>
       </div>

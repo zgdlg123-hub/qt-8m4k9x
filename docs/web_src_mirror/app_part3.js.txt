@@ -140,14 +140,71 @@ function openStockFromRadarV570(code) {
   selectFocusStockV49(c, true);
 }
 
+function _fmtWanSignedV570(val) {
+  const n = Number(val || 0);
+  return Math.abs(n) >= 10000
+    ? `${n > 0 ? "+" : ""}${(n / 10000).toFixed(2)}亿`
+    : `${n > 0 ? "+" : ""}${Math.round(n)}万`;
+}
+
+function copyRadarPoolForGeminiV570() {
+  const curTab = V49.radarTabV570 || "ALL";
+  const s = Array.isArray(V49.liveSurgeListV569) ? V49.liveSurgeListV569 : [];
+  const p = Array.isArray(V49.livePullbackListV570) ? V49.livePullbackListV570 : [];
+  const u = Array.isArray(V49.liveUnsealListV570) ? V49.liveUnsealListV570 : [];
+  let arr = [];
+  let label = "全部异动";
+  if (curTab === "SURGE") { arr = s; label = "⚡全市场急涨"; }
+  else if (curTab === "PULL") { arr = p; label = "🌊水下拉升"; }
+  else if (curTab === "UNSEAL") { arr = u; label = "🛟水下开板"; }
+  else {
+    const seen = new Set();
+    [...s, ...p, ...u].forEach((x) => {
+      if (x && x.code && !seen.has(x.code)) { seen.add(x.code); arr.push(x); }
+    });
+  }
+  if (!arr.length) {
+    if (typeof showToast === "function") showToast("当前异动池为空，请等待每10秒扫盘", "warn", 2000);
+    return;
+  }
+  const top = arr.slice(0, 15);
+  const lines = [
+    `请帮我联网批量分析以下 ${top.length} 只 A 股【${label}】实时异动标的（只做消息催化、主线板块、黑天鹅排雷与真伪拉升分级）：`,
+    ""
+  ];
+  top.forEach((it, i) => {
+    const qt = (V49.liveQt && V49.liveQt[it.code]) || {};
+    const darkW = (qt.calDarkWan != null && Number.isFinite(Number(qt.calDarkWan))) ? Number(qt.calDarkWan) : null;
+    const g = (typeof getGeminiIntelForCodeV56 === "function") ? getGeminiIntelForCodeV56(it.code) : null;
+    const flowTxt = `明盘${_fmtWanSignedV570(it.mainNetWan)}${darkW !== null ? `/暗盘${_fmtWanSignedV570(darkW)}` : ""}`;
+    const gTxt = g ? ` ｜ AI初评:${g.badge}(${g.summary})` : "";
+    lines.push(`${i + 1}. ${it.name}(${it.code}·${it.ind || "主板"}) 现价${Number(it.px || 0).toFixed(2)} ${it.chg >= 0 ? "+" : ""}${Number(it.chg || 0).toFixed(2)}% 涨速${it.speed > 0 ? "+" : ""}${Number(it.speed || 0).toFixed(2)}% 距低+${Number(it.reboundPct || 0).toFixed(2)}% ${flowTxt}${gTxt}`);
+  });
+  lines.push("", "请按【🔥真逻辑急拉前3 / 🟡跟风冲高防回落 / 🔴有公告雷或出货诱多】极简输出。");
+  if (typeof _copyPromptCleanV56 === "function") {
+    _copyPromptCleanV56(lines.join("\n"), `${label} ${top.length}只异动股Gemini分析词`);
+  } else if (typeof copyText === "function") {
+    copyText(lines.join("\n"), `${label} 异动池`);
+  }
+}
+
 function renderRadarCardHtmlV570(it, kind) {
   const chgCls = it.chg >= 0 ? "up" : "dn";
   const chgStr = `${it.chg >= 0 ? "+" : ""}${Number(it.chg || 0).toFixed(2)}%`;
   const amtStr = it.amtWan >= 10000 ? `${(it.amtWan / 10000).toFixed(2)}亿` : `${Math.round(it.amtWan || 0)}万`;
-  const netVal = Number(it.mainNetWan || 0);
-  const netStr = Math.abs(netVal) >= 10000 ? `${netVal > 0 ? "+" : ""}${(netVal / 10000).toFixed(2)}亿` : `${netVal > 0 ? "+" : ""}${Math.round(netVal)}万`;
-  const netCls = netVal >= 0 ? "up" : "dn";
+  const mingVal = Number(it.mainNetWan || 0);
+  const mingStr = _fmtWanSignedV570(mingVal);
+  const mingCls = mingVal >= 0 ? "up" : "dn";
+  const qt = (V49.liveQt && V49.liveQt[it.code]) || null;
+  const hasDark = Boolean(qt && qt.calDarkWan != null && Number.isFinite(Number(qt.calDarkWan)));
+  const darkVal = hasDark ? Number(qt.calDarkWan) : 0;
+  const darkHtml = hasDark
+    ? `<span>暗盘 <b class="${darkVal >= 0 ? "up" : "dn"}">${_fmtWanSignedV570(darkVal)}</b></span>`
+    : "";
   const badges = [];
+  if (it.chg >= 9.85) {
+    badges.push(`<span class="radar-badge sealed">已涨停</span>`);
+  }
   if (kind === "surge" || it.speed > 0) {
     badges.push(`<span class="radar-badge surge">⚡涨速 ${it.speed > 0 ? "+" : ""}${Number(it.speed || 0).toFixed(2)}%</span>`);
   }
@@ -160,6 +217,7 @@ function renderRadarCardHtmlV570(it, kind) {
   if (it.aboveVwap) {
     badges.push(`<span class="radar-badge vwap">站上均价</span>`);
   }
+  const aiStrip = (typeof buildGeminiIntelCardStripV56 === "function") ? buildGeminiIntelCardStripV56(it.code) : "";
   const indStr = it.ind ? esc(it.ind.slice(0, 6)) : "主板";
   return `<div class="radar-card kind-${kind}" onclick="openStockFromRadarV570('${it.code}')" title="点击进入 ${esc(it.name)}(${it.code}) 300日筹码与详情">
     <div class="radar-card-top">
@@ -172,7 +230,12 @@ function renderRadarCardHtmlV570(it, kind) {
     <div class="radar-card-mid">${badges.join("")}</div>
     <div class="radar-card-bot">
       <span>${indStr} · 额 ${amtStr}</span>
-      <span>主力 <b class="${netCls}">${netStr}</b></span>
+      <span style="display:inline-flex;gap:6px;align-items:center;"><span>明盘 <b class="${mingCls}">${mingStr}</b></span>${darkHtml}</span>
+    </div>
+    ${aiStrip}
+    <div class="radar-card-acts">
+      <button type="button" class="radar-act-btn" onclick="copyStockForGeminiV56(event,'${it.code}')" title="复制该股全部量化数据+公告发给手机Gemini诊断">🤖问Gemini</button>
+      <span style="font-size:10px;color:var(--txt-3);font-weight:700;">进详情看暗盘 ›</span>
     </div>
   </div>`;
 }
@@ -207,8 +270,8 @@ function renderLiveSurgeRadarPageV570() {
     secs.push(`<div class="radar-sec-hd"><span>${title} (${arr.length})</span><span style="font-size:10.4px;color:var(--txt-3);font-weight:700;">${sub}</span></div>${body}`);
   };
   pushSec(curTab === "ALL" || curTab === "SURGE", "⚡ 全市场急涨", "主板非ST · 涨速排行 · 额≥1500万", s, "surge", "暂未扫到急涨标的，盘中每10秒自动刷新…");
-  pushSec(curTab === "ALL" || curTab === "PULL", "🌊 水下拉升", "盘中低点≤-1.5% · 距低反抽≥2.0%或涨速≥0.8%", p, "pull", "暂未扫到符合条件的水下拉升标的，盘中每10秒自动刷新…");
-  pushSec(curTab === "ALL" || curTab === "UNSEAL", "🛟 水下开板 / 撬板", "曾触跌停附近(≤-9.5%) · 已脱离跌停 · 额≥2000万", u, "unseal", "暂未扫到撬板/开板标的，盘中每10秒自动刷新…");
+  pushSec(curTab === "ALL" || curTab === "PULL", "🌊 水下拉升", "急拉未封板优先置顶 · 已涨停沉底 · 盘中低点≤-1.5%", p, "pull", "暂未扫到符合条件的水下拉升标的，盘中每10秒自动刷新…");
+  pushSec(curTab === "ALL" || curTab === "UNSEAL", "🛟 水下开板 / 撬板", "急拉未封板优先置顶 · 曾触跌停(≤-9.5%) · 额≥2000万", u, "unseal", "暂未扫到撬板/开板标的，盘中每10秒自动刷新…");
   contentEl.innerHTML = secs.join("");
 }
 
@@ -2468,6 +2531,10 @@ function updateDetailBackBtnLabelV50() {
   if (!btn) return;
   if (window.__RETURN_TO_HISTORY_V534) {
     btn.textContent = "← 返回历史验真";
+    return;
+  }
+  if (window.__RETURN_TO_RADAR_V570) {
+    btn.textContent = "← 返回异动雷达";
     return;
   }
   if (window.__RETURN_TO_AI_DESK) {
