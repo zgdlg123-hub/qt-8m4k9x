@@ -2677,13 +2677,30 @@ async function refreshSinglePoolV534(poolKey) {
     const mKey = (poolKey === "P2_GAP_K3" || poolKey === "P4_QUAD_K3") ? "THREE_LINE" : ((poolKey === "AN_ANTI_NUKE" || poolKey === "LL_LONG_LEG") ? "ANTI_NUKE_LONGLEG" : poolKey);
     const sKey = (poolKey === "P2_GAP_K3" || poolKey === "P4_QUAD_K3" || poolKey === "AN_ANTI_NUKE" || poolKey === "LL_LONG_LEG") ? poolKey : "NONE";
     const cnt = filterCodesByActiveCabinV49(mKey, sKey, V49.threeLineCohort).length;
-    showToast(`✅ 【${labels[poolKey] || poolKey}】独立刷新完成（当前 ${cnt} 只）`, "ok", 2400);
+    if (poolKey === "XUSHI_TAIL") {
+      const _xsSig = typeof getXushiTailLatestSigDateV570 === "function" ? getXushiTailLatestSigDateV570() : "";
+      const _xsToday = getBjNow().ymd;
+      if (_xsSig && _xsSig !== _xsToday) {
+        showToast(`📅 尾盘蓄势当前为上日 ${_xsSig.slice(5)} 信号（已同步盘中均价/破底状态；点「🚀云端重算今日」可立即重选今日票）`, "warn", 3800);
+      } else {
+        showToast(`✅ 【🌊14:50尾盘蓄势】已是今日最新（${cnt} 只）`, "ok", 2400);
+      }
+    } else {
+      showToast(`✅ 【${labels[poolKey] || poolKey}】独立刷新完成（当前 ${cnt} 只）`, "ok", 2400);
+    }
   } catch (e) {
     showToast(`⚠️ 刷新失败：${(e && e.message) || "请稍后重试"}`, "warn", 2400);
   } finally {
     V49.singleRefreshingKey = null;
     try { renderFilterCabinCountsV49(); } catch (_) {}
   }
+}
+
+async function triggerXushiTailCloudRescreenV570() {
+  if (typeof triggerCloudWorkflowV49 !== "function") {
+    return showToast("⚠️ 云端重算入口未就绪", "warn", 2000);
+  }
+  await triggerCloudWorkflowV49("screen_and_watch");
 }
 
 async function openHistoryVerifyPageV534(initStrat = null, keepReturn = false) {
