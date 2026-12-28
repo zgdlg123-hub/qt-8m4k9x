@@ -4966,11 +4966,15 @@ def render_outputs(state_obj, charts_map):
         json.dump(state_obj, f, ensure_ascii=False, separators=(",", ":"))
     with open(CHARTS_OUT, "w", encoding="utf-8") as f:
         json.dump(charts_map, f, ensure_ascii=False, separators=(",", ":"))
-    if not os.path.exists(TEMPLATE_FILE):
-        print(f"⚠️ 未找到 {TEMPLATE_FILE}，已更新 {DATA_OUT} 与 {CHARTS_OUT}", flush=True)
+    if os.path.isfile(os.path.join("web_src", "manifest.json")):
+        from scripts.build_web_from_src import build_template_from_web_src
+        html_tpl = build_template_from_web_src()
+    elif os.path.exists(TEMPLATE_FILE):
+        with open(TEMPLATE_FILE, "r", encoding="utf-8") as tf:
+            html_tpl = tf.read()
+    else:
+        print(f"⚠️ 未找到 web_src/manifest.json 或 {TEMPLATE_FILE}，已更新 {DATA_OUT} 与 {CHARTS_OUT}", flush=True)
         return
-    with open(TEMPLATE_FILE, "r", encoding="utf-8") as tf:
-        html_tpl = tf.read()
     data_str = (
         json.dumps(state_obj, ensure_ascii=False, separators=(",", ":"))
         .replace("</", "<\/")

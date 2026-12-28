@@ -8,6 +8,7 @@ on:
     paths:
       - 'docs/index.html'
       - 'dashboard_template.html'
+      - 'web_src/**'
       - '.github/scripts/mobile_qa_robot.py'
       - '.github/workflows/mobile_qa_guard.yml'
   workflow_run:
@@ -66,9 +67,14 @@ jobs:
       - name: 按最新模板原地预编译 docs/index.html（防 push 竞态误测旧网页）
         run: |
           python - << 'PYEOF'
-          import os
-          if os.path.isfile("dashboard_template.html") and os.path.isfile("docs/data.json"):
-              tpl = open("dashboard_template.html", "r", encoding="utf-8").read()
+          import os, sys
+          if os.path.isfile("docs/data.json") and (os.path.isfile("web_src/manifest.json") or os.path.isfile("dashboard_template.html")):
+              if os.path.isfile("web_src/manifest.json"):
+                  sys.path.insert(0, ".")
+                  from scripts.build_web_from_src import build_template_from_web_src
+                  tpl = build_template_from_web_src()
+              else:
+                  tpl = open("dashboard_template.html", "r", encoding="utf-8").read()
               data_str = (
                   open("docs/data.json", "r", encoding="utf-8").read()
                   .replace("</", "<\\/")
