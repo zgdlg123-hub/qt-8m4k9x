@@ -76,7 +76,7 @@ async function mergeLatestHistoryVerifyIntoHomePoolsV556(forceReload = false) {
           STATE.kw_resonance_pool = Array.isArray(STATE.kw_resonance_pool) ? STATE.kw_resonance_pool : [];
           if (!STATE.kw_resonance_pool.some((x) => normalizeCode6(x && x.code) === c)) STATE.kw_resonance_pool.push(it);
         }
-      } else if (r.strategy === "XUSHI_TAIL" && !V49.xushiTailMap[c]) {
+      } else if (r.strategy === "XUSHI_TAIL" && !V49.xushiTailMap[c] && latDt === (typeof getBjNow === "function" ? getBjNow().ymd : "")) {
         const px = Number(r.signal_close || 0);
         const lpx = Number(r.buy_low_px || (px > 0 ? Number((px * 0.97).toFixed(2)) : 0));
         const trS = String(r.track || "🌊14:50尾盘蓄势");
