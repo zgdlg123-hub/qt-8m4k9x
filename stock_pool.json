@@ -1,23 +1,5 @@
 [
   {
-    "code": "002245",
-    "name": "蔚蓝锂芯",
-    "group": "手动自选",
-    "source": "manual",
-    "added_date": "2026-12-28",
-    "hold_cost": 10.94,
-    "hold_peak": 11.21,
-    "hold_dd_pct": 3.5,
-    "hold_half_sell_px": null,
-    "hold_date": "2026-12-28",
-    "hold_strategy_id": "SW3_V49",
-    "exit_profile": {
-      "strategy_id": "SW3_V49",
-      "rule_id": "SW3_MA5_H35",
-      "rule_cn": "V55.6留半不封顶(+4.0%卖半抬+0.3%/回撤4.5%~6.5%止盈)"
-    }
-  },
-  {
     "code": "002490",
     "name": "山东墨龙",
     "group": "⭐自选重点盯盘",
@@ -44,6 +26,14 @@
   {
     "code": "002912",
     "name": "中新赛克",
+    "group": "⭐自选重点盯盘",
+    "source": "user_manual",
+    "user_added": true,
+    "added_date": "2026-12-28"
+  },
+  {
+    "code": "002245",
+    "name": "蔚蓝锂芯",
     "group": "⭐自选重点盯盘",
     "source": "user_manual",
     "user_added": true,
