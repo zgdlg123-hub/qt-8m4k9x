@@ -15,7 +15,7 @@
     ],
     "fl_signal_date": "2026-12-28",
     "fl_signal_close": 25.21,
-    "fl_r0_score": 58.3,
+    "fl_r0_score": 61.3,
     "is_p1p2_dual": false,
     "sys2_signal_date": "2026-12-28",
     "sys2_signal_close": 25.21,
@@ -23,9 +23,9 @@
     "exec_date": "2026-12-29",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "10:17",
-    "intraday_last_hm": "10:17",
+    "intraday_last_hm": "10:28",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 1
+    "intraday_hit_count": 2
   },
   {
     "code": "002490",

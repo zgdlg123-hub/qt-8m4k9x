@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-28 10:18:58",
+  "updated_at": "2026-12-28 10:29:06",
   "trade_date": "2026-12-28",
   "open": [
     {
@@ -89,7 +89,8 @@
       "half_sold": false,
       "cur_ret_pct": 0.0,
       "v525_tier": "DEFENSE",
-      "v525_is_s": false
+      "v525_is_s": false,
+      "peak_px": 25.21
     }
   ],
   "closed": [
