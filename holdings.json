@@ -3,7 +3,7 @@
     "code": "603200",
     "name": "上海洗霸",
     "hold_cost": 46.927,
-    "hold_peak": 46.927,
+    "hold_peak": 48,
     "hold_half_sell_px": null,
     "hold_date": "2026-12-25",
     "strategy_id": "SW3_V49",
@@ -13,45 +13,13 @@
       "rule_cn": "V55.6留半不封顶(+4.0%卖半抬+0.3%/回撤4.5%~6.5%止盈)"
     },
     "is_test": false,
-    "updated_at": "2026-12-28 09:14:34"
-  },
-  "002245": {
-    "code": "002245",
-    "name": "蔚蓝锂芯",
-    "hold_cost": 10.94,
-    "hold_peak": 10.94,
-    "hold_half_sell_px": null,
-    "hold_date": "2026-12-25",
-    "strategy_id": "SW3_V49",
-    "exit_profile": {
-      "strategy_id": "SW3_V49",
-      "rule_id": "SW3_MA5_H35",
-      "rule_cn": "V55.6留半不封顶(+4.0%卖半抬+0.3%/回撤4.5%~6.5%止盈)"
-    },
-    "is_test": false,
-    "updated_at": "2026-12-28 09:14:34"
-  },
-  "002912": {
-    "code": "002912",
-    "name": "中新赛克",
-    "hold_cost": 22.948,
-    "hold_peak": 22.948,
-    "hold_half_sell_px": null,
-    "hold_date": "2026-12-26",
-    "strategy_id": "SW3_V49",
-    "exit_profile": {
-      "strategy_id": "SW3_V49",
-      "rule_id": "SW3_MA5_H35",
-      "rule_cn": "V55.6留半不封顶(+4.0%卖半抬+0.3%/回撤4.5%~6.5%止盈)"
-    },
-    "is_test": false,
-    "updated_at": "2026-12-28 09:14:34"
+    "updated_at": "2026-12-28 10:05:49"
   },
   "002733": {
     "code": "002733",
     "name": "雄韬股份",
     "hold_cost": 14.745,
-    "hold_peak": 14.745,
+    "hold_peak": 14.83,
     "hold_half_sell_px": null,
     "hold_date": "2026-12-25",
     "strategy_id": "SW3_V49",
@@ -61,6 +29,22 @@
       "rule_cn": "V55.6留半不封顶(+4.0%卖半抬+0.3%/回撤4.5%~6.5%止盈)"
     },
     "is_test": false,
-    "updated_at": "2026-12-28 09:14:34"
+    "updated_at": "2026-12-28 10:05:49"
+  },
+  "002245": {
+    "code": "002245",
+    "name": "蔚蓝锂芯",
+    "hold_cost": 10.94,
+    "hold_peak": 11.41,
+    "hold_half_sell_px": null,
+    "hold_date": "2026-12-25",
+    "strategy_id": "SW3_V49",
+    "exit_profile": {
+      "strategy_id": "SW3_V49",
+      "rule_id": "SW3_MA5_H35",
+      "rule_cn": "V55.6留半不封顶(+4.0%卖半抬+0.3%/回撤4.5%~6.5%止盈)"
+    },
+    "is_test": false,
+    "updated_at": "2026-12-28 10:05:49"
   }
 }
