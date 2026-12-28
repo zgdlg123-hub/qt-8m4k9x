@@ -2288,12 +2288,108 @@ function _fallbackCopy(s, tip) {
   } catch (_) {}
 }
 
+/* V56.8 三重永久密钥保险箱（localStorage + 400天Cookie + 独立IndexedDB，输一次永不丢失） */
+const _VAULT_IDB_NAME_V568 = "DWL_SECRET_VAULT_V568";
+const _VAULT_COOKIE_PREFIX_V568 = "dwl_v568_";
+function _writeVaultCookieV568(key, val) {
+  try {
+    const ck = _VAULT_COOKIE_PREFIX_V568 + encodeURIComponent(key);
+    const sec = (typeof location !== "undefined" && location.protocol === "https:") ? "; Secure" : "";
+    if (val) {
+      document.cookie = `${ck}=${encodeURIComponent(val)}; max-age=34560000; path=/; SameSite=Lax${sec}`;
+    } else {
+      document.cookie = `${ck}=; max-age=0; path=/; SameSite=Lax${sec}`;
+    }
+  } catch (_) {}
+}
+function _readVaultCookieV568(key) {
+  try {
+    const ck = _VAULT_COOKIE_PREFIX_V568 + encodeURIComponent(key) + "=";
+    const parts = String(document.cookie || "").split(";");
+    for (let i = 0; i < parts.length; i++) {
+      const p = parts[i].trim();
+      if (p.indexOf(ck) === 0) return decodeURIComponent(p.slice(ck.length));
+    }
+  } catch (_) {}
+  return "";
+}
+function _writeVaultIdbV568(key, val) {
+  try {
+    if (typeof indexedDB === "undefined") return;
+    const req = indexedDB.open(_VAULT_IDB_NAME_V568, 1);
+    req.onupgradeneeded = (e) => {
+      try { e.target.result.createObjectStore("kv"); } catch (_) {}
+    };
+    req.onsuccess = (e) => {
+      try {
+        const db = e.target.result;
+        const tx = db.transaction("kv", "readwrite");
+        if (val) tx.objectStore("kv").put(String(val), key);
+        else tx.objectStore("kv").delete(key);
+      } catch (_) {}
+    };
+  } catch (_) {}
+}
+function _hydrateVaultIdbV568() {
+  try {
+    if (typeof indexedDB === "undefined") return;
+    const req = indexedDB.open(_VAULT_IDB_NAME_V568, 1);
+    req.onupgradeneeded = (e) => {
+      try { e.target.result.createObjectStore("kv"); } catch (_) {}
+    };
+    req.onsuccess = (e) => {
+      try {
+        const db = e.target.result;
+        const keys = [KEY_PAT, KEY_PP_TOKEN_V453, (typeof GEMINI_LOCAL_KEY_LS_V56 !== "undefined" ? GEMINI_LOCAL_KEY_LS_V56 : "dwl_v56_local_gemini_api_key")];
+        const tx = db.transaction("kv", "readonly");
+        const st = tx.objectStore("kv");
+        keys.forEach((k) => {
+          const r = st.get(k);
+          r.onsuccess = () => {
+            const v = String(r.result || "").trim();
+            let lsV = "";
+            try { lsV = String(localStorage.getItem(k) || "").trim(); } catch (_) {}
+            if (v && !lsV) {
+              try { localStorage.setItem(k, v); } catch (_) {}
+              _writeVaultCookieV568(k, v);
+            } else if (!v && lsV) {
+              _writeVaultIdbV568(k, lsV);
+              _writeVaultCookieV568(k, lsV);
+            }
+          };
+        });
+      } catch (_) {}
+    };
+  } catch (_) {}
+}
+function setVaultSecretV568(key, rawVal) {
+  const v = String(rawVal || "").trim();
+  try {
+    if (v) localStorage.setItem(key, v);
+    else localStorage.removeItem(key);
+  } catch (_) {}
+  _writeVaultCookieV568(key, v);
+  _writeVaultIdbV568(key, v);
+}
+function getVaultSecretV568(key) {
+  let v = "";
+  try { v = String(localStorage.getItem(key) || "").trim(); } catch (_) {}
+  if (!v) {
+    v = String(_readVaultCookieV568(key) || "").trim();
+    if (v) {
+      try { localStorage.setItem(key, v); } catch (_) {}
+      _writeVaultIdbV568(key, v);
+    }
+  }
+  return v;
+}
 function sanitizePat(raw) {
   return String(raw || "").trim().replace(/^Bearer\s+/i, "").replace(/\s+/g, "");
 }
 function getPat() {
-  try { return sanitizePat(localStorage.getItem(KEY_PAT) || ""); } catch (_) { return ""; }
+  return sanitizePat(getVaultSecretV568(KEY_PAT));
 }
+setTimeout(_hydrateVaultIdbV568, 50);
 function requirePat() {
   if (!getPat()) {
     showToast("⚠️ 请先在设置中绑定 GitHub 云端同步钥匙", "warn", 3200);
@@ -12374,8 +12470,8 @@ function submitManualLedgerEntry() {
 
 function openSettingsModal() {
   document.getElementById("cfgGithubPatInp").value = getPat();
-  document.getElementById("cfgPatStatusTxt").textContent = getPat() ? "✅ 已绑定 GitHub 云端同步钥匙（三账本双向同步已激活）" : "⚠️ 尚未绑定钥匙（当前仅保存在本机浏览器）";
-  document.getElementById("cfgPushPlusInp").value = localStorage.getItem(KEY_PP_TOKEN_V453) || "";
+  document.getElementById("cfgPatStatusTxt").textContent = getPat() ? "✅ 已三重永久保存 GitHub 云端同步钥匙（Cookie+localStorage+IDB）" : "⚠️ 尚未绑定钥匙（输入一次即可永久记住，不上传第三方）";
+  document.getElementById("cfgPushPlusInp").value = getVaultSecretV568(KEY_PP_TOKEN_V453);
   openModal("settingsToolboxModal");
   if (typeof runSystemHealthCheckV535 === "function") runSystemHealthCheckV535(false);
 }
@@ -12455,19 +12551,22 @@ async function runSystemHealthCheckV535(manual = false) {
 }
 
 function saveGithubPatV49() {
-  const v = sanitizePat(document.getElementById("cfgGithubPatInp").value);
-  try {
-    if (v) localStorage.setItem(KEY_PAT, v);
-    else localStorage.removeItem(KEY_PAT);
-  } catch (_) {}
-  document.getElementById("cfgPatStatusTxt").textContent = v ? "✅ 钥匙已保存！正在校验云端连接…" : "已清除本地钥匙";
+  const inp = document.getElementById("cfgGithubPatInp");
+  const v = sanitizePat(inp ? inp.value : "");
+  const old = getPat();
+  if (!v && old && !window.confirm("检测到输入框为空，确认清除已永久保存的 GitHub 云端钥匙吗？")) {
+    if (inp) inp.value = old;
+    return;
+  }
+  setVaultSecretV568(KEY_PAT, v);
+  document.getElementById("cfgPatStatusTxt").textContent = v ? "✅ 钥匙已三重永久保存（刷新/清缓存不丢）！正在校验云端连接…" : "已清除本地钥匙";
   if (v) syncCloudHoldingsAndLedger(true);
 }
 
 function savePushPlusTokenV49() {
   const v = String(document.getElementById("cfgPushPlusInp").value || "").trim();
-  try { localStorage.setItem(KEY_PP_TOKEN_V453, v); } catch (_) {}
-  showToast(v ? "✅ PushPlus 微信直推 Token 已保存" : "已关闭前端微信直推", "info", 2200);
+  setVaultSecretV568(KEY_PP_TOKEN_V453, v);
+  showToast(v ? "✅ PushPlus Token 已三重永久保存（刷新/清缓存不丢）" : "已关闭前端微信直推", "info", 2200);
 }
 
 function sendPushPlusCloudFirstV556(payload, onOk, onErr, isAuto = false) {
@@ -18577,15 +18676,15 @@ function saveLocalGeminiKeyV56() {
   const inp = document.getElementById("cfgGeminiKeyInpV56");
   const k = String((inp && inp.value) || "").trim();
   if (!k) { showToast("请输入 Gemini API Key", "warn", 2000); return; }
-  try { localStorage.setItem(GEMINI_LOCAL_KEY_LS_V56, k); } catch (_) {}
+  setVaultSecretV568(GEMINI_LOCAL_KEY_LS_V56, k);
   if (inp) inp.value = "";
   const st = document.getElementById("cfgGeminiKeyStatV56");
-  if (st) st.innerHTML = `<span style="color:#6ee7b7;">✅ 已在本机浏览器安全保存（不上传云端），详情页已解锁「⚡现场直连Gemini重扫」。</span>`;
-  showToast("✅ 本机 Gemini API Key 已保存", "ok", 2200);
+  if (st) st.innerHTML = `<span style="color:#6ee7b7;">✅ 已在本机三重永久保存（Cookie+localStorage+IDB，不上传云端），详情页已解锁「⚡现场直连Gemini重扫」。</span>`;
+  showToast("✅ 本机 Gemini API Key 已三重永久保存", "ok", 2200);
 }
 
 function clearLocalGeminiKeyV56() {
-  try { localStorage.removeItem(GEMINI_LOCAL_KEY_LS_V56); } catch (_) {}
+  setVaultSecretV568(GEMINI_LOCAL_KEY_LS_V56, "");
   const st = document.getElementById("cfgGeminiKeyStatV56");
   if (st) st.textContent = "已清空本机保存的 Gemini API Key（不影响云端 GitHub 定时自动分析）。";
   showToast("已清空本机 Gemini Key", "info", 1800);
@@ -18593,8 +18692,7 @@ function clearLocalGeminiKeyV56() {
 
 async function liveRescanStockWithGeminiV56(code) {
   const c = normalizeCode6(code);
-  let localKey = "";
-  try { localKey = localStorage.getItem(GEMINI_LOCAL_KEY_LS_V56) || ""; } catch (_) {}
+  let localKey = getVaultSecretV568(GEMINI_LOCAL_KEY_LS_V56);
   if (!localKey) {
     await loadGeminiNewsIntelJsonV56(true);
     showToast("🔄 已拉取云端最新 Gemini 研判（如需手机端单股现场直连，可在 ⚙️设置 中选填本机 Key）", "info", 3200);
@@ -20149,8 +20247,7 @@ liveRescanStockWithGeminiV56 = async function (code, ev) {
   const curPx = Number(qt.price || (h && h.hold_cost) || 0);
   const pnlStr = (h && Number(h.hold_cost) > 0 && curPx > 0) ? `${(((curPx - Number(h.hold_cost)) / Number(h.hold_cost)) * 100).toFixed(2)}%` : "未知";
 
-  let localKey = "";
-  try { localKey = localStorage.getItem(GEMINI_LOCAL_KEY_LS_V56) || ""; } catch (_) {}
+  let localKey = getVaultSecretV568(GEMINI_LOCAL_KEY_LS_V56);
   const hasPat = Boolean(typeof getPat === "function" && getPat() && REPO && REPO.indexOf("/") !== -1);
 
   showToast(`🤖 正在为【${esc(nm)}】抓取最新公告与周末/盘中7x24消息催化…`, "info", 2600);
