@@ -23,19 +23,19 @@
     "exec_date": "2026-12-29",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "14:24",
-    "intraday_last_hm": "14:48",
+    "intraday_last_hm": "14:54",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 8,
+    "intraday_hit_count": 10,
     "sys2_hits": [
       {
         "cond_id": "COND_F05_LOCK",
         "code": "603969",
         "name": "银龙股份",
         "close": 5.69,
-        "score": 91.0,
-        "final_score": 91.0,
+        "score": 91.1,
+        "final_score": 91.1,
         "sub_tag": "F05_LOCK_BUILTIN",
-        "turnover_pct": 4.5,
+        "turnover_pct": 4.51,
         "pos_250": 16.1,
         "gain60": 24.2,
         "udv10": 2.18,
@@ -51,6 +51,6 @@
     "sys2_cond_ids": [
       "COND_F05_LOCK"
     ],
-    "sys2_score": 91.0
+    "sys2_score": 91.1
   }
 ]
