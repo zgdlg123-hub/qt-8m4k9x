@@ -97,6 +97,10 @@
       <span class="arc-lbl stream" onclick="openAlertStreamModal()" style="cursor:pointer;">🔔实时追击雷达 ▾</span>
       <span style="font-size:11.2px;color:var(--txt-3);">6年实证严苛起爆雷达待命（广度≥50%才开火 · 仅追低位g60&lt;15%+极轻筹Db≤1.0+起爆腰部+2.5~5.0%，大面率压至2.9~4.2%）</span>
     </div>
+    <div class="arc-row num" id="arcLiveSurgeStrip">
+      <span class="arc-lbl" style="background:rgba(249,115,22,0.16);color:#fdba74;border:1px solid rgba(249,115,22,0.45);">⚡全市场急涨</span>
+      <span style="font-size:11.2px;color:var(--txt-3);">盘中全自动每10秒直扫沪深主板涨速榜（仅实时异动观察，不混严格买点）…</span>
+    </div>
   </section>
 
   <!-- 3. 第三顺位：策略方格卡 + 小标签筛选舱（搜索看诊框放在扫今日猎手后） -->

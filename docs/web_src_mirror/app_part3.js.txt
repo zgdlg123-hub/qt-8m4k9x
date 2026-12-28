@@ -85,9 +85,35 @@
       </span>`;
     }).join("");
 
-    const bodyHtml = (t1InBandChips.join("") + recentStream) || `<span style="font-size:11.2px;color:var(--txt-3);">盘中 6s脉冲快扫 + 15s全维精验静默巡航中（命中🟡蓄势预备哨 / 右侧突破 / 09:25昨选入带将0.1s响铃置顶）</span>`;
+    const bodyHtml = (t1InBandChips.join("") + recentStream) || `<span style="font-size:11.2px;color:var(--txt-3);">盘中 10s全市场急涨快扫 + 18s全维精验自动巡航中（命中严苛起爆/09:25昨选入带将0.1s响铃置顶）</span>`;
     streamEl.innerHTML = `<span class="arc-lbl stream" onclick="openAlertStreamModal()" style="cursor:pointer;">🔔实时哨舱(${V49.alertStream.length}) ▾</span>${bodyHtml}`;
   }
+  if (typeof renderLiveSurgeStripV569 === "function") renderLiveSurgeStripV569();
+}
+
+function renderLiveSurgeStripV569() {
+  const el = document.getElementById("arcLiveSurgeStrip");
+  if (!el) return;
+  const list = Array.isArray(V49.liveSurgeListV569) ? V49.liveSurgeListV569 : [];
+  const hms = V49.liveSurgeHmsV569 || "";
+  const lbl = `<span class="arc-lbl" style="background:rgba(249,115,22,0.16);color:#fdba74;border:1px solid rgba(249,115,22,0.45);" title="每10秒全自动直扫沪深主板涨速榜，仅异动观察，不混严格可买池">⚡全市场急涨${hms ? `·${hms.slice(0, 5)}` : ""}</span>`;
+  if (!list.length) {
+    el.innerHTML = `${lbl}<span style="font-size:11.2px;color:var(--txt-3);">全自动直扫沪深主板涨速榜中（仅异动观察·不混严格买点）…</span>`;
+    return;
+  }
+  const chips = list.slice(0, 8).map((it) => {
+    const spdStr = it.speed > 0 ? `⚡+${it.speed.toFixed(1)}%` : "";
+    const chgCls = it.chg >= 0 ? "up" : "dn";
+    const chgStr = `${it.chg >= 0 ? "+" : ""}${it.chg.toFixed(1)}%`;
+    const indStr = it.ind ? `<span style="color:var(--txt-3);font-size:10px;">${esc(it.ind.slice(0, 4))}</span>` : "";
+    return `<span class="arc-chip" style="border-color:rgba(249,115,22,0.35);background:rgba(249,115,22,0.08);" onclick="selectFocusStockV49('${it.code}', true)" title="点击看诊 ${esc(it.name)}(${it.code}) · 仅异动观察，不代表系统推荐买入">
+      <b>${esc(it.name)}</b>
+      ${spdStr ? `<span style="color:#fdba74;font-weight:900;">${spdStr}</span>` : ""}
+      <span class="${chgCls}" style="font-weight:800;">${chgStr}</span>
+      ${indStr}
+    </span>`;
+  }).join("");
+  el.innerHTML = `${lbl}${chips}<span style="font-size:10.4px;color:var(--txt-3);">仅异动观察·不混严格买点</span>`;
 }
 
 function quickAddHunterToStarV49(code) {

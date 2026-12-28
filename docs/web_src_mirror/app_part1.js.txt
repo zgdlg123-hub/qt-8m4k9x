@@ -2692,9 +2692,9 @@ let _hunterCandidateQueue = [];
 let _hunterPulseBusy = false;
 let _hunterAuditBusy = false;
 
-/* 6秒脉冲快扫：静默抓全市场沪深主板非 ST 活跃异动候选（自动排除 300/301/688/4/8/920 及 ST） */
-async function runHunterPulse6s() {
-  if (_hunterPulseBusy || !isTradingActiveSessionV49()) return;
+/* 10秒脉冲快扫：全自动静默抓全市场沪深主板非 ST 急速上涨异动候选（自动排除 300/301/688/4/8/920 及 ST） */
+async function runHunterPulse6s(forceRun = false) {
+  if (_hunterPulseBusy || (!forceRun && !isTradingActiveSessionV49())) return;
   _hunterPulseBusy = true;
   const _hpWdV5124 = setTimeout(() => { _hunterPulseBusy = false; }, 6000);
   try {
@@ -2704,24 +2704,39 @@ async function runHunterPulse6s() {
     const js = await fetchEastmoneyJsonWithJsonpV51(url, 3200);
     const list = (js && js.data && js.data.diff) || [];
     const cands = [];
+    const surgeTop = [];
     list.forEach((d) => {
       const c = normalizeCode6(d.f12);
       const nm = String(d.f14 || "").trim();
       const b = classifyStockBoardV49(c, nm);
       if (!b.isMainboardNonSt) return; // 严格锁死沪深主板非 ST
       const px = Number(d.f2 || 0), chg = Number(d.f3 || 0), amtWan = Number(d.f6 || 0) / 10000;
-      if (px <= 1.5 || amtWan < 1800 || chg > 9.4) return;
+      const spd = Number(d.f22 || 0);
+      if (px <= 1.5 || amtWan < 1500) return;
       const anc = ANCHOR_MAP[c] || {};
-      // 预筛直接剔除近60日涨>=52%妖股
-      if (Number(anc.g60 || 0) >= 52.0) return;
-      cands.push({
-        code: c, name: nm, px, chg, speed: Number(d.f22 || 0),
+      const item = {
+        code: c, name: nm, px, chg, speed: spd,
         vr: Number(d.f10 || 1.0), mainNetWan: Number(d.f62 || 0) / 10000,
         high: Number(d.f15 || px), low: Number(d.f16 || px), open: Number(d.f17 || px), prevClose: Number(d.f18 || px),
-        ind: String(d.f100 || anc.ind || "").trim()
-      });
+        ind: String(d.f100 || anc.ind || "").trim(),
+        seedTag: "em"
+      };
+      if (spd > 0 || chg >= 2.0) surgeTop.push(item);
+      if (amtWan < 1800 || chg > 9.4) return;
+      // 预筛直接剔除近60日涨>=52%妖股
+      if (Number(anc.g60 || 0) >= 52.0) return;
+      cands.push(item);
     });
-    const multiSeeds = await fetchHunterCandidateSeedsV49(36); _hunterCandidateQueue = (multiSeeds.length >= cands.length ? multiSeeds : cands).slice(0, 32);
+    surgeTop.sort((a, b) => (b.speed - a.speed) || (b.chg - a.chg));
+    V49.liveSurgeListV569 = surgeTop.slice(0, 10);
+    V49.liveSurgeHmsV569 = getBjNow().hms;
+    if (typeof renderLiveSurgeStripV569 === "function") renderLiveSurgeStripV569();
+
+    const multiSeeds = await fetchHunterCandidateSeedsV49(48);
+    const mergedMap = new Map();
+    cands.forEach((x) => { if (!mergedMap.has(x.code)) mergedMap.set(x.code, x); });
+    multiSeeds.forEach((x) => { if (!mergedMap.has(x.code)) mergedMap.set(x.code, x); });
+    _hunterCandidateQueue = Array.from(mergedMap.values()).slice(0, 48);
   } catch (_) {
   } finally {
     clearTimeout(_hpWdV5124);
