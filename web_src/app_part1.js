@@ -2750,10 +2750,24 @@ async function runHunterPulse6s(forceRun = false) {
     const allItems = Array.from(allMap.values());
     const surgeTop = allItems.filter((it) => it.speed > 0 || it.chg >= 2.0);
     surgeTop.sort((a, b) => (b.speed - a.speed) || (b.chg - a.chg));
+    const _radarLiveRankV570 = (x) => {
+      const sealed = x.chg >= 9.85;
+      if (!sealed && x.speed > 0) return 0; // 盘中正在急拉且未封板 -> 最顶层
+      if (!sealed) return 1;                 // 未封板反抽 -> 第二层
+      return 2;                              // 已涨停封死 -> 自动沉底
+    };
     const pullTop = allItems.filter((it) => it.prevClose > 0 && it.low > 0 && it.low <= it.prevClose * 0.985 && (it.reboundPct >= 2.0 || it.speed >= 0.8));
-    pullTop.sort((a, b) => (b.reboundPct - a.reboundPct) || (b.speed - a.speed));
+    pullTop.sort((a, b) => {
+      const rA = _radarLiveRankV570(a), rB = _radarLiveRankV570(b);
+      if (rA !== rB) return rA - rB;
+      return (b.speed - a.speed) || (b.reboundPct - a.reboundPct) || (b.chg - a.chg);
+    });
     const unsealTop = allItems.filter((it) => it.prevClose > 0 && it.low > 0 && it.amtWan >= 2000 && it.low <= it.prevClose * 0.905 && it.px > it.prevClose * 0.91);
-    unsealTop.sort((a, b) => (b.offLimitPct - a.offLimitPct) || (b.amtWan - a.amtWan));
+    unsealTop.sort((a, b) => {
+      const rA = _radarLiveRankV570(a), rB = _radarLiveRankV570(b);
+      if (rA !== rB) return rA - rB;
+      return (b.speed - a.speed) || (b.offLimitPct - a.offLimitPct) || (b.amtWan - a.amtWan);
+    });
     V49.liveSurgeListV569 = surgeTop.slice(0, 24);
     V49.livePullbackListV570 = pullTop.slice(0, 24);
     V49.liveUnsealListV570 = unsealTop.slice(0, 24);
