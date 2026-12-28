@@ -1,1 +1,56 @@
-[]
+[
+  {
+    "code": "603969",
+    "name": "银龙股份",
+    "group": "🥈P1首板低开·距压金刀",
+    "source": "auto_sys2",
+    "added_date": "2026-12-28",
+    "hit_times": 1,
+    "v98_tag": "🥈P1首板低开·距压金刀",
+    "def_price": 5.45,
+    "res_price": 5.93,
+    "fl_line": "P1_ZT_LOW",
+    "fl_hits_saved": [
+      "P1_ZT_LOW"
+    ],
+    "fl_signal_date": "2026-12-28",
+    "fl_signal_close": 5.69,
+    "fl_r0_score": 71.5,
+    "is_p1p2_dual": false,
+    "sys2_signal_date": "2026-12-28",
+    "sys2_signal_close": 5.69,
+    "pool_cohort": "TODAY_T0",
+    "exec_date": "2026-12-29",
+    "intraday_status": "ACTIVE",
+    "intraday_first_hm": "14:24",
+    "intraday_last_hm": "14:24",
+    "intraday_dropped_hm": "",
+    "intraday_hit_count": 2,
+    "sys2_hits": [
+      {
+        "cond_id": "COND_F05_LOCK",
+        "code": "603969",
+        "name": "银龙股份",
+        "close": 5.69,
+        "score": 91.0,
+        "final_score": 91.0,
+        "sub_tag": "F05_LOCK_BUILTIN",
+        "turnover_pct": 4.45,
+        "pos_250": 16.1,
+        "gain60": 24.2,
+        "udv10": 2.17,
+        "stop_hard_px": 5.38,
+        "exit_mode": "M4",
+        "hist_dark_audit": {
+          "passed": true,
+          "summary": "暗盘历史无异常",
+          "days": 0
+        }
+      }
+    ],
+    "sys2_cond_ids": [
+      "COND_F05_LOCK"
+    ],
+    "sys2_score": 91.0
+  }
+]

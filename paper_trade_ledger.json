@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-28 14:20:12",
+  "updated_at": "2026-12-28 14:25:43",
   "trade_date": "2026-12-28",
   "open": [
     {
@@ -91,6 +91,21 @@
       "v525_tier": "DEFENSE",
       "v525_is_s": false,
       "peak_px": 25.21
+    },
+    {
+      "code": "603969",
+      "name": "银龙股份",
+      "group": "MAIN",
+      "cond_key": "P1_ZT_LOW",
+      "entry_date": "2026-12-28",
+      "last_date": "2026-12-28",
+      "entry_px": 5.69,
+      "last_px": 5.69,
+      "hold_days": 0,
+      "half_sold": false,
+      "cur_ret_pct": 0.0,
+      "v525_tier": "DEFENSE",
+      "v525_is_s": false
     }
   ],
   "closed": [
