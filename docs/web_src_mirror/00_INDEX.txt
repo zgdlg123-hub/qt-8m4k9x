@@ -2,8 +2,8 @@
 # 原路径 web_src/<文件名> -> 镜像路径 docs/web_src_mirror/<文件名>.txt
 
 - app_part1.js -> app_part1.js.txt (180,166 B / 175.9 KB)
-- app_part2.js -> app_part2.js.txt (176,168 B / 172.0 KB)
-- app_part3.js -> app_part3.js.txt (192,213 B / 187.7 KB)
+- app_part2.js -> app_part2.js.txt (177,975 B / 173.8 KB)
+- app_part3.js -> app_part3.js.txt (192,224 B / 187.7 KB)
 - app_part4.js -> app_part4.js.txt (178,621 B / 174.4 KB)
 - app_part5.js -> app_part5.js.txt (175,930 B / 171.8 KB)
 - app_part6.js -> app_part6.js.txt (176,699 B / 172.6 KB)

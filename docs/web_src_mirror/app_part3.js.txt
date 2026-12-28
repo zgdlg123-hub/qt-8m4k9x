@@ -2321,9 +2321,10 @@ function renderLeftPoolCardsV49(autoSelectFirst = false) {
           const bgC = isG ? "rgba(148,163,184,0.08)" : "rgba(16,185,129,0.10)";
           const secTag = Number(kw.sector_zt_cnt || 0) > 0 ? ` · 行业涨停<b>${kw.sector_zt_cnt}</b>家` : "";
           const grayHtml = (isG && kwDef.reason) ? `<div style="margin-bottom:3px;"><span class="v50-gray-pill">${esc(kwDef.reason)}</span></div>` : (kwDef.unfrozen ? `<div style="margin-bottom:3px;"><span style="display:inline-block;padding:1px 6px;border-radius:99px;font-size:10.5px;font-weight:900;background:rgba(16,185,129,0.22);border:1px solid rgba(52,211,153,0.65);color:#6ee7b7;">🔥今日全市场强反抽自动解冻</span></div>` : "");
+          const _kwWinBdg = buildSignalWindowBadgeV569(kw.signal_date || (STATE && STATE.kw_resonance_meta && STATE.kw_resonance_meta.trade_date), false, bj, sch);
           return `<div style="margin-top:6px;padding:6px 8px;border-radius:7px;background:${bgC};border:1px solid ${bdC};font-size:11px;color:var(--txt-2);line-height:1.5;text-align:left;">
             ${grayHtml}
-            <div><b style="color:#6ee7b7;">🔑 ${esc(kw.track_label || "关键词共振超短")}</b> <span style="display:inline-block;padding:1px 6px;border-radius:99px;font-size:10.5px;font-weight:800;margin-left:4px;${vBdg.style}">${esc(vBdg.text)}</span> ｜ 新六灯 <b>${Number(kw.ortho_lights || 0)}/6</b> · 市值 <b>${Number(kw.float_mv || 0).toFixed(1)}亿</b> · 近套 <b>${Number(kw.ov05 || 0).toFixed(1)}%</b>${secTag}</div>
+            <div>${_kwWinBdg}<b style="color:#6ee7b7;">🔑 ${esc(kw.track_label || "关键词共振超短")}</b> <span style="display:inline-block;padding:1px 6px;border-radius:99px;font-size:10.5px;font-weight:800;margin-left:4px;${vBdg.style}">${esc(vBdg.text)}</span> ｜ 新六灯 <b>${Number(kw.ortho_lights || 0)}/6</b> · 市值 <b>${Number(kw.float_mv || 0).toFixed(1)}亿</b> · 近套 <b>${Number(kw.ov05 || 0).toFixed(1)}%</b>${secTag}</div>
             <div>09:25买带 <b>${esc(kw.buy_band || "")}</b>（目标价 <b>${Number(kw.buy_lo_px || 0).toFixed(2)}~${Number(kw.buy_hi_px || 0).toFixed(2)}</b>）｜ 损 <b>${Number(kw.stop_px || 0).toFixed(2)}</b> · 半 <b>${Number(kw.half_px || 0).toFixed(2)}</b> · 清 <b>${Number(kw.full_px || 0).toFixed(2)}</b></div>
             <div style="color:var(--txt-3);font-size:10.5px;">卖法：${esc(kw.sell_rule || "")} ｜ 实测：${esc(kw.bench_txt || "")}</div>
           </div>`;
@@ -2342,11 +2343,8 @@ function renderLeftPoolCardsV49(autoSelectFirst = false) {
             ? `<span style="display:inline-block;padding:1px 7px;border-radius:99px;font-size:10.5px;font-weight:800;margin:0 4px 3px 0;background:rgba(148,163,184,0.16);border:1px solid rgba(148,163,184,0.45);color:#cbd5e1;">⚪防守空仓0%</span>`
             : `<span style="display:inline-block;padding:1px 7px;border-radius:99px;font-size:10.5px;font-weight:800;margin:0 4px 3px 0;background:rgba(248,207,92,0.16);border:1px solid rgba(248,207,92,0.48);color:#fde68a;">🟡常规轻仓25%</span>`;
           const holdTipPill = `<span style="display:inline-block;padding:1px 7px;border-radius:99px;font-size:10.5px;font-weight:900;margin:0 4px 3px 0;background:rgba(16,185,129,0.18);border:1px solid rgba(16,185,129,0.55);color:#6ee7b7;">${esc(xs.hold_tip_badge || "📌 T+1未大涨且不破底→多拿1天到T+2高抛")}</span>`;
-          const xsCardDt = String(xs.signal_date || (V49.xushiTailMeta && V49.xushiTailMeta.signal_date) || "");
-          const xsCardIsToday = Boolean(xsCardDt && xsCardDt === getBjNow().ymd);
-          const xsDtPill = xsCardDt
-            ? `<span style="display:inline-block;padding:1px 7px;border-radius:99px;font-size:10.5px;font-weight:800;margin:0 4px 3px 0;${xsCardIsToday ? "background:rgba(16,185,129,0.18);border:1px solid rgba(52,211,153,0.55);color:#6ee7b7;" : "background:rgba(245,158,11,0.16);border:1px solid rgba(251,191,36,0.52);color:#fde68a;"}">${xsCardIsToday ? `🟢今日${xsCardDt.slice(5)}选出` : `📅上日${xsCardDt.slice(5)}信号`}</span>`
-            : "";
+          const xsCardDt = String(xs.signal_date || (V49.xushiTailMeta && V49.xushiTailMeta.signal_date) || (V49.xushiTailMeta && V49.xushiTailMeta.trade_date) || "");
+          const xsDtPill = buildSignalWindowBadgeV569(xsCardDt, true, bj, sch);
           const _qPx = Number((qt && (qt.price || qt.px)) || 0);
           const _qVwap = Number((qt && qt.vwap) || 0);
           const _qChg = Number((qt && qt.chg) || 0);
@@ -2383,9 +2381,10 @@ function renderLeftPoolCardsV49(autoSelectFirst = false) {
           const bdgHtml = rawBdgs.map(b => `<span style="display:inline-block;padding:1px 6px;border-radius:99px;font-size:10.5px;font-weight:800;margin:0 4px 3px 0;background:rgba(249,115,22,0.16);border:1px solid rgba(249,115,22,0.48);color:#fdba74;">${esc(b)}</span>`).join("")
             + `<span style="display:inline-block;padding:1px 6px;border-radius:99px;font-size:10.5px;font-weight:800;margin:0 4px 3px 0;${vBdg.style}">${esc(vBdg.text)}</span>`;
           const grayHtml = (isG && anDef.reason) ? `<div style="margin-bottom:3px;"><span class="v50-gray-pill">${esc(anDef.reason)}</span></div>` : (anDef.unfrozen ? `<div style="margin-bottom:3px;"><span style="display:inline-block;padding:1px 6px;border-radius:99px;font-size:10.5px;font-weight:900;background:rgba(16,185,129,0.22);border:1px solid rgba(52,211,153,0.65);color:#6ee7b7;">🔥今日全市场强反抽自动解冻</span></div>` : "");
+          const _anWinBdg = buildSignalWindowBadgeV569(an.signal_date || (STATE && STATE.anti_nuke_longleg_meta && STATE.anti_nuke_longleg_meta.trade_date), false, bj, sch);
           return `<div style="margin-top:6px;padding:6px 8px;border-radius:7px;background:${bgC};border:1px solid ${bdC};font-size:11px;color:var(--txt-2);line-height:1.5;text-align:left;">
             ${grayHtml}
-            <div>${bdgHtml || `<b style="color:#fdba74;">🦵 ${esc(an.track_label || "反核大长腿")}</b>`}</div>
+            <div>${_anWinBdg}${bdgHtml || `<b style="color:#fdba74;">🦵 ${esc(an.track_label || "反核大长腿")}</b>`}</div>
             <div>09:25买带 <b>${esc(an.buy_band || "-6.5%~-0.3%")}</b>（目标价 <b>${Number(an.buy_lo_px || 0).toFixed(2)}~${Number(an.buy_hi_px || 0).toFixed(2)}</b>）｜ 市值 <b>${Number(an.float_mv || 0).toFixed(1)}亿</b> · Db <b>${Number(an.d_break || 0).toFixed(2)}天</b></div>
             <div style="color:var(--txt-3);font-size:10.5px;">卖法：${esc(an.sell_rule || "SW3")} ｜ 口径：${esc(an.bench_txt || "")}</div>
           </div>`;
@@ -2440,6 +2439,7 @@ function renderLeftPoolCardsV49(autoSelectFirst = false) {
             return `<span style="display:inline-block;padding:1px 6px;border-radius:99px;font-size:10.5px;font-weight:800;margin:0 4px 3px 0;${st}">${esc(b)}</span>`;
           }).join("") + `<span style="display:inline-block;padding:1px 6px;border-radius:99px;font-size:10.5px;font-weight:800;margin:0 4px 3px 0;${_vBdgAd.style}">${esc(_vBdgAd.text)}</span>`;
           const _adSigD = String(ad.signal_date || (STATE && STATE.auction_dual_core && STATE.auction_dual_core.signal_date) || "").slice(0, 10);
+          const _adWinBdg = buildSignalWindowBadgeV569(_adSigD, false, bj, sch);
           const _isLiveAd = Boolean(sch.isTodayTrade && Number(bj.minutesOfDay || 0) >= 565 && Number(bj.minutesOfDay || 0) < 900 && !(_adSigD && _adSigD >= bj.ymd));
           const openPx = _isLiveAd ? Number(qt.open || 0) : 0;
           const pc0 = Number(qt.prevClose || ad.prev_close || 0);
@@ -2468,7 +2468,7 @@ function renderLeftPoolCardsV49(autoSelectFirst = false) {
           const refMicro = [obR, aucW].filter(Boolean).join(" · ");
           return `<div style="margin-top:6px;padding:6px 8px;border-radius:7px;background:${_adGrayEffC.isGray ? "rgba(148,163,184,0.08)" : wrapBg};border:1px solid ${_adGrayEffC.isGray ? "rgba(148,163,184,0.36)" : wrapBorder};font-size:11px;color:var(--txt-2);line-height:1.5;">
             ${grayPills}
-            <div>${bHtml}</div>
+            <div>${_adWinBdg}${bHtml}</div>
             <div>09:25买带 <b>${esc(ad.buy_band || "")}</b>${pxStr2 ? ` ｜ ${pxStr2}` : ""} ｜ ${hitBadge}</div>
             <div style="color:var(--txt-3);font-size:10.5px;">卖法：${esc(ad.sell_rule || "")} ｜ 实测：${esc(ad.bench_txt || "")}${refMicro ? ` ｜ 参考：${refMicro}` : ""}</div>
           </div>`;

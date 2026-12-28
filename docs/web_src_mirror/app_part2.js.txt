@@ -671,6 +671,35 @@ function evalLivePoolDefenseV568(rec, chip, kind = "AN") {
   return { isDef: rawGray, unfrozen: false, is0925Weak, is0925Unfreeze, prevUpR, liveUpR, ouObj, dbVal, reason: rawReason };
 }
 
+// V56.9 统一三类交易时机徽章（让每张票一眼分清：昨选留今日09:25买 / 今选今日14:50尾盘买 / 今选次日09:25买）
+function buildSignalWindowBadgeV569(sigDate, isTailToday = false, bj = null, sch = null) {
+  const _bj = bj || (typeof getBjNow === "function" ? getBjNow() : { ymd: "", minutesOfDay: 900 });
+  const _sch = sch || (typeof getPickAndPrepScheduleV51 === "function" ? getPickAndPrepScheduleV51(_bj) : { isTodayTrade: false });
+  const sd = String(sigDate || "").slice(0, 10);
+  if (!sd) return "";
+  const shortSd = sd.slice(5);
+  const nextD = (typeof getNextTradingDayV51 === "function") ? String(getNextTradingDayV51(sd) || "").slice(5) : "次日";
+  const isTodaySig = Boolean(_bj.ymd && sd === _bj.ymd);
+  let text = "";
+  let style = "";
+  if (isTailToday) {
+    if (isTodaySig) {
+      text = `⏰${shortSd}选 → 今日14:50尾盘买`;
+      style = "background:rgba(16,185,129,0.20);border:1px solid rgba(52,211,153,0.60);color:#6ee7b7;";
+    } else {
+      text = `📅上日${shortSd}尾盘信号(已过期)`;
+      style = "background:rgba(148,163,184,0.18);border:1px solid rgba(148,163,184,0.45);color:#cbd5e1;";
+    }
+  } else if (isTodaySig || (_bj.ymd && sd > _bj.ymd)) {
+    text = `🔵${shortSd}选 → 次日(${nextD})09:25买`;
+    style = "background:rgba(56,189,248,0.18);border:1px solid rgba(56,189,248,0.55);color:#bae6fd;";
+  } else {
+    text = _sch.isTodayTrade ? `📅${shortSd}选 → 今日09:25执行` : `📅${shortSd}选 → 下一交易日09:25执行`;
+    style = "background:rgba(245,158,11,0.18);border:1px solid rgba(251,191,36,0.56);color:#fde68a;";
+  }
+  return `<span style="display:inline-block;padding:1px 6px;border-radius:99px;font-size:10.3px;font-weight:900;margin:0 4px 3px 0;${style}">${esc(text)}</span>`;
+}
+
 // V56.8 动态 09:25 实时验真徽章（周一盘中绝不再傻显示周五静态的「⏳待次日09:25验真」！）
 function buildLive0925VerifyBadgeV568(rec, qt, bj, sch) {
   const sigD = String((rec && rec.signal_date) || (STATE && STATE.trade_date) || "").slice(0, 10);
