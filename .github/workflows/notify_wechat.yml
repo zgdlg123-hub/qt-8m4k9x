@@ -18,8 +18,8 @@ on:
       - "⚔️ V51.2现役 vs V51.3影子 · 每日全自动实盘模拟擂台"
       - "免费资金数据库每日增量入库 (15:35)"
       - "5源资金黑匣子实盘录制器 (V49.5)"
-      - "🔥 方案A 稳健翻倍共振双核 · 09:25 竞价选股 & 微信秒报"
-      - "Wavehunter 独立选股页面自动更新"
+      # removed legacy anti_nuke_0925 workflow
+      # removed legacy wavehunter_screener workflow
     types:
       - completed
   workflow_dispatch:

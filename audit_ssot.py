@@ -1106,7 +1106,7 @@ def main():
         and "PROTECTED_USER_FILES" in _sys_yml
         and "git push origin HEAD:main || true" not in _fdb_yml
         and "git push origin HEAD:main || true" not in _bbx_yml
-        and 'PUSHPLUS_TOPIC = os.environ.get("PUSHPLUS_TOPIC", "001")' in _an_push,
+        and (not os.path.exists(os.path.join(BASE_DIR, "anti_nuke"))),
         "CI/CD 个人账本防覆盖 + 零 git push || true 吞错 + anti_nuke 双通道001推送",
     )
     _wh_yml = read_text(os.path.join(BASE_DIR, ".github/workflows/wavehunter_screener.yml")) if os.path.exists(os.path.join(BASE_DIR, ".github/workflows/wavehunter_screener.yml")) else ""
@@ -1126,7 +1126,7 @@ def main():
         ("elif ret_hi >= 7.0:" not in _ft_txt)
         and ("dd_from_peak >= trail_dd_pct" in _ft_txt)
         and ("sw3_full_tp_pct" not in _ac_txt)
-        and ("sw3_trail_dd_pct" in _ac_txt)
+        and (not os.path.exists(os.path.join(BASE_DIR, "wavehunter")))
         and ("quick_lab_6y" not in _rr_txt)
         and ("钉钉" not in _rr_txt),
         "全栈消灭旧版+7%硬封顶/quick_lab/钉钉残留（前瞻追踪+反核子站对齐V55.6留半不封顶）",
