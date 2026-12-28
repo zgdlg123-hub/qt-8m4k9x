@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-28 16:07",
-  "model": "gemini-3.5-flash-lite",
+  "updated_at": "2026-12-28 16:28",
+  "model": "gemini-helium",
   "mode": "gemini_api",
   "items": {
     "000890": {
@@ -772,17 +772,17 @@
       "code": "603969",
       "name": "银龙股份",
       "verdict": "NEUTRAL",
-      "badge": "⚪近期无硬雷",
+      "badge": "⚪常规激励注销",
       "theme_core": "杂毛",
       "catalyst_stage": "无",
-      "summary": "近期公告涉及限制性股票激励计划回购注销与减资等常规事项，无重大黑天鹅风险。",
+      "summary": "12月22日公告拟回购注销部分限制性股票减资，属常规激励调整；12月15日有媒体关注其业绩双降与应收账款，无近端硬催化。",
       "risks": [
-        "存在单季业绩双降及应收账款较大的基本面隐忧。"
+        "12-15媒体提示单季业绩两度双降且应收账款达24.74亿元"
       ],
       "catalysts": [],
       "weekend_or_sector_catalyst": "无",
-      "action_hint": "短线缺乏催化，建议保持观望。",
-      "hold_advice": "当前无持仓，若有关注可暂列观察库。",
+      "action_hint": "冰点期无主线加持，建议观望不追高",
+      "hold_advice": "无催化跟风弱势，冲高+4%卖半，余半盯5日线防守",
       "is_holding": false,
       "announcements": [
         {
@@ -827,22 +827,22 @@
       "sector_telegraphs": [],
       "source_mode": "gemini_api",
       "search_grounded": false,
-      "model": "gemini-3.5-flash-lite",
-      "analyzed_at": "2026-12-28 16:07"
+      "model": "gemini-helium",
+      "analyzed_at": "2026-12-28 16:28"
     },
     "601330": {
       "code": "601330",
       "name": "绿色动力",
       "verdict": "NEUTRAL",
-      "badge": "⚪日常关联交易",
+      "badge": "⚪近期无硬雷",
       "theme_core": "杂毛",
       "catalyst_stage": "无",
-      "summary": "近期公告为日常关联交易预计额度及董事离职规定等常规事项，无违规或重大风险。",
+      "summary": "12月22日披露日常关联交易预计及高管离职管理规定，均属常规治理事项，无重大利空也无实质性新催化。",
       "risks": [],
       "catalysts": [],
       "weekend_or_sector_catalyst": "无",
-      "action_hint": "尾盘蓄势防守标的，稳健者观望。",
-      "hold_advice": "以防御为主，跌破5日线及时离场。",
+      "action_hint": "防御轨尾盘蓄势，控制仓位低吸",
+      "hold_advice": "按V55.6纪律冲高+4%卖半抬保本，余半格局观察",
       "is_holding": false,
       "announcements": [
         {
@@ -868,22 +868,22 @@
       "sector_telegraphs": [],
       "source_mode": "gemini_api",
       "search_grounded": false,
-      "model": "gemini-3.5-flash-lite",
-      "analyzed_at": "2026-12-28 16:07"
+      "model": "gemini-helium",
+      "analyzed_at": "2026-12-28 16:28"
     },
     "002582": {
       "code": "002582",
       "name": "好想你",
       "verdict": "NEUTRAL",
-      "badge": "⚪机构调研常规",
+      "badge": "⚪近期无硬雷",
       "theme_core": "杂毛",
       "catalyst_stage": "无",
-      "summary": "近期披露投资者关系活动记录表，属于例行投资者交流，无近端实质利好利空。",
+      "summary": "近7天仅披露投资者活动关系记录表，无异常波动、减持等利空，也无近端业绩或政策硬催化。",
       "risks": [],
       "catalysts": [],
       "weekend_or_sector_catalyst": "无",
-      "action_hint": "尾盘防守逻辑，等待盘面企稳。",
-      "hold_advice": "波段操作，注意上方均线压制。",
+      "action_hint": "大盘冰点期以防御为主，轻仓试错",
+      "hold_advice": "若持有则冲高+4%卖半锁利，破5日线及时离场",
       "is_holding": false,
       "announcements": [
         {
@@ -897,22 +897,24 @@
       "sector_telegraphs": [],
       "source_mode": "gemini_api",
       "search_grounded": false,
-      "model": "gemini-3.5-flash-lite",
-      "analyzed_at": "2026-12-28 16:07"
+      "model": "gemini-helium",
+      "analyzed_at": "2026-12-28 16:28"
     },
     "000948": {
       "code": "000948",
       "name": "南天信息",
       "verdict": "NEUTRAL",
       "badge": "⚪市值管理制度",
-      "theme_core": "杂毛",
+      "theme_core": "分支",
       "catalyst_stage": "无",
-      "summary": "近期披露第十届董事会第五次会议决议及市值管理制度，无重大基本面变动。",
+      "summary": "12月24日发布市值管理制度，属合规引导偏正面但无直接业绩或大单落地，近期无黑天鹅利空。",
       "risks": [],
-      "catalysts": [],
-      "weekend_or_sector_catalyst": "无",
-      "action_hint": "尾盘蓄势标的，按技术面择机参与。",
-      "hold_advice": "保持底仓灵活，冲高不连板即获利了结。",
+      "catalysts": [
+        "12-24董事会通过市值管理制度(2026年12月)"
+      ],
+      "weekend_or_sector_catalyst": "所属电子信息板块当日4家涨停，具一定分支联动",
+      "action_hint": "防御轨低吸为主，不追高",
+      "hold_advice": "冲高+4%卖半抬保本，余半依托电子信息情绪格局",
       "is_holding": false,
       "announcements": [
         {
@@ -932,24 +934,24 @@
       "sector_telegraphs": [],
       "source_mode": "gemini_api",
       "search_grounded": false,
-      "model": "gemini-3.5-flash-lite",
-      "analyzed_at": "2026-12-28 16:07"
+      "model": "gemini-helium",
+      "analyzed_at": "2026-12-28 16:28"
     },
     "603257": {
       "code": "603257",
       "name": "中国瑞林",
       "verdict": "GOLD_CATALYST",
-      "badge": "🔥回购增持催化",
+      "badge": "🔥首次回购落地",
       "theme_core": "分支",
       "catalyst_stage": "新催化",
-      "summary": "中国瑞林于2026年12月24日发布关于以集中竞价交易方式首次回购公司股份的公告，真金白银回购彰显公司信心。",
+      "summary": "12月24日公告以集中竞价方式首次回购公司股份，释放真金白银护盘信号；近期无减持、异动等利空。",
       "risks": [],
       "catalysts": [
-        "2026年12月24日公告首次实施集中竞价回购股份"
+        "12-24发布关于以集中竞价交易方式首次回购公司股份的公告"
       ],
-      "weekend_or_sector_catalyst": "公司近期推进股份回购，为股价提供下方安全垫。",
-      "action_hint": "可在股价回调至支撑位时低吸，短线关注回购动向。",
-      "hold_advice": "有回购支撑可安心持股，遇冲高注意量能，若无持续放量择机获利了结。",
+      "weekend_or_sector_catalyst": "无",
+      "action_hint": "回购托底叠加浅水低开，可小仓位低吸试错",
+      "hold_advice": "冲高+4%卖半抬保本，余半依托回购预期持股格局",
       "is_holding": false,
       "announcements": [
         {
@@ -987,8 +989,120 @@
       "sector_telegraphs": [],
       "source_mode": "gemini_api",
       "search_grounded": false,
-      "model": "gemini-3.5-flash-lite",
-      "analyzed_at": "2026-12-28 16:07"
+      "model": "gemini-helium",
+      "analyzed_at": "2026-12-28 16:28"
+    },
+    "600293": {
+      "code": "600293",
+      "name": "三峡新材",
+      "verdict": "YELLOW_CAUTION",
+      "badge": "🟡异动+炸板分歧",
+      "theme_core": "杂毛",
+      "catalyst_stage": "见光死预警",
+      "summary": "12月26日发布股票交易异常波动公告，12月28日盘中失守三连板；重组配套募资加码至12亿元但Q3单季亏7306万元，高位分歧大。",
+      "risks": [
+        "12-26发布异常波动公告，12-28盘中失守三连板，此前自高点回撤逾四成",
+        "12-25媒体提示Q3单季亏损7306万元，重组推进仍存不确定性"
+      ],
+      "catalysts": [
+        "12-24调整重组方案拟收购珠海赛纬100%股份，配套募资加码至12亿元"
+      ],
+      "weekend_or_sector_catalyst": "重组并购线情绪分歧，盘中炸板回落",
+      "action_hint": "高位分歧且冰点期，严控追高，仅看-7%~-3%深水承接",
+      "hold_advice": "炸板分歧警惕见光死，趁反抽冲高分批落袋或止盈避险",
+      "is_holding": false,
+      "announcements": [
+        {
+          "date": "2026-12-26",
+          "title": "三峡新材:湖北三峡新型建材股份有限公司2026年第四次临时股东会会议资料",
+          "category": "股东大会资料",
+          "age_days": "2"
+        },
+        {
+          "date": "2026-12-26",
+          "title": "三峡新材:湖北三峡新型建材股份有限公司股票交易异常波动公告",
+          "category": "股票交易异常波动",
+          "age_days": "2"
+        },
+        {
+          "date": "2026-12-24",
+          "title": "三峡新材:湖北三峡新型建材股份有限公司董事会关于本次交易相关主体不存在《上市公司监管指引第7号——上市公司重大资产重组相关股票异常交易监管》第十二条不得参与任何上市公司重大资产重组",
+          "category": "专项说明/独立意见",
+          "age_days": "4"
+        },
+        {
+          "date": "2026-12-24",
+          "title": "三峡新材:湖北三峡新型建材股份有限公司关于本次交易方案调整构成重大调整的公告",
+          "category": "其他",
+          "age_days": "4"
+        },
+        {
+          "date": "2026-12-24",
+          "title": "三峡新材:湖北三峡新型建材股份有限公司董事会关于本次交易符合《上市公司监管指引第9号—上市公司筹划和实施重大资产重组的监管要求》第四条规定的说明",
+          "category": "专项说明/独立意见",
+          "age_days": "4"
+        }
+      ],
+      "news": [
+        {
+          "date": "2026-12-28 10:56",
+          "title": "600293，盘中失守“三连板”！此前自高点回撤逾四成",
+          "media": "大众证券报",
+          "age_days": "0"
+        },
+        {
+          "date": "2026-12-28 10:00",
+          "title": "3连板！600293直线涨停，网友：跨年妖来了",
+          "media": "华夏时报",
+          "age_days": "0"
+        },
+        {
+          "date": "2026-12-25 20:27",
+          "title": "三峡新材“两连板”背后：重组配套募资加码至12亿元，Q3单季亏7306万元",
+          "media": "每日经济新闻",
+          "age_days": "3"
+        },
+        {
+          "date": "2026-12-25 16:57",
+          "title": "三峡新材(600293)龙虎榜数据(12-25)",
+          "media": "东方财富Choice数据",
+          "age_days": "3"
+        }
+      ],
+      "sector_telegraphs": [],
+      "source_mode": "gemini_api",
+      "search_grounded": false,
+      "model": "gemini-helium",
+      "analyzed_at": "2026-12-28 16:28"
+    },
+    "600714": {
+      "code": "600714",
+      "name": "金瑞矿业",
+      "verdict": "NEUTRAL",
+      "badge": "⚪近期无硬雷",
+      "theme_core": "杂毛",
+      "catalyst_stage": "无",
+      "summary": "12月22日仅披露临时股东会会议资料，无减持、异动等利空，也无近端实质性利好催化。",
+      "risks": [],
+      "catalysts": [],
+      "weekend_or_sector_catalyst": "无",
+      "action_hint": "非主线冰点期，严守深水低吸纪律不追高",
+      "hold_advice": "无催化跟风股，冲高+4%卖半，余半破位即走",
+      "is_holding": false,
+      "announcements": [
+        {
+          "date": "2026-12-22",
+          "title": "金瑞矿业:青海金瑞矿业发展股份有限公司2026年第四次临时股东会会议资料",
+          "category": "股东大会资料",
+          "age_days": "6"
+        }
+      ],
+      "news": [],
+      "sector_telegraphs": [],
+      "source_mode": "gemini_api",
+      "search_grounded": false,
+      "model": "gemini-helium",
+      "analyzed_at": "2026-12-28 16:28"
     }
   },
   "search_grounded": false,

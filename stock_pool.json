@@ -23,9 +23,9 @@
     "exec_date": "2026-12-29",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "14:24",
-    "intraday_last_hm": "16:04",
+    "intraday_last_hm": "16:28",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 16,
+    "intraday_hit_count": 18,
     "sys2_hits": [
       {
         "cond_id": "COND_F05_LOCK",
