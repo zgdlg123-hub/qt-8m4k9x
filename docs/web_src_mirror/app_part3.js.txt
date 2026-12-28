@@ -30,7 +30,7 @@
         if (indKey) seenDipInd[indKey] = (seenDipInd[indKey] || 0) + 1;
         battleChips.push(`<span class="arc-chip buy" onclick="selectFocusStockV49('${c}', true)">🟢三线水下 <b>${esc(r.name)}</b> <span style="color:var(--ok);">${esc(od.shortBadge)}</span> <span style="color:var(--gold);font-size:10.2px;">·${esc(recExit)}</span></span>`);
       } else if (lk === "P1_ZT_LOW" && (od.codeTag === "P1_HIGH_OPEN_RELAY" || od.codeTag === "P1_STRONG_HIGH_OPEN_WAIT")) {
-        battleChips.push(`<span class="arc-chip buy" onclick="selectFocusStockV49('${c}', true)">🔥P1高开接力 <b>${esc(r.name)}</b> <span style="color:var(--gold);">${esc(od.shortBadge)}</span> <span style="color:var(--txt-2);font-size:10.2px;">·${esc(recExit)}</span></span>`);
+        /* P1高开接力已下架 */
       } else if (lk === "P2_GAP_K3" && od.codeTag === "P2_TAIL_SHRINK_WIN") {
         battleChips.push(`<span class="arc-chip buy" onclick="selectFocusStockV49('${c}', true)">🟢P2尾盘14:50 <b>${esc(r.name)}</b> <span style="color:var(--ok);">P2尾盘大面3%</span> <span style="color:var(--gold);font-size:10.2px;">·SW3三日卖半</span></span>`);
       }
@@ -50,18 +50,18 @@
 
     const _schArc = getPickAndPrepScheduleV51();
     if (_schArc.isAfterCloseOrOffDay) {
-      const prepRows = (STATE.rows || []).filter(r => r && r.code && detectCohortV49(r) === "T0_NEXT" && detectThreeLineKeyV49(r));
+      const prepRows = (STATE.rows || []).filter(r => r && r.code && detectCohortV49(r) === "T0_NEXT" && (detectThreeLineKeyV49(r) === "P2_GAP_K3" || detectThreeLineKeyV49(r) === "P4_QUAD_K3"));
       const prepCnt = prepRows.length;
       const prepSummary = prepRows.slice(0, 3).map((r) => {
         const lk = detectThreeLineKeyV49(r);
         const lkNm = lk === "P1_ZT_LOW" ? "P1首板" : (lk === "P2_GAP_K3" ? "P2跳空" : "P3微盘");
         return `<span class="arc-chip buy" style="cursor:pointer;" onclick="selectFocusStockV49('${normalizeCode6(r.code)}', true)">${lkNm} <b>${esc(r.name)}</b></span>`;
       }).join("");
-      battleEl.innerHTML = `<span class="arc-lbl buy">🔵${_schArc.prepLabel}新选(${prepCnt})</span>${prepSummary || `<span style="font-size:11.2px;color:var(--txt-2);">当前已休市 · 暂无三线新选</span>`}<span style="font-size:10.6px;color:var(--txt-3);">（含P1首板/P2跳空/P3微盘 · ${_schArc.prepShort} 09:25 核验开盘入带）</span><button type="button" class="pill-btn" style="padding:1px 7px;font-size:10.4px;" onclick="setMasterFilterV49('THREE_LINE')">🎯看三线池(${prepCnt})</button>`;
+      battleEl.innerHTML = `<span class="arc-lbl buy">🔵${_schArc.prepLabel}新选(${prepCnt})</span>${prepSummary || `<span style="font-size:11.2px;color:var(--txt-2);">当前已休市 · 暂无P2/P3新选</span>`}<span style="font-size:10.6px;color:var(--txt-3);">（含P2跳空/P3微盘 · ${_schArc.prepShort} 09:25 核验开盘入带）</span><button type="button" class="pill-btn" style="padding:1px 7px;font-size:10.4px;" onclick="setMasterFilterV49('THREE_LINE')">🎯看P2/P3池(${prepCnt})</button>`;
     } else if (battleChips.length) {
       battleEl.innerHTML = `<span class="arc-lbl buy">🚀四轨发车(${battleChips.length})</span>${battleChips.slice(0, 10).join("")}`;
     } else {
-      battleEl.innerHTML = `<span class="arc-lbl buy">🚀四轨发车(0)</span><span style="font-size:11.2px;color:var(--txt-3);">主战4轨今日暂无可买发车标（1三线水下 / 2温热P1高开+1.5% / 3S·A+独立猎手 / 4P2尾盘14:50守MA10）</span><button type="button" class="pill-btn" style="padding:1px 7px;font-size:10.4px;" onclick="setMasterFilterV49('THREE_LINE')">🎯三线选股池</button><button type="button" class="pill-btn" style="padding:1px 7px;font-size:10.4px;" onclick="setMasterFilterV49('HUNTER')">📡S/A独立猎手</button>`;
+      battleEl.innerHTML = `<span class="arc-lbl buy">🚀主战发车(0)</span><span style="font-size:11.2px;color:var(--txt-3);">主战轨道今日暂无可买发车标（1P2/P3水下 / 2S·A+独立猎手 / 3P2尾盘14:50守MA10）</span><button type="button" class="pill-btn" style="padding:1px 7px;font-size:10.4px;" onclick="setMasterFilterV49('THREE_LINE')">🎯P2/P3双盾池</button><button type="button" class="pill-btn" style="padding:1px 7px;font-size:10.4px;" onclick="setMasterFilterV49('HUNTER')">📡S/A独立猎手</button>`;
     }
   }
 

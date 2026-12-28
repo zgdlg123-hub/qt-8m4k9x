@@ -91,7 +91,7 @@
     </div>
     <div class="arc-row num" id="arcBattleLaunchStrip">
       <span class="arc-lbl buy">🚀四轨发车</span>
-      <span style="font-size:11.2px;color:var(--txt-3);">正在扫描今日四轨主战买点（三线水下 / P1温热高开 / S·A+独立猎手 / P2尾盘窗）…</span>
+      <span style="font-size:11.2px;color:var(--txt-3);">正在扫描今日主战买点（P2/P3水下 / S·A+独立猎手 / P2尾盘窗）…</span>
     </div>
     <div class="arc-row num" id="arcHunterStreamStrip">
       <span class="arc-lbl stream" onclick="openAlertStreamModal()" style="cursor:pointer;">🔔实时追击雷达 ▾</span>
