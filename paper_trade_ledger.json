@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-28 10:14:35",
+  "updated_at": "2026-12-28 10:18:58",
   "trade_date": "2026-12-28",
   "open": [
     {
@@ -75,6 +75,21 @@
       "v525_tier": "DEFENSE",
       "v525_is_s": false,
       "peak_px": 13.04
+    },
+    {
+      "code": "003036",
+      "name": "泰坦股份",
+      "group": "MAIN",
+      "cond_key": "P1_ZT_LOW",
+      "entry_date": "2026-12-28",
+      "last_date": "2026-12-28",
+      "entry_px": 25.21,
+      "last_px": 25.21,
+      "hold_days": 0,
+      "half_sold": false,
+      "cur_ret_pct": 0.0,
+      "v525_tier": "DEFENSE",
+      "v525_is_s": false
     }
   ],
   "closed": [

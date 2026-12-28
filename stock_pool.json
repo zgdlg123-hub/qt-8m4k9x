@@ -1,11 +1,40 @@
 [
   {
+    "code": "003036",
+    "name": "泰坦股份",
+    "group": "🥈P1首板低开·距压金刀",
+    "source": "auto_sys2",
+    "added_date": "2026-12-28",
+    "hit_times": 1,
+    "v98_tag": "🥈P1首板低开·距压金刀",
+    "def_price": 24.16,
+    "res_price": 26.28,
+    "fl_line": "P1_ZT_LOW",
+    "fl_hits_saved": [
+      "P1_ZT_LOW"
+    ],
+    "fl_signal_date": "2026-12-28",
+    "fl_signal_close": 25.21,
+    "fl_r0_score": 58.3,
+    "is_p1p2_dual": false,
+    "sys2_signal_date": "2026-12-28",
+    "sys2_signal_close": 25.21,
+    "pool_cohort": "TODAY_T0",
+    "exec_date": "2026-12-29",
+    "intraday_status": "ACTIVE",
+    "intraday_first_hm": "10:17",
+    "intraday_last_hm": "10:17",
+    "intraday_dropped_hm": "",
+    "intraday_hit_count": 1
+  },
+  {
     "code": "002490",
     "name": "山东墨龙",
     "group": "⭐自选重点盯盘",
     "source": "user_manual",
     "user_added": true,
-    "added_date": "2026-12-28"
+    "added_date": "2026-12-28",
+    "exec_date": "2026-12-29"
   },
   {
     "code": "002733",
@@ -13,7 +42,8 @@
     "group": "⭐自选重点盯盘",
     "source": "user_manual",
     "user_added": true,
-    "added_date": "2026-12-28"
+    "added_date": "2026-12-28",
+    "exec_date": "2026-12-29"
   },
   {
     "code": "603200",
@@ -21,7 +51,8 @@
     "group": "⭐自选重点盯盘",
     "source": "user_manual",
     "user_added": true,
-    "added_date": "2026-12-28"
+    "added_date": "2026-12-28",
+    "exec_date": "2026-12-29"
   },
   {
     "code": "002912",
@@ -29,7 +60,8 @@
     "group": "⭐自选重点盯盘",
     "source": "user_manual",
     "user_added": true,
-    "added_date": "2026-12-28"
+    "added_date": "2026-12-28",
+    "exec_date": "2026-12-29"
   },
   {
     "code": "002245",
@@ -37,6 +69,7 @@
     "group": "⭐自选重点盯盘",
     "source": "user_manual",
     "user_added": true,
-    "added_date": "2026-12-28"
+    "added_date": "2026-12-28",
+    "exec_date": "2026-12-29"
   }
 ]
