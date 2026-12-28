@@ -408,12 +408,12 @@ function syncSafePoolsFromStateV515() {
   V49.antiNukeLongLegMap = anllMap;
   V49.antiNukeLongLegMeta = (STATE && STATE.anti_nuke_longleg_meta) || { version: "V53.3", count: Object.keys(anllMap).length, clean_cnt: Object.values(anllMap).filter(x => !x.is_gray).length, is_resonance_day: false };
   const xsMap = {};
-  const _xsTodayYmd = (typeof getBjNow === "function" ? getBjNow().ymd : "");
+  const _xsRefYmd = String((STATE && STATE.trade_date) || (typeof getBjNow === "function" ? getBjNow().ymd : "")).slice(0, 10);
   ((STATE && Array.isArray(STATE.xushi_tail_pool)) ? STATE.xushi_tail_pool : []).forEach((it) => {
     const c = normalizeCode6(it && it.code);
     if (!c) return;
     const _sd = String((it && it.signal_date) || "").slice(0, 10);
-    if (_xsTodayYmd && _sd && _sd < _xsTodayYmd) return; // 过滤跨日过期旧票（如上周五票不再出现在今日尾盘蓄势池）
+    if (_xsRefYmd && _sd && _sd < _xsRefYmd) return; // 仅过滤比最新交易日更老的跨日旧票（午夜00:00后保留上交易日尾盘信号至次日14:42替换）
     xsMap[c] = it;
   });
   V49.xushiTailMap = xsMap;
