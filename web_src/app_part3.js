@@ -211,17 +211,28 @@ function renderRadarCardHtmlV570(it, kind) {
     ? `<span>暗盘 <b class="${darkVal >= 0 ? "up" : "dn"}">${_fmtWanSignedV570(darkVal)}</b></span>`
     : "";
   const badges = [];
-  if (it.chg >= 9.85) {
-    badges.push(`<span class="radar-badge sealed">已涨停</span>`);
+  const isSealedCard = it.chg >= 9.5 || it.radarTier === "SEALED";
+  if (isSealedCard) {
+    badges.push(`<span class="radar-badge sealed">已封板</span>`);
   }
-  if (kind === "surge" || it.speed > 0) {
-    badges.push(`<span class="radar-badge surge">⚡涨速 ${it.speed > 0 ? "+" : ""}${Number(it.speed || 0).toFixed(2)}%</span>`);
+  const trackMapV573 = {
+    DT_REV: `<span class="radar-badge" style="background:rgba(244,63,94,0.2);color:#fda4af;border:1px solid rgba(251,113,133,0.45);">🛟跌停反核</span>`,
+    DEEP_V: `<span class="radar-badge" style="background:rgba(14,165,233,0.2);color:#7dd3fc;border:1px solid rgba(56,189,248,0.45);">🌊深水V反</span>`,
+    SHALLOW_W: `<span class="radar-badge" style="background:rgba(45,212,191,0.18);color:#5eead4;border:1px solid rgba(45,212,191,0.4);">💧浅水转强</span>`,
+    WATER_UP: `<span class="radar-badge" style="background:rgba(249,115,22,0.18);color:#fdba74;border:1px solid rgba(251,146,60,0.4);">⚡水上起爆</span>`,
+  };
+  if (it.radarTrack && trackMapV573[it.radarTrack]) badges.push(trackMapV573[it.radarTrack]);
+  const spdVal = Number(it.speed || 0);
+  if (!isSealedCard && spdVal > 0.2) {
+    badges.push(`<span class="radar-badge surge">⚡涨速 +${spdVal.toFixed(2)}%</span>`);
+  } else if (!isSealedCard && spdVal <= -0.3) {
+    badges.push(`<span class="radar-badge" style="background:rgba(239,68,68,0.2);color:#fca5a5;border:1px solid rgba(248,113,113,0.5);">📉回落 ${spdVal.toFixed(2)}%</span>`);
   }
-  if (kind === "pull") {
-    badges.push(`<span class="radar-badge pull">🌊距低反抽 +${Number(it.reboundPct || 0).toFixed(2)}%</span>`);
+  if (kind === "pull" || (it.radarTrack === "DEEP_V" && it.reboundPct > 0)) {
+    badges.push(`<span class="radar-badge pull">距低 +${Number(it.reboundPct || 0).toFixed(1)}%</span>`);
   }
-  if (kind === "unseal") {
-    badges.push(`<span class="radar-badge unseal">🛟距跌停 +${Number(it.offLimitPct || 0).toFixed(2)}%</span>`);
+  if (kind === "unseal" || it.radarTrack === "DT_REV") {
+    badges.push(`<span class="radar-badge unseal">距跌停 +${Number(it.offLimitPct || 0).toFixed(1)}%</span>`);
   }
   if (it.aboveVwap) {
     badges.push(`<span class="radar-badge vwap">站上均价</span>`);
@@ -230,28 +241,31 @@ function renderRadarCardHtmlV570(it, kind) {
     MAIN: `<span class="radar-badge" style="background:rgba(239,68,68,0.22);color:#fca5a5;border:1px solid rgba(248,113,113,0.5);">🔥合力主线</span>`,
     ROTATE: `<span class="radar-badge" style="background:rgba(56,189,248,0.18);color:#7dd3fc;border:1px solid rgba(56,189,248,0.45);">🔄轮动启动</span>`,
     LONE: `<span class="radar-badge" style="background:rgba(148,163,184,0.18);color:#cbd5e1;border:1px solid rgba(148,163,184,0.4);">🧊冷门孤狼</span>`,
-    EBB: `<span class="radar-badge" style="background:rgba(245,158,11,0.18);color:#fcd34d;border:1px solid rgba(245,158,11,0.45);">⚠️退潮冰点</span>`,
   };
   if (it.radarFlowTag && fMapV572[it.radarFlowTag]) badges.push(fMapV572[it.radarFlowTag]);
   if (it.radarLeaderTag === "LEAD") badges.push(`<span class="radar-badge" style="background:rgba(250,204,21,0.2);color:#fde047;border:1px solid rgba(250,204,21,0.5);">👑领涨</span>`);
   else if (it.radarLeaderTag === "FOLLOW") badges.push(`<span class="radar-badge" style="background:rgba(100,116,139,0.2);color:#94a3b8;border:1px solid rgba(100,116,139,0.35);">🔗后排</span>`);
   if (it.radarVolTag === "BIG") badges.push(`<span class="radar-badge" style="background:rgba(16,185,129,0.18);color:#6ee7b7;border:1px solid rgba(52,211,153,0.45);">⚡放量${Number(it.vr || 0).toFixed(1)}</span>`);
   else if (it.radarVolTag === "LOW") badges.push(`<span class="radar-badge" style="background:rgba(245,158,11,0.14);color:#fde68a;border:1px solid rgba(251,191,36,0.35);">⚠️缩量${Number(it.vr || 0).toFixed(1)}</span>`);
+  else if (it.radarVolTag === "LOCK") badges.push(`<span class="radar-badge" style="background:rgba(148,163,184,0.18);color:#e2e8f0;border:1px solid rgba(148,163,184,0.4);">🔒锁筹封板</span>`);
   if (it.radarResonance === "HOLD") badges.push(`<span class="radar-badge" style="background:rgba(234,179,8,0.25);color:#fef08a;border:1px solid rgba(250,204,21,0.7);">💼持仓</span>`);
   else if (it.radarResonance === "POOL") badges.push(`<span class="radar-badge" style="background:rgba(168,85,247,0.25);color:#e9d5ff;border:1px solid rgba(192,132,252,0.65);">⭐池内共振</span>`);
   else if (it.radarResonance === "STAR") badges.push(`<span class="radar-badge" style="background:rgba(59,130,246,0.22);color:#bfdbfe;border:1px solid rgba(96,165,250,0.55);">★自选</span>`);
   const posMetaTxt = `60日${Number(it.radarG60 || 0) >= 0 ? "+" : ""}${Number(it.radarG60 || 0).toFixed(0)}% · 距压+${Number(it.radarDRes || 0).toFixed(1)}%`;
+  const evScoreVal = Number(it.radarEvScore || 0);
   const rTier = it.radarTier || "WATCH";
   let verdictHtml = "";
   if (rTier === "TRUE") {
-    verdictHtml = `<div style="margin-top:4px;padding:4px 7px;border-radius:6px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.58);font-size:10.5px;color:#6ee7b7;font-weight:800;">🟢真起爆·30秒确认｜挂限价≤<b>${Number(it.radarLimitPx || it.px).toFixed(2)}</b>(+4%卖半/-3%损/2日)</div>`;
+    verdictHtml = `<div style="margin-top:4px;padding:4px 7px;border-radius:6px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.58);font-size:10.5px;color:#6ee7b7;font-weight:800;">🟢真起爆·${evScoreVal}分｜挂限价≤<b>${Number(it.radarLimitPx || it.px).toFixed(2)}</b>(+4%卖半/-3%损/2日)</div>`;
+  } else if (rTier === "SEALED") {
+    verdictHtml = `<div style="margin-top:4px;padding:3px 7px;border-radius:6px;background:rgba(148,163,184,0.12);border:1px solid rgba(148,163,184,0.35);font-size:10.2px;color:#cbd5e1;font-weight:700;">🔒已封板(仅作板块情绪锚) · 不可追买</div>`;
   } else if (rTier === "FAKE") {
     const fTxt = (Array.isArray(it.radarFakeReasons) && it.radarFakeReasons.length) ? it.radarFakeReasons.slice(0, 2).join(" · ") : "高危诱多/脉冲";
     verdictHtml = `<div style="margin-top:4px;padding:3px 7px;border-radius:6px;background:rgba(239,68,68,0.14);border:1px solid rgba(239,68,68,0.45);font-size:10.3px;color:#fca5a5;font-weight:800;">🔴骗炮隔离：${esc(fTxt)}</div>`;
   } else if (Array.isArray(it.radarMissing) && it.radarMissing.length) {
     verdictHtml = `<div style="margin-top:4px;padding:3px 7px;border-radius:6px;background:rgba(245,158,11,0.10);border:1px solid rgba(251,191,36,0.35);font-size:10.2px;color:#fde68a;">🟡验真差：${esc(it.radarMissing.slice(0, 3).join(" / "))}</div>`;
   }
-  const cardDimStyle = rTier === "FAKE" ? ' style="opacity:0.62;border-style:dashed;"' : "";
+  const cardDimStyle = (rTier === "FAKE" || rTier === "SEALED") ? ' style="opacity:0.68;border-style:dashed;"' : "";
   const aiStrip = (typeof buildGeminiIntelCardStripV56 === "function") ? buildGeminiIntelCardStripV56(it.code) : "";
   const indStr = it.ind ? esc(it.ind.slice(0, 6)) : "主板";
   return `<div class="radar-card kind-${kind}"${cardDimStyle} onclick="openStockFromRadarV570('${it.code}')" title="点击进入 ${esc(it.name)}(${it.code}) 300日筹码与详情">
@@ -260,7 +274,10 @@ function renderRadarCardHtmlV570(it, kind) {
         <span class="radar-card-nm">${esc(it.name)}</span>
         <span class="radar-card-code">${it.code}</span>
       </div>
-      <span class="radar-card-chg ${chgCls}">${chgStr}</span>
+      <div style="display:flex;align-items:center;gap:5px;">
+        <span style="font-size:10px;font-weight:900;padding:1px 5px;border-radius:5px;background:rgba(255,255,255,0.08);color:${evScoreVal >= 70 ? "#86efac" : (evScoreVal >= 45 ? "#fde047" : "#94a3b8")};">${evScoreVal}分</span>
+        <span class="radar-card-chg ${chgCls}">${chgStr}</span>
+      </div>
     </div>
     <div class="radar-card-mid">${badges.join("")}</div>
     <div class="radar-card-bot">
@@ -319,7 +336,6 @@ function renderLiveSurgeRadarPageV570() {
     ["MAIN", "🔥合力"],
     ["ROTATE", "🔄轮动"],
     ["LONE", "🧊孤狼"],
-    ["EBB", "⚠️退潮"],
   ].map(([k, lbl]) => {
     const act = curFlow === k;
     return `<button type="button" onclick="toggleRadarFlowFilterV572('${k}')" style="padding:2px 7px;border-radius:999px;font-size:10.3px;font-weight:800;cursor:pointer;border:1px solid ${act ? "#38bdf8" : "rgba(148,163,184,0.28)"};background:${act ? "rgba(56,189,248,0.2)" : "rgba(15,23,42,0.4)"};color:${act ? "#e0f2fe" : "var(--txt-2)"};">${lbl}</button>`;
@@ -340,7 +356,8 @@ function renderLiveSurgeRadarPageV570() {
   </div>` : "";
   const tierMeta = {
     TRUE: { lbl: "🟢真起爆", bd: "#22c55e", bg: "rgba(34,197,94,0.22)", fg: "#86efac" },
-    WATCH: { lbl: "🟡待确认", bd: "#eab308", bg: "rgba(234,179,8,0.22)", fg: "#fde047" },
+    WATCH: { lbl: "🟡准起爆", bd: "#eab308", bg: "rgba(234,179,8,0.22)", fg: "#fde047" },
+    SEALED: { lbl: "🔒已封板", bd: "#94a3b8", bg: "rgba(148,163,184,0.24)", fg: "#e2e8f0" },
     FAKE: { lbl: "🔴骗炮/派发", bd: "#ef4444", bg: "rgba(239,68,68,0.22)", fg: "#fca5a5" },
   };
   const mkTierPill = (tier, icon, n) => {
@@ -354,8 +371,9 @@ function renderLiveSurgeRadarPageV570() {
     const baseArr = arr.filter((x) => (curFlow === "ALL" || x.radarFlowTag === curFlow) && (!curSec || x.ind === curSec));
     const tCnt = baseArr.filter(x => x.radarTier === "TRUE").length;
     const wCnt = baseArr.filter(x => x.radarTier === "WATCH" || !x.radarTier).length;
+    const sCnt = baseArr.filter(x => x.radarTier === "SEALED").length;
     const fCnt = baseArr.filter(x => x.radarTier === "FAKE").length;
-    const statPill = `<span style="display:inline-flex;align-items:center;gap:4px;margin-left:6px;vertical-align:middle;">${mkTierPill("TRUE", "🟢", tCnt)}${mkTierPill("WATCH", "🟡", wCnt)}${mkTierPill("FAKE", "🔴", fCnt)}${curTier !== "ALL" ? `<button type="button" onclick="toggleRadarTierFilterV571('ALL')" style="padding:1px 6px;border-radius:999px;font-size:10px;font-weight:800;cursor:pointer;border:1px solid rgba(148,163,184,0.35);background:transparent;color:var(--txt-3);">全部</button>` : ""}</span>`;
+    const statPill = `<span style="display:inline-flex;align-items:center;gap:4px;margin-left:6px;vertical-align:middle;">${mkTierPill("TRUE", "🟢", tCnt)}${mkTierPill("WATCH", "🟡", wCnt)}${mkTierPill("SEALED", "🔒", sCnt)}${mkTierPill("FAKE", "🔴", fCnt)}${curTier !== "ALL" ? `<button type="button" onclick="toggleRadarTierFilterV571('ALL')" style="padding:1px 6px;border-radius:999px;font-size:10px;font-weight:800;cursor:pointer;border:1px solid rgba(148,163,184,0.35);background:transparent;color:var(--txt-3);">全部</button>` : ""}</span>`;
     const filtered = curTier === "ALL" ? baseArr : baseArr.filter(x => (x.radarTier || "WATCH") === curTier);
     const tierEmptyTxt = curTier !== "ALL" && baseArr.length ? `当前暂无 ${tierMeta[curTier].lbl} 标的，点击上方标签可切回全部` : ((curFlow !== "ALL" || curSec) && arr.length ? "当前情绪/板块筛选下暂无标的，点「清除筛选」查看全部" : emptyTxt);
     const body = filtered.length
