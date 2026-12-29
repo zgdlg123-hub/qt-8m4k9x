@@ -262,10 +262,13 @@ function renderRadarCardHtmlV570(it, kind) {
   else if (it.radarResonance === "POOL") badges.push(`<span class="radar-badge" style="background:rgba(168,85,247,0.25);color:#e9d5ff;border:1px solid rgba(192,132,252,0.65);">⭐池内共振</span>`);
   else if (it.radarResonance === "STAR") badges.push(`<span class="radar-badge" style="background:rgba(59,130,246,0.22);color:#bfdbfe;border:1px solid rgba(96,165,250,0.55);">★自选</span>`);
   if (it.radarIsSTier) badges.push(`<span class="radar-badge" style="background:rgba(239,68,68,0.3);color:#fef08a;border:1px solid rgba(250,204,21,0.85);font-weight:900;">🔥S级直通</span>`);
-  const _wSecStr = (it.radarWallEatSec != null && Number.isFinite(Number(it.radarWallEatSec))) ? `·${Number(it.radarWallEatSec)}s` : "";
-  if (it.radarWallTag === "HEAVY") badges.push(`<span class="radar-badge" style="background:rgba(239,68,68,0.22);color:#fca5a5;border:1px solid rgba(248,113,113,0.55);">🧱卖墙难破 ${Number(it.radarAskBidR || 0).toFixed(1)}x${_wSecStr}</span>`);
-  else if (it.radarWallTag === "EAT") badges.push(`<span class="radar-badge" style="background:rgba(249,115,22,0.22);color:#fed7aa;border:1px solid rgba(251,146,60,0.6);">⚡吃墙破局 ${Number(it.radarAskBidR || 0).toFixed(1)}x${_wSecStr}</span>`);
-  else if (it.radarWallTag === "LIGHT") badges.push(`<span class="radar-badge" style="background:rgba(16,185,129,0.16);color:#6ee7b7;border:1px solid rgba(52,211,153,0.45);">🟢盘口轻 ${Number(it.radarAskBidR || 0).toFixed(1)}x</span>`);
+  const _wTimeStr = (it.radarWallEatSec != null && Number.isFinite(Number(it.radarWallEatSec)))
+    ? `·${Number(it.radarWallEatSec) >= 120 ? Math.round(Number(it.radarWallEatSec) / 60) + "分" : Math.round(Number(it.radarWallEatSec)) + "s"}`
+    : "";
+  if (it.radarWallTag === "HEAVY") badges.push(`<span class="radar-badge" style="background:rgba(239,68,68,0.22);color:#fca5a5;border:1px solid rgba(248,113,113,0.55);">🧱卖墙难破 ${Number(it.radarAskBidR || 0).toFixed(1)}x${_wTimeStr}</span>`);
+  else if (it.radarWallTag === "EAT") badges.push(`<span class="radar-badge" style="background:rgba(249,115,22,0.22);color:#fed7aa;border:1px solid rgba(251,146,60,0.6);">⚡吃墙破局 ${Number(it.radarAskBidR || 0).toFixed(1)}x${_wTimeStr}</span>`);
+  else if (it.radarWallTag === "MID") badges.push(`<span class="radar-badge" style="background:rgba(245,158,11,0.16);color:#fde68a;border:1px solid rgba(251,191,36,0.45);">⚠️卖压偏厚 ${Number(it.radarAskBidR || 0).toFixed(1)}x${_wTimeStr}</span>`);
+  else if (it.radarWallTag === "LIGHT") badges.push(`<span class="radar-badge" style="background:rgba(16,185,129,0.16);color:#6ee7b7;border:1px solid rgba(52,211,153,0.45);">🟢盘口轻 ${Number(it.radarAskBidR || 0).toFixed(1)}x${_wTimeStr}</span>`);
   const posMetaTxt = `60日${Number(it.radarG60 || 0) >= 0 ? "+" : ""}${Number(it.radarG60 || 0).toFixed(0)}% · 距压+${Number(it.radarDRes || 0).toFixed(1)}%`;
   const evScoreVal = Number(it.radarEvScore || 0);
   const rTier = it.radarTier || "WATCH";
