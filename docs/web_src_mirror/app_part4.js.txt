@@ -402,22 +402,94 @@ function refreshRightCabinLiveHeaderAndOb5V49() {
     }
   }
 
-  // V51 8格实时数字化体检矩阵（第1格「买不买」可直接点击查看完整原因与排雷明细）
+  // V58.15 评分环右侧一眼结论 + 透明算账徽章（基础分 -> 风控封顶/共振加分 -> 最终分）
+  const _rawDimSumHead = (Array.isArray(sc.dims5) && sc.dims5.length)
+    ? sc.dims5.reduce((acc, dm) => acc + (Number(dm && dm.val) || 0), 0)
+    : sc.score;
+  const _capGapHead = _rawDimSumHead - Number(sc.score || 0);
+  const _headMathHtml = _capGapHead > 1
+    ? `<span style="padding:2px 7px;border-radius:7px;font-size:10.6px;font-weight:800;background:rgba(255,77,90,0.16);border:1px solid rgba(255,77,90,0.38);color:#ff9aa2;">基础 ${_rawDimSumHead} → 命中风控封顶 ${sc.score}</span>`
+    : (_capGapHead < -1
+      ? `<span style="padding:2px 7px;border-radius:7px;font-size:10.6px;font-weight:800;background:rgba(34,229,139,0.14);border:1px solid rgba(34,229,139,0.35);color:#6ee7b7;">基础 ${_rawDimSumHead} → 共振加分 ${sc.score}</span>`
+      : `<span style="padding:2px 7px;border-radius:7px;font-size:10.6px;font-weight:700;background:rgba(148,163,184,0.14);color:var(--txt-2);">五维直算 ${sc.score} / 100 分</span>`);
+  const _vHeadEl = document.getElementById("rdScoreVerdictV5815");
+  if (_vHeadEl) {
+    const _vClr = uv.verdictTone === "buy" ? "#6ee7b7" : (uv.verdictTone === "ban" ? "#ff8c95" : "#fde68a");
+    _vHeadEl.innerHTML = `
+      <div onclick="openRiskAuditDetailModalV50(event,'${c}')" style="cursor:pointer;font-size:14.2px;font-weight:900;color:${_vClr};line-height:1.3;" title="点击查看完整排雷与买点明细">${esc(uv.verdictBadge || sc.grade)}</div>
+      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">${_headMathHtml}</div>
+      <div style="font-size:10.8px;color:var(--txt-3);line-height:1.38;">${esc((uv.verdictSummary || "").slice(0, 56))}</div>
+    `;
+  }
+
+  // V58.15 合并去重：去掉与标尺重复的 4 张价格卡，改为 2 张高信息密度核心卡（多源资金合验 + 筹码峰结构与突破难度）
   const kpi8El = document.getElementById("rdDigitalKpi8");
-  if (kpi8El && Array.isArray(uv.kpiTiles)) {
-    kpi8El.innerHTML = uv.kpiTiles.map((t, ti) => {
-      const clickAttr = ti === 0 ? ` onclick="openRiskAuditDetailModalV50(event,'${c}')" style="cursor:pointer;" title="点击查看为什么不能买/全部排雷与买点明细"` : "";
-      return `
-      <div class="v51-kpi-card ${t.state || "neutral"}"${clickAttr}>
-        <div class="v51-kpi-top">
-          <span>${esc(t.title)}</span>
-          <span class="v51-src-pill ${t.srcCls || ""}">${esc(t.src)}</span>
+  if (kpi8El) {
+    const _uc58 = uv.chip || {};
+    const _px58 = Number(uv.px || 0);
+    const _hsl58 = Number(uv.hsl || 0);
+    const _outer58 = Number(uv.outerR || 50);
+    const _ming58 = Number((qt && qt.mingWan) ?? (row && row.lw_ming_wan) ?? 0);
+    const _dark58 = Number(uv.calDarkW ?? (qt && qt.calDarkWan) ?? (row && row.lw_dark_wan) ?? 0);
+    const _act58 = Number((qt && qt.activeNetWan) ?? 0);
+    const _fmtW = (v) => {
+      const n = Number(v || 0);
+      const s = n >= 0 ? "+" : "-";
+      const a = Math.abs(n);
+      return a >= 10000 ? `${s}${(a / 10000).toFixed(2)}亿` : `${s}${Math.round(a)}万`;
+    };
+    const _wb58 = (typeof computeOrderBookWallV575 === "function")
+      ? computeOrderBookWallV575(qt, qt && qt.amtWan, (qt && (qt.vr || qt.vr5)) || (row && row.vr5) || 1.0, Number(uv.chg || 0) >= 9.5)
+      : null;
+    const _wbTxt58 = (_wb58 && _wb58.hasBook5) ? _wb58.labelPlain : (Number(uv.chg || 0) >= 9.5 ? "已封板·买盘锁定" : "待开盘五档");
+    const _flowNet = _dark58 !== 0 ? _dark58 : _ming58;
+    const _flowCls = _flowNet > 300 && _outer58 >= 52 ? "ok" : (_flowNet < -300 || _outer58 < 45 ? "bad" : "warn");
+    const _flowStateTxt = _flowNet > 500 ? "偏强承接" : (_flowNet < -500 ? "偏弱流出" : "多空博弈");
+
+    const _ov05 = Number(_uc58.ov05 ?? 0);
+    const _res1Px = Number(_uc58.resPx ?? 0);
+    const _dist1 = Number(_uc58.distResPct ?? 0);
+    const _res2Px = Number(_uc58.res2Px ?? 0);
+    const _dist2 = (_px58 > 0 && _res2Px > 0) ? ((_res2Px - _px58) / _px58 * 100) : null;
+    const _g60 = Number(_uc58.g60 ?? 0);
+    const _cyqCls = _uc58.dBreakIsIron || _uc58.isResonanceWall ? "bad" : ((_ov05 <= 5.0 || _uc58.isTrueVacuum) ? "ok" : "warn");
+    const _breakJudge = _uc58.isTrueVacuum
+      ? `<b style="color:var(--dn);">较易突破</b>（真真空无强墙，轻放量即可拉升）`
+      : (_uc58.dBreakIsIron || _uc58.isResonanceWall
+        ? `<b style="color:var(--up);">很难突破</b>（共振强墙/铁板压顶，忌盲目追高）`
+        : (_ov05 <= 6.0
+          ? `<b style="color:var(--dn);">相对容易</b>（贴身轻套甜区，站稳均线易冲高）`
+          : `<b style="color:var(--warn);">中等偏难</b>（需放量承接消化套牢，忌缩量冲高）`));
+    const _posBdg = (typeof classifyPosTierV51 === "function") ? classifyPosTierV51(_g60).badge : "";
+
+    kpi8El.innerHTML = `
+      <div class="v5815-rich-card ${_flowCls}">
+        <div class="v5815-rc-hd">
+          <span>💰 多源资金流向（东财 + 腾讯 + 五档）</span>
+          <span class="v51-src-pill s6y">四源合验</span>
         </div>
-        <div class="v51-kpi-val">${esc(t.value)}</div>
-        <div class="v51-kpi-sub" title="${esc(t.sub)}">${esc(t.sub)}</div>
+        <div class="v5815-rc-val" style="color:${_flowNet >= 0 ? "var(--up)" : "var(--dn)"};">
+          ${_flowNet >= 0 ? "净流入" : "净流出"} ${_fmtW(_flowNet)}
+          <span style="font-size:11.5px;font-weight:700;color:var(--txt-2);">· ${_flowStateTxt}</span>
+        </div>
+        <div class="v5815-rc-line">东财：明盘 <b style="color:${_ming58 >= 0 ? "var(--up)" : "var(--dn)"};">${_fmtW(_ming58)}</b> / 四源暗盘 <b style="color:${_dark58 >= 0 ? "var(--up)" : "var(--dn)"};">${_fmtW(_dark58)}</b></div>
+        <div class="v5815-rc-line">腾讯：主动外盘 <b>${_outer58.toFixed(1)}%</b>（主动净差 <b style="color:${_act58 >= 0 ? "var(--up)" : "var(--dn)"};">${_fmtW(_act58)}</b>）</div>
+        <div class="v5815-rc-line">五档：<b>${esc(_wbTxt58)}</b></div>
+      </div>
+      <div class="v5815-rich-card ${_cyqCls}" onclick="openResWallDetailV521(event,'${c}')" style="cursor:pointer;" title="点击查看筹码峰与压力墙完整明细">
+        <div class="v5815-rc-hd">
+          <span>⛰️ 筹码峰结构与突破难度</span>
+          <span class="v51-src-pill s6y">CYQ_V2</span>
+        </div>
+        <div class="v5815-rc-val">
+          贴身0~5%套牢 ${_ov05.toFixed(1)}%
+          <span style="font-size:11.5px;font-weight:700;color:${_cyqCls === "ok" ? "var(--dn)" : (_cyqCls === "bad" ? "var(--up)" : "var(--warn)")};">· ${esc(_uc58.dBreakPlain || _uc58.dBreakGrade || "中性")}</span>
+        </div>
+        <div class="v5815-rc-line">近压：<b style="color:var(--blue);">${_res1Px > 0 ? `${_res1Px.toFixed(2)}元 (${_dist1 >= 0 ? "+" : ""}${_dist1.toFixed(1)}%)` : "无近压"}</b> · 主峰 <b>${_res2Px > 0 ? `${_res2Px.toFixed(2)}元${_dist2 != null ? `(${_dist2 >= 0 ? "+" : ""}${_dist2.toFixed(1)}%)` : ""}` : "无"}</b></div>
+        <div class="v5815-rc-line">位置：60日 <b>${_g60 >= 0 ? "+" : ""}${_g60.toFixed(1)}%</b> ${_posBdg} · 换手 <b>${_hsl58 > 0 ? _hsl58.toFixed(1) + "%" : "--"}</b>（≥15%过热）</div>
+        <div class="v5815-rc-line">突破判断：${_breakJudge}</div>
       </div>
     `;
-    }).join("");
   }
 
   // 3句话大白话总评 + V51.6 明确写出「为什么不能买 / 触发哪些风险」且可点击展开详情
@@ -672,8 +744,10 @@ function refreshRightCabinLiveHeaderAndOb5V49() {
   document.getElementById("ordV3").textContent = rul.fullPx > 0 ? rul.fullPx.toFixed(2) : "--";
   document.getElementById("ordP3").textContent = (px > 0 && rul.fullPx > 0) ? `距现价 ${(((rul.fullPx - px) / px) * 100 >= 0 ? "+" : "") + (((rul.fullPx - px) / px) * 100).toFixed(1)}% · 点复制` : "点即复制";
 
-  document.getElementById("rdProgLeftLbl").textContent = `止损 ${rul.stopPx > 0 ? rul.stopPx.toFixed(2) : "--"}`;
-  document.getElementById("rdProgRightLbl").textContent = `${rul.isFastT1 ? "目标" : "首压"} ${rul.fullPx > 0 ? rul.fullPx.toFixed(2) : "--"}`;
+  const _stopPctStr5815 = (px > 0 && rul.stopPx > 0) ? ` (${(((rul.stopPx - px) / px) * 100).toFixed(1)}%)` : "";
+  const _fullPctStr5815 = (px > 0 && rul.fullPx > 0) ? ` (${(((rul.fullPx - px) / px) * 100 >= 0 ? "+" : "") + (((rul.fullPx - px) / px) * 100).toFixed(1)}%)` : "";
+  document.getElementById("rdProgLeftLbl").textContent = `止损 ${rul.stopPx > 0 ? rul.stopPx.toFixed(2) : "--"}${_stopPctStr5815}`;
+  document.getElementById("rdProgRightLbl").textContent = `${rul.isFastT1 ? "目标" : "首压"} ${rul.fullPx > 0 ? rul.fullPx.toFixed(2) : "--"}${_fullPctStr5815}`;
   updateRulerVisualSegmentsAndMicro4V49(c, px, rul, qt);
   if (false && px > 0 && rul.stopPx > 0 && rul.fullPx > rul.stopPx) {
     const ratio = Math.max(2, Math.min(98, ((px - rul.stopPx) / (rul.fullPx - rul.stopPx)) * 100));
@@ -2466,7 +2540,7 @@ function updateTopClockAndMacroPillsV49() {
       : (_schBan.isAfterCloseOrOffDay
         ? ` ｜ 🌙收盘全A红盘 ${upR525.toFixed(1)}% · 明早09:25实时红盘≥55%自动解冻`
         : " ｜ 📡正在拉取全A股实时红盘率(≥55%自动解冻昨晚防守)");
-    const rawBanner575 = String(v525Sum.defense_banner || "🛡️ V58.14 气象已就绪").replace(/V58\.\d+/g, "V58.14");
+    const rawBanner575 = String(v525Sum.defense_banner || "🛡️ V58.15 气象已就绪").replace(/V58\.\d+/g, "V58.15");
     v525Txt.textContent = rawBanner575 + ouSuffix;
     if (ouObj.valid && ouObj.ratio >= 55.0) {
       v525Bar.style.borderColor = "rgba(52,211,153,0.72)";
