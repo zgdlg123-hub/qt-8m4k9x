@@ -2457,7 +2457,8 @@ function updateTopClockAndMacroPillsV49() {
           ? ` ｜ 🔴全A股红盘 ${ouObj.ratio.toFixed(1)}% <35% · 双控A反核/水下停火`
           : ` ｜ 🟡全A股红盘 ${ouObj.ratio.toFixed(1)}% (双控A正常)`))
       : " ｜ 📡正在拉取全A股实时红盘率(≥55%自动解冻昨晚防守)";
-    v525Txt.textContent = String(v525Sum.defense_banner || "🛡️ V56.8 气象已就绪") + ouSuffix;
+    const rawBanner575 = String(v525Sum.defense_banner || "🛡️ V57.5 气象已就绪").replace(/V56\.8/g, "V57.5");
+    v525Txt.textContent = rawBanner575 + ouSuffix;
     if (ouObj.valid && ouObj.ratio >= 55.0) {
       v525Bar.style.borderColor = "rgba(52,211,153,0.72)";
       v525Bar.style.background = "linear-gradient(90deg,rgba(6,78,59,0.52),rgba(120,53,15,0.34))";
