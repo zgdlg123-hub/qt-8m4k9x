@@ -846,15 +846,28 @@ function renderLiveSurgeRadarPageV570(preserveScroll = false) {
   const hms = V49.liveSurgeHmsV569 || "";
   if (statusEl) statusEl.textContent = V49.radarNetWarnV574 ? `⚠️网络波动·保持上帧 ${hms}` : (hms ? `自动每10秒扫盘 · ${hms}` : "自动每10秒实时扫盘中");
   const curTab = V49.radarTabV570 || "ALL";
+  const vipCabinEl = document.getElementById("openFundMonitorCabinV586");
+  const vipCnt = (V49.openFundMonitorItemsV586 && Array.isArray(V49.openFundMonitorItemsV586))
+    ? V49.openFundMonitorItemsV586.length
+    : (vipCabinEl ? vipCabinEl.querySelectorAll(".ofm-card, .radar-card").length : 0);
   const tabDefs = [
     ["ALL", "全部异动", cnt.total],
     ["SURGE", "⚡全市场急涨", cnt.surge],
     ["PULL", "🌊水下拉升", cnt.pull],
     ["UNSEAL", "🛟水下开板", cnt.unseal],
+    ["VIP", "🎯3秒VIP监控", vipCnt || "·"],
   ];
   tabsEl.innerHTML = tabDefs.map(([k, lbl, n]) =>
     `<button type="button" class="radar-tab ${curTab === k ? "active" : ""}" onclick="switchRadarTabV570('${k}')">${lbl}<span class="rt-cnt">${n}</span></button>`
   ).join("");
+  if (vipCabinEl) {
+    vipCabinEl.style.display = (curTab === "VIP") ? "block" : "none";
+  }
+  contentEl.style.display = (curTab === "VIP") ? "none" : "flex";
+  if (curTab === "VIP") {
+    if (savedScrollY !== null && savedScrollY > 0) window.scrollTo({ top: savedScrollY, behavior: "instant" });
+    return;
+  }
   const curTier = V49.radarTierFilterV571 || "ALL";
   const curFlow = V49.radarFlowFilterV572 || "ALL";
   const curSec = V49.radarSecFilterV572 || "";

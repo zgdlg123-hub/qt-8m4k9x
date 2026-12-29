@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
-  <title>双核驾驶舱 V58.11 · 作战雷达单池合流 × 3秒监控舱置底 × 详情左图右评</title>
+  <title>双核驾驶舱 V58.12 · 作战雷达5标签合流(含3秒VIP监控)</title>
   <meta name="theme-color" content="#131A29" id="v457ThemeColorMeta">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1258,7 +1258,7 @@
       <div class="brand-chip" onclick="showVersionToastV49()" title="qt-8m4k9x × FlowRadar × StockDoctor × ForwardLedger 四页合一大一统主站">
         <img id="v457TopBrandImg" alt="" style="width:18px;height:18px;border-radius:4px;display:none;">
         <span>⚡ 双核驾驶舱</span>
-        <span class="brand-ver">V58.11</span>
+        <span class="brand-ver">V58.12</span>
       </div>
 
       <div class="status-pill ok num" id="clockStatusPill" onclick="pollWatchPoolNow(true)" title="点击立即手动刷新盘口">
@@ -2114,7 +2114,7 @@ const REPO = (() => {
     : "zgdlg123-hub/qt-8m4k9x";
 })();
 const INITIAL_DATA = __INITIAL_DATA_JSON__;
-const EMBEDDED_TPL_VER_SHORT = "V58.11";
+const EMBEDDED_TPL_VER_SHORT = "V58.12";
 const DWL_RELEASE_BUNDLE_V1 = "V49.0_FOUR_IN_ONE_SUPER_COCKPIT";
 
 let UPGRADE_BUSY = false;
@@ -9336,15 +9336,28 @@ function renderLiveSurgeRadarPageV570(preserveScroll = false) {
   const hms = V49.liveSurgeHmsV569 || "";
   if (statusEl) statusEl.textContent = V49.radarNetWarnV574 ? `⚠️网络波动·保持上帧 ${hms}` : (hms ? `自动每10秒扫盘 · ${hms}` : "自动每10秒实时扫盘中");
   const curTab = V49.radarTabV570 || "ALL";
+  const vipCabinEl = document.getElementById("openFundMonitorCabinV586");
+  const vipCnt = (V49.openFundMonitorItemsV586 && Array.isArray(V49.openFundMonitorItemsV586))
+    ? V49.openFundMonitorItemsV586.length
+    : (vipCabinEl ? vipCabinEl.querySelectorAll(".ofm-card, .radar-card").length : 0);
   const tabDefs = [
     ["ALL", "全部异动", cnt.total],
     ["SURGE", "⚡全市场急涨", cnt.surge],
     ["PULL", "🌊水下拉升", cnt.pull],
     ["UNSEAL", "🛟水下开板", cnt.unseal],
+    ["VIP", "🎯3秒VIP监控", vipCnt || "·"],
   ];
   tabsEl.innerHTML = tabDefs.map(([k, lbl, n]) =>
     `<button type="button" class="radar-tab ${curTab === k ? "active" : ""}" onclick="switchRadarTabV570('${k}')">${lbl}<span class="rt-cnt">${n}</span></button>`
   ).join("");
+  if (vipCabinEl) {
+    vipCabinEl.style.display = (curTab === "VIP") ? "block" : "none";
+  }
+  contentEl.style.display = (curTab === "VIP") ? "none" : "flex";
+  if (curTab === "VIP") {
+    if (savedScrollY !== null && savedScrollY > 0) window.scrollTo({ top: savedScrollY, behavior: "instant" });
+    return;
+  }
   const curTier = V49.radarTierFilterV571 || "ALL";
   const curFlow = V49.radarFlowFilterV572 || "ALL";
   const curSec = V49.radarSecFilterV572 || "";
@@ -15317,7 +15330,7 @@ async function bootV49SuperCockpit() {
 }
 
 /* ==================== V51.14 永久防旧缓存四重引擎（交易日自动清临时缓存 + 实时优先判定 + 顶部新鲜度状态灯 + 新版网页自动热检） ==================== */
-const DWL_APP_BUILD_VER_V5114 = "V58.11";
+const DWL_APP_BUILD_VER_V5114 = "V58.12";
 const DWL_LAST_TRADING_YMD_KEY_V5114 = "DWL_V5114_LAST_TRADING_YMD";
 let _lastVerCheckTsV5114 = 0;
 
