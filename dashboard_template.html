@@ -4006,9 +4006,10 @@ function computeCYQAtIndex(bars, targetIdx, optPreBase = null) {
   const distToResPct = curPx > 0 ? ((firstResPx - curPx) / curPx) * 100 : 6.8;
 
   const dBreak = dBreakCalc;
-  const dBreakGrade = dBreak < 0.6 ? "🟢易破" : (dBreak <= 1.2 ? "🟡中压" : (dBreak <= 1.8 ? "🟠偏重" : "🔴贴身铁板"));
-  const dBreakPlain = dBreak < 0.6 ? "🟢轻松好拉" : (dBreak <= 1.2 ? "🟡中等阻力" : (dBreak <= 1.8 ? "🟠上方偏重" : "🔴头顶铁板·极难涨"));
-  const dBreakIsIron = dBreak > Number(upC.iron_hard_min ?? 1.8);
+  // V57.5 6年可成交证真：废除被低换手除爆的老版Db>1.8铁板，改由纯贴身套牢ov05 + 距首压判定
+  const dBreakIsIron = Boolean(ov05Pct >= 24.0 && distToResPct < 3.5);
+  const dBreakGrade = dBreakIsIron ? "🔴巨量贴身墙" : (ov05Pct <= 5.0 ? "🟢轻套好拉" : (ov05Pct <= 12.0 ? "🟡中度套牢" : "🟠套牢偏重"));
+  const dBreakPlain = dBreakIsIron ? "🔴贴身巨量套牢墙" : (ov05Pct <= 5.0 ? "🟢轻套好拉" : (ov05Pct <= 12.0 ? "🟡中度阻力" : "🟠上方套牢偏重"));
   const hasRealSup = (supACalc || b1Calc) && !falseStopCalc;
   const qTag = dBreak <= 1.2 ? (hasRealSup ? "Q1" : "Q3") : (hasRealSup ? "Q2" : "Q4");
   const qCn = qTag === "Q1" ? "Ⅰ黄金主升" : (qTag === "Q2" ? "Ⅱ蓄势磨底" : (qTag === "Q3" ? "Ⅲ悬空反抽" : "Ⅳ贴身绞肉"));
@@ -5484,9 +5485,10 @@ function getUnifiedChipAndResV51(code) {
   const ov510 = _hasLiveCyq ? Number(cyq.ov510Pct ?? 0) : Number(row.ov510_v2 ?? da.ov_5_10_pct ?? 0);
   const ma5Turn = _hasLiveCyq ? Number(cyq.ma5Turn ?? 0) : Number(row.turn ?? da.ma5_turn ?? 0);
   const dBreak = _hasLiveCyq ? Number(cyq.dBreak ?? 0) : Number(row.d_break ?? da.d_break ?? anc.d_brk ?? 0);
-  const dBreakGrade = _hasLiveCyq ? (cyq.dBreakGrade || (dBreak < 0.6 ? "🟢易破" : (dBreak <= 1.2 ? "🟡中压" : (dBreak <= 1.8 ? "🟠偏重" : "🔴贴身铁板")))) : (row.d_break_grade || (dBreak < 0.6 ? "🟢易破" : (dBreak <= 1.2 ? "🟡中压" : (dBreak <= 1.8 ? "🟠偏重" : "🔴贴身铁板"))));
-  const dBreakPlain = dBreak < 0.6 ? "🟢轻松好拉" : (dBreak <= 1.2 ? "🟡中等阻力" : (dBreak <= 1.8 ? "🟠上方偏重" : "🔴头顶铁板·极难涨"));
-  const dBreakIsIron = _hasLiveCyq ? Boolean(cyq.dBreakIsIron || dBreak > 1.8) : Boolean(row.d_break_is_iron || dBreak > 1.8);
+  // V57.5 6年可成交证真：唯一真源铁板仅由纯贴身巨套(ov05>=24%且距首压<3.5%)触发，杜绝低换手误杀
+  const dBreakIsIron = Boolean(ov05 >= 24.0 && distResPct < 3.5);
+  const dBreakGrade = dBreakIsIron ? "🔴巨量贴身墙" : (ov05 <= 5.0 ? "🟢轻套好拉" : (ov05 <= 12.0 ? "🟡中度套牢" : "🟠套牢偏重"));
+  const dBreakPlain = dBreakIsIron ? "🔴贴身巨量套牢墙" : (ov05 <= 5.0 ? "🟢轻套好拉" : (ov05 <= 12.0 ? "🟡中度阻力" : "🟠上方套牢偏重"));
   const ret5Pct = _hasLiveCyq ? Number(cyq.ret5Pct ?? 0) : Number(row.ret5_pct ?? da.ret5_pct ?? anc.ret5 ?? 0);
   const supA = _hasLiveCyq ? Boolean(cyq.supA) : Boolean(row.sup_a || da.sup_a || Number(anc.sup_a) === 1);
   const b1Stop = _hasLiveCyq ? Boolean(cyq.b1Stop) : Boolean(row.b1_stop || da.b1_stop || Number(anc.b1) === 1);
@@ -5884,8 +5886,7 @@ function evalUnifiedBuyVerdictV51(code) {
     if (hitKnife) addFail("高位退潮飞刀", `g60 ${chip.g60.toFixed(1)}% / ${chg.toFixed(1)}%`, "无退潮飞刀", "6年实证", "red");
     if (hitSt) addFail("ST退市风险", nm, "非ST主板", "6年实证", "red");
     if (hit2B) addFail("二连板越界", "已2连板", "仅纯首板", "6年实证", "red");
-    if (chip.dBreakIsIron) addFail("🔴头顶套牢铁板(极难涨)", `需${chip.dBreak.toFixed(1)}天换手啃穿(超1.8红线)`, "≤1.8天", "筹码双尺", "red");
-    if (chip.falseStop) addFail("🔴放量假止跌(没人真接)", `放量破均价·底仓留存${chip.ret5Pct.toFixed(0)}%`, "有真承接", "筹码双尺", "red");
+    if (chip.dBreakIsIron) addFail("🔴贴身巨量套牢墙(ov05>=24%)", `0~5%近套${chip.ov05.toFixed(1)}%且距首压仅+${chip.distResPct.toFixed(1)}%`, "近套<24%", "筹码空间", "red");
     if (lineKey && row.unified_verdict && row.unified_verdict.is_blocked) {
       const _bkReason = String(row.unified_verdict.block_reason || row.unified_verdict.verdict_cn || "后端风控拦截");
       addFail("后端三线硬拦截", _bkReason.slice(0, 28), "通过三线总审", "后端SSOT", "red");
@@ -6291,11 +6292,11 @@ function evalUnifiedBuyVerdictV51(code) {
       src: "高低", srcCls: "s6y"
     },
     {
-      title: "好不好拉/有人接吗",
-      value: `${chip.dBreakPlain || chip.dBreakGrade}(需${chip.dBreak.toFixed(1)}天)`,
-      sub: `0~5%套${chip.ov05.toFixed(1)}%·5~10%套${(chip.ov510 || 0).toFixed(1)}% ｜ ${chip.supPlain || "⚪脚下悬空"}`,
-      state: chip.dBreakIsIron || chip.falseStop ? "bad" : (chip.dBreak <= 1.2 && (chip.supA || chip.b1Stop) ? "ok" : (chip.dBreak <= 1.2 ? "warn" : "bad")),
-      src: "白话双尺", srcCls: "s6y"
+      title: "上方套牢与空间",
+      value: `${chip.dBreakPlain || chip.dBreakGrade} (近套${chip.ov05.toFixed(1)}%)`,
+      sub: `距首压 ${chip.distResPct >= 0 ? "+" : ""}${chip.distResPct.toFixed(1)}% ${chip.isTrueVacuum ? "· 👑真真空无墙" : ""} ｜ 换手${(chip.ma5Turn || 0).toFixed(1)}%`,
+      state: chip.dBreakIsIron ? "bad" : ((chip.ov05 <= 5.0 || chip.isTrueVacuum) ? "ok" : "warn"),
+      src: "V57.5实证", srcCls: "s6y"
     }
   ];
 
@@ -6532,7 +6533,7 @@ function computeUnifiedScore100(code) {
     : `下方支撑（${supEval}${peakNote}）`;
   const _supV526Txt = _uc.falseStop ? "<b style=\"color:#ff4d5a;\">🔴放量假止跌(砸盘没人接)</b>" : (_uc.supA && _uc.b1Stop ? "<b style=\"color:#22e58b;\">主力底仓托底+放量抄底</b>" : (_uc.supA ? "<b style=\"color:#22e58b;\">主力底仓托底</b>" : (_uc.b1Stop ? "<b style=\"color:#22e58b;\">放量收脚有人抄底</b>" : "<b style=\"color:#94a3b8;\">脚下悬空(没筹码垫)</b>")));
   const _turnNote = _uc.ma5Turn > 0 ? `，按近5天日均换手${_uc.ma5Turn.toFixed(1)}%算` : "";
-  const line2Space = `② <b>好不好拉 &amp; 有没有底</b>：【<b>${_uc.dBreakPlain || _uc.dBreakGrade}（需${_uc.dBreak.toFixed(1)}天换手啃穿） · ${_uc.qPlain || _uc.qCn}</b>】贴身0~5%浅套 <b>${ov05.toFixed(1)}%</b>、5~10%套牢 <b>${(_uc.ov510 || 0).toFixed(1)}%</b>${_turnNote}；上方第一道墙在 <b>${resPx > 0 ? resPx.toFixed(2) + "元" : "--"}</b>（${distRes >= 0 ? "+" : ""}${distRes.toFixed(1)}%，主套牢山${_uc.res2Px > 0 ? _uc.res2Px.toFixed(2) + "元" : "无"}）；往下看：${_supV526Txt}，脚下底仓 <b>${_uc.sup08.toFixed(1)}%</b>（5天留存${_uc.ret5Pct.toFixed(0)}%），脚下支撑地板 <b>${_uc.sup1Px > 0 ? _uc.sup1Px.toFixed(2) + "元" : "无明显支撑"}</b>${row.is_loss ? "（⚠️财报亏损股，注意仓位控制）" : ""}。`;
+  const line2Space = `② <b>上方套牢与空间</b>：【<b>${_uc.dBreakPlain || _uc.dBreakGrade}</b>】贴身0~5%近套 <b>${ov05.toFixed(1)}%</b>（≤5%为6年验证轻套甜区）；上方第一道墙在 <b>${resPx > 0 ? resPx.toFixed(2) + "元" : "--"}</b>（${distRes >= 0 ? "+" : ""}${distRes.toFixed(1)}%${_uc.isTrueVacuum ? " · 👑真真空无墙" : ""}，主套牢山${_uc.res2Px > 0 ? _uc.res2Px.toFixed(2) + "元" : "无"}）；当日换手 <b>${_turnLive > 0 ? _turnLive.toFixed(1) + "%" : "--"}</b>（换手过热≥15%易回落）${row.is_loss ? "（⚠️财报亏损股，非PIT参考）" : ""}。`;
 
   let line3Action = "";
   let condTag = "🩺看诊观察";
