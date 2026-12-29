@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
-  <title>双核驾驶舱 V58.7 · 三档分色 × 原带双轨3秒监控 × 全市场马前炮总控台</title>
+  <title>双核驾驶舱 V58.8 · 作战雷达主页 × 详情左图右评</title>
   <meta name="theme-color" content="#131A29" id="v457ThemeColorMeta">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -969,6 +969,31 @@
 
     /* 下段全宽唯一主图切换区（4个标签各只对应唯一1张图；📊筹码&盘口在PC/Fold8内屏并排同显） */
     .v49-chart-split { display: block; }
+    /* V58.8 详情页左图右评布局（PC 6:4，移动端上下堆叠） */
+    .v588-detail-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1.48fr) minmax(0, 1fr);
+      gap: 12px;
+      align-items: start;
+      width: 100%;
+    }
+    .v588-split-left,
+    .v588-split-right {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+    .v588-split-right .v50-term-cockpit {
+      grid-template-columns: 1fr;
+    }
+    @media (max-width: 959px) {
+      .v588-detail-split {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+    }
     .v50-cyq-ob5-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 10px; align-items: stretch; }
     .v50-cyq-ob5-grid #rightOb5Wrap { display: flex !important; height: auto; min-height: 368px; border-left: 1px dashed var(--border-sub); padding-left: 10px; }
     .v50-cyq-subtabs { display: none; gap: 4px; margin-bottom: 6px; }
@@ -1225,7 +1250,7 @@
     }
   </style>
 </head>
-<body class="v50-page-home">
+<body class="v50-page-radar">
 <div class="wrap">
   <!-- 1. 顶栏（1~2行极简高密度） -->
   <header class="v49-topbar" id="v49TopShell">
@@ -1233,7 +1258,7 @@
       <div class="brand-chip" onclick="showVersionToastV49()" title="qt-8m4k9x × FlowRadar × StockDoctor × ForwardLedger 四页合一大一统主站">
         <img id="v457TopBrandImg" alt="" style="width:18px;height:18px;border-radius:4px;display:none;">
         <span>⚡ 双核驾驶舱</span>
-        <span class="brand-ver">V58.7</span>
+        <span class="brand-ver">V58.8</span>
       </div>
 
       <div class="status-pill ok num" id="clockStatusPill" onclick="pollWatchPoolNow(true)" title="点击立即手动刷新盘口">
@@ -1343,7 +1368,7 @@
       <div class="ai-desk-hero">
         <div class="ai-desk-topbar">
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-            <button type="button" class="v50-back-btn" onclick="openHomePageV50()">← 返回选股主页</button>
+            <button type="button" class="v50-back-btn" onclick="openHomePageV50()">🎯 进入选股池(10)</button>
             <span class="ai-desk-title"><span class="ai-desk-pulse"></span>AI 盯盘诊股台 · LIVE</span>
             <span id="aiDeskLiveStatus" style="font-size:10.6px;font-weight:800;color:#6ee7b7;background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.34);padding:2px 7px;border-radius:99px;">实时同步中…</span>
           </div>
@@ -1371,7 +1396,7 @@
       <div class="hv-hero">
         <div class="ai-desk-topbar">
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-            <button type="button" class="v50-back-btn" onclick="openHomePageV50()">← 返回选股主页</button>
+            <button type="button" class="v50-back-btn" onclick="openHomePageV50()">🎯 进入选股池(10)</button>
             <span class="ai-desk-title">📊 策略历史验真与收益复盘台</span>
             <span id="hvRangeBadgeV534" style="font-size:10.6px;font-weight:800;color:#6ee7b7;background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.34);padding:2px 7px;border-radius:99px;">加载近30日真实数据…</span>
           </div>
@@ -1417,7 +1442,7 @@
       <div class="radar-hero">
         <div class="ai-desk-topbar">
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-            <button type="button" class="v50-back-btn" onclick="openHomePageV50()">← 返回选股主页</button>
+            <button type="button" class="v50-back-btn" onclick="openHomePageV50()">🎯 进入选股池(10)</button>
             <span style="display:inline-flex;align-items:center;gap:5px;font-size:13.8px;font-weight:900;color:#fed7aa;">
               <span style="width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 8px #22c55e;display:inline-block;"></span>
               🎯 盘中作战总控台 · 3秒资金监控 × 马前炮雷达
@@ -1485,6 +1510,51 @@
         </div>
       </div>
 
+      <!-- V58.8 左图右评布局（内容100%保持不变，PC端6:4并排，移动端上下堆叠） -->
+      <div class="v588-detail-split">
+        <div class="v588-split-left">
+      <!-- 模块3：形态结构与全宽4标签唯一主图 -->
+      <div class="space-layer-bar num" id="spaceLayerToolbar">
+        <button type="button" class="pill-btn gold-act" id="btnToggleSpaceLayer" onclick="toggleSpaceLayerV49()">📐空间&amp;猎手图层:开</button>
+        <div id="stockPatternCapsules" style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">
+          <span class="pat-cap">形态结构就绪</span>
+        </div>
+      </div>
+
+      <div class="v49-chart-split">
+        <div class="chart-card">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
+            <div class="ch-tabs">
+              <button type="button" class="ch-tab active" data-ltab="fs" onclick="switchLeftMainChartTab('fs')">⚡三联分时</button>
+              <button type="button" class="ch-tab" data-ltab="dk" onclick="switchLeftMainChartTab('dk')">🕯️前复权日K</button>
+              <button type="button" class="ch-tab" data-ltab="d30" onclick="switchLeftMainChartTab('d30')">📈15日分时</button>
+              <button type="button" class="ch-tab" data-ltab="cyq" onclick="switchLeftMainChartTab('cyq')">📊筹码&盘口</button>
+            </div>
+            <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;"><span id="d15SpanToggle" style="display:none;align-items:center;gap:2px;background:rgba(15,23,42,.65);border:1px solid var(--border-sub);border-radius:999px;padding:1px;"><button type="button" class="pill-btn" id="btnD15M5" onclick="switchFineTrendSpanV500('15d5m')" style="padding:1px 6px;font-size:10px;border:none;background:rgba(248,207,92,.22);color:#f8cf5c;">15日(5分)</button><button type="button" class="pill-btn" id="btnD15M1" onclick="switchFineTrendSpanV500('5d1m')" style="padding:1px 6px;font-size:10px;border:none;background:transparent;color:var(--txt-3);">5日(1分)</button></span><button type="button" class="pill-btn" id="btnToggleKlineMa" onclick="toggleKlineMaLinesV53()" style="display:none;padding:1px 6px;font-size:10px;" title="默认极简去均线，只留压力线与止损线；点击可按需显示MA5/10/20/60">📈均线:关</button><button type="button" class="pill-btn" id="btnToggleKline12Words" onclick="toggleKline12WordsV50()" style="display:none;padding:1px 6px;font-size:10px;" title="切换极简核心点(底/伏/启/炸/破)与全提纯标注(含吸/⚠攻)">🏷️全字:关</button><span style="font-size:10.4px;font-weight:800;color:var(--txt-3);" id="leftChartSubNote">两阶段竞速就绪</span><button type="button" class="pill-btn" id="btnZoomLeftChart" onclick="openChartZoomModalV49(V49.leftChartTab==='cyq'?'right':'left')" title="全屏高清放大看图">🔍放大</button></div>
+          </div>
+          <div id="chLeftMain" class="main-echart-dom"></div>
+          <div id="v50CyqOb5Panel" style="display:none;padding-top:4px;">
+            <div class="v50-cyq-subtabs">
+              <button type="button" class="ch-tab active" data-rtab="cyq" onclick="switchRightSideTab('cyq')">📊300日筹码峰</button>
+              <button type="button" class="ch-tab" data-rtab="ob5" onclick="switchRightSideTab('ob5')">🧱五档盘口</button>
+            </div>
+            <div class="v50-cyq-ob5-grid">
+              <div id="rightCyqWrap">
+                <div id="chRightCyq" class="side-echart-dom"></div>
+                <div class="cyq-metrics-strip num" id="cyqMetricsStrip">
+                  <span>获利盘: --%</span>
+                  <span>近套0~5%: --%</span>
+                  <span>SCR: --</span>
+                  <span>距压: --%</span>
+                </div>
+              </div>
+              <div id="rightOb5Wrap" class="ob5-box num"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+        </div>
+        <div class="v588-split-right">
       <!-- 模块1：单评分圆章 + 三句操盘裁决与触发式排雷（同一信息只留一个模块） -->
       <div class="v50-term-cockpit num">
         <div class="v50-score-only-panel">
@@ -1575,45 +1645,6 @@
           <span class="gear-chip sell" id="gearSellChip" onclick="copyOrderGearPriceV49('sell')" title="点击复制急卖档位价">🔴急卖挂买三/买四 --（按买一最高价秒清）</span>
         </div>
       </div>
-
-      <!-- 模块3：形态结构与全宽4标签唯一主图 -->
-      <div class="space-layer-bar num" id="spaceLayerToolbar">
-        <button type="button" class="pill-btn gold-act" id="btnToggleSpaceLayer" onclick="toggleSpaceLayerV49()">📐空间&amp;猎手图层:开</button>
-        <div id="stockPatternCapsules" style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">
-          <span class="pat-cap">形态结构就绪</span>
-        </div>
-      </div>
-
-      <div class="v49-chart-split">
-        <div class="chart-card">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
-            <div class="ch-tabs">
-              <button type="button" class="ch-tab active" data-ltab="fs" onclick="switchLeftMainChartTab('fs')">⚡三联分时</button>
-              <button type="button" class="ch-tab" data-ltab="dk" onclick="switchLeftMainChartTab('dk')">🕯️前复权日K</button>
-              <button type="button" class="ch-tab" data-ltab="d30" onclick="switchLeftMainChartTab('d30')">📈15日分时</button>
-              <button type="button" class="ch-tab" data-ltab="cyq" onclick="switchLeftMainChartTab('cyq')">📊筹码&盘口</button>
-            </div>
-            <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;"><span id="d15SpanToggle" style="display:none;align-items:center;gap:2px;background:rgba(15,23,42,.65);border:1px solid var(--border-sub);border-radius:999px;padding:1px;"><button type="button" class="pill-btn" id="btnD15M5" onclick="switchFineTrendSpanV500('15d5m')" style="padding:1px 6px;font-size:10px;border:none;background:rgba(248,207,92,.22);color:#f8cf5c;">15日(5分)</button><button type="button" class="pill-btn" id="btnD15M1" onclick="switchFineTrendSpanV500('5d1m')" style="padding:1px 6px;font-size:10px;border:none;background:transparent;color:var(--txt-3);">5日(1分)</button></span><button type="button" class="pill-btn" id="btnToggleKlineMa" onclick="toggleKlineMaLinesV53()" style="display:none;padding:1px 6px;font-size:10px;" title="默认极简去均线，只留压力线与止损线；点击可按需显示MA5/10/20/60">📈均线:关</button><button type="button" class="pill-btn" id="btnToggleKline12Words" onclick="toggleKline12WordsV50()" style="display:none;padding:1px 6px;font-size:10px;" title="切换极简核心点(底/伏/启/炸/破)与全提纯标注(含吸/⚠攻)">🏷️全字:关</button><span style="font-size:10.4px;font-weight:800;color:var(--txt-3);" id="leftChartSubNote">两阶段竞速就绪</span><button type="button" class="pill-btn" id="btnZoomLeftChart" onclick="openChartZoomModalV49(V49.leftChartTab==='cyq'?'right':'left')" title="全屏高清放大看图">🔍放大</button></div>
-          </div>
-          <div id="chLeftMain" class="main-echart-dom"></div>
-          <div id="v50CyqOb5Panel" style="display:none;padding-top:4px;">
-            <div class="v50-cyq-subtabs">
-              <button type="button" class="ch-tab active" data-rtab="cyq" onclick="switchRightSideTab('cyq')">📊300日筹码峰</button>
-              <button type="button" class="ch-tab" data-rtab="ob5" onclick="switchRightSideTab('ob5')">🧱五档盘口</button>
-            </div>
-            <div class="v50-cyq-ob5-grid">
-              <div id="rightCyqWrap">
-                <div id="chRightCyq" class="side-echart-dom"></div>
-                <div class="cyq-metrics-strip num" id="cyqMetricsStrip">
-                  <span>获利盘: --%</span>
-                  <span>近套0~5%: --%</span>
-                  <span>SCR: --</span>
-                  <span>距压: --%</span>
-                </div>
-              </div>
-              <div id="rightOb5Wrap" class="ob5-box num"></div>
-            </div>
-          </div>
         </div>
       </div>
     </section>
@@ -2083,7 +2114,7 @@ const REPO = (() => {
     : "zgdlg123-hub/qt-8m4k9x";
 })();
 const INITIAL_DATA = __INITIAL_DATA_JSON__;
-const EMBEDDED_TPL_VER_SHORT = "V58.7";
+const EMBEDDED_TPL_VER_SHORT = "V58.8";
 const DWL_RELEASE_BUNDLE_V1 = "V49.0_FOUR_IN_ONE_SUPER_COCKPIT";
 
 let UPGRADE_BUSY = false;
@@ -2163,7 +2194,7 @@ const V49 = {
   threeLineCohort: "ALL",   // ALL | T1_TODAY | T0_NEXT
   sortMode: "SMART",        // SMART | TIME | SCORE | CHG | FLOW
   focusCode: "",
-  activePage: "home",       // home | detail (主页选股总览 <-> 个股全宽深度详情页)
+  activePage: "radar",      // radar (作战雷达主页) | home (10大选股池副页) | detail (个股深度详情页)
   lastPoolOrder: [],        // 当前列表排序后的代码列表（供详情页 上一只/下一只 快速切换）
   leftChartTab: "fs",       // fs | dk | d30 | quad
   klineFull12Words: false,  // 默认精简核心关键点(底/伏/启/炸/破)，防满图文字重叠
@@ -6443,7 +6474,7 @@ function evalUnifiedBuyVerdictV51(code) {
       value: `${chip.dBreakPlain || chip.dBreakGrade} (近套${chip.ov05.toFixed(1)}%)`,
       sub: `距首压 ${chip.distResPct >= 0 ? "+" : ""}${chip.distResPct.toFixed(1)}% ${chip.isTrueVacuum ? "· 👑真真空无墙" : ""} ｜ ${hsl > 0 ? `日换${hsl.toFixed(1)}%` : `5日均换${(chip.ma5Turn || 0).toFixed(1)}%`}`,
       state: chip.dBreakIsIron ? "bad" : ((chip.ov05 <= 5.0 || chip.isTrueVacuum) ? "ok" : "warn"),
-      src: "V58.7实证", srcCls: "s6y"
+      src: "V58.8实证", srcCls: "s6y"
     }
   ];
 
@@ -14357,7 +14388,7 @@ function updateTopClockAndMacroPillsV49() {
       : (_schBan.isAfterCloseOrOffDay
         ? ` ｜ 🌙收盘全A红盘 ${upR525.toFixed(1)}% · 明早09:25实时红盘≥55%自动解冻`
         : " ｜ 📡正在拉取全A股实时红盘率(≥55%自动解冻昨晚防守)");
-    const rawBanner575 = String(v525Sum.defense_banner || "🛡️ V58.7 气象已就绪").replace(/V58\.[0123456]/g, "V58.7");
+    const rawBanner575 = String(v525Sum.defense_banner || "🛡️ V58.8 气象已就绪").replace(/V58\.[01234567]/g, "V58.8");
     v525Txt.textContent = rawBanner575 + ouSuffix;
     if (ouObj.valid && ouObj.ratio >= 55.0) {
       v525Bar.style.borderColor = "rgba(52,211,153,0.72)";
@@ -15266,7 +15297,7 @@ async function bootV49SuperCockpit() {
   if (incomingCode) {
     await selectFocusStockV49(V49.focusCode, true);
   } else {
-    openHomePageV50(false);
+    openLiveSurgeRadarPageV570(null, false, true);
     await selectFocusStockV49(V49.focusCode, false);
   }
   pollWatchPoolNow(false);
@@ -15274,7 +15305,7 @@ async function bootV49SuperCockpit() {
 }
 
 /* ==================== V51.14 永久防旧缓存四重引擎（交易日自动清临时缓存 + 实时优先判定 + 顶部新鲜度状态灯 + 新版网页自动热检） ==================== */
-const DWL_APP_BUILD_VER_V5114 = "V58.7";
+const DWL_APP_BUILD_VER_V5114 = "V58.8";
 const DWL_LAST_TRADING_YMD_KEY_V5114 = "DWL_V5114_LAST_TRADING_YMD";
 let _lastVerCheckTsV5114 = 0;
 
