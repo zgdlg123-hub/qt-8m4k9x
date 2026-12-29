@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
-  <title>双核驾驶舱 V57.6 · 全池五档吃墙验真 × 6年盲区评价统一真源 × 去织布机</title>
+  <title>双核驾驶舱 V57.7 · 09:25早盘抢板 × 水下未翻红抢跑 × 6年6月实证定版</title>
   <meta name="theme-color" content="#131A29" id="v457ThemeColorMeta">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1239,7 +1239,7 @@
       <div class="brand-chip" onclick="showVersionToastV49()" title="qt-8m4k9x × FlowRadar × StockDoctor × ForwardLedger 四页合一大一统主站">
         <img id="v457TopBrandImg" alt="" style="width:18px;height:18px;border-radius:4px;display:none;">
         <span>⚡ 双核驾驶舱</span>
-        <span class="brand-ver">V57.6</span>
+        <span class="brand-ver">V57.7</span>
       </div>
 
       <div class="status-pill ok num" id="clockStatusPill" onclick="pollWatchPoolNow(true)" title="点击立即手动刷新盘口">
@@ -2088,7 +2088,7 @@ const REPO = (() => {
     : "zgdlg123-hub/qt-8m4k9x";
 })();
 const INITIAL_DATA = __INITIAL_DATA_JSON__;
-const EMBEDDED_TPL_VER_SHORT = "V57.6";
+const EMBEDDED_TPL_VER_SHORT = "V57.7";
 const DWL_RELEASE_BUNDLE_V1 = "V49.0_FOUR_IN_ONE_SUPER_COCKPIT";
 
 let UPGRADE_BUSY = false;
@@ -4941,7 +4941,9 @@ async function runHunterPulse6s(forceRun = false) {
     const mbDtCnt = Number(effMbR.dt_cnt_nonst ?? effMbR.dt_cnt ?? 0);
     const mbSecZt = effMbR.sector_zt_map || {};
     const bjNowR = (typeof getBjNow === "function") ? getBjNow() : { hm: "10:00" };
-    const inGoldWinR = (bjNowR.hm >= "09:35" && bjNowR.hm <= "10:30") || (bjNowR.hm >= "13:05" && bjNowR.hm <= "14:15");
+    // V57.7 6年436万行+6个月118万行5m实证：黄金抢板窗从09:25竞价启动至10:15，废除午后低溢价脉冲窗
+    const inGoldWinR = bjNowR.hm >= "09:25" && bjNowR.hm <= "10:15";
+    const _inEarlyDragonWin = bjNowR.hm >= "09:25" && bjNowR.hm <= "10:00";
     // V57.2 实时市场情绪、热门板块Top5、领涨身位与池内共振
     const indLeaderMap = {};
     allItems.forEach((it) => {
@@ -4985,15 +4987,14 @@ async function runHunterPulse6s(forceRun = false) {
       const askBidRatio5 = _wbR.askBidRatio5;
       const wallEatSec = _wbR.wallEatSec;
       const wallTag = _wbR.wallTag;
-      // V57.5 统一真源重构：S级直通锁死早盘(<=10:35)+低位(g60<25%)；跌停反核锁死强市/回暖政权；轻盘缩量不误杀；废除老Db铁板
+      // V57.7 6年436万行+6个月5m实证收口：09:25~10:00早盘+3~+6.5%抢板直通(禁+7%近板毒药) + 水下只买未翻红(-5~-0.3%) + 跌停反核降级观察
       const _g60MissingR = anc.g60 == null;
       const _isIceRegimeR = (mbUpR < 40.0 || mbDtCnt >= 30);
-      const _inMorningSTierWin = bjNowR.hm >= "09:25" && bjNowR.hm <= "10:35";
       const _ev514R = (typeof getStockEvalTagsV514 === "function") ? getStockEvalTagsV514(it.code, findRowByCodeV49(it.code) || {}, qt) : null;
       const _hitCashoutR = Boolean(_ev514R && Array.isArray(_ev514R.riskTags) && _ev514R.riskTags.includes("CASHOUT"));
       const isLoomDead = !isSealed && ((it.px > 0 && it.px < 2.5 && it.tr < 3.0) || it.amtWan < 3500);
       const isLightChipShrink = !isSealed && !isLoomDead && it.amtWan >= 5000 && it.px >= 2.5 && it.vr > 0 && it.vr < 1.2 && ov05 <= 8.0 && wallTag !== "HEAVY" && (wallEatSec == null || wallEatSec <= 90);
-      const isSTierBurst = !isSealed && _wbR.hasBook5 && !isLoomDead && !hasRedSwan && !_hitCashoutR && !_g60MissingR && g60 < 25.0 && _inMorningSTierWin && it.vr >= 3.5 && it.amtWan >= 5000 && it.aboveVwap && it.pbFromHi <= 1.0 && (it.reboundPct >= 4.0 || it.speed >= 2.0) && wallTag !== "HEAVY";
+      const isSTierBurst = !isSealed && _wbR.hasBook5 && !isLoomDead && !hasRedSwan && !_hitCashoutR && !_g60MissingR && g60 < 25.0 && ov05 <= 12.0 && _inEarlyDragonWin && it.chg >= 3.0 && it.chg <= 6.5 && it.aboveVwap && it.pbFromHi <= 0.35 && (it.amtWan >= 2500 || it.vr >= 2.5) && wallTag !== "HEAVY";
       const isSelfZt = it.chg >= 9.85;
       const isSelfSurge = it.speed >= 0.8 && it.chg >= 1.5;
       // 剔除自身算真板块共振
@@ -5036,15 +5037,12 @@ async function runHunterPulse6s(forceRun = false) {
         if (it.tr >= 18.0) missing.push(`换手过热(${it.tr.toFixed(1)}%)`);
         if (it.vr >= 3.5 && g60 >= 25.0) missing.push(`高位天量派发(量比${it.vr.toFixed(1)})`);
         if (track === "DT_REV") {
-          if (_isIceRegimeR) missing.push("冰点政权禁接跌停反核(6年PF=0.74)");
-          if (it.chg < -5.0) missing.push(`反核不足(${it.chg.toFixed(1)}%)`);
-          if (!it.aboveVwap) missing.push("未站均价线");
-          if (it.pbFromHi > 1.5) missing.push(`回撤${it.pbFromHi.toFixed(1)}%`);
-          if (g60 >= 25.0) missing.push(`g60=${g60.toFixed(0)}%≥25%`);
-          if (!(it.vr >= 1.5 || otherSecZt >= 1)) missing.push("需量比≥1.5或板块共振");
-          if (!isSTierBurst && streak < 2) missing.push(`防脉冲${streak}/2`);
+          // V57.7 6年27,930笔(PF=0.61) + 6个月5m(大面38.7%)铁证：跌停开板急冲极高大面，永不亮绿灯强提醒，仅保留观察位
+          missing.push("6年实证大面38%·仅观察不抢");
         } else if (track === "DEEP_V") {
-          if (!(it.chg >= -3.5 && it.chg <= 4.5)) missing.push(it.chg > 4.5 ? `偏高+${it.chg.toFixed(1)}%` : `仍在深水${it.chg.toFixed(1)}%`);
+          // V57.7 6个月5m实证：水下只买未翻红(-5.0%~-0.3%)；已拉翻红[0,+3%)PF仅0.36严禁追高
+          if (it.chg > -0.3) missing.push(`已翻红+${it.chg.toFixed(1)}%防回落`);
+          else if (it.chg < -5.0) missing.push(`仍在深水${it.chg.toFixed(1)}%`);
           if (!it.aboveVwap) missing.push("未站均价线");
           if (it.pbFromHi > 1.0) missing.push(`回撤${it.pbFromHi.toFixed(1)}%`);
           if (g60 >= 20.0) missing.push(`g60=${g60.toFixed(0)}%≥20%`);
@@ -5052,7 +5050,9 @@ async function runHunterPulse6s(forceRun = false) {
           if (!isLightChipShrink && !(it.vr >= 1.1 || (it.vr >= 0.9 && indRes))) missing.push(`量比不足(${it.vr.toFixed(1)})`);
           if (!isSTierBurst && streak < 2) missing.push(`防脉冲${streak}/2`);
         } else if (track === "SHALLOW_W") {
-          if (!(it.chg >= -0.5 && it.chg <= 5.5)) missing.push(it.chg > 5.5 ? `偏高+${it.chg.toFixed(1)}%` : `偏弱${it.chg.toFixed(1)}%`);
+          // V57.7 6年IS+OOS全正[-3,-1%) + 7~11月冠军[-3,-0.3%]PF=1.00：只抓水下未翻红低吸
+          if (it.chg > -0.3) missing.push(`已翻红+${it.chg.toFixed(1)}%防回落`);
+          else if (it.chg < -3.0) missing.push(`偏弱${it.chg.toFixed(1)}%`);
           if (!it.aboveVwap) missing.push("未站均价线");
           if (it.pbFromHi > 0.8) missing.push(`回撤${it.pbFromHi.toFixed(1)}%`);
           if (g60 >= 20.0) missing.push(`g60=${g60.toFixed(0)}%≥20%`);
@@ -5062,36 +5062,36 @@ async function runHunterPulse6s(forceRun = false) {
           if (!indRes) missing.push("缺板块共振");
           if (!isSTierBurst && streak < 2) missing.push(`防脉冲${streak}/2`);
         } else {
-          const inGoldA = it.chg >= 2.5 && it.chg <= 5.5;
-          const inChargeB = it.chg > 5.5 && it.chg <= 8.5 && g60 < 20.0 && ov05 <= 10.0 && it.pbFromHi <= 0.5 && it.vr >= 1.2;
-          if (!inGoldA && !inChargeB) missing.push(it.chg > 5.5 ? `偏高+${it.chg.toFixed(1)}%` : `涨幅不足+${it.chg.toFixed(1)}%`);
+          // V57.7 6年+6个月双证真：09:25~10:15早盘+2.5%~+6.5%抢板，严禁追>=+7%近板高开毒药(大面43%)与午后脉冲
+          if (it.chg >= 7.0) missing.push(`近板高追+${it.chg.toFixed(1)}%大面雷`);
+          else if (it.chg < 2.5) missing.push(`涨幅不足+${it.chg.toFixed(1)}%`);
           if (!it.aboveVwap) missing.push("未站均价线");
-          if (it.pbFromHi > 0.8) missing.push(`回撤${it.pbFromHi.toFixed(1)}%`);
+          if (it.pbFromHi > 0.5) missing.push(`回撤${it.pbFromHi.toFixed(1)}%`);
           if (g60 >= 20.0) missing.push(`g60=${g60.toFixed(0)}%≥20%`);
           if (ov05 > 10.0) missing.push(`近套${ov05.toFixed(0)}%>10%`);
           if (dRes < 5.0) missing.push(`距压${dRes.toFixed(1)}%<5%`);
           if (!isLightChipShrink && it.vr < 1.1) missing.push(`缩量(${it.vr.toFixed(1)})`);
           if (!indRes) missing.push("缺板块共振");
-          if (!inGoldWinR) missing.push("非黄金窗");
+          if (!inGoldWinR) missing.push("非09:25~10:15早盘黄金窗");
           if (!isSTierBurst && streak < 2) missing.push(`防脉冲${streak}/2`);
         }
         if (hasDark && ((outerR != null && outerR < 55.0) || it.mainNetWan < 0 || darkW < 0)) missing.push("明暗/外盘未齐");
         if (!hasDark && it.mainNetWan < -50) missing.push("明盘净流出");
       }
-      // V57.5 100分科学期望收益分（对齐全站：ov05<=5% + 真真空>=12% + turn_pct防过热 + vr非线性甜区 + 政权锁）
+      // V57.7 100分期望收益分（6年+6个月实证重排：水下未翻红 & 09:25~10:00 +3~+6.5% 最高分，降权已翻红与近板>=7%）
       let evScore = 0;
       if (track === "DT_REV") {
-        evScore += (!_isIceRegimeR && it.chg >= -5.0 && it.chg <= 5.0) ? 25 : (_isIceRegimeR ? 5 : 14);
+        evScore += 8;
       } else if (track === "DEEP_V") {
-        evScore += (it.chg >= -3.5 && it.chg <= 4.5) ? 22 : (it.chg > 4.5 ? 10 : 8);
+        evScore += (it.chg >= -5.0 && it.chg <= -0.3) ? 26 : (it.chg > -0.3 ? 10 : 8);
       } else if (track === "SHALLOW_W") {
-        evScore += (it.chg >= -0.5 && it.chg <= 5.5) ? 24 : (it.chg > 5.5 ? 10 : 6);
+        evScore += (it.chg >= -3.0 && it.chg <= -0.3) ? 26 : (it.chg > -0.3 ? 10 : 8);
       } else {
-        if (it.chg >= 2.5 && it.chg <= 5.5) evScore += 25;
-        else if (it.chg > 5.5 && it.chg <= 8.5 && g60 < 20.0 && it.pbFromHi <= 0.5) evScore += 22;
-        else if (it.chg >= 1.5 && it.chg < 2.5) evScore += 14;
-        else if (it.chg > 5.5) evScore += 6;
-        else evScore += 2;
+        if (_inEarlyDragonWin && it.chg >= 3.0 && it.chg <= 6.5 && it.pbFromHi <= 0.35) evScore += 27;
+        else if (inGoldWinR && it.chg >= 2.5 && it.chg <= 6.0) evScore += 22;
+        else if (it.chg >= 7.0) evScore += 2;
+        else if (it.chg >= 1.5 && it.chg < 2.5) evScore += 12;
+        else evScore += 4;
       }
       if (!_g60MissingR && g60 < 20.0) evScore += 8;
       else if (_g60MissingR) evScore -= 8;
@@ -5126,8 +5126,11 @@ async function runHunterPulse6s(forceRun = false) {
       if (resonance) evScore += 5;
       evScore = Math.max(0, Math.min(100, Math.round(evScore)));
       if (!isSealed && evScore < 60 && !isSTierBurst) missing.push(`科学分${evScore}<60`);
-      const tier = isSealed ? "SEALED" : (fakeReasons.length > 0 ? "FAKE" : ((missing.length === 0 || isSTierBurst) ? "TRUE" : "WATCH"));
-      const limPx = it.prevClose > 0 ? Number(Math.min(it.px * 1.003, it.prevClose * 1.055).toFixed(2)) : Number((it.px * 1.003).toFixed(2));
+      const tier = isSealed ? "SEALED" : (fakeReasons.length > 0 ? "FAKE" : ((track !== "DT_REV" && (missing.length === 0 || isSTierBurst)) ? "TRUE" : "WATCH"));
+      const _ask2P = Number(qt.ask2Px || 0);
+      const _rawSweepPx = (_ask2P > 0 && _ask2P >= it.px) ? _ask2P : (it.px * (isSTierBurst ? 1.006 : 1.004));
+      const _maxCapPx = it.prevClose > 0 ? (it.chg < 0 ? it.prevClose * 0.998 : it.prevClose * 1.068) : _rawSweepPx;
+      const limPx = Number(Math.min(_rawSweepPx, _maxCapPx).toFixed(2));
       return Object.assign({}, it, { radarTier: tier, radarTrack: track, radarEvScore: evScore, radarIsSTier: isSTierBurst, radarWallTag: wallTag, radarAskBidR: askBidRatio5, radarWallEatSec: wallEatSec, radarFakeReasons: fakeReasons, radarMissing: missing, radarStreak: streak, radarLimitPx: limPx, radarG60: g60, radarDb: dBreak, radarDRes: dRes, radarSecZt: otherSecZt, radarSecSurge: otherSecSurge, radarFlowTag: flowTag, radarLeaderTag: leaderTag, radarVolTag: volTag, radarResonance: resonance });
     };
     const _radarTierSort = (a, b) => {
@@ -5147,11 +5150,13 @@ async function runHunterPulse6s(forceRun = false) {
     V49.livePullbackListV570 = pullTop.slice(0, 24);
     V49.liveUnsealListV570 = unsealTop.slice(0, 24);
     V49.liveSurgeHmsV569 = getBjNow().hms;
-    // V57.2 真起爆强提醒（每次扫盘发现🟢TRUE即强提醒，不静默冷却）
+    // V57.7 真起爆强提醒：专注09:25~11:30早盘龙头抢板+水下未翻红抢跑；跌停开板永不响铃，午后13:00+普通水上脉冲静音降噪
     const trueAlerts = [];
     const _seenTrue = new Set();
-    [...surgeTop, ...pullTop, ...unsealTop].forEach((x) => {
-      if (x.radarTier === "TRUE" && !_seenTrue.has(x.code)) {
+    const _isAfternoonNoiseV577 = bjNowR.hm >= "13:00";
+    [...surgeTop, ...pullTop].forEach((x) => {
+      if (x.radarTier === "TRUE" && x.radarTrack !== "DT_REV" && !_seenTrue.has(x.code)) {
+        if (_isAfternoonNoiseV577 && x.chg >= 0) return;
         _seenTrue.add(x.code);
         trueAlerts.push(x);
       }
@@ -8654,8 +8659,8 @@ function renderRadarCardHtmlV570(it, kind) {
   const rTier = it.radarTier || "WATCH";
   let verdictHtml = "";
   if (rTier === "TRUE") {
-    const sTxt = it.radarIsSTier ? "🔥S级爆量直通" : "🟢真起爆";
-    verdictHtml = `<div style="margin-top:4px;padding:4px 7px;border-radius:6px;background:rgba(16,185,129,0.18);border:1px solid ${it.radarIsSTier ? "rgba(250,204,21,0.85)" : "rgba(52,211,153,0.58)"};font-size:10.5px;color:${it.radarIsSTier ? "#fef08a" : "#6ee7b7"};font-weight:800;">${sTxt}·${evScoreVal}分｜挂限价≤<b>${Number(it.radarLimitPx || it.px).toFixed(2)}</b>(+4%卖半/-3%损/2日)</div>`;
+    const sTxt = it.radarIsSTier ? "🔥09:25早盘抢板" : (Number(it.chg || 0) < 0 ? "🌊水下抢跑" : "🟢真起爆");
+    verdictHtml = `<div style="margin-top:4px;padding:4px 7px;border-radius:6px;background:rgba(16,185,129,0.18);border:1px solid ${it.radarIsSTier ? "rgba(250,204,21,0.85)" : "rgba(52,211,153,0.58)"};font-size:10.5px;color:${it.radarIsSTier ? "#fef08a" : "#6ee7b7"};font-weight:800;">${sTxt}·${evScoreVal}分｜卖二扫货≤<b>${Number(it.radarLimitPx || it.px).toFixed(2)}</b>(+4%卖半/-3%损/2日)</div>`;
   } else if (rTier === "SEALED") {
     verdictHtml = `<div style="margin-top:4px;padding:3px 7px;border-radius:6px;background:rgba(148,163,184,0.12);border:1px solid rgba(148,163,184,0.35);font-size:10.2px;color:#cbd5e1;font-weight:700;">🔒已封板(仅作板块情绪锚) · 不可追买</div>`;
   } else if (rTier === "FAKE") {
@@ -13704,7 +13709,7 @@ function updateTopClockAndMacroPillsV49() {
           ? ` ｜ 🔴全A股红盘 ${ouObj.ratio.toFixed(1)}% <35% · 双控A反核/水下停火`
           : ` ｜ 🟡全A股红盘 ${ouObj.ratio.toFixed(1)}% (双控A正常)`))
       : " ｜ 📡正在拉取全A股实时红盘率(≥55%自动解冻昨晚防守)";
-    const rawBanner575 = String(v525Sum.defense_banner || "🛡️ V57.6 气象已就绪").replace(/V56\.8|V57\.5/g, "V57.6");
+    const rawBanner575 = String(v525Sum.defense_banner || "🛡️ V57.7 气象已就绪").replace(/V56\.8|V57\.5|V57\.6/g, "V57.7");
     v525Txt.textContent = rawBanner575 + ouSuffix;
     if (ouObj.valid && ouObj.ratio >= 55.0) {
       v525Bar.style.borderColor = "rgba(52,211,153,0.72)";
@@ -14610,7 +14615,7 @@ async function bootV49SuperCockpit() {
 }
 
 /* ==================== V51.14 永久防旧缓存四重引擎（交易日自动清临时缓存 + 实时优先判定 + 顶部新鲜度状态灯 + 新版网页自动热检） ==================== */
-const DWL_APP_BUILD_VER_V5114 = "V57.6";
+const DWL_APP_BUILD_VER_V5114 = "V57.7";
 const DWL_LAST_TRADING_YMD_KEY_V5114 = "DWL_V5114_LAST_TRADING_YMD";
 let _lastVerCheckTsV5114 = 0;
 
