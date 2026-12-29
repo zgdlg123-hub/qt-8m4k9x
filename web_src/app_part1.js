@@ -2396,28 +2396,33 @@ function fetchJsonpV51(url, cbParam = "cb", timeoutMs = 4500) {
     const sep = url.includes("?") ? "&" : "?";
     const s = document.createElement("script");
     let done = false;
-    const cleanup = () => {
-      try { delete window[cbName]; } catch (_) { window[cbName] = undefined; }
+    const cleanup = (isLateGuard = false) => {
+      if (isLateGuard) {
+        window[cbName] = () => {};
+        setTimeout(() => { try { delete window[cbName]; } catch (_) { window[cbName] = undefined; } }, 15000);
+      } else {
+        try { delete window[cbName]; } catch (_) { window[cbName] = undefined; }
+      }
       if (s.parentNode) s.parentNode.removeChild(s);
     };
     const tid = setTimeout(() => {
       if (done) return;
       done = true;
-      cleanup();
+      cleanup(true);
       reject(new Error("jsonp_timeout"));
     }, timeoutMs);
     window[cbName] = (data) => {
       if (done) return;
       done = true;
       clearTimeout(tid);
-      cleanup();
+      cleanup(false);
       resolve(data);
     };
     s.onerror = () => {
       if (done) return;
       done = true;
       clearTimeout(tid);
-      cleanup();
+      cleanup(true);
       reject(new Error("jsonp_error"));
     };
     s.async = true;
