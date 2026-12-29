@@ -624,7 +624,7 @@ def build_phase_signals_and_panorama(df: pd.DataFrame, start_date: str):
         burst_signals_by_date[d].sort(key=lambda x: x["score"], reverse=True)
 
     auction_dual_items.sort(key=lambda x: (1 if x.get("is_gray") else 0, -float(x.get("score") or 0.0)))
-    auction_dual_items = auction_dual_items[:60]
+    auction_dual_items = auction_dual_items[:16]
     return active_dates, all_dates, daily_bars, burst_signals_by_date, latest_phase_lists, phase_panorama, auction_dual_items
 
 

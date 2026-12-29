@@ -590,13 +590,18 @@ def eval_e3_emotion_gate_py(trade_date: str, market_breadth: dict, br_hist: list
     def _is_hot(x):
         return float(x.get("up_ratio", 50.0)) >= 58.0 or int(x.get("zt_cnt", 0)) >= 60
 
+    prev_dt_c = int(ordered[-2].get("dt_cnt", 0)) if len(ordered) >= 2 else 0
     is_climax3 = bool(len(ordered) >= 3 and _is_hot(ordered[-1]) and _is_hot(ordered[-2]) and _is_hot(ordered[-3]))
     had_recent_ice = any(
         bool(p.get("is_ice_point") or int(p.get("dt_cnt", 0)) >= 20 or float(p.get("up_ratio", 50.0)) <= 32.0)
         for p in ordered[:-1][-3:]
     )
     is_ice_break = bool(had_recent_ice and up_r >= 45.0 and dt_c < 15)
-    is_retreat = bool(dt_c >= 15 or up_r < 35.0)
+    # V58.13 6年实证三档情绪分层：红盘>=50%且跌停15~24家但涨停>=2×跌停且跌停较昨日显著回落(<=0.7x) → 修复分歧(不判硬退潮全灭)
+    is_repair_diverge = bool(
+        up_r >= 50.0 and 15 <= dt_c < 25 and zt_c >= 2 * dt_c and (prev_dt_c == 0 or dt_c <= prev_dt_c * 0.7)
+    )
+    is_retreat = bool((dt_c >= 15 and not is_repair_diverge) or up_r < 35.0)
 
     if is_climax3:
         regime, allow_buy = "CLIMAX3", False
@@ -606,6 +611,10 @@ def eval_e3_emotion_gate_py(trade_date: str, market_breadth: dict, br_hist: list
         regime, allow_buy = "ICE_BREAK", True
         label = "🔥冰点次日破局·6/6全红窗"
         banner = f"🔥 **E3黄金窗口【冰点次日破局】**（昨涨{up_r:.1f}% / 跌停{dt_c}家 · 6年严苛滑点6/6全红）：**优先主战出击！**"
+    elif is_repair_diverge:
+        regime, allow_buy = "REPAIR_DIVERGE", True
+        label = "🟡修复分歧·严选前排轻仓低吸"
+        banner = f"🟡 **M1+冰点修复分歧窗**（昨涨{up_r:.1f}% / 涨停{zt_c}家 / 跌停{prev_dt_c}→{dt_c}家大幅退潮）：**不判硬退潮全灭，剔除硬伤后严选前排轻仓水下低吸、不追高！**"
     elif is_retreat:
         _mg48_w = (v98.STRATEGY_RULES.get("macro_gate_v48") or {}); _dt_hs_w = bool(_mg48_w.get("crash_dt_hard_stop", False)); _dt_wm_w = int(_mg48_w.get("crash_dt_warn_min", 30)); _dt_rm_w = int(_mg48_w.get("crash_dt_red_min", 999)); regime, allow_buy = (("CRASH_DT30", False) if (_dt_hs_w and dt_c >= _dt_rm_w) else (("ICE_WARN30", True) if dt_c >= _dt_wm_w else ("RETREAT", not bool(_mg48_w.get("retreat_hard_stop", False)))))
         label = (f"🔴极端股灾(跌停{dt_c}家)·停买避险" if not allow_buy else "🟡弱市分歧·水下低吸照常开火")
@@ -4463,10 +4472,21 @@ def attach_phase2_auction_dual_core_py(state_obj: dict) -> None:
                 continue
             out_items.append(row)
 
-        # 100% 留存不删票：高亮区置顶，灰显区置底，区内严格保留原评分顺序
+        # V58.13 精锐瘦身（对齐历史验真6~8只口径，绝不把30只淘汰灰票倒进主界面）：
+        # 1) 高亮无硬伤票最多取前 8 只最高分精锐；2) 修复分歧日自动打轻仓提示标；3) 灰显票仅在亮票不足6只时补足至最多6只观察
         out_items.sort(key=lambda x: (1 if x.get("is_gray") else 0, -float(x.get("score") or 0.0)))
-        clean_cnt = sum(1 for x in out_items if not x.get("is_gray"))
-        gray_cnt = len(out_items) - clean_cnt
+        clean_list = [x for x in out_items if not x.get("is_gray")][:8]
+        if e3_reg == "REPAIR_DIVERGE":
+            for _ci in clean_list:
+                _bgs = list(_ci.get("badges") or [])
+                if "🟡修复分歧·轻仓低吸" not in _bgs:
+                    _bgs.insert(0, "🟡修复分歧·轻仓低吸")
+                    _ci["badges"] = _bgs
+        gray_quota = max(0, 6 - len(clean_list))
+        gray_list = [x for x in out_items if x.get("is_gray")][:gray_quota]
+        out_items = clean_list + gray_list
+        clean_cnt = len(clean_list)
+        gray_cnt = len(gray_list)
         is_multi_res = bool(clean_cnt >= res_min_cnt)
 
         state_obj["auction_dual_core"] = {
@@ -4571,11 +4591,11 @@ def attach_v525_s_tier_defense_py(state_obj: dict) -> None:
         hot_secs = sorted([(k, int(v)) for k, v in sec_zt_map.items() if int(v) >= 4], key=lambda x: -x[1])[:8]
         tot_s = s_up_cnt + s_un_cnt
         if up_ratio < 40.0:
-            banner = f"🛡️ V58.9防守日：全市场上涨{up_ratio:.1f}%<40%，非S级标的已灰显，建议空仓观望"
+            banner = f"🛡️ V58.13防守日：全市场上涨{up_ratio:.1f}%<40%，非S级标的已灰显，建议空仓观望"
         elif tot_s > 0:
-            banner = f"🔥 V58.9主攻日：广度{up_ratio:.1f}% · 命中S级主攻 {tot_s} 只（追强{s_up_cnt} / 水下{s_un_cnt}）"
+            banner = f"🔥 V58.13主攻日：广度{up_ratio:.1f}% · 命中S级主攻 {tot_s} 只（追强{s_up_cnt} / 水下{s_un_cnt}）"
         else:
-            banner = f"⚪ V58.9观望日：广度{up_ratio:.1f}%达标但暂无满足S级主攻标的，非S级已灰显"
+            banner = f"⚪ V58.13观望日：广度{up_ratio:.1f}%达标但暂无满足S级主攻标的，非S级已灰显"
 
         state_obj["v525_s_tier_summary"] = {
             "enabled": True,
@@ -4634,6 +4654,9 @@ def build_v53_kw_resonance_pool_py(state_obj: dict) -> None:
             for _ex in state_obj.get("kw_resonance_pool"):
                 if isinstance(_ex, dict) and str(_ex.get("code") or "").strip():
                     _ec = dict(_ex)
+                    if str(_ec.get("track_key") or "") not in ("PRE_DI_TO_XI_SHALLOW", "DI_TO_QI_SHALLOW", "DI_3CHART_GAPUP", "POS_DEEP_SW2"):
+                        _tl_fix = str(_ec.get("track_label") or "")
+                        _ec["track_key"] = "PRE_DI_TO_XI_SHALLOW" if ("底→吸" in _tl_fix or "马前炮" in _tl_fix) else ("DI_TO_QI_SHALLOW" if "底→启" in _tl_fix else ("POS_DEEP_SW2" if ("阶梯" in _tl_fix or "深水" in _tl_fix) else "DI_3CHART_GAPUP"))
                     if up_ratio < 40.0 and not _ec.get("is_gray"):
                         _ec["is_gray"] = True
                         _ec["gray_reason"] = f"广度{up_ratio:.0f}%<40%·防守观望"
@@ -4772,7 +4795,17 @@ def build_v53_kw_resonance_pool_py(state_obj: dict) -> None:
                                 _def_bands = {"AUCTION_DUAL": (-7.0, -3.0), "THREE_LINE": (-3.5, -0.3), "ANTI_NUKE_LONGLEG": (-5.0, -1.5)}
                                 blo, bhi = _def_bands.get(sk, (-5.0, -1.5))
                             tr_s = str(r.get("track") or "")
-                            tk = "DW_BOTH" if "双响" in tr_s else ("LL_LONG_LEG" if "大长腿" in tr_s else ("AN_ANTI_NUKE" if sk == "ANTI_NUKE_LONGLEG" else "UNDER_CHAMP"))
+                            if sk == "KW_RESONANCE":
+                                if ("底→吸" in tr_s) or ("马前炮" in tr_s):
+                                    tk = "PRE_DI_TO_XI_SHALLOW"
+                                elif "底→启" in tr_s:
+                                    tk = "DI_TO_QI_SHALLOW"
+                                elif ("阶梯" in tr_s) or ("深水" in tr_s):
+                                    tk = "POS_DEEP_SW2"
+                                else:
+                                    tk = "DI_3CHART_GAPUP"
+                            else:
+                                tk = "DW_BOTH" if "双响" in tr_s else ("LL_LONG_LEG" if "大长腿" in tr_s else ("AN_ANTI_NUKE" if sk == "ANTI_NUKE_LONGLEG" else "UNDER_CHAMP"))
                             it_d = {
                                 "code": str(r.get("code") or "").zfill(6),
                                 "name": str(r.get("name") or ""),
