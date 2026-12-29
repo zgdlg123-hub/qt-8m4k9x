@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-29 22:45",
-  "model": "gemini-3.5-flash-lite",
+  "updated_at": "2026-12-29 23:17",
+  "model": "gemini-helium",
   "mode": "gemini_api",
   "items": {
     "000890": {
@@ -1218,17 +1218,17 @@
       "code": "000521",
       "name": "长虹美菱",
       "verdict": "NEUTRAL",
-      "badge": "⚪基地投产无重大雷",
+      "badge": "⚪新产能投产",
       "theme_core": "杂毛",
-      "catalyst_stage": "无",
-      "summary": "长虹美菱绵阳洗衣机基地近期正式投产，总投资超5亿元规划产能200万台，近期无重大实质性利空。",
+      "catalyst_stage": "新催化",
+      "summary": "12-26新闻绵阳洗衣机基地投产（总投资超5亿元、规划年产能200万台），近端无新雷；12-17异动公告距今已12天。",
       "risks": [],
       "catalysts": [
-        "2026-12-26绵阳洗衣机生产基地正式投产，规划年产能200万台"
+        "12-26绵阳洗衣机生产基地投产，总投资超5亿元、规划年产能200万台"
       ],
-      "weekend_or_sector_catalyst": "家电制造基地投产带来产业落地预期",
-      "action_hint": "短线处于震荡修复期，逢低吸纳为主",
-      "hold_advice": "保持耐心，以均线支撑位为依托滚动操作",
+      "weekend_or_sector_catalyst": "12-26公司绵阳洗衣机基地投产，规划年产能200万台带来基本面预期。",
+      "action_hint": "基本面投产偏中线，短线按+1%~+5%买点区间快进快出不恋战。",
+      "hold_advice": "按V55.6纪律冲高+4%卖半抬保本，余半不封顶，跌破买点及时离场。",
       "is_holding": false,
       "announcements": [
         {
@@ -1267,8 +1267,8 @@
       "sector_telegraphs": [],
       "source_mode": "gemini_api",
       "search_grounded": false,
-      "model": "gemini-3.5-flash-lite",
-      "analyzed_at": "2026-12-29 22:45"
+      "model": "gemini-helium",
+      "analyzed_at": "2026-12-29 23:17"
     },
     "603069": {
       "code": "603069",
@@ -1335,18 +1335,18 @@
     "600467": {
       "code": "600467",
       "name": "好当家",
-      "verdict": "YELLOW_CAUTION",
-      "badge": "🟡解质押与异动警惕",
+      "verdict": "NEUTRAL",
+      "badge": "⚪高质押留意",
       "theme_core": "杂毛",
-      "catalyst_stage": "持续发酵",
-      "summary": "好当家控股股东近期办理解质押1000万股，累计质押比例达58.59%，此前曾多次出现股票交易异常波动。",
+      "catalyst_stage": "无",
+      "summary": "12-29公告控股股东于12-25解质押1000万股，累计质押占其持股58.59%（占总股本21.45%）；12-25预计2027年日常关联交易属常规。",
       "risks": [
-        "2026-12-28公告控股股东累计质押占其所持股份58.59%"
+        "控股股东累计质押3.13亿股，占其所持股份58.59%，质押比例偏高"
       ],
       "catalysts": [],
-      "weekend_or_sector_catalyst": "无",
-      "action_hint": "高位震荡，缺乏主线支撑，建议谨慎观望",
-      "hold_advice": "设好风控位，逢高分批兑现，防范冲高回落",
+      "weekend_or_sector_catalyst": "无近72小时行业重磅催化，仅12-28龙虎榜及解质押常规披露。",
+      "action_hint": "无主线催化且质押率偏高，严格按+1%~+5%区间快进快出控仓。",
+      "hold_advice": "冲高+4%卖半抬保本，余半盯5日线，反抽乏力则优先避险兑现。",
       "is_holding": false,
       "announcements": [
         {
@@ -1403,8 +1403,8 @@
       "sector_telegraphs": [],
       "source_mode": "gemini_api",
       "search_grounded": false,
-      "model": "gemini-3.5-flash-lite",
-      "analyzed_at": "2026-12-29 22:45"
+      "model": "gemini-helium",
+      "analyzed_at": "2026-12-29 23:17"
     },
     "001259": {
       "code": "001259",
@@ -1453,18 +1453,18 @@
     "605006": {
       "code": "605006",
       "name": "山东玻纤",
-      "verdict": "GOLD_CATALYST",
-      "badge": "🔥玻纤异动涨停催化",
+      "verdict": "NEUTRAL",
+      "badge": "⚪近期无硬雷",
       "theme_core": "分支",
-      "catalyst_stage": "新催化",
-      "summary": "山东玻纤于12月29日盘中强势封上涨停，近期完成董事会及高管换届选举，市场短线活跃度显著提升。",
+      "catalyst_stage": "持续发酵",
+      "summary": "12-23至24日完成董事会换届及聘任董秘等常规人事变动，无实质利空；12-29玻纤概念走强封涨停，12-28曾上龙虎榜。",
       "risks": [],
       "catalysts": [
-        "2026-12-29玻纤概念股盘中走强，山东玻纤强势封板"
+        "12-29玻纤概念股盘中走强，山东玻纤封上涨停"
       ],
-      "weekend_or_sector_catalyst": "玻纤板块盘中异动拉升带动短线跟风效应",
-      "action_hint": "顺势跟踪板块溢价，盘中留意封板资金承接",
-      "hold_advice": "无持仓者切勿盲目追高，关注量能是否持续",
+      "weekend_or_sector_catalyst": "12-29玻纤概念股盘中走强带动个股涨停，但板块非当日核心涨停主线。",
+      "action_hint": "退潮期非核心主线，低吸大长腿策略不追高，等分歧低吸。",
+      "hold_advice": "冲高+4%先卖半抬保本，余半盯5日线，若玻纤分支掉队及时兑现。",
       "is_holding": false,
       "announcements": [
         {
@@ -1521,8 +1521,8 @@
       "sector_telegraphs": [],
       "source_mode": "gemini_api",
       "search_grounded": false,
-      "model": "gemini-3.5-flash-lite",
-      "analyzed_at": "2026-12-29 22:45"
+      "model": "gemini-helium",
+      "analyzed_at": "2026-12-29 23:17"
     },
     "603138": {
       "code": "603138",
@@ -2112,6 +2112,85 @@
       "search_grounded": false,
       "model": "gemini-3.5-flash-lite",
       "analyzed_at": "2026-12-29 22:45"
+    },
+    "002059": {
+      "code": "002059",
+      "name": "云南旅游",
+      "verdict": "NEUTRAL",
+      "badge": "⚪近期无硬雷",
+      "theme_core": "分支",
+      "catalyst_stage": "无",
+      "summary": "近期无公告、无新闻、无电报催化与风险事件；当日酒店旅游板块有3家涨停，具一定板块联动氛围。",
+      "risks": [],
+      "catalysts": [
+        "12-29酒店旅游板块当日有3只涨停，有一定情绪带动"
+      ],
+      "weekend_or_sector_catalyst": "当日酒店旅游板块3只涨停，无其他近端个股或周末重磅消息。",
+      "action_hint": "无个股硬催化，按+1%~+5%买点轻仓跟随板块情绪，谨防一日游。",
+      "hold_advice": "冲高+4%卖半抬保本，余半盯酒店旅游板块强弱，走弱随时兑现。",
+      "is_holding": false,
+      "announcements": [],
+      "news": [],
+      "sector_telegraphs": [],
+      "source_mode": "gemini_api",
+      "search_grounded": false,
+      "model": "gemini-helium",
+      "analyzed_at": "2026-12-29 23:17"
+    },
+    "600250": {
+      "code": "600250",
+      "name": "南京商旅",
+      "verdict": "NEUTRAL",
+      "badge": "⚪近期无硬雷",
+      "theme_core": "分支",
+      "catalyst_stage": "无",
+      "summary": "近期无公告、无新闻及电报消息，无实质利空；所属商旅方向可借当日酒店旅游3家涨停情绪观察联动。",
+      "risks": [],
+      "catalysts": [
+        "12-29酒店旅游板块当日有3只涨停，提供一定情绪溢价"
+      ],
+      "weekend_or_sector_catalyst": "当日酒店旅游板块3只涨停，无个股近端公告或周末突发催化。",
+      "action_hint": "退潮期缺乏个股硬催化，按+1%~+5%区间谨慎试错，破位即走。",
+      "hold_advice": "冲高+4%先卖半抬保本，余半盯板块反馈，无持续性则落袋为安。",
+      "is_holding": false,
+      "announcements": [],
+      "news": [],
+      "sector_telegraphs": [],
+      "source_mode": "gemini_api",
+      "search_grounded": false,
+      "model": "gemini-helium",
+      "analyzed_at": "2026-12-29 23:17"
+    },
+    "000020": {
+      "code": "000020",
+      "name": "深华发Ａ",
+      "verdict": "YELLOW_CAUTION",
+      "badge": "🟡子公司停产",
+      "theme_core": "杂毛",
+      "catalyst_stage": "无",
+      "summary": "12-19公告全资子公司传统显示器业务临时停工停产（距今10天），近端无新新闻及电报催化，需警惕业绩与情绪压制。",
+      "risks": [
+        "12-19公告全资子公司传统显示器业务临时停工停产"
+      ],
+      "catalysts": [],
+      "weekend_or_sector_catalyst": "无近端行业或周末重磅催化，个股面临子公司临时停产负面压制。",
+      "action_hint": "退潮期叠加停产利空，谨慎参与-5%~-1.5%低吸，观望为宜。",
+      "hold_advice": "有停产利空压制，趁冲高或反抽至+4%附近优先卖半避险，严守止损。",
+      "is_holding": false,
+      "announcements": [
+        {
+          "date": "2026-12-19",
+          "title": "深华发Ａ:关于公司全资子公司传统显示器业务临时停工停产的公告",
+          "category": "其他",
+          "age_days": "10"
+        }
+      ],
+      "news": [],
+      "sector_telegraphs": [],
+      "source_mode": "gemini_api",
+      "search_grounded": false,
+      "model": "gemini-helium",
+      "analyzed_at": "2026-12-29 23:17"
     }
   },
   "search_grounded": false,
@@ -2120,9 +2199,9 @@
   "search_grounded_cnt": 0,
   "market_context": {
     "trade_date": "2026-12-29",
-    "up_ratio": 63.8,
-    "zt_cnt": 71,
-    "dt_cnt": 0,
+    "up_ratio": 58.5,
+    "zt_cnt": 53,
+    "dt_cnt": 17,
     "hot_sectors": [
       {
         "industry": "电子信息",
