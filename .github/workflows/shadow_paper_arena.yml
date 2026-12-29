@@ -1,9 +1,14 @@
 name: ⚔️ V51.2现役 vs V51.3影子 · 每日全自动实盘模拟擂台
 
 on:
+  workflow_run:
+    workflows: ["🗄️ 6年真实行情永久数据库 V3.1（三节点增量保鲜 & 全维度扩展）"]
+    types:
+      - completed
   schedule:
-    # 北京时间 周一~周五 15:50 (UTC 07:50)，紧跟 15:35 6年数据库V3.1日更完成后自动结算
-    - cron: '50 7 * * 1-5'
+    # 北京时间 周一~周五 16:30 / 18:10 双保险兜底（主路径已改为跟随 market_vault_sync 完成后自动串行触发）
+    - cron: '30 8 * * 1-5'
+    - cron: '10 10 * * 1-5'
   workflow_dispatch:
     inputs:
       start_date:

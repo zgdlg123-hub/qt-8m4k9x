@@ -1095,7 +1095,7 @@ function renderFilterCabinCountsV49() {
           syncSafePoolsFromStateV515();
           _diCnt = filterCodesByActiveCabinV49("DARK_INFLOW", "NONE", "ALL").length;
         } catch (_) { _diCnt = 0; }
-        return { m: "DARK_INFLOW", s: "NONE", rKey: "DARK_INFLOW", dot: "#0ea5e9", tierBadge: "🧪观察层", tierTone: "obs", act: V49.masterPool === "DARK_INFLOW", ttl: "🧲 水下暗吸 · 双尺S级优选", cnt: _diCnt, rule: "须叠上尺Db≤1.5+水下B1收脚 · 支持手机实时全主板扫池", stat: "6年实证 +20.6%/回撤-8% · S级OOS 84.8%" };
+        return { m: "DARK_INFLOW", s: "NONE", rKey: "DARK_INFLOW", dot: "#0ea5e9", tierBadge: "🧪观察层", tierTone: "obs", act: V49.masterPool === "DARK_INFLOW", ttl: "🧲 水下暗吸 · 双尺S级优选", cnt: _diCnt, rule: "双尺轻套(ov05<24%)+明暗双正 · 盘后待明早09:25大盘开盘验真", stat: "6年实证 +20.6%/回撤-8% · S级OOS 84.8%" };
       })(),
       { m: "HUNTER", s: "NONE", rKey: "HUNTER", dot: "#eab308", tierBadge: "🏆主力层", tierTone: "main", act: V49.masterPool === "HUNTER", ttl: "👑 盘中严苛追击 & 深水猎手", cnt: filterCodesByActiveCabinV49("HUNTER", "NONE", V49.threeLineCohort).length, rule: "广度≥50%+09:25≥35%+主线≥1+小盘≥-0.5% · 支持手机实时扫池", stat: "6年OOS 86.3%/PF14.1/大面3.5% · 留半不封顶滚大肉" },
       (() => {

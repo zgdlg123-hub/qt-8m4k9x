@@ -2343,7 +2343,7 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
             continue
         _ki = int(_ks["n"]) - 1
         _kq = aux_q_by_code.get(_kc) or q_by_code.get(_kc) or {}
-        _kind = str(_ks.get("peer_name") or stock_to_hy.get(_kc) or "").strip()
+        _kind = str(stock_to_hy.get(_kc) or "").strip() or "A股"
         _k_rw = v98.calc_res_wall_v521(_ks, idx=_ki) if hasattr(v98, "calc_res_wall_v521") else {}
         _k_rec = {
             "v53_di_cnt": int(_ks["v53_di_cnt"][_ki]) if "v53_di_cnt" in _ks else 0,
@@ -2395,7 +2395,7 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
             continue
         _ai = int(_as["n"]) - 1
         _aq = aux_q_by_code.get(_ac) or q_by_code.get(_ac) or {}
-        _aind = str(_as.get("peer_name") or stock_to_hy.get(_ac) or "").strip()
+        _aind = str(stock_to_hy.get(_ac) or "").strip() or "A股"
         _a_rw = v98.calc_res_wall_v521(_as, idx=_ai) if hasattr(v98, "calc_res_wall_v521") else {}
         _aC = _as["C"]; _aO = _as["O"]; _aH = _as["H"]; _aL = _as["L"]; _aPct = _as["pct"]
         _c_now = float(_aC[_ai])
@@ -2499,7 +2499,7 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
         _x_ma5 = float(_xs["ma5"][_xi]) if "ma5" in _xs else _xc_now
         _x_ma20 = float(_xs["ma20"][_xi]) if "ma20" in _xs else _xc_now
         _x_rw = v98.calc_res_wall_v521(_xs, idx=_xi) if hasattr(v98, "calc_res_wall_v521") else {}
-        _xind = str(_xs.get("peer_name") or stock_to_hy.get(_xc) or "").strip() or "A股"
+        _xind = str(stock_to_hy.get(_xc) or "").strip() or "A股"
         _v567_xs_cands.append({
             "code": _xc,
             "name": _xnm,
@@ -4378,6 +4378,25 @@ def attach_phase2_auction_dual_core_py(state_obj: dict) -> None:
         with open(sh_path, "r", encoding="utf-8") as _sf:
             sh_data = json.load(_sf)
         dc = (sh_data.get("auction_dual_core") or {}) if isinstance(sh_data, dict) else {}
+        td_now = str(state_obj.get("trade_date") or "").strip()[:10]
+        dc_sig_date = str(dc.get("signal_date") or sh_data.get("last_date") or "").strip()[:10]
+        if td_now and dc_sig_date and dc_sig_date < td_now:
+            print(f"🧹 [竞价双核过期熔断] shadow_arena_state 停在 {dc_sig_date} (< 今日 {td_now})，已拦截跨日旧票不混入今日池", flush=True)
+            state_obj["auction_dual_core"] = {
+                "signal_date": dc_sig_date,
+                "stale_date": dc_sig_date,
+                "is_stale": True,
+                "stale_msg": f"上游竞价双核尚停在 {dc_sig_date}（等待 6 年库同步后自动更新至 {td_now}），已拦截过期旧票",
+                "is_m1_retreat": False,
+                "clean_cnt": 0,
+                "gray_cnt": 0,
+                "total_cnt": 0,
+                "is_multi_resonance": False,
+                "resonance_badge": "",
+                "counts": {},
+                "items": [],
+            }
+            return
         raw_items = list(dc.get("items") or [])
 
         e3_gate = state_obj.get("e3_emotion_gate") if isinstance(state_obj.get("e3_emotion_gate"), dict) else {}
@@ -4478,6 +4497,10 @@ def attach_v525_s_tier_defense_py(state_obj: dict) -> None:
         sh_open_pct = state_obj.get("sh_open_pct")
         if sh_open_pct is not None:
             sh_open_pct = v98.to_float(sh_open_pct, 0.0)
+        # 15:00 盘后针对“明日(T+1)备战”的水下票，不得拿今早 09:25 大盘开盘提前枪毙明早的票
+        _now_hm_v525 = v98.get_bj_now().strftime("%H:%M")
+        _is_after_close_v525 = (_now_hm_v525 >= "15:00")
+        sh_open_pct_under = None if _is_after_close_v525 else sh_open_pct
         td_str = str(state_obj.get("trade_date") or "")
 
         def _get_sec_zt(rec: dict) -> int:
@@ -4516,7 +4539,7 @@ def attach_v525_s_tier_defense_py(state_obj: dict) -> None:
             side_dc = "UNDER" if is_under_dc else "UP"
             szt = _get_sec_zt(it) if (not is_under_dc and has_sec_map) else None
             ev = v98.evaluate_v525_s_tier_defense(
-                it, side=side_dc, up_ratio=up_ratio, sector_zt_cnt=szt, sh_open_pct=sh_open_pct, trade_date_str=td_str
+                it, side=side_dc, up_ratio=up_ratio, sector_zt_cnt=szt, sh_open_pct=(sh_open_pct_under if is_under_dc else sh_open_pct), trade_date_str=td_str
             )
             it.update(ev)
             if ev["v525_is_s"]:
@@ -4530,7 +4553,7 @@ def attach_v525_s_tier_defense_py(state_obj: dict) -> None:
             if not isinstance(dk, dict):
                 continue
             ev = v98.evaluate_v525_s_tier_defense(
-                dk, side="UNDER", up_ratio=up_ratio, sector_zt_cnt=None, sh_open_pct=sh_open_pct, trade_date_str=td_str
+                dk, side="UNDER", up_ratio=up_ratio, sector_zt_cnt=None, sh_open_pct=sh_open_pct_under, trade_date_str=td_str
             )
             dk.update(ev)
             if ev["v525_is_s"]:
@@ -4791,12 +4814,13 @@ def build_v53_kw_resonance_pool_py(state_obj: dict) -> None:
                                 state_obj["kw_resonance_pool"] = _kw_fb
                                 _kc = sum(1 for x in _kw_fb if not x["is_gray"])
                                 state_obj["kw_resonance_meta"] = {"version": "V55.6", "trade_date": _lat_d, "count": len(_kw_fb), "clean_cnt": _kc, "gray_cnt": len(_kw_fb) - _kc, "is_resonance_day": _kc >= 2}
+                        _cur_td_v556 = str(state_obj.get("trade_date") or "").strip()[:10]
                         _ad_fb = [_hv_to_pool_item(r, "AUCTION_DUAL") for r in _lat_recs if r.get("strategy") == "AUCTION_DUAL"]
-                        if _ad_fb:
+                        if _ad_fb and (not _cur_td_v556 or _lat_d == _cur_td_v556):
                             _ao = state_obj.get("auction_dual_core") if isinstance(state_obj.get("auction_dual_core"), dict) else {}
-                            _cur_items = _ao.get("items") if isinstance(_ao.get("items"), list) else []
-                            if len(_cur_items) < len(_ad_fb):
-                                _ao.update({"signal_date": _lat_d, "version": "V55.6", "items": _ad_fb, "count": len(_ad_fb), "clean_cnt": sum(1 for x in _ad_fb if not x["is_gray"])})
+                            _ao_sd = str(_ao.get("signal_date") or "").strip()[:10]
+                            if (not _ao.get("items")) or (_ao_sd < _lat_d) or _ao.get("is_stale"):
+                                _ao.update({"signal_date": _lat_d, "is_stale": False, "stale_msg": "", "version": "V55.6", "items": _ad_fb, "count": len(_ad_fb), "total_cnt": len(_ad_fb), "clean_cnt": sum(1 for x in _ad_fb if not x["is_gray"]), "gray_cnt": sum(1 for x in _ad_fb if x["is_gray"])})
                                 state_obj["auction_dual_core"] = _ao
                         print(f"🔗 [V55.6 保鲜防清空] 已与 history_verify.json({_lat_d}) 同步: 反核/长腿={len(state_obj.get('anti_nuke_longleg_pool') or [])} 关键词={len(state_obj.get('kw_resonance_pool') or [])} 双核={len((state_obj.get('auction_dual_core') or {}).get('items') or [])}", flush=True)
         except Exception as _fb_err:
@@ -4838,8 +4862,13 @@ def build_v567_xushi_tail_pool_py(state_obj: dict) -> None:
         zz_bull = bool(state_obj.get("sh_bull20", True))
         zz_pct = 0.0
         try:
-            _zk = v98.fetch_kline("sh000852", count=30) or []
-            _zcs = [float(x.get("close") or x.get("c") or 0.0) for x in _zk if float(x.get("close") or x.get("c") or 0.0) > 0]
+            _zk_res = v98.fetch_daily_kline("sh000852", days=45)
+            _zk_df = _zk_res[0] if isinstance(_zk_res, tuple) else _zk_res
+            _zcs = []
+            if _zk_df is not None and hasattr(_zk_df, "empty") and not _zk_df.empty and "close" in _zk_df.columns:
+                _zcs = [float(v) for v in _zk_df["close"].tolist() if v is not None and float(v) > 0]
+            elif isinstance(_zk_df, list):
+                _zcs = [float(x.get("close") or x.get("c") or 0.0) for x in _zk_df if isinstance(x, dict) and float(x.get("close") or x.get("c") or 0.0) > 0]
             if len(_zcs) >= 20:
                 _zma20 = sum(_zcs[-20:]) / 20.0
                 zz_bull = bool(_zcs[-1] > _zma20)

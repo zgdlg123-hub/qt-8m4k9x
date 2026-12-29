@@ -1223,15 +1223,18 @@ def update_from_live_data(data_path=None):
     if td:
         date_breadth_map[td] = up_r
 
-    def _append_pool(items, strat_key, def_lo, def_hi, exit_mode):
+    def _append_pool(items, strat_key, def_lo, def_hi, exit_mode, pool_sig_date=None):
+        if pool_sig_date and td and str(pool_sig_date)[:10] < str(td)[:10]:
+            print(f"🧹 [history_verify] 跳过过期池 {strat_key} ({str(pool_sig_date)[:10]} < {str(td)[:10]})", flush=True)
+            return
         for it in (items or [])[:8]:
             if not isinstance(it, dict):
                 continue
             c = str(it.get("code") or "").strip().zfill(6)
             if len(c) != 6:
                 continue
-            sd = str(it.get("signal_date") or td or "").strip()[:10]
-            if not sd:
+            sd = str(it.get("signal_date") or pool_sig_date or td or "").strip()[:10]
+            if not sd or (td and sd < str(td)[:10]):
                 continue
             rid = f"{sd}_{c}_{strat_key}"
             if rid in existing_ids:
@@ -1276,7 +1279,9 @@ def update_from_live_data(data_path=None):
 
     _append_pool(st.get("kw_resonance_pool"), "KW_RESONANCE", -5.0, -1.5, "SW2")
     _append_pool(st.get("anti_nuke_longleg_pool"), "ANTI_NUKE_LONGLEG", -5.0, -1.5, "SW3")
-    _append_pool((st.get("auction_dual_core") or {}).get("items"), "AUCTION_DUAL", -7.0, -3.0, "SW3")
+    _ad_obj = st.get("auction_dual_core") if isinstance(st.get("auction_dual_core"), dict) else {}
+    if not _ad_obj.get("is_stale"):
+        _append_pool(_ad_obj.get("items"), "AUCTION_DUAL", -7.0, -3.0, "SW3", pool_sig_date=_ad_obj.get("signal_date"))
     _append_pool(st.get("xushi_tail_pool"), "XUSHI_TAIL", -0.3, 0.3, "T1_T2_TAIL")
     _append_pool((st.get("dark_inflow_pool") or {}).get("items") if isinstance(st.get("dark_inflow_pool"), dict) else st.get("dark_inflow_pool"), "DARK_INFLOW", -5.0, 0.0, "SW3")
 
