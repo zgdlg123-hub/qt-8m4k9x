@@ -1,7 +1,23 @@
 {
-  "updated_at": "2026-12-29 11:12:11",
+  "updated_at": "2026-12-29 11:27:30",
   "trade_date": "2026-12-29",
-  "open": [],
+  "open": [
+    {
+      "code": "001259",
+      "name": "利仁科技",
+      "group": "MAIN",
+      "cond_key": "P4_QUAD_K3",
+      "entry_date": "2026-12-29",
+      "last_date": "2026-12-29",
+      "entry_px": 33.26,
+      "last_px": 33.26,
+      "hold_days": 0,
+      "half_sold": false,
+      "cur_ret_pct": 0.0,
+      "v525_tier": "S",
+      "v525_is_s": true
+    }
+  ],
   "closed": [
     {
       "code": "000887",

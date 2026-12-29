@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-29 11:12",
+  "updated_at": "2026-12-29 11:27",
   "model": "gemini-3.5-flash-lite",
   "mode": "gemini_api",
   "items": {
@@ -1089,15 +1089,15 @@
       "code": "600714",
       "name": "金瑞矿业",
       "verdict": "NEUTRAL",
-      "badge": "⚪近期无硬雷",
+      "badge": "⚪日常股东会议",
       "theme_core": "杂毛",
       "catalyst_stage": "无",
-      "summary": "金瑞矿业近期无重大实质性利空或重磅利好，日常经营与临时股东会资料按规披露，走势跟随大盘联动。",
+      "summary": "金瑞矿业近期仅披露临时股东会会议资料，无其他近端实质利好或风险提示。",
       "risks": [],
       "catalysts": [],
-      "weekend_or_sector_catalyst": "煤炭及矿业板块表现平稳，缺乏强刺激催化",
-      "action_hint": "缺乏独立强势催化，建议保持观望等待主线明朗",
-      "hold_advice": "无明显催化支撑，建议根据大盘强弱择机灵活应对",
+      "weekend_or_sector_catalyst": "无",
+      "action_hint": "暂无明确资金合力，建议保持谨慎观察。",
+      "hold_advice": "无持仓无需关注，若有持仓注意均线支撑防守。",
       "is_holding": false,
       "announcements": [
         {
@@ -1112,7 +1112,7 @@
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-3.5-flash-lite",
-      "analyzed_at": "2026-12-29 11:12"
+      "analyzed_at": "2026-12-29 11:27"
     },
     "000608": {
       "code": "000608",
@@ -1218,18 +1218,18 @@
     "000521": {
       "code": "000521",
       "name": "长虹美菱",
-      "verdict": "NEUTRAL",
-      "badge": "⚪近期无硬雷",
+      "verdict": "GOLD_CATALYST",
+      "badge": "🔥大单产业催化",
       "theme_core": "分支",
       "catalyst_stage": "新催化",
-      "summary": "长虹美菱绵阳洗衣机基地近期投产，总投资超5亿元且规划产能200万台，暂无实质性重大利空。",
+      "summary": "长虹美菱绵阳洗衣机生产基地于12月26日正式投产，总投资超5亿元，规划年产能200万台。",
       "risks": [],
       "catalysts": [
-        "2026-12-26绵阳洗衣机生产基地正式投产"
+        "12月26日绵阳洗衣机基地投产，总投资超5亿元，规划年产能200万台"
       ],
-      "weekend_or_sector_catalyst": "家电制造基地投产带来产业增量预期",
-      "action_hint": "关注板块情绪，可在逢低支撑位轻仓试错",
-      "hold_advice": "当前走势稳健，持仓者可结合5日均线滚动操作",
+      "weekend_or_sector_catalyst": "家电板块受产业基建投产消息提振，关注量能配合。",
+      "action_hint": "可在买入区间内逢低关注，快进快出。",
+      "hold_advice": "突破量能确认则持股待涨，冲高+4%逢高止盈一半。",
       "is_holding": false,
       "announcements": [
         {
@@ -1269,7 +1269,7 @@
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-3.5-flash-lite",
-      "analyzed_at": "2026-12-29 11:12"
+      "analyzed_at": "2026-12-29 11:27"
     },
     "603069": {
       "code": "603069",
@@ -1412,6 +1412,48 @@
       "search_grounded": false,
       "model": "gemini-3.5-flash-lite",
       "analyzed_at": "2026-12-29 11:12"
+    },
+    "001259": {
+      "code": "001259",
+      "name": "利仁科技",
+      "verdict": "NEUTRAL",
+      "badge": "⚪近期无硬雷",
+      "theme_core": "杂毛",
+      "catalyst_stage": "无",
+      "summary": "利仁科技12月16日披露实控人股权转让获深交所确认书，近期无重大新利空或利好催化。",
+      "risks": [],
+      "catalysts": [],
+      "weekend_or_sector_catalyst": "无",
+      "action_hint": "盘面无明显热度跟进，建议多看少动。",
+      "hold_advice": "未持仓者观望为宜，已持仓者逢反抽择机离场。",
+      "is_holding": false,
+      "announcements": [
+        {
+          "date": "2026-12-16",
+          "title": "利仁科技:股票交易异常波动公告",
+          "category": "股票交易异常波动",
+          "age_days": "13"
+        }
+      ],
+      "news": [
+        {
+          "date": "2026-12-16 20:28",
+          "title": "利仁科技两连板后收跌7.28%，实控人股权转让协议已获深交所确认书",
+          "media": "澎湃新闻",
+          "age_days": "13"
+        },
+        {
+          "date": "2026-12-15 18:57",
+          "title": "利仁科技连续2个交易日收盘价格涨幅偏离值累计超过20%",
+          "media": "财中社",
+          "age_days": "14"
+        }
+      ],
+      "sector_telegraphs": [],
+      "source_mode": "gemini_api",
+      "search_grounded": false,
+      "model": "gemini-3.5-flash-lite",
+      "analyzed_at": "2026-12-29 11:27"
     }
   },
   "search_grounded": false,
@@ -1420,20 +1462,20 @@
   "search_grounded_cnt": 0,
   "market_context": {
     "trade_date": "2026-12-29",
-    "up_ratio": 54.6,
-    "zt_cnt": 37,
-    "dt_cnt": 14,
+    "up_ratio": 65.2,
+    "zt_cnt": 50,
+    "dt_cnt": 26,
     "hot_sectors": [
       {
         "industry": "电子信息",
-        "zt_cnt": 7
-      },
-      {
-        "industry": "机械行业",
-        "zt_cnt": 3
+        "zt_cnt": 9
       },
       {
         "industry": "汽车制造",
+        "zt_cnt": 4
+      },
+      {
+        "industry": "机械行业",
         "zt_cnt": 3
       },
       {
