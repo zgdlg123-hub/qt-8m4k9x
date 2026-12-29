@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-29 19:07",
+  "updated_at": "2026-12-29 19:40",
   "model": "gemini-helium",
   "mode": "gemini_api",
   "items": {
@@ -1006,20 +1006,20 @@
       "code": "600293",
       "name": "三峡新材",
       "verdict": "YELLOW_CAUTION",
-      "badge": "🟡重组进展龙虎榜净卖",
-      "theme_core": "真主线",
-      "catalyst_stage": "新催化",
-      "summary": "三峡新材跨界收购锂电电解液企业重组方案调整获新进展并盘中触及三连板，但伴随大额龙虎榜净卖出。",
+      "badge": "🟡异动叠加炸板分歧",
+      "theme_core": "分支",
+      "catalyst_stage": "持续发酵",
+      "summary": "12月24日推进跨界收购赛纬电子100%股份获关注，但26日发异动公告且28日失守三连板，分歧加大。",
       "risks": [
-        "2026-12-28龙虎榜数据显示机构与游资净卖出2082万元",
-        "前期自高点回撤幅度较大，追高风险不容忽视"
+        "2026-12-26：发布股票交易异常波动公告",
+        "2026-12-28：盘中失守三连板，短线资金分歧明显"
       ],
       "catalysts": [
-        "2026-12-28盘中触及三连板，跨界收购赛纬电子重组方案修订推进"
+        "2026-12-24：跨界收购锂电池电解液企业赛纬电子100%股份推进"
       ],
-      "weekend_or_sector_catalyst": "跨界锂电电解液重组概念受到市场高度关注",
-      "action_hint": "短线分歧较大且伴随大额净卖，谨慎追高回调风险",
-      "hold_advice": "已持仓者注意冲高至+4%逢高减半锁定利润，严守纪律",
+      "weekend_or_sector_catalyst": "无",
+      "action_hint": "重组题材但短线分歧大，严控仓位等深踩低吸机会。",
+      "hold_advice": "冲高+4%先卖半锁利，余半紧盯5日线支撑。",
       "is_holding": false,
       "announcements": [
         {
@@ -1082,8 +1082,8 @@
       "sector_telegraphs": [],
       "source_mode": "gemini_api",
       "search_grounded": false,
-      "model": "gemini-3.5-flash-lite",
-      "analyzed_at": "2026-12-29 11:12"
+      "model": "gemini-helium",
+      "analyzed_at": "2026-12-29 19:40"
     },
     "600714": {
       "code": "600714",
@@ -1092,12 +1092,12 @@
       "badge": "⚪近期无硬雷",
       "theme_core": "杂毛",
       "catalyst_stage": "无",
-      "summary": "近14天仅12-22常规股东大会资料公告，无新鲜新闻与电报，煤炭板块当日无涨停梯队配合。",
+      "summary": "近期仅有一份12月22日临时股东会会议资料，无新鲜新闻与电报催化，也无重大利空雷区。",
       "risks": [],
       "catalysts": [],
       "weekend_or_sector_catalyst": "无",
-      "action_hint": "无消息无板块梯队，-7%~-3%低吸需等企稳",
-      "hold_advice": "无持仓；若已持仓严格盯5日线防守，冲高+4%卖半",
+      "action_hint": "缺乏主线和催化，观望为主或严格按系统买点执行。",
+      "hold_advice": "冲高+4%卖半落袋，余半盯5日线防范补跌。",
       "is_holding": false,
       "announcements": [
         {
@@ -1112,7 +1112,7 @@
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-helium",
-      "analyzed_at": "2026-12-29 19:07"
+      "analyzed_at": "2026-12-29 19:40"
     },
     "000608": {
       "code": "000608",
@@ -1218,17 +1218,17 @@
       "code": "000521",
       "name": "长虹美菱",
       "verdict": "GOLD_CATALYST",
-      "badge": "🔥基地投产催化",
+      "badge": "🔥新基地投产催化",
       "theme_core": "分支",
       "catalyst_stage": "新催化",
-      "summary": "12-26绵阳洗衣机基地投产，总投资超5亿元、规划年产能200万台，为近3天明确实质性基本面催化。",
+      "summary": "12月26日绵阳洗衣机基地投产，总投资超5亿元、规划年产能200万台；12月17日异动已满12天，近端无硬雷。",
       "risks": [],
       "catalysts": [
-        "12-26绵阳洗衣机生产基地投产，总投资超5亿元、规划产能200万台"
+        "2026-12-26：绵阳洗衣机基地投产，总投资超5亿元、产能200万台"
       ],
-      "weekend_or_sector_catalyst": "12-26绵阳洗衣机基地正式投产，规划产能200万台",
-      "action_hint": "有明确投产催化，在+1%~+5%区间低吸跟踪",
-      "hold_advice": "无持仓；若已持仓按冲高+4%卖半抬保本，余半格局持有",
+      "weekend_or_sector_catalyst": "无",
+      "action_hint": "有实体扩产催化，可在买带内低吸博弈修复。",
+      "hold_advice": "冲高+4%卖半抬保本，余半不封顶盯5日线。",
       "is_holding": false,
       "announcements": [
         {
@@ -1268,24 +1268,24 @@
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-helium",
-      "analyzed_at": "2026-12-29 19:07"
+      "analyzed_at": "2026-12-29 19:40"
     },
     "603069": {
       "code": "603069",
       "name": "海汽集团",
       "verdict": "YELLOW_CAUTION",
-      "badge": "🟡异动重组警惕",
+      "badge": "🟡连发异动重组受阻",
       "theme_core": "分支",
       "catalyst_stage": "见光死预警",
-      "summary": "12-29和12-23连发股票交易异常波动公告，12-22媒体提示重组存重大障碍且股价年内腰斩，短期情绪偏高。",
+      "summary": "12月29日及23日连发异动公告，且12月22日媒体提示其重组存重大障碍、股价年内腰斩，短线谨防回调。",
       "risks": [
-        "12-29及12-23连续发布股票交易异常波动公告",
-        "12-22媒体报道再提重组存重大障碍，盘后提示风险"
+        "2026-12-29：发布股票交易异常波动公告(近7天2次)",
+        "2026-12-22：媒体报道重组存重大障碍，盘后提示风险"
       ],
       "catalysts": [],
       "weekend_or_sector_catalyst": "无",
-      "action_hint": "异动叠加重组障碍提示，+1%~+5%慎追防回落",
-      "hold_advice": "无持仓；若已持仓趁冲高+4%先卖半或逢反抽避险",
+      "action_hint": "异动监管加重组障碍压制，短线忌追高，多看少动。",
+      "hold_advice": "趁盘中冲高逢高减仓避险，破5日线果断离场。",
       "is_holding": false,
       "announcements": [
         {
@@ -1331,25 +1331,23 @@
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-helium",
-      "analyzed_at": "2026-12-29 19:07"
+      "analyzed_at": "2026-12-29 19:40"
     },
     "600467": {
       "code": "600467",
       "name": "好当家",
       "verdict": "NEUTRAL",
-      "badge": "⚪近期无硬雷",
+      "badge": "⚪解质押无硬雷",
       "theme_core": "杂毛",
       "catalyst_stage": "无",
-      "summary": "12-28至29公告控股股东解质押1000万股(累计质押仍占58.59%)，12-25日常关联交易属常规。",
-      "risks": [
-        "控股股东累计质押占其所持股份比例达58.59%(12-28)"
-      ],
+      "summary": "12月29日公告控股股东解质押1000万股(累计质押58.59%)，12月10日前异动已超14天，无近期硬雷。",
+      "risks": [],
       "catalysts": [
-        "12-28控股股东解质押1000万股"
+        "2026-12-29：控股股东解质押1000万股，缓解质押压力"
       ],
       "weekend_or_sector_catalyst": "无",
-      "action_hint": "缺乏主线共振，买点+1%~+5%谨慎观望为主",
-      "hold_advice": "无持仓；若已持仓逢冲高+4%卖半，余半守5日线离场",
+      "action_hint": "板块联动弱且无主线催化，观望为主或严格按买点低吸。",
+      "hold_advice": "冲高+4%卖半落袋，余半盯5日线防范回调。",
       "is_holding": false,
       "announcements": [
         {
@@ -1407,7 +1405,7 @@
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-helium",
-      "analyzed_at": "2026-12-29 19:07"
+      "analyzed_at": "2026-12-29 19:40"
     },
     "001259": {
       "code": "001259",
@@ -1457,17 +1455,17 @@
       "code": "605006",
       "name": "山东玻纤",
       "verdict": "NEUTRAL",
-      "badge": "⚪近期无硬雷",
+      "badge": "⚪常规换届无硬雷",
       "theme_core": "分支",
-      "catalyst_stage": "持续发酵",
-      "summary": "12-24完成董事会换届及高管聘任，无实质利空；12-29玻纤概念走强封板，连续两天上龙虎榜。",
+      "catalyst_stage": "无",
+      "summary": "近期仅为董事会换届及聘任高管等常规公告，12月29日随玻纤概念涨停，无重大实质利空或新硬催化。",
       "risks": [],
       "catalysts": [
-        "12-29玻纤概念股盘中走强，山东玻纤封上涨停"
+        "2026-12-29：玻纤概念股盘中走强，公司封上涨停"
       ],
-      "weekend_or_sector_catalyst": "12-29玻纤概念走强带动封板，无其他行业突发快讯",
-      "action_hint": "分支轮动封板，不追高，等分歧低吸确认",
-      "hold_advice": "无持仓；若已持仓冲高+4%卖半抬保本，盯5日线格局",
+      "weekend_or_sector_catalyst": "无",
+      "action_hint": "无硬催化支撑，按玻纤分支情绪跟风对待，不追高。",
+      "hold_advice": "冲高+4%卖半抬保本，余半盯5日线不破格局持有。",
       "is_holding": false,
       "announcements": [
         {
@@ -1525,7 +1523,592 @@
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-helium",
-      "analyzed_at": "2026-12-29 19:07"
+      "analyzed_at": "2026-12-29 19:40"
+    },
+    "603138": {
+      "code": "603138",
+      "name": "海量数据",
+      "verdict": "YELLOW_CAUTION",
+      "badge": "🟡异动且龙虎榜净卖",
+      "theme_core": "分支",
+      "catalyst_stage": "见光死预警",
+      "summary": "12月29日及30日连发异动及高管离任补选公告，且当日龙虎榜净卖234万元，短线情绪分歧加大。",
+      "risks": [
+        "2026-12-29：龙虎榜净卖排雷(-234万元)",
+        "2026-12-30：股票交易异常波动公告(3日涨幅偏离超20%)"
+      ],
+      "catalysts": [],
+      "weekend_or_sector_catalyst": "无",
+      "action_hint": "龙虎榜净卖叠加异动提示，严守低吸纪律不追涨。",
+      "hold_advice": "若无强力反包趁冲高先卖半，破5日线避险离场。",
+      "is_holding": false,
+      "announcements": [
+        {
+          "date": "2026-12-30",
+          "title": "海量数据:海量数据股票交易异常波动公告",
+          "category": "股票交易异常波动",
+          "age_days": "0"
+        },
+        {
+          "date": "2026-12-29",
+          "title": "海量数据:海量数据第五届董事会提名委员会关于第五届董事会董事候选人、高级管理人员任职资格的核查意见",
+          "category": "专项说明/独立意见",
+          "age_days": "0"
+        },
+        {
+          "date": "2026-12-29",
+          "title": "海量数据:海量数据第五届董事会第六次会议决议公告",
+          "category": "高管人员任职变动",
+          "age_days": "0"
+        },
+        {
+          "date": "2026-12-29",
+          "title": "海量数据:海量数据关于公司非独立董事、副总裁离任暨补选董事及聘任副总裁的公告",
+          "category": "高管人员任职变动",
+          "age_days": "0"
+        },
+        {
+          "date": "2026-12-29",
+          "title": "海量数据:海量数据关于召开2027年第一次临时股东会的通知",
+          "category": "召开股东大会通知",
+          "age_days": "0"
+        }
+      ],
+      "news": [
+        {
+          "date": "2026-12-29 19:03",
+          "title": "海量数据连续3个交易日收盘价格涨幅偏离值超20%",
+          "media": "财中社",
+          "age_days": "0"
+        },
+        {
+          "date": "2026-12-29 16:57",
+          "title": "海量数据(603138)龙虎榜数据(12-29)",
+          "media": "东方财富Choice数据",
+          "age_days": "0"
+        }
+      ],
+      "sector_telegraphs": [],
+      "source_mode": "gemini_api",
+      "search_grounded": false,
+      "model": "gemini-helium",
+      "analyzed_at": "2026-12-29 19:40"
+    },
+    "600579": {
+      "code": "600579",
+      "name": "中化装备",
+      "verdict": "YELLOW_CAUTION",
+      "badge": "🟡近期异动公告",
+      "theme_core": "分支",
+      "catalyst_stage": "无",
+      "summary": "12月26日发布股票交易异常波动公告，所属机械行业当日3家涨停有一定情绪支撑，但无明确新硬催化。",
+      "risks": [
+        "2026-12-26：发布股票交易异常波动公告"
+      ],
+      "catalysts": [],
+      "weekend_or_sector_catalyst": "机械行业当日3家涨停，具板块轮动支撑",
+      "action_hint": "有异动提示但板块尚可，仅在深水买带小仓试错。",
+      "hold_advice": "冲高+4%卖半抬保本，破5日线及时止盈止损。",
+      "is_holding": false,
+      "announcements": [
+        {
+          "date": "2026-12-26",
+          "title": "中化装备:中化装备科技(青岛)股份有限公司股票交易异常波动的公告",
+          "category": "股票交易异常波动",
+          "age_days": "3"
+        },
+        {
+          "date": "2026-12-24",
+          "title": "中化装备:中化装备科技(青岛)股份有限公司2026年第五次临时股东会会议资料",
+          "category": "股东大会资料",
+          "age_days": "5"
+        }
+      ],
+      "news": [
+        {
+          "date": "2026-12-25 16:57",
+          "title": "中化装备(600579)龙虎榜数据(12-25)",
+          "media": "东方财富Choice数据",
+          "age_days": "4"
+        }
+      ],
+      "sector_telegraphs": [],
+      "source_mode": "gemini_api",
+      "search_grounded": false,
+      "model": "gemini-helium",
+      "analyzed_at": "2026-12-29 19:40"
+    },
+    "603650": {
+      "code": "603650",
+      "name": "彤程新材",
+      "verdict": "NEUTRAL",
+      "badge": "⚪无重大消息",
+      "theme_core": "杂毛",
+      "catalyst_stage": "无",
+      "summary": "近期无新公告、无新鲜新闻与电报，所属橡胶板块无涨停梯队，处于消息面静默期。",
+      "risks": [],
+      "catalysts": [],
+      "weekend_or_sector_catalyst": "无",
+      "action_hint": "消息面静默且无板块效应，按量化信号轻仓对待。",
+      "hold_advice": "冲高+4%卖半保本，余半盯紧5日线支撑。",
+      "is_holding": false,
+      "announcements": [],
+      "news": [],
+      "sector_telegraphs": [],
+      "source_mode": "gemini_api",
+      "search_grounded": false,
+      "model": "gemini-helium",
+      "analyzed_at": "2026-12-29 19:40"
+    },
+    "002190": {
+      "code": "002190",
+      "name": "成飞集成",
+      "verdict": "NEUTRAL",
+      "badge": "⚪无硬雷随板块",
+      "theme_core": "分支",
+      "catalyst_stage": "无",
+      "summary": "12月24日发布投资者关系调研记录，无利空雷区；所属汽车制造当日3家涨停，具备一定板块联动氛围。",
+      "risks": [],
+      "catalysts": [],
+      "weekend_or_sector_catalyst": "汽车制造板块当日3家涨停，资金有轮动关注",
+      "action_hint": "板块有活跃度但个股缺硬催化，买带内轻仓低吸。",
+      "hold_advice": "冲高+4%卖半抬保本，余半随汽车板块情绪格局。",
+      "is_holding": false,
+      "announcements": [
+        {
+          "date": "2026-12-24",
+          "title": "成飞集成:投资者关系活动记录表",
+          "category": "调研活动",
+          "age_days": "5"
+        }
+      ],
+      "news": [],
+      "sector_telegraphs": [],
+      "source_mode": "gemini_api",
+      "search_grounded": false,
+      "model": "gemini-helium",
+      "analyzed_at": "2026-12-29 19:40"
+    },
+    "002414": {
+      "code": "002414",
+      "name": "高德红外",
+      "verdict": "GOLD_CATALYST",
+      "badge": "🔥7亿大单硬催化",
+      "theme_core": "分支",
+      "catalyst_stage": "新催化",
+      "summary": "12月25日公告签订合计7.09亿元产品订购合同，民品订单饱满；24日实控人质押6000万股属常规个人融资。",
+      "risks": [],
+      "catalysts": [
+        "2026-12-25：签订7.09亿元完整装备及光电系统产品订购合同",
+        "2026-12-25：公司表示截至目前民品订单饱满"
+      ],
+      "weekend_or_sector_catalyst": "无",
+      "action_hint": "7.09亿元大单实锤利好，可在买带内积极低吸关注。",
+      "hold_advice": "拿住格局，冲高+4%卖半抬保本，余半不封顶。",
+      "is_holding": false,
+      "announcements": [
+        {
+          "date": "2026-12-26",
+          "title": "高德红外:日常经营合同公告",
+          "category": "重大合同",
+          "age_days": "3"
+        },
+        {
+          "date": "2026-12-25",
+          "title": "高德红外:关于2022年员工持股计划第四个锁定期届满的提示性公告",
+          "category": "员工持股计划",
+          "age_days": "4"
+        },
+        {
+          "date": "2026-12-24",
+          "title": "高德红外:关于公司实际控制人部分股份质押的公告",
+          "category": "股份质押、冻结",
+          "age_days": "5"
+        }
+      ],
+      "news": [
+        {
+          "date": "2026-12-27 13:07",
+          "title": "002414，签订大单！",
+          "media": "证券时报网",
+          "age_days": "2"
+        },
+        {
+          "date": "2026-12-25 19:25",
+          "title": "高德红外：签订合计7.09亿元完整装备系统总体产品订购合同和综合光电系统产品订购合同",
+          "media": "财联社",
+          "age_days": "4"
+        },
+        {
+          "date": "2026-12-25 19:03",
+          "title": "高德红外：签订7.09亿元产品销售合同",
+          "media": "证券时报网",
+          "age_days": "4"
+        },
+        {
+          "date": "2026-12-25 09:01",
+          "title": "高德红外：截至目前民品订单饱满",
+          "media": "人民财讯",
+          "age_days": "4"
+        }
+      ],
+      "sector_telegraphs": [],
+      "source_mode": "gemini_api",
+      "search_grounded": false,
+      "model": "gemini-helium",
+      "analyzed_at": "2026-12-29 19:40"
+    },
+    "002126": {
+      "code": "002126",
+      "name": "银轮股份",
+      "verdict": "NEUTRAL",
+      "badge": "⚪常规公告无雷",
+      "theme_core": "分支",
+      "catalyst_stage": "无",
+      "summary": "12月30日公告为子公司担保进展及注销部分募资专户，属常规财务操作；所属汽车制造当日3家涨停。",
+      "risks": [],
+      "catalysts": [],
+      "weekend_or_sector_catalyst": "汽车制造板块当日3家涨停，存在板块联动机会",
+      "action_hint": "无个股硬雷但缺新催化，仅在深水买带低吸套利。",
+      "hold_advice": "冲高+4%卖半落袋，余半盯5日线防守。",
+      "is_holding": false,
+      "announcements": [
+        {
+          "date": "2026-12-30",
+          "title": "银轮股份:关于为子公司担保事项的进展公告",
+          "category": "提供/对外担保公告",
+          "age_days": "0"
+        },
+        {
+          "date": "2026-12-30",
+          "title": "银轮股份:关于注销部分募集资金专用账户的公告",
+          "category": "募集资金使用情况报告",
+          "age_days": "0"
+        }
+      ],
+      "news": [],
+      "sector_telegraphs": [],
+      "source_mode": "gemini_api",
+      "search_grounded": false,
+      "model": "gemini-helium",
+      "analyzed_at": "2026-12-29 19:40"
+    },
+    "603626": {
+      "code": "603626",
+      "name": "科森科技",
+      "verdict": "NEUTRAL",
+      "badge": "⚪近期无硬雷",
+      "theme_core": "杂毛",
+      "catalyst_stage": "无",
+      "summary": "近期无新公告，仅12月25日有龙虎榜数据，无明确硬催化或实质利空消息，短线随市场情绪波动。",
+      "risks": [],
+      "catalysts": [],
+      "weekend_or_sector_catalyst": "无",
+      "action_hint": "无近期催化支撑，谨慎观望或严守深水低吸纪律。",
+      "hold_advice": "冲高+4%卖半保本，余半盯5日线防范回落。",
+      "is_holding": false,
+      "announcements": [],
+      "news": [
+        {
+          "date": "2026-12-25 23:13",
+          "title": "科森科技12月25日龙虎榜数据",
+          "media": "证券时报网",
+          "age_days": "4"
+        },
+        {
+          "date": "2026-12-25 16:57",
+          "title": "科森科技(603626)龙虎榜数据(12-25)",
+          "media": "东方财富Choice数据",
+          "age_days": "4"
+        }
+      ],
+      "sector_telegraphs": [],
+      "source_mode": "gemini_api",
+      "search_grounded": false,
+      "model": "gemini-helium",
+      "analyzed_at": "2026-12-29 19:40"
+    },
+    "603159": {
+      "code": "603159",
+      "name": "上海亚虹",
+      "verdict": "NEUTRAL",
+      "badge": "⚪要约交割完成",
+      "theme_core": "分支",
+      "catalyst_stage": "持续发酵",
+      "summary": "12月26日飞科投资要约收购交割完成，持股升至40.20%；但25日盘中曾开板，短线关注筹码换手承接。",
+      "risks": [],
+      "catalysts": [
+        "2026-12-26：飞科投资要约收购交割完成，持股升至40.20%"
+      ],
+      "weekend_or_sector_catalyst": "无",
+      "action_hint": "要约收购尘埃落定，避免追高，等回踩买带低吸。",
+      "hold_advice": "冲高+4%卖半 lock 利润，余半盯5日线防兑现。",
+      "is_holding": false,
+      "announcements": [
+        {
+          "date": "2026-12-26",
+          "title": "上海亚虹:简式权益变动报告书(海南宁生旅游集团有限公司)",
+          "category": "权益变动报告书",
+          "age_days": "3"
+        },
+        {
+          "date": "2026-12-26",
+          "title": "上海亚虹:上海亚虹模具股份有限公司关于持股5%以上股东权益变动触及1%刻度的提示性公告",
+          "category": "权益变动报告书",
+          "age_days": "3"
+        },
+        {
+          "date": "2026-12-26",
+          "title": "上海亚虹:上海亚虹模具股份有限公司关于上海飞科投资有限公司要约收购公司股份交割完成的公告",
+          "category": "其他",
+          "age_days": "3"
+        },
+        {
+          "date": "2026-12-22",
+          "title": "上海亚虹:上海亚虹模具股份有限公司关于上海飞科投资有限公司要约收购公司股份的清算公告",
+          "category": "其他",
+          "age_days": "7"
+        },
+        {
+          "date": "2026-12-22",
+          "title": "上海亚虹:上海亚虹模具股份有限公司关于上海飞科投资有限公司要约收购结果暨股票复牌的公告",
+          "category": "复牌公告",
+          "age_days": "7"
+        }
+      ],
+      "news": [
+        {
+          "date": "2026-12-25 14:32",
+          "title": "午后突变！603159，000032，打开涨停！",
+          "media": "证券时报",
+          "age_days": "4"
+        },
+        {
+          "date": "2026-12-21 21:17",
+          "title": "明日复牌！上海亚虹要约收购预受超额约1.43倍，飞科投资持股将升至40.20%",
+          "media": "每日经济新闻",
+          "age_days": "8"
+        },
+        {
+          "date": "2026-12-21 17:47",
+          "title": "上海亚虹：披露飞科投资要约收购结果 公司股票22日复牌",
+          "media": "证券时报网",
+          "age_days": "8"
+        },
+        {
+          "date": "2026-12-21 17:35",
+          "title": "上海亚虹：飞科投资要约收购期限届满 股票12月22日复牌",
+          "media": "财联社",
+          "age_days": "8"
+        }
+      ],
+      "sector_telegraphs": [],
+      "source_mode": "gemini_api",
+      "search_grounded": false,
+      "model": "gemini-helium",
+      "analyzed_at": "2026-12-29 19:40"
+    },
+    "600749": {
+      "code": "600749",
+      "name": "西藏旅游",
+      "verdict": "NEUTRAL",
+      "badge": "⚪近期无硬雷",
+      "theme_core": "分支",
+      "catalyst_stage": "无",
+      "summary": "所属酒店旅游板块今日3家涨停，表现尚可。12-11异动公告已超14天，近期无实质利好或利空。",
+      "risks": [],
+      "catalysts": [],
+      "weekend_or_sector_catalyst": "酒店旅游板块今日3家涨停",
+      "action_hint": "板块有热度，按水下暗吸策略轻仓试错，盯紧承接。",
+      "hold_advice": "未持仓，若买入后冲高+4%先卖半抬保本，余仓看5日线。",
+      "is_holding": false,
+      "announcements": [
+        {
+          "date": "2026-12-11",
+          "title": "西藏旅游:西藏旅游股票交易异常波动公告",
+          "category": "股票交易异常波动",
+          "age_days": "18"
+        }
+      ],
+      "news": [],
+      "sector_telegraphs": [],
+      "source_mode": "gemini_api",
+      "search_grounded": false,
+      "model": "gemini-helium",
+      "analyzed_at": "2026-12-29 19:40"
+    },
+    "002820": {
+      "code": "002820",
+      "name": "桂发祥",
+      "verdict": "NEUTRAL",
+      "badge": "⚪近期无硬雷",
+      "theme_core": "杂毛",
+      "catalyst_stage": "无",
+      "summary": "所属食品综合板块今日无涨停，非主线方向。近期无公告及新鲜新闻，无实质利好或黑天鹅。",
+      "risks": [],
+      "catalysts": [],
+      "weekend_or_sector_catalyst": "无",
+      "action_hint": "非主线且无催化，建议观望或仅极轻仓潜伏。",
+      "hold_advice": "未持仓，若买入后冲高+4%及时兑现半仓，破5日线离场。",
+      "is_holding": false,
+      "announcements": [],
+      "news": [],
+      "sector_telegraphs": [],
+      "source_mode": "gemini_api",
+      "search_grounded": false,
+      "model": "gemini-helium",
+      "analyzed_at": "2026-12-29 19:40"
+    },
+    "001266": {
+      "code": "001266",
+      "name": "宏英智能",
+      "verdict": "NEUTRAL",
+      "badge": "⚪激励落地无雷",
+      "theme_core": "杂毛",
+      "catalyst_stage": "无",
+      "summary": "12-29完成38万股限制性股票激励授予登记(授予价16.73元)及董事会换届，属常规治理动作，无硬雷。",
+      "risks": [],
+      "catalysts": [
+        "12-29完成38万股限制性股票激励授予登记(16人，授予价16.73元/股)"
+      ],
+      "weekend_or_sector_catalyst": "无",
+      "action_hint": "储能板块无涨停梯队，按系统纪律轻仓低吸。",
+      "hold_advice": "未持仓，若买入后冲高+4%卖半抬保本，余仓沿5日线持有。",
+      "is_holding": false,
+      "announcements": [
+        {
+          "date": "2026-12-30",
+          "title": "宏英智能:关于2026年限制性股票激励计划授予登记完成暨回购股份处理完成的公告",
+          "category": "股本变动",
+          "age_days": "0"
+        },
+        {
+          "date": "2026-12-30",
+          "title": "宏英智能:第三届董事会第一次会议决议公告",
+          "category": "高管人员任职变动",
+          "age_days": "0"
+        },
+        {
+          "date": "2026-12-30",
+          "title": "宏英智能:关于董事会完成换届选举的公告",
+          "category": "高管人员任职变动",
+          "age_days": "0"
+        },
+        {
+          "date": "2026-12-29",
+          "title": "宏英智能:2026年第四次临时股东会决议公告",
+          "category": "股东大会决议公告",
+          "age_days": "0"
+        },
+        {
+          "date": "2026-12-29",
+          "title": "宏英智能:上海市锦天城律师事务所关于上海宏英智能科技股份有限公司2026年第四次临时股东会之法律意见书",
+          "category": "法律意见书",
+          "age_days": "0"
+        }
+      ],
+      "news": [],
+      "sector_telegraphs": [],
+      "source_mode": "gemini_api",
+      "search_grounded": false,
+      "model": "gemini-helium",
+      "analyzed_at": "2026-12-29 19:40"
+    },
+    "603081": {
+      "code": "603081",
+      "name": "大丰实业",
+      "verdict": "NEUTRAL",
+      "badge": "⚪近期无硬雷",
+      "theme_core": "杂毛",
+      "catalyst_stage": "无",
+      "summary": "所属专用设备板块今日仅1家涨停，非核心主线。近期无公告及新鲜新闻，无实质利好或利空。",
+      "risks": [],
+      "catalysts": [],
+      "weekend_or_sector_catalyst": "专用设备板块今日1家涨停",
+      "action_hint": "板块热度一般，按水下暗吸策略轻仓跟随。",
+      "hold_advice": "未持仓，若买入后冲高+4%卖半锁利，破5日线严格止损。",
+      "is_holding": false,
+      "announcements": [],
+      "news": [],
+      "sector_telegraphs": [],
+      "source_mode": "gemini_api",
+      "search_grounded": false,
+      "model": "gemini-helium",
+      "analyzed_at": "2026-12-29 19:40"
+    },
+    "002982": {
+      "code": "002982",
+      "name": "湘佳股份",
+      "verdict": "NEUTRAL",
+      "badge": "⚪近期无硬雷",
+      "theme_core": "杂毛",
+      "catalyst_stage": "无",
+      "summary": "12-23发布归还募集资金公告，属常规财务动作。所属养殖板块今日无涨停，无实质催化或硬雷。",
+      "risks": [],
+      "catalysts": [],
+      "weekend_or_sector_catalyst": "无",
+      "action_hint": "非主线板块，建议观望或仅轻仓参与低吸。",
+      "hold_advice": "未持仓，若买入后冲高+4%卖半抬保本，余仓不封顶看5日线。",
+      "is_holding": false,
+      "announcements": [
+        {
+          "date": "2026-12-23",
+          "title": "湘佳股份:关于归还募集资金的公告",
+          "category": "归还募集资金",
+          "age_days": "6"
+        }
+      ],
+      "news": [],
+      "sector_telegraphs": [],
+      "source_mode": "gemini_api",
+      "search_grounded": false,
+      "model": "gemini-helium",
+      "analyzed_at": "2026-12-29 19:40"
+    },
+    "002105": {
+      "code": "002105",
+      "name": "信隆健康",
+      "verdict": "YELLOW_CAUTION",
+      "badge": "🟡高管辞职警惕",
+      "theme_core": "杂毛",
+      "catalyst_stage": "无",
+      "summary": "12-21财务总监辞职，12-29公告激励计划解除限售条件未成就并回购注销，反映业绩或治理略承压，建议警惕。",
+      "risks": [
+        "12-21财务总监邱东华辞职",
+        "12-29因解除限售条件未成就完成部分限制性股票回购注销"
+      ],
+      "catalysts": [],
+      "weekend_or_sector_catalyst": "无",
+      "action_hint": "基本面有瑕疵且非主线，建议谨慎观望或缩减仓位。",
+      "hold_advice": "未持仓，若已持有建议趁反抽+4%减仓避险，破位果断离场。",
+      "is_holding": false,
+      "announcements": [
+        {
+          "date": "2026-12-29",
+          "title": "信隆健康:关于2023年限制性股票激励计划第二个解除限售期解除限售条件未成就相关的部分限制性股票回购注销完成的公告",
+          "category": "股本变动",
+          "age_days": "0"
+        },
+        {
+          "date": "2026-12-22",
+          "title": "信隆健康:关于高级管理人员辞职的公告",
+          "category": "高管人员任职变动",
+          "age_days": "7"
+        }
+      ],
+      "news": [
+        {
+          "date": "2026-12-21 17:43",
+          "title": "信隆健康财务总监邱东华辞职",
+          "media": "财中社",
+          "age_days": "8"
+        }
+      ],
+      "sector_telegraphs": [],
+      "source_mode": "gemini_api",
+      "search_grounded": false,
+      "model": "gemini-helium",
+      "analyzed_at": "2026-12-29 19:40"
     }
   },
   "search_grounded": false,
