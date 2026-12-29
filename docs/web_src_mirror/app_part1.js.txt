@@ -15,7 +15,7 @@ const REPO = (() => {
     : "zgdlg123-hub/qt-8m4k9x";
 })();
 const INITIAL_DATA = __INITIAL_DATA_JSON__;
-const EMBEDDED_TPL_VER_SHORT = "V57.8";
+const EMBEDDED_TPL_VER_SHORT = "V57.9";
 const DWL_RELEASE_BUNDLE_V1 = "V49.0_FOUR_IN_ONE_SUPER_COCKPIT";
 
 let UPGRADE_BUSY = false;
@@ -3059,12 +3059,38 @@ async function runHunterPulse6s(forceRun = false) {
       const _maxCapPx = it.prevClose > 0 ? (it.chg < 0 ? it.prevClose * 0.998 : it.prevClose * 1.068) : _rawSweepPx;
       const limPx = Number(Math.min(_rawSweepPx, _maxCapPx).toFixed(2));
       const isMonsterUnsealWatch = !isSealed && track === "DT_REV" && _wbR.hasBook5 && it.amtWan >= 5000 && it.offLimitPct >= 4.0 && (wallEatSec != null && wallEatSec < 45) && indRes && !hasRedSwan;
-      return Object.assign({}, it, { radarTier: tier, radarTrack: track, radarEvScore: evScore, radarIsSTier: isSTierBurst, radarMonsterWatch: isMonsterUnsealWatch, radarWallTag: wallTag, radarAskBidR: askBidRatio5, radarWallEatSec: wallEatSec, radarFakeReasons: fakeReasons, radarMissing: missing, radarStreak: streak, radarLimitPx: limPx, radarG60: g60, radarDb: dBreak, radarDRes: dRes, radarSecZt: otherSecZt, radarSecSurge: otherSecSurge, radarFlowTag: flowTag, radarLeaderTag: leaderTag, radarVolTag: volTag, radarResonance: resonance });
+      // V57.9 黄金优先级金字塔(P0~P4) + 实时大资金冲击力分(确保大资金猛扫货永远锁死第1格)
+      let radarPrio = 5;
+      if (tier === "TRUE") {
+        if (resonance === "POOL" || resonance === "STAR" || resonance === "HOLD") radarPrio = 0; // P0 双重王炸共振
+        else if (isSTierBurst) radarPrio = 1; // P1 09:25~10:00早盘抢板
+        else if (it.chg < 0) radarPrio = 2;   // P2 水下未翻红抢跑
+        else radarPrio = 3;                   // P3 常规真起爆
+      } else if (isMonsterUnsealWatch) {
+        radarPrio = 4;                        // P4 妖王撬板哨·仅观察
+      } else if (tier === "SEALED") {
+        radarPrio = 6;
+      } else if (tier === "FAKE") {
+        radarPrio = 7;
+      }
+      let surgePower = evScore * 0.4;
+      if (wallTag === "EAT" || (wallEatSec != null && wallEatSec < 45)) surgePower += 14;
+      else if (wallTag === "LIGHT") surgePower += 8;
+      else if (wallTag === "HEAVY") surgePower -= 15;
+      if (it.mainNetWan >= 1500 && (!hasDark || darkW >= 0)) surgePower += 12;
+      else if (it.mainNetWan >= 500 && (!hasDark || darkW >= 0)) surgePower += 6;
+      if (it.speed >= 2.0) surgePower += 10;
+      else if (it.speed >= 1.2) surgePower += 5;
+      if (flowTag === "MAIN" && leaderTag === "LEAD") surgePower += 8;
+      else if (flowTag === "MAIN") surgePower += 4;
+      if (it.vr >= 2.5) surgePower += 5;
+      surgePower = Math.round(surgePower * 10) / 10;
+      return Object.assign({}, it, { radarTier: tier, radarTrack: track, radarEvScore: evScore, radarPrio, radarSurgePower: surgePower, radarIsSTier: isSTierBurst, radarMonsterWatch: isMonsterUnsealWatch, radarWallTag: wallTag, radarAskBidR: askBidRatio5, radarWallEatSec: wallEatSec, radarFakeReasons: fakeReasons, radarMissing: missing, radarStreak: streak, radarLimitPx: limPx, radarG60: g60, radarDb: dBreak, radarDRes: dRes, radarSecZt: otherSecZt, radarSecSurge: otherSecSurge, radarFlowTag: flowTag, radarLeaderTag: leaderTag, radarVolTag: volTag, radarResonance: resonance });
     };
     const _radarTierSort = (a, b) => {
-      const ord = { TRUE: 0, WATCH: 1, SEALED: 2, FAKE: 3 };
-      const ta = ord[a.radarTier] ?? 1, tb = ord[b.radarTier] ?? 1;
-      if (ta !== tb) return ta - tb;
+      const pa = Number(a.radarPrio ?? 5), pb = Number(b.radarPrio ?? 5);
+      if (pa !== pb) return pa - pb;
+      if ((b.radarSurgePower || 0) !== (a.radarSurgePower || 0)) return (b.radarSurgePower || 0) - (a.radarSurgePower || 0);
       if ((b.radarEvScore || 0) !== (a.radarEvScore || 0)) return (b.radarEvScore || 0) - (a.radarEvScore || 0);
       return (b.speed - a.speed) || (b.chg - a.chg);
     };
@@ -3078,16 +3104,21 @@ async function runHunterPulse6s(forceRun = false) {
     V49.livePullbackListV570 = pullTop.slice(0, 24);
     V49.liveUnsealListV570 = unsealTop.slice(0, 24);
     V49.liveSurgeHmsV569 = getBjNow().hms;
-    // V57.7 真起爆强提醒：专注09:25~11:30早盘龙头抢板+水下未翻红抢跑；跌停开板永不响铃，午后13:00+普通水上脉冲静音降噪
-    const trueAlerts = [];
-    const _seenTrue = new Set();
-    const _isAfternoonNoiseV577 = bjNowR.hm >= "13:00";
-    [...surgeTop, ...pullTop].forEach((x) => {
-      if (x.radarTier === "TRUE" && x.radarTrack !== "DT_REV" && !_seenTrue.has(x.code)) {
-        if (_isAfternoonNoiseV577 && x.chg >= 0) return;
-        _seenTrue.add(x.code);
-        trueAlerts.push(x);
+    // V57.9 跨三池聚合「第一屏·立即出手战区」(P0~P4 严格按优先级+大资金冲击力排死，永不被24张普通卡挤掉)
+    const _actionMapV579 = new Map();
+    [...surgeTop, ...pullTop, ...unsealTop].forEach((x) => {
+      if (Number(x.radarPrio ?? 9) <= 4) {
+        const prev = _actionMapV579.get(x.code);
+        if (!prev || _radarTierSort(x, prev) < 0) _actionMapV579.set(x.code, x);
       }
+    });
+    const actionTopV579 = Array.from(_actionMapV579.values()).sort(_radarTierSort).slice(0, 6);
+    V49.radarActionTopListV579 = actionTopV579;
+    // V57.7/V57.9 真起爆强提醒：按黄金优先级排序，午后13:00+普通水上脉冲静音降噪
+    const trueAlerts = actionTopV579.filter((x) => {
+      if (x.radarTier !== "TRUE" || x.radarTrack === "DT_REV") return false;
+      if (bjNowR.hm >= "13:00" && x.chg >= 0) return false;
+      return true;
     });
     V49.radarTrueAlertListV572 = trueAlerts;
     if (trueAlerts.length > 0 && typeof triggerRadarTrueStrongAlertV572 === "function") {
