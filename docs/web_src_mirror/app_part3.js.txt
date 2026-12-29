@@ -1109,7 +1109,7 @@ function renderFilterCabinCountsV49() {
           syncSafePoolsFromStateV515();
           _diCnt = filterCodesByActiveCabinV49("DARK_INFLOW", "NONE", "ALL").length;
         } catch (_) { _diCnt = 0; }
-        return { m: "DARK_INFLOW", s: "NONE", rKey: "DARK_INFLOW", dot: "#0ea5e9", tierBadge: "🧪观察层", tierTone: "obs", act: V49.masterPool === "DARK_INFLOW", ttl: "🧲 水下暗吸 · 双尺S级优选", cnt: _diCnt, rule: "双尺轻套(ov05<24%)+明暗双正 · 盘后待明早09:25大盘开盘验真", stat: "6年实证 +20.6%/回撤-8% · S级OOS 84.8%" };
+        return { m: "DARK_INFLOW", s: "NONE", rKey: "DARK_INFLOW", dot: "#0ea5e9", tierBadge: "🧪观察层", tierTone: "obs", act: V49.masterPool === "DARK_INFLOW", ttl: "🧲 暗吸双轨 · A深水 / B中阳明洗", cnt: _diCnt, rule: "当日实时扫盘 → 当日14:45尾盘确认（A深水-7~-3% / B红盘+2~+5%明洗暗吸）", stat: "6年实证 +20.6%/回撤-8% · S级OOS 84.8%" };
       })(),
       { m: "HUNTER", s: "NONE", rKey: "HUNTER", dot: "#eab308", tierBadge: "🏆主力层", tierTone: "main", act: V49.masterPool === "HUNTER", ttl: "👑 盘中严苛追击 & 深水猎手", cnt: filterCodesByActiveCabinV49("HUNTER", "NONE", V49.threeLineCohort).length, rule: "广度≥50%+09:25≥35%+主线≥1+小盘≥-0.5% · 支持手机实时扫池", stat: "6年OOS 86.3%/PF14.1/大面3.5% · 留半不封顶滚大肉" },
       (() => {
@@ -1883,16 +1883,20 @@ function classifyUnifiedTierV52(it, ctx) {
     };
   }
 
-  // 5. ⏰ T4·尾盘（水下暗吸零预警优选 + P2尾盘MA10缩量；14:45~14:56自动置顶变绿）
+  // 5. ⏰ T4·尾盘（暗吸双轨 A深水/B中阳明洗 + P2尾盘MA10缩量；14:45~14:56置顶变绿，15:00收盘后切已过尾盘窗）
   if (diRec || isP2Tail) {
+    const _schTailV584 = (typeof getPickAndPrepScheduleV51 === "function") ? getPickAndPrepScheduleV51() : null;
+    const _isAfterCloseTailV584 = Boolean(_schTailV584 && _schTailV584.isAfterCloseOrOffDay);
     const _canTailBuyNow = Boolean(_isLiveTradeWinV523 && isTailWindow);
     const hiPx = Number(it.px > 0 ? it.px * 1.004 : 0);
     return {
-      tier: 5, effSortTier: _canTailBuyNow ? 1.5 : 5, prioBucket: _canTailBuyNow ? 0 : 1, subRole: "T4_TAIL",
-      badge: isTailWindow ? "🟢 T4·尾盘窗" : "⏰ T4·等尾盘",
-      badgeStyle: isTailWindow
-        ? "background:rgba(16,185,129,0.24);color:#6ee7b7;border:1px solid rgba(16,185,129,0.68);font-weight:900;"
-        : "background:rgba(59,130,246,0.18);color:#93c5fd;border:1px solid rgba(59,130,246,0.52);font-weight:800;",
+      tier: 5, effSortTier: _canTailBuyNow ? 1.5 : (_isAfterCloseTailV584 ? 7 : 5), prioBucket: _canTailBuyNow ? 0 : (_isAfterCloseTailV584 ? 2 : 1), subRole: _isAfterCloseTailV584 ? "T4_CLOSED" : "T4_TAIL",
+      badge: _isAfterCloseTailV584 ? "🌙 已过尾盘窗" : (isTailWindow ? "🟢 T4·尾盘窗" : "⏰ T4·等尾盘"),
+      badgeStyle: _isAfterCloseTailV584
+        ? "background:rgba(148,163,184,0.16);color:#cbd5e1;border:1px solid rgba(148,163,184,0.42);font-weight:800;"
+        : (isTailWindow
+          ? "background:rgba(16,185,129,0.24);color:#6ee7b7;border:1px solid rgba(16,185,129,0.68);font-weight:900;"
+          : "background:rgba(59,130,246,0.18);color:#93c5fd;border:1px solid rgba(59,130,246,0.52);font-weight:800;"),
       holdUrgRank: 9, holdPnlPct: 0,
       adInBand, adIsGray, adGrayCnt: adGrayReasons.length, adScore: Number((adRec && adRec.score) || 0),
       sgInBand, sgPosOb, sgNegOb, liveWeibi, sgScore: Number((sgRec && sgRec.score) || 0),

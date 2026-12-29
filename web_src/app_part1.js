@@ -15,7 +15,7 @@ const REPO = (() => {
     : "zgdlg123-hub/qt-8m4k9x";
 })();
 const INITIAL_DATA = __INITIAL_DATA_JSON__;
-const EMBEDDED_TPL_VER_SHORT = "V58.3";
+const EMBEDDED_TPL_VER_SHORT = "V58.4";
 const DWL_RELEASE_BUNDLE_V1 = "V49.0_FOUR_IN_ONE_SUPER_COCKPIT";
 
 let UPGRADE_BUSY = false;
@@ -1446,8 +1446,20 @@ function buildFoolproofOrderGuideV537(code) {
     };
   }
 
-  // 2) 尾盘水下暗吸
+  // 2) 尾盘暗吸双轨（当日14:45~14:56确认买；15:00收盘后已过窗，仅复盘不挂单）
   if (diRec && !lineKey && !kwRec && !anRec && !adRec) {
+    const _schTailV584 = (typeof getPickAndPrepScheduleV51 === "function") ? getPickAndPrepScheduleV51() : null;
+    if (_schTailV584 && _schTailV584.isAfterCloseOrOffDay) {
+      return {
+        mode: "TAIL_CLOSED",
+        orderPx: 0,
+        shortTip: `🌙 今日已过尾盘窗（仅复盘 · 明盘中实时重扫新票，勿拿今日价挂单）`,
+        detailSteps: [
+          `① <b>已过买入窗口</b>：暗吸双轨为当日实时扫盘 → 当日 14:45~14:56 尾盘确认买入，收盘后不再挂单。`,
+          `② <b>明日做法</b>：明天盘中打开本池会自动实时重扫全新的 A深水 / B中阳明洗 标的。`
+        ]
+      };
+    }
     const tailPx = px > 0 ? Number((px * 1.002).toFixed(2)) : 0;
     return {
       mode: "TAIL",

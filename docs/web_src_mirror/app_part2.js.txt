@@ -1004,7 +1004,7 @@ function evalUnifiedBuyVerdictV51(code) {
     const _diHi = Number(Math.max(_diLo, Math.min(vwap * 1.005, _diCap)).toFixed(2));
     buyBandSpec = {
       modeLabel: "暗吸双轨尾盘确认",
-      windowLabel: sch.isAfterCloseOrOffDay ? `休市 · ${sch.prepShort}14:45尾盘确认` : "14:45~14:56 尾盘确认·次日不追开",
+      windowLabel: sch.isAfterCloseOrOffDay ? "今日已过尾盘窗 · 仅复盘（明盘中重扫）" : "14:45~14:56 尾盘确认·次日不追开",
       loPx: _diLo,
       hiPx: _diHi,
       loPct: -0.8,
@@ -1182,7 +1182,7 @@ function evalUnifiedBuyVerdictV51(code) {
       value: `${chip.dBreakPlain || chip.dBreakGrade} (近套${chip.ov05.toFixed(1)}%)`,
       sub: `距首压 ${chip.distResPct >= 0 ? "+" : ""}${chip.distResPct.toFixed(1)}% ${chip.isTrueVacuum ? "· 👑真真空无墙" : ""} ｜ ${hsl > 0 ? `日换${hsl.toFixed(1)}%` : `5日均换${(chip.ma5Turn || 0).toFixed(1)}%`}`,
       state: chip.dBreakIsIron ? "bad" : ((chip.ov05 <= 5.0 || chip.isTrueVacuum) ? "ok" : "warn"),
-      src: "V58.3实证", srcCls: "s6y"
+      src: "V58.4实证", srcCls: "s6y"
     }
   ];
 
