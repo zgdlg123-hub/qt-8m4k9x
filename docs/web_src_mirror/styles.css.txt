@@ -431,7 +431,9 @@
     body.v50-page-history #liveSurgeRadarFabV570 { display: none !important; }
     body.v50-page-history #historyVerifyPageV534 { display: flex; }
 
-    /* 第五独立二级页：⚡ 全市场实时异动雷达页 (V57.0) */
+    /* 第五独立二级页：⚡ 全市场实时异动雷达页 (V57.0) — V58.9 极简主页隐藏多余横幅与风控条 */
+    body.v50-page-radar #v525DefenseBannerBar,
+    body.v50-page-radar #liveAlertRiskCabin,
     body.v50-page-radar #dualRowFilterCabin,
     body.v50-page-radar #leftPoolPane,
     body.v50-page-radar #rightDetailCabin,
