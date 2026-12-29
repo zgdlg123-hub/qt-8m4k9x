@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-29 15:25",
+  "updated_at": "2026-12-29 15:59",
   "model": "gemini-3.5-flash-lite",
   "mode": "gemini_api",
   "items": {
@@ -1089,15 +1089,15 @@
       "code": "600714",
       "name": "金瑞矿业",
       "verdict": "NEUTRAL",
-      "badge": "⚪常规股东会议",
+      "badge": "⚪日常股东会公告",
       "theme_core": "杂毛",
       "catalyst_stage": "无",
-      "summary": "金瑞矿业近期仅披露临时股东会会议资料，无其他近端实质利好或利空消息。",
+      "summary": "近期仅披露临时股东大会会议资料等常规公告，无重大基本面利好或利空。",
       "risks": [],
       "catalysts": [],
       "weekend_or_sector_catalyst": "无",
-      "action_hint": "消息面平淡，等待盘中量能配合。",
-      "hold_advice": "无持仓者建议保持观望，不急于介入。",
+      "action_hint": "缺乏独立强势催化，建议保持观望。",
+      "hold_advice": "无持仓无需操作，持仓者注意跟随大盘板块节奏。",
       "is_holding": false,
       "announcements": [
         {
@@ -1112,7 +1112,7 @@
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-3.5-flash-lite",
-      "analyzed_at": "2026-12-29 15:25"
+      "analyzed_at": "2026-12-29 15:59"
     },
     "000608": {
       "code": "000608",
@@ -1218,17 +1218,17 @@
       "code": "000521",
       "name": "长虹美菱",
       "verdict": "GOLD_CATALYST",
-      "badge": "🔥重磅项目投产",
+      "badge": "🔥产能大单催化",
       "theme_core": "分支",
       "catalyst_stage": "新催化",
-      "summary": "长虹美菱绵阳洗衣机生产基地正式投产，总投资超5亿元且规划年产能达200万台。",
+      "summary": "12月26日公告绵阳洗衣机基地投产，总投资超5亿元且规划年产能200万台。",
       "risks": [],
       "catalysts": [
-        "绵阳洗衣机基地投产总投资超5亿元、规划产能200万台(2026-12-26)"
+        "2026-12-26绵阳洗衣机生产基地正式投产，规划年产能200万台"
       ],
-      "weekend_or_sector_catalyst": "家电板块受新产能投产提振，关注后续排产动向。",
-      "action_hint": "逢低吸纳，短线可关注回调支撑位。",
-      "hold_advice": "已有持仓可依托5日均线持有，冲高适度止盈。",
+      "weekend_or_sector_catalyst": "绵阳洗衣机生产基地投产，总投资超5亿元规划产能200万台",
+      "action_hint": "顺势逢低吸纳，突破前高可轻仓跟随。",
+      "hold_advice": "持仓者可依托5日线持有，冲高遇阻及时锁定部分利润。",
       "is_holding": false,
       "announcements": [
         {
@@ -1268,7 +1268,7 @@
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-3.5-flash-lite",
-      "analyzed_at": "2026-12-29 15:25"
+      "analyzed_at": "2026-12-29 15:59"
     },
     "603069": {
       "code": "603069",
@@ -1339,20 +1339,19 @@
       "code": "600467",
       "name": "好当家",
       "verdict": "YELLOW_CAUTION",
-      "badge": "🟡龙虎榜净卖警惕",
+      "badge": "🟡控股股东解质押",
       "theme_core": "分支",
-      "catalyst_stage": "持续发酵",
-      "summary": "好当家控股股东近期办理了解质押1000万股，累计质押占其所持股份58.59%，且龙虎榜出现净卖事实。",
+      "catalyst_stage": "无",
+      "summary": "2026年12月29日公告控股股东办理部分股份解质押，但前期伴随龙虎榜净卖出。",
       "risks": [
-        "控股股东股份质押比例较高，占所持股份58.59%(2026-12-28)",
-        "龙虎榜出现净卖排雷(-198万)"
+        "2026-12-28龙虎榜显示资金净卖出198万元"
       ],
       "catalysts": [
-        "控股股东部分股份解质押公告(2026-12-29)"
+        "2026-12-29控股股东办理解质押，累计质押比例降至58.59%"
       ],
-      "weekend_or_sector_catalyst": "无",
-      "action_hint": "近期盘面承压且龙虎榜净卖，谨慎追高。",
-      "hold_advice": "若已持仓建议逢高减仓防范回调风险。",
+      "weekend_or_sector_catalyst": "控股股东解质押1000万股，质押占其所持股份58.59%",
+      "action_hint": "近期盘面承压，短线切勿盲目追涨。",
+      "hold_advice": "若已持仓遇反抽注意减仓避险，防范短线震荡回调风险。",
       "is_holding": false,
       "announcements": [
         {
@@ -1410,7 +1409,7 @@
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-3.5-flash-lite",
-      "analyzed_at": "2026-12-29 15:25"
+      "analyzed_at": "2026-12-29 15:59"
     },
     "001259": {
       "code": "001259",
@@ -1455,6 +1454,72 @@
       "search_grounded": false,
       "model": "gemini-3.5-flash-lite",
       "analyzed_at": "2026-12-29 15:25"
+    },
+    "605006": {
+      "code": "605006",
+      "name": "山东玻纤",
+      "verdict": "NEUTRAL",
+      "badge": "⚪近期无硬雷",
+      "theme_core": "杂毛",
+      "catalyst_stage": "无",
+      "summary": "近期公告主要为董事会完成换届选举及聘任高管，无重大违规或黑天鹅事件。",
+      "risks": [],
+      "catalysts": [],
+      "weekend_or_sector_catalyst": "无",
+      "action_hint": "日常换届变动，观望为主，等待主线机会。",
+      "hold_advice": "未持仓者建议暂不关注，已持仓者按技术均线正常对待。",
+      "is_holding": false,
+      "announcements": [
+        {
+          "date": "2026-12-24",
+          "title": "山东玻纤:山东玻纤集团股份有限公司关于聘任董事会秘书的公告",
+          "category": "高管人员任职变动",
+          "age_days": "5"
+        },
+        {
+          "date": "2026-12-24",
+          "title": "山东玻纤:山东玻纤集团股份有限公司2026年第五次临时股东会决议公告",
+          "category": "股东大会决议公告",
+          "age_days": "5"
+        },
+        {
+          "date": "2026-12-24",
+          "title": "山东玻纤:山东玻纤集团股份有限公司关于董事会完成换届选举及聘任高级管理人员、证券事务代表的公告",
+          "category": "高管人员任职变动",
+          "age_days": "5"
+        },
+        {
+          "date": "2026-12-24",
+          "title": "山东玻纤:山东玻纤集团股份有限公司第五届董事会第一次会议决议公告",
+          "category": "高管人员任职变动",
+          "age_days": "5"
+        },
+        {
+          "date": "2026-12-24",
+          "title": "山东玻纤:北京市中伦(青岛)律师事务所关于山东玻纤集团股份有限公司2026年第五次临时股东会之法律意见书",
+          "category": "法律意见书",
+          "age_days": "5"
+        }
+      ],
+      "news": [
+        {
+          "date": "2026-12-28 21:54",
+          "title": "山东玻纤12月28日龙虎榜数据",
+          "media": "证券时报网",
+          "age_days": "1"
+        },
+        {
+          "date": "2026-12-28 16:56",
+          "title": "山东玻纤(605006)龙虎榜数据(12-28)",
+          "media": "东方财富Choice数据",
+          "age_days": "1"
+        }
+      ],
+      "sector_telegraphs": [],
+      "source_mode": "gemini_api",
+      "search_grounded": false,
+      "model": "gemini-3.5-flash-lite",
+      "analyzed_at": "2026-12-29 15:59"
     }
   },
   "search_grounded": false,
@@ -1463,9 +1528,9 @@
   "search_grounded_cnt": 0,
   "market_context": {
     "trade_date": "2026-12-29",
-    "up_ratio": 54.5,
-    "zt_cnt": 54,
-    "dt_cnt": 18,
+    "up_ratio": 63.8,
+    "zt_cnt": 71,
+    "dt_cnt": 0,
     "hot_sectors": [
       {
         "industry": "电子信息",

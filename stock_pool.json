@@ -1,1 +1,28 @@
-[]
+[
+  {
+    "code": "605006",
+    "name": "山东玻纤",
+    "group": "👑P2跳空圣杯·头号高胜",
+    "source": "auto_gap",
+    "added_date": "2026-12-29",
+    "hit_times": 1,
+    "v98_tag": "👑P2跳空圣杯·头号高胜",
+    "def_price": 10.62,
+    "res_price": 11.55,
+    "fl_line": "P2_GAP_K3",
+    "fl_hits_saved": [
+      "P2_GAP_K3"
+    ],
+    "fl_signal_date": "2026-12-29",
+    "fl_signal_close": 11.08,
+    "fl_r0_score": 75.7,
+    "is_p1p2_dual": false,
+    "pool_cohort": "TODAY_T0",
+    "exec_date": "2026-12-30",
+    "intraday_status": "ACTIVE",
+    "intraday_first_hm": "15:57",
+    "intraday_last_hm": "15:57",
+    "intraday_dropped_hm": "",
+    "intraday_hit_count": 1
+  }
+]
