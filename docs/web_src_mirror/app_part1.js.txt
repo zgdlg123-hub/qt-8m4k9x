@@ -15,7 +15,7 @@ const REPO = (() => {
     : "zgdlg123-hub/qt-8m4k9x";
 })();
 const INITIAL_DATA = __INITIAL_DATA_JSON__;
-const EMBEDDED_TPL_VER_SHORT = "V57.9";
+const EMBEDDED_TPL_VER_SHORT = "V58.0";
 const DWL_RELEASE_BUNDLE_V1 = "V49.0_FOUR_IN_ONE_SUPER_COCKPIT";
 
 let UPGRADE_BUSY = false;
@@ -1258,8 +1258,12 @@ function getEffectiveRulerForStock(code) {
     };
   }
 
-  // 空仓视角：按各策略真实买入方式精准生成参考买价（简洁大白话，绝不截断）
-  const baseClose = Number((row && (row.fl_signal_close || row.sys2_signal_close)) || prevC || px);
+  // 空仓视角：V58.0 修复次日备战票(T0_NEXT)错拿昨收prevC当基准价的Bug！今日新选明早买必须以今日收盘px为基准
+  const _cohortR = (typeof detectCohortV49 === "function") ? detectCohortV49(row) : "";
+  const _isT0BaseR = Boolean(_cohortR === "T0_NEXT" || (row && String(row.fl_signal_date || "").slice(0, 10) === getBjNow().ymd));
+  const baseClose = _isT0BaseR
+    ? Number(px || (row && (row.price || row.close || row.fl_signal_close)) || prevC)
+    : Number((row && (row.fl_signal_close || row.sys2_signal_close)) || prevC || px);
   const openPx = Number(qt.open || (row && row.open) || 0);
   const scale = board.limitPct === 20 ? 1.35 : (board.limitPct === 30 ? 1.6 : (board.isSt ? 0.65 : 1.0));
   const v51R = getV51CombatSsot();

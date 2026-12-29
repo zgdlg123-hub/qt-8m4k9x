@@ -723,7 +723,10 @@ function evalUnifiedBuyVerdictV51(code) {
 
   const px = Number(qt.price || row.price || anc.c || 0);
   const prevC = Number(qt.prevClose || row.prev_close || (row.fl_signal_close || row.sys2_signal_close) || anc.c || px);
-  const baseClose = Number((row && (row.fl_signal_close || row.sys2_signal_close)) || prevC || px);
+  const _isT0BaseV = Boolean(cohort === "T0_NEXT" || (row && String(row.fl_signal_date || "").slice(0, 10) === getBjNow().ymd));
+  const baseClose = _isT0BaseV
+    ? Number(px || (row && (row.price || row.close || row.fl_signal_close)) || prevC)
+    : Number((row && (row.fl_signal_close || row.sys2_signal_close)) || prevC || px);
   const vwap = Number(qt.vwap || row.live_vwap || 0);
   const openPx = Number(qt.open || row.open || 0);
   const openPct = (prevC > 0 && openPx > 0) ? ((openPx - prevC) / prevC) * 100 : (px > 0 && prevC > 0 ? ((px - prevC) / prevC) * 100 : 0);
@@ -1186,9 +1189,9 @@ function evalUnifiedBuyVerdictV51(code) {
     {
       title: "上方套牢与空间",
       value: `${chip.dBreakPlain || chip.dBreakGrade} (近套${chip.ov05.toFixed(1)}%)`,
-      sub: `距首压 ${chip.distResPct >= 0 ? "+" : ""}${chip.distResPct.toFixed(1)}% ${chip.isTrueVacuum ? "· 👑真真空无墙" : ""} ｜ 换手${(chip.ma5Turn || 0).toFixed(1)}%`,
+      sub: `距首压 ${chip.distResPct >= 0 ? "+" : ""}${chip.distResPct.toFixed(1)}% ${chip.isTrueVacuum ? "· 👑真真空无墙" : ""} ｜ ${hsl > 0 ? `日换${hsl.toFixed(1)}%` : `5日均换${(chip.ma5Turn || 0).toFixed(1)}%`}`,
       state: chip.dBreakIsIron ? "bad" : ((chip.ov05 <= 5.0 || chip.isTrueVacuum) ? "ok" : "warn"),
-      src: "V57.5实证", srcCls: "s6y"
+      src: "V58.0实证", srcCls: "s6y"
     }
   ];
 
