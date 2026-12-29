@@ -1727,7 +1727,7 @@ function classifyUnifiedTierV52(it, ctx) {
     _sgPctV523 <= -5.0 ||
     _sgScoreV523 < 50
   ));
-  const _v526HardRedT = Boolean(uv && uv.chip && (uv.chip.dBreakIsIron || uv.chip.falseStop));
+  const _v526HardRedT = Boolean(uv && uv.chip && uv.chip.dBreakIsIron);
   const _lowScoreBanT = Boolean(_sgScoreV523 < 50 && !it.isHold);
   const adHardGray = Boolean(adIsGray && !adOnlyWeakMarket);
   if (isHardBan || _v526HardRedT || _lowScoreBanT || sgNegOb || sgDangerBan || (adHardGray && !it.lineKey && !hRec && !diRec)) {
@@ -2097,7 +2097,7 @@ function renderLeftPoolCardsV49(autoSelectFirst = false) {
       isTrueVacuum: _uc.isTrueVacuum,
       isResonanceWall: _uc.isResonanceWall,
       dBreak: _uc.dBreak, dBreakGrade: _uc.dBreakGrade, dBreakIsIron: _uc.dBreakIsIron, sup1Px: _uc.sup1Px, supA: _uc.supA, b1Stop: _uc.b1Stop, falseStop: _uc.falseStop, qTag: _uc.qTag, qCn: _uc.qCn,
-      effScoreV521: sc.score - (_uc.isResonanceWall ? Number(getV521VacuumReswallSsot().resonance_wall_r0_penalty ?? 15.0) : 0) + (_uc.qTag === "Q1" ? 8 : 0) + (_uc.supA ? 5 : 0) - (_uc.qTag === "Q4" || _uc.falseStop ? 15 : 0) - (_uc.dBreakIsIron ? 25 : 0),
+      effScoreV521: sc.score - (_uc.isResonanceWall ? Number(getV521VacuumReswallSsot().resonance_wall_r0_penalty ?? 15.0) : 0) - (_uc.dBreakIsIron ? 25 : 0),
       isLightTrap,
       darkAlpha: _da,
       darkAlphaScore: _da ? _da.total : -1,
@@ -2289,7 +2289,7 @@ function renderLeftPoolCardsV49(autoSelectFirst = false) {
     const _v525OnlyResWallC = Boolean(_adGrayEffC.softWallDowngraded && _v525RawRsnsC.length > 0 && _v525RawRsnsC.every(r => /共振强墙/.test(String(r))));
     const _v525IsGray = Boolean(!it.isHold && _v525Rec && _v525Rec.v525_is_gray === true && !_v525OnlyResWallC);
     const _isMacroDefCleanCard = Boolean(!it.isHold && _ti.tier === 7 && _ti.subRole === "MACRO_DEFENSE_CLEAN" && !(it.uv && it.uv.verdictTone === "ban"));
-    const _isHardBanCardV568 = Boolean(!it.isHold && (_ti.tier === 8 || (it.uv && it.uv.verdictTone === "ban") || it.dBreakIsIron || it.falseStop));
+    const _isHardBanCardV568 = Boolean(!it.isHold && (_ti.tier === 8 || (it.uv && it.uv.verdictTone === "ban") || it.dBreakIsIron));
     const _isBlockedCardV532 = Boolean(!it.isHold && (_ti.tier >= 7 || (it.uv && it.uv.verdictTone === "ban") || _isDualGray || _v525IsGray));
     const dimCls = _isMacroDefCleanCard
       ? "is-dimmed v50-gray-row v50-defense-row"
@@ -2346,14 +2346,14 @@ function renderLeftPoolCardsV49(autoSelectFirst = false) {
       v31Badges.push(`<span class="sc2-tag" onclick="openResWallDetailV521(event,'${it.code}')" style="cursor:pointer;background:linear-gradient(90deg,rgba(245,158,11,0.34),rgba(34,197,94,0.28));color:#fef08a;border:1px solid rgba(251,191,36,0.85);font-weight:900;">⚡突破复活(冲穿铁板)</span>`);
     }
     if (it.dBreakIsIron) {
-      v31Badges.push(`<span class="sc2-tag act-sell" onclick="openResWallDetailV521(event,'${it.code}')" style="cursor:pointer;">🔴头顶铁板(需${Number(it.dBreak || 0).toFixed(1)}天)</span>`);
-    } else if (!_isHardBanCardV568 && Number.isFinite(it.dBreak) && it.dBreak > 0) {
-      const _dbStyle = it.dBreak < 0.6 ? "background:rgba(34,197,94,0.14);color:#86efac;border:1px solid rgba(34,197,94,0.38);" : (it.dBreak <= 1.2 ? "background:rgba(245,158,11,0.14);color:#fde68a;border:1px solid rgba(245,158,11,0.38);" : "background:rgba(249,115,22,0.16);color:#fdba74;border:1px solid rgba(249,115,22,0.42);");
-      const _dbShortPlain = it.dBreak < 0.6 ? "🟢轻松好拉" : (it.dBreak <= 1.2 ? "🟡中等阻力" : "🟠上方偏重");
-      v31Badges.push(`<span class="sc2-tag" onclick="openResWallDetailV521(event,'${it.code}')" style="cursor:pointer;${_dbStyle}">${_dbShortPlain}(${Number(it.dBreak).toFixed(1)}天)</span>`);
+      v31Badges.push(`<span class="sc2-tag act-sell" onclick="openResWallDetailV521(event,'${it.code}')" style="cursor:pointer;">🔴贴身巨套(近套${Number(it.ov05 || 0).toFixed(0)}%)</span>`);
+    } else if (!_isHardBanCardV568 && Number.isFinite(it.ov05) && it.ov05 < 99) {
+      const _ovStyle = it.ov05 <= 5.0 ? "background:rgba(34,197,94,0.14);color:#86efac;border:1px solid rgba(34,197,94,0.38);" : (it.ov05 <= 12.0 ? "background:rgba(245,158,11,0.14);color:#fde68a;border:1px solid rgba(245,158,11,0.38);" : "background:rgba(249,115,22,0.16);color:#fdba74;border:1px solid rgba(249,115,22,0.42);");
+      const _ovShortPlain = it.ov05 <= 5.0 ? "🟢轻套好拉" : (it.ov05 <= 12.0 ? "🟡中套阻力" : "🟠套牢偏重");
+      v31Badges.push(`<span class="sc2-tag" onclick="openResWallDetailV521(event,'${it.code}')" style="cursor:pointer;${_ovStyle}">${_ovShortPlain}(近套${Number(it.ov05).toFixed(0)}%)</span>`);
     }
     if (it.falseStop) {
-      v31Badges.push(`<span class="sc2-tag act-sell" onclick="openResWallDetailV521(event,'${it.code}')" style="cursor:pointer;">🔴放量假止跌</span>`);
+      v31Badges.push(`<span class="sc2-tag act-wait" onclick="openResWallDetailV521(event,'${it.code}')" style="cursor:pointer;">⚠️放量破均线滞跌</span>`);
     } else if (!_isHardBanCardV568 && (it.supA || it.b1Stop)) {
       v31Badges.push(`<span class="sc2-tag" onclick="openResWallDetailV521(event,'${it.code}')" style="cursor:pointer;background:rgba(16,185,129,0.14);color:#6ee7b7;border:1px solid rgba(16,185,129,0.38);">🛡️${it.supA ? "底仓托底" : ""}${it.supA && it.b1Stop ? "+" : ""}${it.b1Stop ? "放量抄底" : ""}</span>`);
     }
@@ -2638,7 +2638,7 @@ function renderLeftPoolCardsV49(autoSelectFirst = false) {
       <div class="v50-card-actions">
         ${(!it.isHold && V49.masterPool === "SHADOW")
           ? `<button type="button" class="card-act-btn" onclick="event.stopPropagation();showToast('🧪 盈利影子仅模拟追踪，暂勿实盘买入','info',2200);" style="${(V49.shadowMap && V49.shadowMap[it.code] && (V49.shadowMap[it.code].phase_type === "avoid" || V49.shadowMap[it.code].mode === "avoid_alert")) ? "background:rgba(239,68,68,0.18);border-color:rgba(239,68,68,0.45);color:#fca5a5;" : "background:rgba(148,163,184,0.16);border-color:rgba(148,163,184,0.42);color:#cbd5e1;cursor:default;"}">${(V49.shadowMap && V49.shadowMap[it.code] && (V49.shadowMap[it.code].phase_type === "avoid" || V49.shadowMap[it.code].mode === "avoid_alert")) ? "🚫避雷禁买" : "🧪仅模拟·暂勿买"}</button>`
-          : ((!it.isHold && (_ti.tier === 8 || (it.uv && it.uv.verdictTone === "ban") || it.dBreakIsIron || it.falseStop || (it.sc && it.sc.score < 50)))
+          : ((!it.isHold && (_ti.tier === 8 || (it.uv && it.uv.verdictTone === "ban") || it.dBreakIsIron || (it.sc && it.sc.score < 50)))
             ? `<button type="button" class="card-act-btn" onclick="openRiskAuditDetailModalV50(event,'${it.code}')" style="background:rgba(239,68,68,0.16);border-color:rgba(239,68,68,0.45);color:#fca5a5;font-weight:900;" title="命中硬风控排雷，点看具体原因">⛔禁买</button>`
             : ((!it.isHold && (_ti.tier === 7 || (it.uv && it.uv.verdictTone === "defense")))
               ? `<button type="button" class="card-act-btn" onclick="openRiskAuditDetailModalV50(event,'${it.code}')" style="background:rgba(148,163,184,0.16);border-color:rgba(148,163,184,0.42);color:#cbd5e1;font-weight:800;" title="大盘或环境防守观望，暂不下单，点看明细">👀观望</button>`

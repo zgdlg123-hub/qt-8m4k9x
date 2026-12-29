@@ -91,7 +91,7 @@ function renderAiDeskCardsV526() {
     const chip = uv.chip || getUnifiedChipAndResV51(c);
     const mingW = Number(qt.mingWan ?? (row.lw_3layer && row.lw_3layer.mp_wan) ?? 0);
     const hsl = Number(qt.turn ?? row.turn ?? chip.ma5Turn ?? 0);
-    const isBan = Boolean(uv.verdictTone === "ban" || chip.dBreakIsIron || chip.falseStop || sc.score < 50);
+    const isBan = Boolean(uv.verdictTone === "ban" || chip.dBreakIsIron || sc.score < 50);
     const toneCls = isBan ? "tone-ban" : (sc.score >= 70 && !chip.dBreakIsIron ? "tone-ok" : "");
     const pxCls = chg > 0 ? "up" : (chg < 0 ? "dn" : "");
     const dbCol = chip.dBreakIsIron ? "background:rgba(239,68,68,0.18);color:#fca5a5;border:1px solid rgba(239,68,68,0.45);" : (chip.dBreak < 0.6 ? "background:rgba(34,197,94,0.16);color:#86efac;border:1px solid rgba(34,197,94,0.42);" : (chip.dBreak <= 1.2 ? "background:rgba(245,158,11,0.16);color:#fde68a;border:1px solid rgba(245,158,11,0.42);" : "background:rgba(249,115,22,0.16);color:#fdba74;border:1px solid rgba(249,115,22,0.42);"));
@@ -524,7 +524,7 @@ function refreshRightCabinLiveHeaderAndOb5V49() {
     kpiEl.innerHTML = `
       <div class="d5-item"><div style="font-size:9.6px;color:var(--txt-3);">60日位置</div><div style="font-weight:900;color:${g60v < 15 ? "var(--dn)" : "var(--gold)"};">${g60v.toFixed(1)}%</div></div>
       <div class="d5-item"><div style="font-size:9.6px;color:var(--txt-3);">近套0~5%</div><div style="font-weight:900;color:${ov05v <= 15 ? "var(--dn)" : "var(--warn)"};">${ov05v < 99 ? ov05v.toFixed(1) + "%" : "--"}</div></div>
-      <div class="d5-item" onclick="openResWallDetailV521(event,'${c}')" style="cursor:pointer;" title="点击查看CYQ_V2第一压力与穿透天数"><div style="font-size:9.6px;color:var(--txt-3);">第一压力(Db=${_ucK.dBreak > 0 ? _ucK.dBreak.toFixed(1) + "天" : "--"})</div><div style="font-weight:900;color:${_ucK.dBreakIsIron ? "#fca5a5" : (_ucK.isTrueVacuum ? "#fde68a" : "var(--blue)")};">${distV >= 0 ? "+" : ""}${distV.toFixed(1)}%</div></div>
+      <div class="d5-item" onclick="openResWallDetailV521(event,'${c}')" style="cursor:pointer;" title="点击查看CYQ_V2第一压力与近套结构"><div style="font-size:9.6px;color:var(--txt-3);">第一压力(近套${ov05v < 99 ? ov05v.toFixed(0) + "%" : "--"})</div><div style="font-weight:900;color:${_ucK.dBreakIsIron ? "#fca5a5" : (_ucK.isTrueVacuum ? "#fde68a" : "var(--blue)")};">${distV >= 0 ? "+" : ""}${distV.toFixed(1)}%</div></div>
       <div class="d5-item"><div style="font-size:9.6px;color:var(--txt-3);">新正交六灯</div><div style="font-weight:900;color:var(--txt-1);">${lgtv > 0 ? lgtv + " / 6" : "日K实时"}</div></div>
     `;
   }
@@ -2457,7 +2457,7 @@ function updateTopClockAndMacroPillsV49() {
           ? ` ｜ 🔴全A股红盘 ${ouObj.ratio.toFixed(1)}% <35% · 双控A反核/水下停火`
           : ` ｜ 🟡全A股红盘 ${ouObj.ratio.toFixed(1)}% (双控A正常)`))
       : " ｜ 📡正在拉取全A股实时红盘率(≥55%自动解冻昨晚防守)";
-    const rawBanner575 = String(v525Sum.defense_banner || "🛡️ V57.5 气象已就绪").replace(/V56\.8/g, "V57.5");
+    const rawBanner575 = String(v525Sum.defense_banner || "🛡️ V57.6 气象已就绪").replace(/V56\.8|V57\.5/g, "V57.6");
     v525Txt.textContent = rawBanner575 + ouSuffix;
     if (ouObj.valid && ouObj.ratio >= 55.0) {
       v525Bar.style.borderColor = "rgba(52,211,153,0.72)";
