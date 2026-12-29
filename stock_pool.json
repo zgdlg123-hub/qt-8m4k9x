@@ -14,16 +14,16 @@
       "P4_QUAD_K3"
     ],
     "fl_signal_date": "2026-12-29",
-    "fl_signal_close": 33.25,
-    "fl_r0_score": 85.5,
+    "fl_signal_close": 33.28,
+    "fl_r0_score": 85.6,
     "is_p1p2_dual": false,
     "pool_cohort": "TODAY_T0",
     "exec_date": "2026-12-30",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "11:26",
-    "intraday_last_hm": "11:26",
+    "intraday_last_hm": "12:33",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 1,
+    "intraday_hit_count": 2,
     "fl_p4_elite_ov10": true,
     "fl_amp20": 7.2
   }
