@@ -666,7 +666,10 @@ function calcDarkAlphaScoreV518(code, row, qt, di, px, vwap, chg, hsl, ov05, dis
   const sFlowAmt = 12.0 * (1.0 - Math.exp(-fAmt / 12.0));
   const sFlow = sFlowMv + sFlowAmt;
   // 实时明盘反水连续罚分（防止静态明暗双正但盘中已翻绿出货；修复真源字段 qt.mingWan / qt.mainNetWan）
-  const liveMingRaw = (qt && qt.mingWan != null) ? qt.mingWan : ((qt && qt.mainNetWan != null) ? qt.mainNetWan : (di && di.ming_wan != null ? di.ming_wan : 0));
+  const _schDa = (typeof getPickAndPrepScheduleV51 === "function") ? getPickAndPrepScheduleV51() : { isAfterCloseOrOffDay: false };
+  const liveMingRaw = (_schDa.isAfterCloseOrOffDay || !(qt && qt._hasEmFlow))
+    ? (di && di.ming_wan != null ? di.ming_wan : (qt && qt.mingWan != null ? qt.mingWan : 0))
+    : ((qt && qt.mingWan != null) ? qt.mingWan : ((qt && qt.mainNetWan != null) ? qt.mainNetWan : (di && di.ming_wan != null ? di.ming_wan : 0)));
   const liveMing = Number(liveMingRaw || 0);
   const pMing = liveMing < 0 ? Math.min(10.0, 4.0 + Math.abs(liveMing) / 500.0) : 0.0;
   // 2) 筹码阻力与盈亏比 (25分)
@@ -765,10 +768,16 @@ function isDarkInflowQualifiedStrictV5111(code) {
         return { ok: false, reason: "分时破均线走弱", da };
       }
     }
-    // 4) 四源真资金硬门禁（按 tier_key 分治：A类 UNDERWATER 要求 -7~-3% 且明暗双正；B类 FLAT_RED 放行 +2~+5% 且明盘<=0、暗盘>0）
-    const _liveMingV5117 = Number(qt.mingWan != null ? qt.mingWan : (qt.mainNetWan != null ? qt.mainNetWan : (di.ming_wan || 0))) || 0;
-    const _liveDarkV5117 = Number(qt.calDarkWan != null ? qt.calDarkWan : (di.an_wan || 0)) || 0;
-    const _liveOuterV5117 = Number(qt.outerRatio != null ? qt.outerRatio : (di.outer_ratio != null ? di.outer_ratio : 50)) || 0;
+    // 4) 四源真资金硬门禁（V58.3 收盘后或东财未返回流向时，统一锁定后端 di.ming_wan / di.an_wan 真源，确保电脑与手机100%一致）
+    const _schDi = (typeof getPickAndPrepScheduleV51 === "function") ? getPickAndPrepScheduleV51() : { isAfterCloseOrOffDay: false };
+    const _useServerDiFlow = Boolean(_schDi.isAfterCloseOrOffDay || !qt._hasEmFlow);
+    const _liveMingV5117 = _useServerDiFlow
+      ? (Number(di.ming_wan ?? qt.mingWan ?? 0) || 0)
+      : (Number(qt.mingWan != null ? qt.mingWan : (qt.mainNetWan != null ? qt.mainNetWan : (di.ming_wan || 0))) || 0);
+    const _liveDarkV5117 = _useServerDiFlow
+      ? (Number((di.an_wan ?? di.total_inflow_wan ?? qt.calDarkWan) || 0) || 0)
+      : (Number(qt.calDarkWan != null ? qt.calDarkWan : (di.an_wan || 0)) || 0);
+    const _liveOuterV5117 = Number(qt.outerRatio != null ? qt.outerRatio : (di.outer_ratio != null ? di.outer_ratio : 55)) || 0;
     const _isFlatRedB = String(di.tier_key || "").toUpperCase() === "FLAT_RED";
     if (_liveDarkV5117 <= 0) return { ok: false, reason: `四源校准暗盘为负(${Math.round(_liveDarkV5117)}万)`, da };
     if (_isFlatRedB) {

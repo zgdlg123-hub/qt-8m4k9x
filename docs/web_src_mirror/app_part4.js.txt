@@ -2447,14 +2447,17 @@ function updateTopClockAndMacroPillsV49() {
     const upR525 = Number(v525Sum.up_ratio ?? 50);
     const totS525 = Number(v525Sum.s_cnt_total ?? 0);
     const ouObj = getLive0925OpenBreadthV536();
+    const _schBan = (typeof getPickAndPrepScheduleV51 === "function") ? getPickAndPrepScheduleV51() : { isAfterCloseOrOffDay: false };
     const ouSuffix = ouObj.valid
       ? (ouObj.ratio >= 55.0
         ? ` ｜ 🔥全A股红盘 ${ouObj.ratio.toFixed(1)}% ≥55% · 强反抽自动解冻！`
         : (ouObj.ratio < 35.0
           ? ` ｜ 🔴全A股红盘 ${ouObj.ratio.toFixed(1)}% <35% · 双控A反核/水下停火`
           : ` ｜ 🟡全A股红盘 ${ouObj.ratio.toFixed(1)}% (双控A正常)`))
-      : " ｜ 📡正在拉取全A股实时红盘率(≥55%自动解冻昨晚防守)";
-    const rawBanner575 = String(v525Sum.defense_banner || "🛡️ V58.1 气象已就绪");
+      : (_schBan.isAfterCloseOrOffDay
+        ? ` ｜ 🌙收盘全A红盘 ${upR525.toFixed(1)}% · 明早09:25实时红盘≥55%自动解冻`
+        : " ｜ 📡正在拉取全A股实时红盘率(≥55%自动解冻昨晚防守)");
+    const rawBanner575 = String(v525Sum.defense_banner || "🛡️ V58.3 气象已就绪").replace(/V58\.[012]/g, "V58.3");
     v525Txt.textContent = rawBanner575 + ouSuffix;
     if (ouObj.valid && ouObj.ratio >= 55.0) {
       v525Bar.style.borderColor = "rgba(52,211,153,0.72)";

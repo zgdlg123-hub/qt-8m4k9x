@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
-  <title>双核驾驶舱 V58.1 · 全仓清零纯净真源 × 第一屏P0~P4战区 × 6年实证五档吃墙</title>
+  <title>双核驾驶舱 V58.3 · 手机电脑100%对齐 × 全网双源兜底 × 第一屏P0~P4战区</title>
   <meta name="theme-color" content="#131A29" id="v457ThemeColorMeta">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1214,7 +1214,7 @@
       <div class="brand-chip" onclick="showVersionToastV49()" title="qt-8m4k9x × FlowRadar × StockDoctor × ForwardLedger 四页合一大一统主站">
         <img id="v457TopBrandImg" alt="" style="width:18px;height:18px;border-radius:4px;display:none;">
         <span>⚡ 双核驾驶舱</span>
-        <span class="brand-ver">V58.1</span>
+        <span class="brand-ver">V58.3</span>
       </div>
 
       <div class="status-pill ok num" id="clockStatusPill" onclick="pollWatchPoolNow(true)" title="点击立即手动刷新盘口">
@@ -2063,7 +2063,7 @@ const REPO = (() => {
     : "zgdlg123-hub/qt-8m4k9x";
 })();
 const INITIAL_DATA = __INITIAL_DATA_JSON__;
-const EMBEDDED_TPL_VER_SHORT = "V58.1";
+const EMBEDDED_TPL_VER_SHORT = "V58.3";
 const DWL_RELEASE_BUNDLE_V1 = "V49.0_FOUR_IN_ONE_SUPER_COCKPIT";
 
 let UPGRADE_BUSY = false;
@@ -4291,6 +4291,7 @@ function mergeFourSourceQuoteV49(code, l1, em) {
   const schM = (typeof getPickAndPrepScheduleV51 === "function")
     ? getPickAndPrepScheduleV51()
     : { isAfterCloseOrOffDay: false, pickLabel: "上交易日" };
+  base._hasEmFlow = emHasFlow;
   if (schM.isAfterCloseOrOffDay && !emHasFlow) {
     const rowRef = (typeof findRowByCodeV49 === "function") ? findRowByCodeV49(code) : null;
     const lw3 = rowRef && rowRef.lw_3layer;
@@ -4299,6 +4300,19 @@ function mergeFourSourceQuoteV49(code, l1, em) {
       base.mainNetWan = Number(lw3.mp_wan || 0);
       base.mingWan = Number(lw3.mp_wan || 0);
       base.calDarkWan = Number(lw3.ap_wan || 0);
+      base.flowDateTag = `${schM.pickLabel}收盘`;
+      base.updatedMs = Date.now();
+      V49.liveQt[code] = base;
+      saveStockNameCacheV51(code, base.name, base.ind);
+      return base;
+    }
+    const diRef = V49.darkInflowMap && V49.darkInflowMap[code];
+    if (diRef && (Math.abs(Number(diRef.ming_wan || 0)) > 0.01 || Math.abs(Number(diRef.an_wan || diRef.total_inflow_wan || 0)) > 0.01)) {
+      const _diMing = Number(diRef.ming_wan || 0);
+      const _diDark = Number(diRef.an_wan ?? diRef.total_inflow_wan ?? 0);
+      base.mainNetWan = _diMing;
+      base.mingWan = _diMing;
+      base.calDarkWan = _diDark;
       base.flowDateTag = `${schM.pickLabel}收盘`;
       base.updatedMs = Date.now();
       V49.liveQt[code] = base;
@@ -4832,6 +4846,46 @@ async function runHunterPulse6s(forceRun = false) {
       if (!it) return;
       if (!allMap.has(it.code)) allMap.set(it.code, it);
     });
+    // V58.3 海外代理/无痕网络东财 push2 受限自动切腾讯 L1 批量扫主板活跃池兜底（彻底消灭电脑端异动雷达0只）
+    if (allMap.size === 0 && typeof fetchTencentL1Batch === "function") {
+      try {
+        const seedSet = new Set();
+        Object.keys(V49.darkInflowMap || {}).forEach((c) => seedSet.add(c));
+        Object.keys(V49.kwResonanceMap || {}).forEach((c) => seedSet.add(c));
+        ((STATE && STATE.rows) || []).forEach((r) => { if (r && r.code) seedSet.add(normalizeCode6(r.code)); });
+        Object.keys(ANCHOR_MAP || {})
+          .filter((c) => classifyStockBoardV49(c, (ANCHOR_MAP[c] && ANCHOR_MAP[c].name) || "").isMainboardNonSt)
+          .sort((a, b) => Number((ANCHOR_MAP[b] && ANCHOR_MAP[b].amt20) || 0) - Number((ANCHOR_MAP[a] && ANCHOR_MAP[a].amt20) || 0))
+          .slice(0, 240)
+          .forEach((c) => seedSet.add(c));
+        const txMap = await fetchTencentL1Batch(Array.from(seedSet).slice(0, 250));
+        if (!V49._txRadarPrevPxMapV583) V49._txRadarPrevPxMapV583 = {};
+        const prevPxM = V49._txRadarPrevPxMapV583;
+        Object.keys(txMap || {}).forEach((c) => {
+          const q = txMap[c];
+          if (!q || !(q.price > 1.5) || !(q.amtWan >= 1500)) return;
+          if (!classifyStockBoardV49(c, q.name).isMainboardNonSt) return;
+          const prevC = Number(q.prevClose || q.price);
+          const vwap = Number(q.vwap || q.price);
+          const reboundPct = (prevC > 0 && q.low > 0) ? ((q.price - q.low) / prevC * 100) : 0;
+          const limitDnPx = prevC > 0 ? prevC * 0.90 : 0;
+          const offLimitPct = (limitDnPx > 0 && q.price > 0) ? ((q.price / limitDnPx - 1) * 100) : 0;
+          const lastTickPx = Number(prevPxM[c] || 0);
+          prevPxM[c] = q.price;
+          const tickSpd = (lastTickPx > 0 && prevC > 0) ? (((q.price - lastTickPx) / prevC) * 100) : Number(Math.max(0, reboundPct * 0.22).toFixed(2));
+          const anc = ANCHOR_MAP[c] || {};
+          const it = {
+            code: c, name: q.name, px: q.price, chg: q.chg, speed: Number(tickSpd.toFixed(2)),
+            amtWan: q.amtWan, tr: q.hsl || 0, vr: 1.2, mainNetWan: q.activeNetWan || 0,
+            high: q.high, low: q.low, open: q.open, prevClose: prevC, vwap,
+            aboveVwap: vwap > 0 && q.price >= vwap, reboundPct, offLimitPct,
+            ind: String(anc.ind || "").trim(), seedTag: "tx"
+          };
+          allMap.set(c, it);
+          if (it.amtWan >= 1800 && it.chg <= 9.4 && Number(anc.g60 || 0) < 52.0) cands.push(it);
+        });
+      } catch (_) {}
+    }
     const allItems = Array.from(allMap.values());
     if (allItems.length === 0) {
       // V57.4 防画面消失：接口偶发空响应/抖动时保留上一帧，绝不清空列表
@@ -5638,7 +5692,8 @@ async function refreshLiveMarketBreadthV568(force = false) {
       const chg = Number(d && d.f3);
       if (!c || !Number.isFinite(chg)) return;
       const isSt = /ST/i.test(nm) || nm.startsWith("*");
-      const thr = /^[489]/.test(c) ? 29.5 : (/^(30|68)/.test(c) ? 19.5 : (isSt ? 4.85 : 9.75));
+      if (isSt) return; // V58.3 与后端非ST涨跌停口径100%对齐，严禁把ST±5%混入股灾跌停计数
+      const thr = /^[489]/.test(c) ? 29.5 : (/^(30|68)/.test(c) ? 19.5 : 9.75);
       if (chg >= thr) {
         ztCnt++;
         const ind = String(d && d.f100 || "").trim();
@@ -5652,7 +5707,8 @@ async function refreshLiveMarketBreadthV568(force = false) {
       const chg = Number(d && d.f3);
       if (!c || !Number.isFinite(chg)) return;
       const isSt = /ST/i.test(nm) || nm.startsWith("*");
-      const thr = /^[489]/.test(c) ? 29.5 : (/^(30|68)/.test(c) ? 19.5 : (isSt ? 4.85 : 9.75));
+      if (isSt) return; // V58.3 严格剔除ST跌5%，杜绝手机误报“跌停31家·控仓”
+      const thr = /^[489]/.test(c) ? 29.5 : (/^(30|68)/.test(c) ? 19.5 : 9.75);
       if (chg <= -thr) dtCnt++;
     });
     const hotGe4 = Object.keys(secZtMap)
@@ -5704,7 +5760,10 @@ function getEffectiveMarketBreadthV568() {
   const mb = (typeof STATE !== "undefined" && STATE && STATE.market_breadth) || {};
   const v525 = (typeof STATE !== "undefined" && STATE && STATE.v525_s_tier_summary) || {};
   const live = V49.liveMarketBreadthV568;
-  if (sch.isTodayTrade && bj.hm >= "09:25" && live && live.valid && live.ymd === bj.ymd) {
+  const stYmd = String((STATE && STATE.trade_date) || "").slice(0, 10);
+  // V58.3 收盘后(>=15:05)且后端当日权威双源收盘快照已就绪时，手机与电脑统一锁定后端真源，彻底消除双端顶栏差异
+  const isIntradayLiveWin = Boolean(sch.isTodayTrade && bj.hm >= "09:25" && (bj.hm < "15:05" || stYmd !== bj.ymd));
+  if (isIntradayLiveWin && live && live.valid && live.ymd === bj.ymd) {
     return {
       isLive: true,
       ymd: live.ymd,
@@ -6361,7 +6420,7 @@ function evalUnifiedBuyVerdictV51(code) {
       value: `${chip.dBreakPlain || chip.dBreakGrade} (近套${chip.ov05.toFixed(1)}%)`,
       sub: `距首压 ${chip.distResPct >= 0 ? "+" : ""}${chip.distResPct.toFixed(1)}% ${chip.isTrueVacuum ? "· 👑真真空无墙" : ""} ｜ ${hsl > 0 ? `日换${hsl.toFixed(1)}%` : `5日均换${(chip.ma5Turn || 0).toFixed(1)}%`}`,
       state: chip.dBreakIsIron ? "bad" : ((chip.ov05 <= 5.0 || chip.isTrueVacuum) ? "ok" : "warn"),
-      src: "V58.1实证", srcCls: "s6y"
+      src: "V58.3实证", srcCls: "s6y"
     }
   ];
 
@@ -8985,6 +9044,14 @@ function syncSafePoolsFromStateV515() {
   }
   V49.shallowGoldMap = sgMap;
   V49.darkInflowMap = dMap;
+  // V58.3 启动时静默预热暗吸候选(仅数只)的300日筹码缓存，确保手机与电脑无需滚动即刻算出完全一致的压力空间与合格只数
+  const _dkCodesBoot = Object.keys(dMap);
+  if (_dkCodesBoot.length > 0 && !V49._dkCyqPrewarmedV583 && typeof getOrCompute300dCyqFast === "function") {
+    V49._dkCyqPrewarmedV583 = _dkCodesBoot.join(",");
+    Promise.allSettled(_dkCodesBoot.slice(0, 12).map((dc) => getOrCompute300dCyqFast(dc, false))).then(() => {
+      try { renderFilterCabinCountsV49(); renderLeftPoolCardsV49(false); } catch (_) {}
+    });
+  }
   if (STATE && STATE.auction_dual_core && typeof STATE.auction_dual_core === "object") {
     const am = {};
     if (!STATE.auction_dual_core.is_stale && Array.isArray(STATE.auction_dual_core.items)) {
@@ -9120,9 +9187,13 @@ function filterCodesByActiveCabinV49(masterKey, subKey, cohortMode, includeExpir
     if (masterKey === "YEST_3LINE") return (V49.yesterday3LineSnap || []).some(x => normalizeCode6(x && x.code) === c);
     if (masterKey === "YEST_HUNTER") return Boolean(V49.yesterdayHunterArchive && V49.yesterdayHunterArchive[c]);
     if (masterKey === "YEST_ALL") return (V49.yesterday3LineSnap || []).some(x => normalizeCode6(x && x.code) === c) || Boolean(V49.yesterdayHunterArchive && V49.yesterdayHunterArchive[c]);
+    const _isDarkQualAll = Boolean(
+      V49.darkInflowMap && V49.darkInflowMap[c] &&
+      (typeof isDarkInflowQualifiedStrictV5111 !== "function" || isDarkInflowQualifiedStrictV5111(c).ok)
+    );
     const isSpecialActivePool = Boolean(
       (V49.auctionDualMap && V49.auctionDualMap[c]) ||
-      (V49.darkInflowMap && V49.darkInflowMap[c]) ||
+      _isDarkQualAll ||
       (V49.kwResonanceMap && V49.kwResonanceMap[c]) ||
       (V49.antiNukeLongLegMap && V49.antiNukeLongLegMap[c]) ||
       (V49.xushiTailMap && V49.xushiTailMap[c])
@@ -13695,14 +13766,17 @@ function updateTopClockAndMacroPillsV49() {
     const upR525 = Number(v525Sum.up_ratio ?? 50);
     const totS525 = Number(v525Sum.s_cnt_total ?? 0);
     const ouObj = getLive0925OpenBreadthV536();
+    const _schBan = (typeof getPickAndPrepScheduleV51 === "function") ? getPickAndPrepScheduleV51() : { isAfterCloseOrOffDay: false };
     const ouSuffix = ouObj.valid
       ? (ouObj.ratio >= 55.0
         ? ` ｜ 🔥全A股红盘 ${ouObj.ratio.toFixed(1)}% ≥55% · 强反抽自动解冻！`
         : (ouObj.ratio < 35.0
           ? ` ｜ 🔴全A股红盘 ${ouObj.ratio.toFixed(1)}% <35% · 双控A反核/水下停火`
           : ` ｜ 🟡全A股红盘 ${ouObj.ratio.toFixed(1)}% (双控A正常)`))
-      : " ｜ 📡正在拉取全A股实时红盘率(≥55%自动解冻昨晚防守)";
-    const rawBanner575 = String(v525Sum.defense_banner || "🛡️ V58.1 气象已就绪");
+      : (_schBan.isAfterCloseOrOffDay
+        ? ` ｜ 🌙收盘全A红盘 ${upR525.toFixed(1)}% · 明早09:25实时红盘≥55%自动解冻`
+        : " ｜ 📡正在拉取全A股实时红盘率(≥55%自动解冻昨晚防守)");
+    const rawBanner575 = String(v525Sum.defense_banner || "🛡️ V58.3 气象已就绪").replace(/V58\.[012]/g, "V58.3");
     v525Txt.textContent = rawBanner575 + ouSuffix;
     if (ouObj.valid && ouObj.ratio >= 55.0) {
       v525Bar.style.borderColor = "rgba(52,211,153,0.72)";
@@ -14608,7 +14682,7 @@ async function bootV49SuperCockpit() {
 }
 
 /* ==================== V51.14 永久防旧缓存四重引擎（交易日自动清临时缓存 + 实时优先判定 + 顶部新鲜度状态灯 + 新版网页自动热检） ==================== */
-const DWL_APP_BUILD_VER_V5114 = "V58.1";
+const DWL_APP_BUILD_VER_V5114 = "V58.3";
 const DWL_LAST_TRADING_YMD_KEY_V5114 = "DWL_V5114_LAST_TRADING_YMD";
 let _lastVerCheckTsV5114 = 0;
 
@@ -17033,7 +17107,7 @@ function saveWechatCatPrefsV49() {
 async function scanDarkInflowLiveV517(isManual = false) {
   if (V49.darkScanning) return;
   const _schDarkV5115 = (typeof getPickAndPrepScheduleV51 === "function") ? getPickAndPrepScheduleV51() : null;
-  if (_schDarkV5115 && _schDarkV5115.isPreOpenWorkday) {
+  if (_schDarkV5115 && (_schDarkV5115.isPreOpenWorkday || (_schDarkV5115.isAfterCloseOrOffDay && !isManual))) {
     if (isManual) {
       V49.masterPool = "DARK_INFLOW";
       V49.subCond = "NONE";
@@ -17273,11 +17347,18 @@ async function scanDarkInflowLiveV517(isManual = false) {
     });
 
     const topHits = verifiedHits.slice(0, 25);
-    const liveMap = {};
-    topHits.forEach((r) => { liveMap[r.code] = r; });
-    V49.liveDarkInflowMap = liveMap;
-    V49.liveDarkScanTs = Date.now();
-    if (STATE && typeof STATE === "object") STATE.dark_inflow_pool = topHits;
+    const _prevServerDark = (STATE && Array.isArray(STATE.dark_inflow_pool)) ? STATE.dark_inflow_pool : [];
+    // V58.3 防海外代理/东财超时把后端已选好的 dark_inflow_pool 覆写清空导致电脑与手机池数分裂
+    if (topHits.length === 0 && _prevServerDark.length > 0 && (!isManual || isDegradedTencentOnly)) {
+      V49.liveDarkInflowMap = null;
+      V49.liveDarkScanTs = 0;
+    } else {
+      const liveMap = {};
+      topHits.forEach((r) => { liveMap[r.code] = r; });
+      V49.liveDarkInflowMap = liveMap;
+      V49.liveDarkScanTs = Date.now();
+      if (STATE && typeof STATE === "object" && (topHits.length > 0 || isManual)) STATE.dark_inflow_pool = topHits;
+    }
     syncSafePoolsFromStateV515();
     if (typeof snapshotCurrentDarkToObsV5111 === "function") snapshotCurrentDarkToObsV5111(false);
     renderFilterCabinCountsV49();
@@ -17392,7 +17473,10 @@ async function refreshAllPoolsV517() {
       await _withTimeoutV5119(hydrateAnchorLiteAndLatestDataV49(), 4500);
     }
     syncSafePoolsFromStateV515();
-    await _withTimeoutV5119(scanDarkInflowLiveV517(false), 6500);
+    const _schRefAll = (typeof getPickAndPrepScheduleV51 === "function") ? getPickAndPrepScheduleV51() : null;
+    if (!_schRefAll || (!_schRefAll.isAfterCloseOrOffDay && !_schRefAll.isPreOpenWorkday)) {
+      await _withTimeoutV5119(scanDarkInflowLiveV517(false), 6500);
+    }
     V49.darkScanning = false;
     if (typeof scanHunterTodayRetroV49 === "function") {
       await _withTimeoutV5119(scanHunterTodayRetroV49(false), 5500);
@@ -18253,7 +18337,10 @@ function calcDarkAlphaScoreV518(code, row, qt, di, px, vwap, chg, hsl, ov05, dis
   const sFlowAmt = 12.0 * (1.0 - Math.exp(-fAmt / 12.0));
   const sFlow = sFlowMv + sFlowAmt;
   // 实时明盘反水连续罚分（防止静态明暗双正但盘中已翻绿出货；修复真源字段 qt.mingWan / qt.mainNetWan）
-  const liveMingRaw = (qt && qt.mingWan != null) ? qt.mingWan : ((qt && qt.mainNetWan != null) ? qt.mainNetWan : (di && di.ming_wan != null ? di.ming_wan : 0));
+  const _schDa = (typeof getPickAndPrepScheduleV51 === "function") ? getPickAndPrepScheduleV51() : { isAfterCloseOrOffDay: false };
+  const liveMingRaw = (_schDa.isAfterCloseOrOffDay || !(qt && qt._hasEmFlow))
+    ? (di && di.ming_wan != null ? di.ming_wan : (qt && qt.mingWan != null ? qt.mingWan : 0))
+    : ((qt && qt.mingWan != null) ? qt.mingWan : ((qt && qt.mainNetWan != null) ? qt.mainNetWan : (di && di.ming_wan != null ? di.ming_wan : 0)));
   const liveMing = Number(liveMingRaw || 0);
   const pMing = liveMing < 0 ? Math.min(10.0, 4.0 + Math.abs(liveMing) / 500.0) : 0.0;
   // 2) 筹码阻力与盈亏比 (25分)
@@ -18352,10 +18439,16 @@ function isDarkInflowQualifiedStrictV5111(code) {
         return { ok: false, reason: "分时破均线走弱", da };
       }
     }
-    // 4) 四源真资金硬门禁（按 tier_key 分治：A类 UNDERWATER 要求 -7~-3% 且明暗双正；B类 FLAT_RED 放行 +2~+5% 且明盘<=0、暗盘>0）
-    const _liveMingV5117 = Number(qt.mingWan != null ? qt.mingWan : (qt.mainNetWan != null ? qt.mainNetWan : (di.ming_wan || 0))) || 0;
-    const _liveDarkV5117 = Number(qt.calDarkWan != null ? qt.calDarkWan : (di.an_wan || 0)) || 0;
-    const _liveOuterV5117 = Number(qt.outerRatio != null ? qt.outerRatio : (di.outer_ratio != null ? di.outer_ratio : 50)) || 0;
+    // 4) 四源真资金硬门禁（V58.3 收盘后或东财未返回流向时，统一锁定后端 di.ming_wan / di.an_wan 真源，确保电脑与手机100%一致）
+    const _schDi = (typeof getPickAndPrepScheduleV51 === "function") ? getPickAndPrepScheduleV51() : { isAfterCloseOrOffDay: false };
+    const _useServerDiFlow = Boolean(_schDi.isAfterCloseOrOffDay || !qt._hasEmFlow);
+    const _liveMingV5117 = _useServerDiFlow
+      ? (Number(di.ming_wan ?? qt.mingWan ?? 0) || 0)
+      : (Number(qt.mingWan != null ? qt.mingWan : (qt.mainNetWan != null ? qt.mainNetWan : (di.ming_wan || 0))) || 0);
+    const _liveDarkV5117 = _useServerDiFlow
+      ? (Number((di.an_wan ?? di.total_inflow_wan ?? qt.calDarkWan) || 0) || 0)
+      : (Number(qt.calDarkWan != null ? qt.calDarkWan : (di.an_wan || 0)) || 0);
+    const _liveOuterV5117 = Number(qt.outerRatio != null ? qt.outerRatio : (di.outer_ratio != null ? di.outer_ratio : 55)) || 0;
     const _isFlatRedB = String(di.tier_key || "").toUpperCase() === "FLAT_RED";
     if (_liveDarkV5117 <= 0) return { ok: false, reason: `四源校准暗盘为负(${Math.round(_liveDarkV5117)}万)`, da };
     if (_isFlatRedB) {

@@ -454,7 +454,8 @@ async function refreshLiveMarketBreadthV568(force = false) {
       const chg = Number(d && d.f3);
       if (!c || !Number.isFinite(chg)) return;
       const isSt = /ST/i.test(nm) || nm.startsWith("*");
-      const thr = /^[489]/.test(c) ? 29.5 : (/^(30|68)/.test(c) ? 19.5 : (isSt ? 4.85 : 9.75));
+      if (isSt) return; // V58.3 与后端非ST涨跌停口径100%对齐，严禁把ST±5%混入股灾跌停计数
+      const thr = /^[489]/.test(c) ? 29.5 : (/^(30|68)/.test(c) ? 19.5 : 9.75);
       if (chg >= thr) {
         ztCnt++;
         const ind = String(d && d.f100 || "").trim();
@@ -468,7 +469,8 @@ async function refreshLiveMarketBreadthV568(force = false) {
       const chg = Number(d && d.f3);
       if (!c || !Number.isFinite(chg)) return;
       const isSt = /ST/i.test(nm) || nm.startsWith("*");
-      const thr = /^[489]/.test(c) ? 29.5 : (/^(30|68)/.test(c) ? 19.5 : (isSt ? 4.85 : 9.75));
+      if (isSt) return; // V58.3 严格剔除ST跌5%，杜绝手机误报“跌停31家·控仓”
+      const thr = /^[489]/.test(c) ? 29.5 : (/^(30|68)/.test(c) ? 19.5 : 9.75);
       if (chg <= -thr) dtCnt++;
     });
     const hotGe4 = Object.keys(secZtMap)
@@ -520,7 +522,10 @@ function getEffectiveMarketBreadthV568() {
   const mb = (typeof STATE !== "undefined" && STATE && STATE.market_breadth) || {};
   const v525 = (typeof STATE !== "undefined" && STATE && STATE.v525_s_tier_summary) || {};
   const live = V49.liveMarketBreadthV568;
-  if (sch.isTodayTrade && bj.hm >= "09:25" && live && live.valid && live.ymd === bj.ymd) {
+  const stYmd = String((STATE && STATE.trade_date) || "").slice(0, 10);
+  // V58.3 收盘后(>=15:05)且后端当日权威双源收盘快照已就绪时，手机与电脑统一锁定后端真源，彻底消除双端顶栏差异
+  const isIntradayLiveWin = Boolean(sch.isTodayTrade && bj.hm >= "09:25" && (bj.hm < "15:05" || stYmd !== bj.ymd));
+  if (isIntradayLiveWin && live && live.valid && live.ymd === bj.ymd) {
     return {
       isLive: true,
       ymd: live.ymd,
@@ -1177,7 +1182,7 @@ function evalUnifiedBuyVerdictV51(code) {
       value: `${chip.dBreakPlain || chip.dBreakGrade} (近套${chip.ov05.toFixed(1)}%)`,
       sub: `距首压 ${chip.distResPct >= 0 ? "+" : ""}${chip.distResPct.toFixed(1)}% ${chip.isTrueVacuum ? "· 👑真真空无墙" : ""} ｜ ${hsl > 0 ? `日换${hsl.toFixed(1)}%` : `5日均换${(chip.ma5Turn || 0).toFixed(1)}%`}`,
       state: chip.dBreakIsIron ? "bad" : ((chip.ov05 <= 5.0 || chip.isTrueVacuum) ? "ok" : "warn"),
-      src: "V58.1实证", srcCls: "s6y"
+      src: "V58.3实证", srcCls: "s6y"
     }
   ];
 

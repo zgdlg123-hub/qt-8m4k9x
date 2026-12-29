@@ -15,7 +15,7 @@ const REPO = (() => {
     : "zgdlg123-hub/qt-8m4k9x";
 })();
 const INITIAL_DATA = __INITIAL_DATA_JSON__;
-const EMBEDDED_TPL_VER_SHORT = "V58.1";
+const EMBEDDED_TPL_VER_SHORT = "V58.3";
 const DWL_RELEASE_BUNDLE_V1 = "V49.0_FOUR_IN_ONE_SUPER_COCKPIT";
 
 let UPGRADE_BUSY = false;
@@ -2243,6 +2243,7 @@ function mergeFourSourceQuoteV49(code, l1, em) {
   const schM = (typeof getPickAndPrepScheduleV51 === "function")
     ? getPickAndPrepScheduleV51()
     : { isAfterCloseOrOffDay: false, pickLabel: "上交易日" };
+  base._hasEmFlow = emHasFlow;
   if (schM.isAfterCloseOrOffDay && !emHasFlow) {
     const rowRef = (typeof findRowByCodeV49 === "function") ? findRowByCodeV49(code) : null;
     const lw3 = rowRef && rowRef.lw_3layer;
@@ -2251,6 +2252,19 @@ function mergeFourSourceQuoteV49(code, l1, em) {
       base.mainNetWan = Number(lw3.mp_wan || 0);
       base.mingWan = Number(lw3.mp_wan || 0);
       base.calDarkWan = Number(lw3.ap_wan || 0);
+      base.flowDateTag = `${schM.pickLabel}收盘`;
+      base.updatedMs = Date.now();
+      V49.liveQt[code] = base;
+      saveStockNameCacheV51(code, base.name, base.ind);
+      return base;
+    }
+    const diRef = V49.darkInflowMap && V49.darkInflowMap[code];
+    if (diRef && (Math.abs(Number(diRef.ming_wan || 0)) > 0.01 || Math.abs(Number(diRef.an_wan || diRef.total_inflow_wan || 0)) > 0.01)) {
+      const _diMing = Number(diRef.ming_wan || 0);
+      const _diDark = Number(diRef.an_wan ?? diRef.total_inflow_wan ?? 0);
+      base.mainNetWan = _diMing;
+      base.mingWan = _diMing;
+      base.calDarkWan = _diDark;
       base.flowDateTag = `${schM.pickLabel}收盘`;
       base.updatedMs = Date.now();
       V49.liveQt[code] = base;
@@ -2784,6 +2798,46 @@ async function runHunterPulse6s(forceRun = false) {
       if (!it) return;
       if (!allMap.has(it.code)) allMap.set(it.code, it);
     });
+    // V58.3 海外代理/无痕网络东财 push2 受限自动切腾讯 L1 批量扫主板活跃池兜底（彻底消灭电脑端异动雷达0只）
+    if (allMap.size === 0 && typeof fetchTencentL1Batch === "function") {
+      try {
+        const seedSet = new Set();
+        Object.keys(V49.darkInflowMap || {}).forEach((c) => seedSet.add(c));
+        Object.keys(V49.kwResonanceMap || {}).forEach((c) => seedSet.add(c));
+        ((STATE && STATE.rows) || []).forEach((r) => { if (r && r.code) seedSet.add(normalizeCode6(r.code)); });
+        Object.keys(ANCHOR_MAP || {})
+          .filter((c) => classifyStockBoardV49(c, (ANCHOR_MAP[c] && ANCHOR_MAP[c].name) || "").isMainboardNonSt)
+          .sort((a, b) => Number((ANCHOR_MAP[b] && ANCHOR_MAP[b].amt20) || 0) - Number((ANCHOR_MAP[a] && ANCHOR_MAP[a].amt20) || 0))
+          .slice(0, 240)
+          .forEach((c) => seedSet.add(c));
+        const txMap = await fetchTencentL1Batch(Array.from(seedSet).slice(0, 250));
+        if (!V49._txRadarPrevPxMapV583) V49._txRadarPrevPxMapV583 = {};
+        const prevPxM = V49._txRadarPrevPxMapV583;
+        Object.keys(txMap || {}).forEach((c) => {
+          const q = txMap[c];
+          if (!q || !(q.price > 1.5) || !(q.amtWan >= 1500)) return;
+          if (!classifyStockBoardV49(c, q.name).isMainboardNonSt) return;
+          const prevC = Number(q.prevClose || q.price);
+          const vwap = Number(q.vwap || q.price);
+          const reboundPct = (prevC > 0 && q.low > 0) ? ((q.price - q.low) / prevC * 100) : 0;
+          const limitDnPx = prevC > 0 ? prevC * 0.90 : 0;
+          const offLimitPct = (limitDnPx > 0 && q.price > 0) ? ((q.price / limitDnPx - 1) * 100) : 0;
+          const lastTickPx = Number(prevPxM[c] || 0);
+          prevPxM[c] = q.price;
+          const tickSpd = (lastTickPx > 0 && prevC > 0) ? (((q.price - lastTickPx) / prevC) * 100) : Number(Math.max(0, reboundPct * 0.22).toFixed(2));
+          const anc = ANCHOR_MAP[c] || {};
+          const it = {
+            code: c, name: q.name, px: q.price, chg: q.chg, speed: Number(tickSpd.toFixed(2)),
+            amtWan: q.amtWan, tr: q.hsl || 0, vr: 1.2, mainNetWan: q.activeNetWan || 0,
+            high: q.high, low: q.low, open: q.open, prevClose: prevC, vwap,
+            aboveVwap: vwap > 0 && q.price >= vwap, reboundPct, offLimitPct,
+            ind: String(anc.ind || "").trim(), seedTag: "tx"
+          };
+          allMap.set(c, it);
+          if (it.amtWan >= 1800 && it.chg <= 9.4 && Number(anc.g60 || 0) < 52.0) cands.push(it);
+        });
+      } catch (_) {}
+    }
     const allItems = Array.from(allMap.values());
     if (allItems.length === 0) {
       // V57.4 防画面消失：接口偶发空响应/抖动时保留上一帧，绝不清空列表

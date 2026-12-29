@@ -277,7 +277,7 @@ async function bootV49SuperCockpit() {
 }
 
 /* ==================== V51.14 永久防旧缓存四重引擎（交易日自动清临时缓存 + 实时优先判定 + 顶部新鲜度状态灯 + 新版网页自动热检） ==================== */
-const DWL_APP_BUILD_VER_V5114 = "V58.1";
+const DWL_APP_BUILD_VER_V5114 = "V58.3";
 const DWL_LAST_TRADING_YMD_KEY_V5114 = "DWL_V5114_LAST_TRADING_YMD";
 let _lastVerCheckTsV5114 = 0;
 
@@ -2702,7 +2702,7 @@ function saveWechatCatPrefsV49() {
 async function scanDarkInflowLiveV517(isManual = false) {
   if (V49.darkScanning) return;
   const _schDarkV5115 = (typeof getPickAndPrepScheduleV51 === "function") ? getPickAndPrepScheduleV51() : null;
-  if (_schDarkV5115 && _schDarkV5115.isPreOpenWorkday) {
+  if (_schDarkV5115 && (_schDarkV5115.isPreOpenWorkday || (_schDarkV5115.isAfterCloseOrOffDay && !isManual))) {
     if (isManual) {
       V49.masterPool = "DARK_INFLOW";
       V49.subCond = "NONE";
@@ -2942,11 +2942,18 @@ async function scanDarkInflowLiveV517(isManual = false) {
     });
 
     const topHits = verifiedHits.slice(0, 25);
-    const liveMap = {};
-    topHits.forEach((r) => { liveMap[r.code] = r; });
-    V49.liveDarkInflowMap = liveMap;
-    V49.liveDarkScanTs = Date.now();
-    if (STATE && typeof STATE === "object") STATE.dark_inflow_pool = topHits;
+    const _prevServerDark = (STATE && Array.isArray(STATE.dark_inflow_pool)) ? STATE.dark_inflow_pool : [];
+    // V58.3 防海外代理/东财超时把后端已选好的 dark_inflow_pool 覆写清空导致电脑与手机池数分裂
+    if (topHits.length === 0 && _prevServerDark.length > 0 && (!isManual || isDegradedTencentOnly)) {
+      V49.liveDarkInflowMap = null;
+      V49.liveDarkScanTs = 0;
+    } else {
+      const liveMap = {};
+      topHits.forEach((r) => { liveMap[r.code] = r; });
+      V49.liveDarkInflowMap = liveMap;
+      V49.liveDarkScanTs = Date.now();
+      if (STATE && typeof STATE === "object" && (topHits.length > 0 || isManual)) STATE.dark_inflow_pool = topHits;
+    }
     syncSafePoolsFromStateV515();
     if (typeof snapshotCurrentDarkToObsV5111 === "function") snapshotCurrentDarkToObsV5111(false);
     renderFilterCabinCountsV49();
@@ -3061,7 +3068,10 @@ async function refreshAllPoolsV517() {
       await _withTimeoutV5119(hydrateAnchorLiteAndLatestDataV49(), 4500);
     }
     syncSafePoolsFromStateV515();
-    await _withTimeoutV5119(scanDarkInflowLiveV517(false), 6500);
+    const _schRefAll = (typeof getPickAndPrepScheduleV51 === "function") ? getPickAndPrepScheduleV51() : null;
+    if (!_schRefAll || (!_schRefAll.isAfterCloseOrOffDay && !_schRefAll.isPreOpenWorkday)) {
+      await _withTimeoutV5119(scanDarkInflowLiveV517(false), 6500);
+    }
     V49.darkScanning = false;
     if (typeof scanHunterTodayRetroV49 === "function") {
       await _withTimeoutV5119(scanHunterTodayRetroV49(false), 5500);

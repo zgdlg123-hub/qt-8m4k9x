@@ -608,6 +608,14 @@ function syncSafePoolsFromStateV515() {
   }
   V49.shallowGoldMap = sgMap;
   V49.darkInflowMap = dMap;
+  // V58.3 启动时静默预热暗吸候选(仅数只)的300日筹码缓存，确保手机与电脑无需滚动即刻算出完全一致的压力空间与合格只数
+  const _dkCodesBoot = Object.keys(dMap);
+  if (_dkCodesBoot.length > 0 && !V49._dkCyqPrewarmedV583 && typeof getOrCompute300dCyqFast === "function") {
+    V49._dkCyqPrewarmedV583 = _dkCodesBoot.join(",");
+    Promise.allSettled(_dkCodesBoot.slice(0, 12).map((dc) => getOrCompute300dCyqFast(dc, false))).then(() => {
+      try { renderFilterCabinCountsV49(); renderLeftPoolCardsV49(false); } catch (_) {}
+    });
+  }
   if (STATE && STATE.auction_dual_core && typeof STATE.auction_dual_core === "object") {
     const am = {};
     if (!STATE.auction_dual_core.is_stale && Array.isArray(STATE.auction_dual_core.items)) {
@@ -743,9 +751,13 @@ function filterCodesByActiveCabinV49(masterKey, subKey, cohortMode, includeExpir
     if (masterKey === "YEST_3LINE") return (V49.yesterday3LineSnap || []).some(x => normalizeCode6(x && x.code) === c);
     if (masterKey === "YEST_HUNTER") return Boolean(V49.yesterdayHunterArchive && V49.yesterdayHunterArchive[c]);
     if (masterKey === "YEST_ALL") return (V49.yesterday3LineSnap || []).some(x => normalizeCode6(x && x.code) === c) || Boolean(V49.yesterdayHunterArchive && V49.yesterdayHunterArchive[c]);
+    const _isDarkQualAll = Boolean(
+      V49.darkInflowMap && V49.darkInflowMap[c] &&
+      (typeof isDarkInflowQualifiedStrictV5111 !== "function" || isDarkInflowQualifiedStrictV5111(c).ok)
+    );
     const isSpecialActivePool = Boolean(
       (V49.auctionDualMap && V49.auctionDualMap[c]) ||
-      (V49.darkInflowMap && V49.darkInflowMap[c]) ||
+      _isDarkQualAll ||
       (V49.kwResonanceMap && V49.kwResonanceMap[c]) ||
       (V49.antiNukeLongLegMap && V49.antiNukeLongLegMap[c]) ||
       (V49.xushiTailMap && V49.xushiTailMap[c])
