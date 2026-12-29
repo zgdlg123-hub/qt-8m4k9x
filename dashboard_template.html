@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
-  <title>双核驾驶舱 V58.9 · 极简作战雷达主页 × 详情左图右评</title>
+  <title>双核驾驶舱 V58.10 · 作战雷达主页(含气象风控舱) × 详情左图右评</title>
   <meta name="theme-color" content="#131A29" id="v457ThemeColorMeta">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -467,9 +467,7 @@
     body.v50-page-history #liveSurgeRadarFabV570 { display: none !important; }
     body.v50-page-history #historyVerifyPageV534 { display: flex; }
 
-    /* 第五独立二级页：⚡ 全市场实时异动雷达页 (V57.0) — V58.9 极简主页隐藏多余横幅与风控条 */
-    body.v50-page-radar #v525DefenseBannerBar,
-    body.v50-page-radar #liveAlertRiskCabin,
+    /* 第五独立二级页：⚡ 全市场实时异动雷达页 (V57.0) — V58.10 保留顶部气象条与风控舱在主页和副页同时显示 */
     body.v50-page-radar #dualRowFilterCabin,
     body.v50-page-radar #leftPoolPane,
     body.v50-page-radar #rightDetailCabin,
@@ -1260,7 +1258,7 @@
       <div class="brand-chip" onclick="showVersionToastV49()" title="qt-8m4k9x × FlowRadar × StockDoctor × ForwardLedger 四页合一大一统主站">
         <img id="v457TopBrandImg" alt="" style="width:18px;height:18px;border-radius:4px;display:none;">
         <span>⚡ 双核驾驶舱</span>
-        <span class="brand-ver">V58.9</span>
+        <span class="brand-ver">V58.10</span>
       </div>
 
       <div class="status-pill ok num" id="clockStatusPill" onclick="pollWatchPoolNow(true)" title="点击立即手动刷新盘口">
@@ -2116,7 +2114,7 @@ const REPO = (() => {
     : "zgdlg123-hub/qt-8m4k9x";
 })();
 const INITIAL_DATA = __INITIAL_DATA_JSON__;
-const EMBEDDED_TPL_VER_SHORT = "V58.9";
+const EMBEDDED_TPL_VER_SHORT = "V58.10";
 const DWL_RELEASE_BUNDLE_V1 = "V49.0_FOUR_IN_ONE_SUPER_COCKPIT";
 
 let UPGRADE_BUSY = false;
@@ -15307,7 +15305,7 @@ async function bootV49SuperCockpit() {
 }
 
 /* ==================== V51.14 永久防旧缓存四重引擎（交易日自动清临时缓存 + 实时优先判定 + 顶部新鲜度状态灯 + 新版网页自动热检） ==================== */
-const DWL_APP_BUILD_VER_V5114 = "V58.9";
+const DWL_APP_BUILD_VER_V5114 = "V58.10";
 const DWL_LAST_TRADING_YMD_KEY_V5114 = "DWL_V5114_LAST_TRADING_YMD";
 let _lastVerCheckTsV5114 = 0;
 
