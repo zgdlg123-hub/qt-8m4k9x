@@ -1638,8 +1638,8 @@ function evalEffectiveAdGrayV532(adRec, chip) {
   const onlyWeakMkt = rawReasons.length > 0 && rawReasons.every(r => /弱市|退潮|广度|小盘.*失血/.test(String(r)));
   const ouAd = (typeof getLive0925OpenBreadthV536 === "function") ? getLive0925OpenBreadthV536() : { valid: false, ratio: null };
   const needRatioAd = onlySvbBleed ? 65.0 : 55.0;
-  const dbAd = (chip && Number.isFinite(chip.dBreak) && chip.dBreak > 0) ? chip.dBreak : Number((adRec && adRec.d_break != null) ? adRec.d_break : 0.5);
-  if (onlyWeakMkt && ouAd.valid && ouAd.ratio >= needRatioAd && Number.isFinite(dbAd) && dbAd >= 0 && dbAd <= 0.8 && !(chip && chip.dBreakIsIron)) {
+  const _ov05Ad = (chip && Number.isFinite(chip.ov05)) ? chip.ov05 : Number((adRec && adRec.ov05 != null) ? adRec.ov05 : 15);
+  if (onlyWeakMkt && ouAd.valid && ouAd.ratio >= needRatioAd && _ov05Ad <= 15.0 && !(chip && chip.dBreakIsIron)) {
     return { isGray: false, reasons: [], softWallDowngraded: false, softNote: onlySvbBleed ? "🔥极阴转极阳(≥65%)自动解冻" : "🔥今日全A股强反抽自动解冻" };
   }
   return { isGray: true, reasons: rawReasons, softWallDowngraded: false, softNote: "" };
@@ -2098,7 +2098,9 @@ function renderLeftPoolCardsV49(autoSelectFirst = false) {
       isTrueVacuum: _uc.isTrueVacuum,
       isResonanceWall: _uc.isResonanceWall,
       dBreak: _uc.dBreak, dBreakGrade: _uc.dBreakGrade, dBreakIsIron: _uc.dBreakIsIron, sup1Px: _uc.sup1Px, supA: _uc.supA, b1Stop: _uc.b1Stop, falseStop: _uc.falseStop, qTag: _uc.qTag, qCn: _uc.qCn,
-      effScoreV521: sc.score - (_uc.isResonanceWall ? Number(getV521VacuumReswallSsot().resonance_wall_r0_penalty ?? 15.0) : 0) - (_uc.dBreakIsIron ? 25 : 0),
+      obWall: (typeof computeOrderBookWallV575 === "function") ? computeOrderBookWallV575(qt, qt && qt.amtWan, (qt && (qt.vr || qt.vr5)) || (row && row.vr5) || 1.0, Number((qt && qt.chg) || 0) >= 9.5) : null,
+      isLowPxLoom: Boolean(px > 0 && px < 2.5),
+      effScoreV521: sc.score - (_uc.isResonanceWall ? Number(getV521VacuumReswallSsot().resonance_wall_r0_penalty ?? 15.0) : 0) - (_uc.dBreakIsIron ? 25 : 0) - (((typeof computeOrderBookWallV575 === "function") && computeOrderBookWallV575(qt, qt && qt.amtWan, (qt && (qt.vr || qt.vr5)) || (row && row.vr5) || 1.0, Number((qt && qt.chg) || 0) >= 9.5).wallTag === "HEAVY") ? 12 : 0) - ((px > 0 && px < 2.5 && xsRec) ? 8 : 0),
       isLightTrap,
       darkAlpha: _da,
       darkAlphaScore: _da ? _da.total : -1,
@@ -2357,6 +2359,19 @@ function renderLeftPoolCardsV49(autoSelectFirst = false) {
       v31Badges.push(`<span class="sc2-tag act-wait" onclick="openResWallDetailV521(event,'${it.code}')" style="cursor:pointer;">⚠️放量破均线滞跌</span>`);
     } else if (!_isHardBanCardV568 && (it.supA || it.b1Stop)) {
       v31Badges.push(`<span class="sc2-tag" onclick="openResWallDetailV521(event,'${it.code}')" style="cursor:pointer;background:rgba(16,185,129,0.14);color:#6ee7b7;border:1px solid rgba(16,185,129,0.38);">🛡️${it.supA ? "底仓托底" : ""}${it.supA && it.b1Stop ? "+" : ""}${it.b1Stop ? "放量抄底" : ""}</span>`);
+    }
+    // V57.8 全站10池首页卡片透出实时五档吃墙状态 + 低价织布机警示
+    if (it.obWall && it.obWall.hasBook5 && !it.isHold) {
+      if (it.obWall.wallTag === "HEAVY") {
+        v31Badges.push(`<span class="sc2-tag act-sell" title="卖1~3吃墙>=3分钟，建议避开死墙">${esc(it.obWall.labelPlain)}</span>`);
+      } else if (it.obWall.wallTag === "EAT") {
+        v31Badges.push(`<span class="sc2-tag" style="background:rgba(249,115,22,0.18);color:#fed7aa;border:1px solid rgba(251,146,60,0.5);">${esc(it.obWall.labelPlain)}</span>`);
+      } else if (it.obWall.wallTag === "LIGHT" && !_isHardBanCardV568) {
+        v31Badges.push(`<span class="sc2-tag" style="background:rgba(16,185,129,0.14);color:#6ee7b7;border:1px solid rgba(52,211,153,0.4);">${esc(it.obWall.labelPlain)}</span>`);
+      }
+    }
+    if (it.isLowPxLoom && !it.isHold) {
+      v31Badges.push(`<span class="sc2-tag act-wait" title="股价低于2.5元，单跳幅度大且易成低价织布机">⚠️低价织布机(&lt;2.5元)</span>`);
     }
     if (!it.isHold && _v525Rec && _v525Rec.v525_tier) {
       const _v525Cfg = (typeof getV525STierDefenseSsot === "function") ? getV525STierDefenseSsot() : {};

@@ -770,6 +770,10 @@ function evalUnifiedBuyVerdictV51(code) {
     if (hitSt) addFail("ST退市风险", nm, "非ST主板", "6年实证", "red");
     if (hit2B) addFail("二连板越界", "已2连板", "仅纯首板", "6年实证", "red");
     if (chip.dBreakIsIron) addFail("🔴贴身巨量套牢墙(ov05>=24%)", `0~5%近套${chip.ov05.toFixed(1)}%且距首压仅+${chip.distResPct.toFixed(1)}%`, "近套<24%", "筹码空间", "red");
+    // V57.8 6年436万行实证硬护栏：盘中实时现价>=+7.0%近板高追大面率43%~45%(PF0.42~0.52)，严禁盘中追买（不影响次日备战P1首板）
+    if (!sch.isAfterCloseOrOffDay && cohort !== "T0_NEXT" && chg >= 7.0) {
+      addFail("🔴近板高追大面雷(≥+7%)", `盘中现涨+${chg.toFixed(1)}%(6年大面43%·PF0.42)`, "<+7.0%买区", "6年实证", "red");
+    }
     if (lineKey && row.unified_verdict && row.unified_verdict.is_blocked) {
       const _bkReason = String(row.unified_verdict.block_reason || row.unified_verdict.verdict_cn || "后端风控拦截");
       addFail("后端三线硬拦截", _bkReason.slice(0, 28), "通过三线总审", "后端SSOT", "red");
