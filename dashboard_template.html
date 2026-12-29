@@ -4906,13 +4906,14 @@ async function runHunterPulse6s(forceRun = false) {
     const surgeRaw = allItems.filter((it) => (it.speed > 0 || it.chg >= 2.0) && !(it.px < 2.2 && it.amtWan < 5000));
     const pullRaw = allItems.filter((it) => it.prevClose > 0 && it.low > 0 && it.low <= it.prevClose * 0.985 && (it.reboundPct >= 2.0 || it.speed >= 0.8) && !(it.px < 2.2 && it.amtWan < 5000));
     const unsealRaw = allItems.filter((it) => it.prevClose > 0 && it.low > 0 && it.amtWan >= 2000 && it.low <= it.prevClose * 0.905 && it.px > it.prevClose * 0.91);
-    const _wallCodeSet = new Set();
-    [...surgeRaw, ...pullRaw, ...unsealRaw]
-      .filter((x) => x.chg < 9.5 && x.chg > -9.5)
+    const _wallUniqueMap = new Map();
+    [...surgeRaw, ...pullRaw, ...unsealRaw].forEach((x) => {
+      if (x && x.chg < 9.5 && x.chg > -9.5 && !_wallUniqueMap.has(x.code)) _wallUniqueMap.set(x.code, x);
+    });
+    const _wallCodes = Array.from(_wallUniqueMap.values())
       .sort((a, b) => (b.speed - a.speed) || (b.reboundPct - a.reboundPct) || (b.amtWan - a.amtWan))
       .slice(0, 90)
-      .forEach((x) => _wallCodeSet.add(x.code));
-    const _wallCodes = Array.from(_wallCodeSet);
+      .map((x) => x.code);
     if (_wallCodes.length && typeof fetchTencentQuotes === "function") {
       try {
         const wQt = await _rCapV5124(fetchTencentQuotes(_wallCodes), 2600, "radar_wall");
@@ -5149,7 +5150,7 @@ async function runHunterPulse6s(forceRun = false) {
     // V57.2 真起爆强提醒（每次扫盘发现🟢TRUE即强提醒，不静默冷却）
     const trueAlerts = [];
     const _seenTrue = new Set();
-    [...surgeTop, ...pullTop].forEach((x) => {
+    [...surgeTop, ...pullTop, ...unsealTop].forEach((x) => {
       if (x.radarTier === "TRUE" && !_seenTrue.has(x.code)) {
         _seenTrue.add(x.code);
         trueAlerts.push(x);
