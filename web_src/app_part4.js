@@ -2457,7 +2457,7 @@ function updateTopClockAndMacroPillsV49() {
       : (_schBan.isAfterCloseOrOffDay
         ? ` ｜ 🌙收盘全A红盘 ${upR525.toFixed(1)}% · 明早09:25实时红盘≥55%自动解冻`
         : " ｜ 📡正在拉取全A股实时红盘率(≥55%自动解冻昨晚防守)");
-    const rawBanner575 = String(v525Sum.defense_banner || "🛡️ V58.5 气象已就绪").replace(/V58\.[01234]/g, "V58.5");
+    const rawBanner575 = String(v525Sum.defense_banner || "🛡️ V58.6 气象已就绪").replace(/V58\.[012345]/g, "V58.6");
     v525Txt.textContent = rawBanner575 + ouSuffix;
     if (ouObj.valid && ouObj.ratio >= 55.0) {
       v525Bar.style.borderColor = "rgba(52,211,153,0.72)";
@@ -2526,6 +2526,7 @@ const TradingClockSchedulerV49 = {
   lastPulseMs: 0,
   lastAuditMs: 0,
   lastBreadthMs: 0,
+  lastOpenFundMs: 0,
   start() {
     if (this.timerId !== null) clearInterval(this.timerId);
     this.timerId = setInterval(() => this.tick(), 1000);
@@ -2535,6 +2536,9 @@ const TradingClockSchedulerV49 = {
     setTimeout(() => {
       if (typeof runHunterPulse6s === "function") runHunterPulse6s(true);
     }, 1600);
+    setTimeout(() => {
+      if (typeof pollOpenFundMonitor3sV586 === "function") pollOpenFundMonitor3sV586(true);
+    }, 2000);
     setTimeout(() => {
       if (isTradingActiveSessionV49() && !V49.hunterScanning && Object.keys(V49.hunterArchive || {}).length === 0 && typeof scanHunterTodayRetroV49 === "function") {
         scanHunterTodayRetroV49(false);
@@ -2547,6 +2551,13 @@ const TradingClockSchedulerV49 = {
     // V51.19 防并发网络风暴：手动全池/暗吸/猎手扫描期间暂停后台自动轮询，杜绝抢占6连接池触发东财限流
     if (V49.allRefreshing || V49.darkScanning || V49.hunterScanning) return;
     const now = Date.now();
+    // V58.6 3秒VIP开盘资金监控舱（作战总控台页3秒高频；09:24~10:35关键开盘窗后台6秒保底不漏买点）
+    const _bjOfm = (typeof getBjNow === "function") ? getBjNow() : { hm: "15:00" };
+    const _ofmInterval = V49.activePage === "radar" ? 3000 : ((_bjOfm.hm >= "09:24" && _bjOfm.hm <= "10:35") ? 6000 : 15000);
+    if (now - this.lastOpenFundMs >= _ofmInterval && typeof pollOpenFundMonitor3sV586 === "function") {
+      this.lastOpenFundMs = now;
+      pollOpenFundMonitor3sV586(false);
+    }
     // V56.8 每30秒刷新全A股实时广度与板块涨停梯队（彻底告别周五静态缓存锁死）
     if (now - this.lastBreadthMs >= 30000) {
       this.lastBreadthMs = now;

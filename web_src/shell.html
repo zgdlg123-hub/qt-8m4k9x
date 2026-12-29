@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
-  <title>双核驾驶舱 V58.5 · 全天候真马前炮雷达(10s差分/实证分档/四级全响铃)</title>
+  <title>双核驾驶舱 V58.6 · 3秒开盘资金监控舱 × 双轨进场 × 全市场马前炮总控台</title>
   <meta name="theme-color" content="#131A29" id="v457ThemeColorMeta">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -44,7 +44,7 @@
       <div class="brand-chip" onclick="showVersionToastV49()" title="qt-8m4k9x × FlowRadar × StockDoctor × ForwardLedger 四页合一大一统主站">
         <img id="v457TopBrandImg" alt="" style="width:18px;height:18px;border-radius:4px;display:none;">
         <span>⚡ 双核驾驶舱</span>
-        <span class="brand-ver">V58.5</span>
+        <span class="brand-ver">V58.6</span>
       </div>
 
       <div class="status-pill ok num" id="clockStatusPill" onclick="pollWatchPoolNow(true)" title="点击立即手动刷新盘口">
@@ -223,17 +223,17 @@
       </div>
     </section>
 
-    <!-- 第五独立二级页：⚡ 全市场实时异动雷达（急涨 / 水下拉升 / 水下开板 · 自动每10秒直扫） -->
+    <!-- 第五独立二级页：🎯 盘中作战总控台（3秒开盘资金监控舱 × 全市场马前炮异动雷达合体） -->
     <section class="radar-page num" id="liveSurgeRadarPageV570">
       <div class="radar-hero">
         <div class="ai-desk-topbar">
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
             <button type="button" class="v50-back-btn" onclick="openHomePageV50()">← 返回选股主页</button>
             <span style="display:inline-flex;align-items:center;gap:5px;font-size:13.8px;font-weight:900;color:#fed7aa;">
-              <span style="width:8px;height:8px;border-radius:50%;background:#fb923c;box-shadow:0 0 8px #fb923c;display:inline-block;"></span>
-              ⚡ 全市场实时异动雷达
+              <span style="width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 8px #22c55e;display:inline-block;"></span>
+              🎯 盘中作战总控台 · 3秒资金监控 × 马前炮雷达
             </span>
-            <span id="radarStatusBadgeV570" style="font-size:10.4px;font-weight:800;padding:2px 8px;border-radius:99px;background:rgba(249,115,22,0.16);color:#fdba74;border:1px solid rgba(249,115,22,0.4);">自动每10秒实时扫盘中</span>
+            <span id="radarStatusBadgeV570" style="font-size:10.4px;font-weight:800;padding:2px 8px;border-radius:99px;background:rgba(249,115,22,0.16);color:#fdba74;border:1px solid rgba(249,115,22,0.4);">自动实时扫盘中</span>
           </div>
           <div class="radar-hero-acts">
             <button type="button" class="pill-btn" onclick="copyRadarPoolForGeminiV570()" style="border-color:rgba(99,102,241,0.68);background:rgba(99,102,241,0.16);color:#c7d2fe;font-weight:900;" title="打包当前雷达页前15只异动标的，一键复制发给手机Gemini排雷与分析">🤖全池问Gemini</button>
@@ -242,11 +242,12 @@
           </div>
         </div>
         <div style="font-size:10.2px;color:var(--txt-3);display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px;">
-          <span>仅全市场异动观察 · 不混主战严格买点 · 急拉未封板自动置顶</span>
-          <span>口径说明：明盘=东财f62大单 ｜ 暗盘=详情页四源校准净额</span>
+          <span>上舱：竞价备战票 3秒VIP资金监控（低开双轨半仓+确认 / 高开等站稳VWAP / 砸-1.5%硬取消）</span>
+          <span>下舱：全市场马前炮异动雷达（10秒差分 · 四级全响铃 · 一键➕进3秒监控）</span>
         </div>
         <div class="radar-tabs" id="radarTabsV570"></div>
       </div>
+      <div id="openFundMonitorCabinV586" style="margin-bottom:2px;"></div>
       <div id="radarContentV570" style="display:flex;flex-direction:column;gap:12px;"></div>
     </section>
 
@@ -431,9 +432,9 @@
 </div>
 
 <button type="button" id="foldQuickSwitchFab" onclick="toggleNarrowViewportJump()">⇅ 看详情图</button>
-<button type="button" id="liveSurgeRadarFabV570" onclick="openLiveSurgeRadarPageV570()" title="独立入口：点击进入全市场实时异动雷达（急涨 / 水下拉升 / 水下开板）">
+<button type="button" id="liveSurgeRadarFabV570" onclick="openLiveSurgeRadarPageV570()" title="盘中作战总控台：3秒开盘资金监控舱 × 全市场马前炮异动雷达">
   <span class="radar-fab-dot"></span>
-  <span>⚡ 异动雷达</span>
+  <span>🎯 作战雷达</span>
   <span id="liveSurgeRadarFabBadgeV570" style="background:rgba(249,115,22,0.24);color:#ffedd5;border:1px solid rgba(249,115,22,0.55);border-radius:99px;padding:0 6px;font-size:10.2px;font-weight:900;">0</span>
 </button>
 <button type="button" id="aiDiagFloatingFab" onclick="openAiDiagDeskFromFabV526()" title="独立入口：点击进入 AI 盯盘诊股台 · LIVE 股票标签墙">
