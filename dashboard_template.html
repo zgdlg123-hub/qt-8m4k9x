@@ -8985,12 +8985,14 @@ function syncSafePoolsFromStateV515() {
   }
   V49.shallowGoldMap = sgMap;
   V49.darkInflowMap = dMap;
-  if (STATE && STATE.auction_dual_core && Array.isArray(STATE.auction_dual_core.items) && STATE.auction_dual_core.items.length) {
+  if (STATE && STATE.auction_dual_core && typeof STATE.auction_dual_core === "object") {
     const am = {};
-    STATE.auction_dual_core.items.forEach((it) => {
-      const c = normalizeCode6(it && it.code);
-      if (c) am[c] = it;
-    });
+    if (!STATE.auction_dual_core.is_stale && Array.isArray(STATE.auction_dual_core.items)) {
+      STATE.auction_dual_core.items.forEach((it) => {
+        const c = normalizeCode6(it && it.code);
+        if (c) am[c] = it;
+      });
+    }
     V49.auctionDualMap = am;
     V49.auctionDualMeta = STATE.auction_dual_core;
   }
@@ -15507,9 +15509,14 @@ async function loadShadowArenaDataV513(force) {
   });
   V49.shadowMap = shdMap;
   const adMap = {};
-  const _stateAdItems = (STATE && STATE.auction_dual_core && Array.isArray(STATE.auction_dual_core.items) && STATE.auction_dual_core.items.length)
-    ? STATE.auction_dual_core.items : null;
-  const adItems = _stateAdItems || ((st && st.auction_dual_core && Array.isArray(st.auction_dual_core.items)) ? st.auction_dual_core.items : []);
+  const _curTdAd = String((STATE && STATE.trade_date) || "").slice(0, 10);
+  const _stateAdObj = (STATE && STATE.auction_dual_core && typeof STATE.auction_dual_core === "object") ? STATE.auction_dual_core : null;
+  const _stateAdStale = Boolean(_stateAdObj && _stateAdObj.is_stale);
+  const _stateAdItems = (_stateAdObj && !_stateAdStale && Array.isArray(_stateAdObj.items) && _stateAdObj.items.length)
+    ? _stateAdObj.items : null;
+  const _shAdDate = String((st && st.auction_dual_core && st.auction_dual_core.signal_date) || (st && st.last_date) || "").slice(0, 10);
+  const _shAdFresh = Boolean(_shAdDate && (!_curTdAd || _shAdDate >= _curTdAd));
+  const adItems = _stateAdStale ? [] : (_stateAdItems || ((_shAdFresh && st && st.auction_dual_core && Array.isArray(st.auction_dual_core.items)) ? st.auction_dual_core.items : []));
   adItems.forEach((w) => {
     const c = normalizeCode6(w && w.code);
     if (!c) return;
@@ -15521,7 +15528,8 @@ async function loadShadowArenaDataV513(force) {
       adMap[c] = Object.assign({}, w, { code: c });
     }
   });
-  if (Object.keys(adMap).length > 0 || _stateAdItems) V49.auctionDualMap = adMap;
+  V49.auctionDualMap = adMap;
+  if (_stateAdStale && _stateAdObj) V49.auctionDualMeta = _stateAdObj;
   if (typeof mergeLatestHistoryVerifyIntoHomePoolsV556 === "function") mergeLatestHistoryVerifyIntoHomePoolsV556(false);
   if (typeof renderFilterCabinCountsV49 === "function") renderFilterCabinCountsV49();
   renderShadowArenaBodyV513();
@@ -18340,7 +18348,7 @@ function isDarkInflowQualifiedStrictV5111(code) {
       if (uv && uv.verdictTone === "ban") {
         return { ok: false, reason: "命中禁买硬雷", da };
       }
-      if (uv && (uv.qualTier === 0 || String(uv.verdictBadge || "").includes("破均线"))) {
+      if (uv && (String(uv.verdictBadge || "").includes("破均线"))) {
         return { ok: false, reason: "分时破均线走弱", da };
       }
     }

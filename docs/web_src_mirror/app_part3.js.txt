@@ -608,12 +608,14 @@ function syncSafePoolsFromStateV515() {
   }
   V49.shallowGoldMap = sgMap;
   V49.darkInflowMap = dMap;
-  if (STATE && STATE.auction_dual_core && Array.isArray(STATE.auction_dual_core.items) && STATE.auction_dual_core.items.length) {
+  if (STATE && STATE.auction_dual_core && typeof STATE.auction_dual_core === "object") {
     const am = {};
-    STATE.auction_dual_core.items.forEach((it) => {
-      const c = normalizeCode6(it && it.code);
-      if (c) am[c] = it;
-    });
+    if (!STATE.auction_dual_core.is_stale && Array.isArray(STATE.auction_dual_core.items)) {
+      STATE.auction_dual_core.items.forEach((it) => {
+        const c = normalizeCode6(it && it.code);
+        if (c) am[c] = it;
+      });
+    }
     V49.auctionDualMap = am;
     V49.auctionDualMeta = STATE.auction_dual_core;
   }

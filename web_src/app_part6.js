@@ -761,7 +761,7 @@ function isDarkInflowQualifiedStrictV5111(code) {
       if (uv && uv.verdictTone === "ban") {
         return { ok: false, reason: "命中禁买硬雷", da };
       }
-      if (uv && (uv.qualTier === 0 || String(uv.verdictBadge || "").includes("破均线"))) {
+      if (uv && (String(uv.verdictBadge || "").includes("破均线"))) {
         return { ok: false, reason: "分时破均线走弱", da };
       }
     }
