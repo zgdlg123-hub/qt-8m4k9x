@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
-  <title>双核驾驶舱 V58.10 · 作战雷达主页(含气象风控舱) × 详情左图右评</title>
+  <title>双核驾驶舱 V58.11 · 作战雷达单池合流 × 3秒监控舱置底 × 详情左图右评</title>
   <meta name="theme-color" content="#131A29" id="v457ThemeColorMeta">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1258,7 +1258,7 @@
       <div class="brand-chip" onclick="showVersionToastV49()" title="qt-8m4k9x × FlowRadar × StockDoctor × ForwardLedger 四页合一大一统主站">
         <img id="v457TopBrandImg" alt="" style="width:18px;height:18px;border-radius:4px;display:none;">
         <span>⚡ 双核驾驶舱</span>
-        <span class="brand-ver">V58.10</span>
+        <span class="brand-ver">V58.11</span>
       </div>
 
       <div class="status-pill ok num" id="clockStatusPill" onclick="pollWatchPoolNow(true)" title="点击立即手动刷新盘口">
@@ -1461,8 +1461,8 @@
         </div>
         <div class="radar-tabs" id="radarTabsV570"></div>
       </div>
-      <div id="openFundMonitorCabinV586" style="margin-bottom:2px;"></div>
       <div id="radarContentV570" style="display:flex;flex-direction:column;gap:12px;"></div>
+      <div id="openFundMonitorCabinV586" style="margin-top:4px;"></div>
     </section>
 
     <!-- 第二页：AI盯盘终端风格个股深度详情页 -->
@@ -2114,7 +2114,7 @@ const REPO = (() => {
     : "zgdlg123-hub/qt-8m4k9x";
 })();
 const INITIAL_DATA = __INITIAL_DATA_JSON__;
-const EMBEDDED_TPL_VER_SHORT = "V58.10";
+const EMBEDDED_TPL_VER_SHORT = "V58.11";
 const DWL_RELEASE_BUNDLE_V1 = "V49.0_FOUR_IN_ONE_SUPER_COCKPIT";
 
 let UPGRADE_BUSY = false;
@@ -9426,9 +9426,21 @@ function renderLiveSurgeRadarPageV570(preserveScroll = false) {
       : `<div class="radar-empty">${tierEmptyTxt}${foldHintHtml}</div>`;
     secs.push(`<div class="radar-sec-hd"><span>${title} (${filtered.length}${(curTier !== "ALL" || curFlow !== "ALL" || curSec || hiddenNoiseCnt > 0) ? `/${baseArr.length}` : ""}) ${statPill}</span><span style="font-size:10.4px;color:var(--txt-3);font-weight:700;">${sub}</span></div>${body}`);
   };
-  pushSec(curTab === "ALL" || curTab === "SURGE", "⚡ 全市场急涨", "主板非ST · 优先按大资金急拉+吃墙速度排", s, "surge", "暂未扫到急涨标的，盘中每10秒自动刷新…");
-  pushSec(curTab === "ALL" || curTab === "PULL", "🌊 水下拉升", "水下未翻红(-5%~-0.3%)优先置顶 · 已涨停自动折叠", p, "pull", "暂未扫到符合条件的水下拉升标的，盘中每10秒自动刷新…");
-  pushSec(curTab === "ALL" || curTab === "UNSEAL", "🛟 水下开板 / 撬板", "🟣妖王撬板哨置顶观察 · 普通开板6年大面高自动折叠", u, "unseal", "暂未扫到撬板/开板标的，盘中每10秒自动刷新…");
+  if (curTab === "ALL") {
+    const seen = new Set();
+    const merged = [];
+    [...s, ...p, ...u].forEach((it) => {
+      const c = String((it && it.code) || "");
+      if (!c || seen.has(c)) return;
+      seen.add(c);
+      merged.push(it);
+    });
+    pushSec(true, "⚡ 全部异动", "单池合流去重 · 可点上方标签筛选急涨/水下/开板", merged, "surge", "暂未扫到异动标的，盘中每10秒自动刷新…");
+  } else {
+    pushSec(curTab === "SURGE", "⚡ 全市场急涨", "主板非ST · 优先按大资金急拉+吃墙速度排", s, "surge", "暂未扫到急涨标的，盘中每10秒自动刷新…");
+    pushSec(curTab === "PULL", "🌊 水下拉升", "水下未翻红(-5%~-0.3%)优先置顶 · 已涨停自动折叠", p, "pull", "暂未扫到符合条件的水下拉升标的，盘中每10秒自动刷新…");
+    pushSec(curTab === "UNSEAL", "🛟 水下开板 / 撬板", "🟣妖王撬板哨置顶观察 · 普通开板6年大面高自动折叠", u, "unseal", "暂未扫到撬板/开板标的，盘中每10秒自动刷新…");
+  }
   contentEl.innerHTML = actionZoneHtml + moodBarHtml + secs.join("");
   if (savedScrollY !== null && savedScrollY > 0) {
     window.scrollTo({ top: savedScrollY, behavior: "instant" });
@@ -15305,7 +15317,7 @@ async function bootV49SuperCockpit() {
 }
 
 /* ==================== V51.14 永久防旧缓存四重引擎（交易日自动清临时缓存 + 实时优先判定 + 顶部新鲜度状态灯 + 新版网页自动热检） ==================== */
-const DWL_APP_BUILD_VER_V5114 = "V58.10";
+const DWL_APP_BUILD_VER_V5114 = "V58.11";
 const DWL_LAST_TRADING_YMD_KEY_V5114 = "DWL_V5114_LAST_TRADING_YMD";
 let _lastVerCheckTsV5114 = 0;
 
