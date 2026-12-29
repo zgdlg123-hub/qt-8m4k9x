@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-29 14:28",
+  "updated_at": "2026-12-29 14:49",
   "model": "gemini-3.5-flash-lite",
   "mode": "gemini_api",
   "items": {
@@ -1089,15 +1089,15 @@
       "code": "600714",
       "name": "金瑞矿业",
       "verdict": "NEUTRAL",
-      "badge": "⚪近期无硬雷",
+      "badge": "⚪日常股东会公告",
       "theme_core": "杂毛",
       "catalyst_stage": "无",
-      "summary": "金瑞矿业近期公告仅涉常规临时股东会会议资料，无新增利好或重大利空，盘面跟随煤炭板块波动。",
+      "summary": "金瑞矿业近期仅披露第四次临时股东会会议资料，无其他近端重大实质利好或硬黑天鹅风险。",
       "risks": [],
       "catalysts": [],
-      "weekend_or_sector_catalyst": "煤炭行业近期暂无爆发性热点催化",
-      "action_hint": "缺乏明确主线催化，建议保持观望。",
-      "hold_advice": "无独立大单驱动，建议控制仓位或随盘面震荡择机离场。",
+      "weekend_or_sector_catalyst": "无",
+      "action_hint": "无明显催化信号，短线多看少动，关注煤炭行业整体波动。",
+      "hold_advice": "无持仓者无需急于介入，持仓者注意结合板块强弱动态调整。",
       "is_holding": false,
       "announcements": [
         {
@@ -1112,7 +1112,7 @@
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-3.5-flash-lite",
-      "analyzed_at": "2026-12-29 14:28"
+      "analyzed_at": "2026-12-29 14:49"
     },
     "000608": {
       "code": "000608",
@@ -1339,17 +1339,18 @@
       "verdict": "YELLOW_CAUTION",
       "badge": "🟡龙虎榜净卖警惕",
       "theme_core": "分支",
-      "catalyst_stage": "持续发酵",
-      "summary": "好当家控股股东解质押1000万股占持股1.87%，但12月28日龙虎榜出现净卖事实，需警惕资金分歧。",
+      "catalyst_stage": "无",
+      "summary": "好当家控股股东解质押1000万股，累计质押占其所持股份58.59%，且12月28日龙虎榜出现净卖事实(-198万)。",
       "risks": [
-        "2026-12-28龙虎榜数据显示净卖出198万元"
+        "2026-12-28龙虎榜显示净卖出198万元",
+        "控股股东股份累计质押比例仍高达58.59%"
       ],
       "catalysts": [
-        "2026-12-29公告控股股东办理解质押业务"
+        "2026-12-28公告控股股东办理解质押业务"
       ],
       "weekend_or_sector_catalyst": "无",
-      "action_hint": "龙虎榜净卖压制，不宜盲目追高，等待缩量回踩。",
-      "hold_advice": "设好动态防守位，盘中冲高若遇阻及时获利了结。",
+      "action_hint": "龙虎榜呈净卖流出态势，短期谨慎追高，以逢低观察为主。",
+      "hold_advice": "若已持仓遇冲高注意及时减仓兑现，防范盘面分化回撤风险。",
       "is_holding": false,
       "announcements": [
         {
@@ -1407,7 +1408,7 @@
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-3.5-flash-lite",
-      "analyzed_at": "2026-12-29 14:28"
+      "analyzed_at": "2026-12-29 14:49"
     },
     "001259": {
       "code": "001259",
@@ -1416,12 +1417,12 @@
       "badge": "⚪近期无硬雷",
       "theme_core": "杂毛",
       "catalyst_stage": "无",
-      "summary": "利仁科技近期无重大新增风险，前期实控人股权转让获深交所确认，当前股价随行情震荡无近端实质催化。",
+      "summary": "利仁科技近期无重大实质利空，前期实控人股权转让协议已获深交所确认书，当前维持常规震荡。",
       "risks": [],
       "catalysts": [],
       "weekend_or_sector_catalyst": "无",
-      "action_hint": "盘面缺乏催化，建议场外观望为主。",
-      "hold_advice": "无持仓无需操作，若持有建议逢反抽择机减仓换股。",
+      "action_hint": "当前处于退潮期，建议保持观望，等待主线回暖。",
+      "hold_advice": "未持仓者切勿盲目追高，等待市场情绪企稳再寻找低吸机会。",
       "is_holding": false,
       "announcements": [
         {
@@ -1449,7 +1450,7 @@
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-3.5-flash-lite",
-      "analyzed_at": "2026-12-29 14:28"
+      "analyzed_at": "2026-12-29 14:49"
     }
   },
   "search_grounded": false,
@@ -1458,13 +1459,17 @@
   "search_grounded_cnt": 0,
   "market_context": {
     "trade_date": "2026-12-29",
-    "up_ratio": 60.0,
-    "zt_cnt": 62,
-    "dt_cnt": 33,
+    "up_ratio": 54.5,
+    "zt_cnt": 54,
+    "dt_cnt": 18,
     "hot_sectors": [
       {
         "industry": "电子信息",
-        "zt_cnt": 9
+        "zt_cnt": 8
+      },
+      {
+        "industry": "机械行业",
+        "zt_cnt": 3
       },
       {
         "industry": "汽车制造",
@@ -1475,15 +1480,11 @@
         "zt_cnt": 3
       },
       {
+        "industry": "酒店旅游",
+        "zt_cnt": 3
+      },
+      {
         "industry": "其他软件服务",
-        "zt_cnt": 2
-      },
-      {
-        "industry": "机械行业",
-        "zt_cnt": 2
-      },
-      {
-        "industry": "航天装备",
         "zt_cnt": 2
       }
     ]
