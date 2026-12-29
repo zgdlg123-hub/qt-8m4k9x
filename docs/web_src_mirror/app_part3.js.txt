@@ -936,9 +936,21 @@ function renderLiveSurgeRadarPageV570(preserveScroll = false) {
       : `<div class="radar-empty">${tierEmptyTxt}${foldHintHtml}</div>`;
     secs.push(`<div class="radar-sec-hd"><span>${title} (${filtered.length}${(curTier !== "ALL" || curFlow !== "ALL" || curSec || hiddenNoiseCnt > 0) ? `/${baseArr.length}` : ""}) ${statPill}</span><span style="font-size:10.4px;color:var(--txt-3);font-weight:700;">${sub}</span></div>${body}`);
   };
-  pushSec(curTab === "ALL" || curTab === "SURGE", "⚡ 全市场急涨", "主板非ST · 优先按大资金急拉+吃墙速度排", s, "surge", "暂未扫到急涨标的，盘中每10秒自动刷新…");
-  pushSec(curTab === "ALL" || curTab === "PULL", "🌊 水下拉升", "水下未翻红(-5%~-0.3%)优先置顶 · 已涨停自动折叠", p, "pull", "暂未扫到符合条件的水下拉升标的，盘中每10秒自动刷新…");
-  pushSec(curTab === "ALL" || curTab === "UNSEAL", "🛟 水下开板 / 撬板", "🟣妖王撬板哨置顶观察 · 普通开板6年大面高自动折叠", u, "unseal", "暂未扫到撬板/开板标的，盘中每10秒自动刷新…");
+  if (curTab === "ALL") {
+    const seen = new Set();
+    const merged = [];
+    [...s, ...p, ...u].forEach((it) => {
+      const c = String((it && it.code) || "");
+      if (!c || seen.has(c)) return;
+      seen.add(c);
+      merged.push(it);
+    });
+    pushSec(true, "⚡ 全部异动", "单池合流去重 · 可点上方标签筛选急涨/水下/开板", merged, "surge", "暂未扫到异动标的，盘中每10秒自动刷新…");
+  } else {
+    pushSec(curTab === "SURGE", "⚡ 全市场急涨", "主板非ST · 优先按大资金急拉+吃墙速度排", s, "surge", "暂未扫到急涨标的，盘中每10秒自动刷新…");
+    pushSec(curTab === "PULL", "🌊 水下拉升", "水下未翻红(-5%~-0.3%)优先置顶 · 已涨停自动折叠", p, "pull", "暂未扫到符合条件的水下拉升标的，盘中每10秒自动刷新…");
+    pushSec(curTab === "UNSEAL", "🛟 水下开板 / 撬板", "🟣妖王撬板哨置顶观察 · 普通开板6年大面高自动折叠", u, "unseal", "暂未扫到撬板/开板标的，盘中每10秒自动刷新…");
+  }
   contentEl.innerHTML = actionZoneHtml + moodBarHtml + secs.join("");
   if (savedScrollY !== null && savedScrollY > 0) {
     window.scrollTo({ top: savedScrollY, behavior: "instant" });
