@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
-  <title>双核驾驶舱 V57.5 · 6年盲区封死评价瘦身 × 统一真源 × 实时起爆雷达</title>
+  <title>双核驾驶舱 V57.6 · 全池五档吃墙验真 × 6年盲区评价统一真源 × 去织布机</title>
   <meta name="theme-color" content="#131A29" id="v457ThemeColorMeta">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1239,7 +1239,7 @@
       <div class="brand-chip" onclick="showVersionToastV49()" title="qt-8m4k9x × FlowRadar × StockDoctor × ForwardLedger 四页合一大一统主站">
         <img id="v457TopBrandImg" alt="" style="width:18px;height:18px;border-radius:4px;display:none;">
         <span>⚡ 双核驾驶舱</span>
-        <span class="brand-ver">V57.5</span>
+        <span class="brand-ver">V57.6</span>
       </div>
 
       <div class="status-pill ok num" id="clockStatusPill" onclick="pollWatchPoolNow(true)" title="点击立即手动刷新盘口">
@@ -2088,7 +2088,7 @@ const REPO = (() => {
     : "zgdlg123-hub/qt-8m4k9x";
 })();
 const INITIAL_DATA = __INITIAL_DATA_JSON__;
-const EMBEDDED_TPL_VER_SHORT = "V57.5";
+const EMBEDDED_TPL_VER_SHORT = "V57.6";
 const DWL_RELEASE_BUNDLE_V1 = "V49.0_FOUR_IN_ONE_SUPER_COCKPIT";
 
 let UPGRADE_BUSY = false;
@@ -4902,12 +4902,20 @@ async function runHunterPulse6s(forceRun = false) {
       }
     });
     V49.radarPulseStreakV571 = nextStreak;
-    // V57.4/V57.5 免费腾讯五档盘口卖压雷达（单次批量请求 top 30 未封板候选，<0.3s）
-    const _wallCodes = [];
-    allItems.filter((x) => x.chg < 9.5 && x.chg > -9.5).sort((a, b) => (b.speed - a.speed) || (b.vr - a.vr)).slice(0, 30).forEach((x) => _wallCodes.push(x.code));
+    // V57.6 全候选池免费腾讯五档盘口卖压验真（覆盖飙升+水下反抽+跌停反核全部未封板票，彻底消除水下池五档盲区！）
+    const surgeRaw = allItems.filter((it) => (it.speed > 0 || it.chg >= 2.0) && !(it.px < 2.2 && it.amtWan < 5000));
+    const pullRaw = allItems.filter((it) => it.prevClose > 0 && it.low > 0 && it.low <= it.prevClose * 0.985 && (it.reboundPct >= 2.0 || it.speed >= 0.8) && !(it.px < 2.2 && it.amtWan < 5000));
+    const unsealRaw = allItems.filter((it) => it.prevClose > 0 && it.low > 0 && it.amtWan >= 2000 && it.low <= it.prevClose * 0.905 && it.px > it.prevClose * 0.91);
+    const _wallCodeSet = new Set();
+    [...surgeRaw, ...pullRaw, ...unsealRaw]
+      .filter((x) => x.chg < 9.5 && x.chg > -9.5)
+      .sort((a, b) => (b.speed - a.speed) || (b.reboundPct - a.reboundPct) || (b.amtWan - a.amtWan))
+      .slice(0, 90)
+      .forEach((x) => _wallCodeSet.add(x.code));
+    const _wallCodes = Array.from(_wallCodeSet);
     if (_wallCodes.length && typeof fetchTencentQuotes === "function") {
       try {
-        const wQt = await _rCapV5124(fetchTencentQuotes(_wallCodes), 2200, "radar_wall");
+        const wQt = await _rCapV5124(fetchTencentQuotes(_wallCodes), 2600, "radar_wall");
         if (wQt && typeof wQt === "object") {
           V49.liveQt = V49.liveQt || {};
           Object.keys(wQt).forEach((k) => {
@@ -4984,7 +4992,7 @@ async function runHunterPulse6s(forceRun = false) {
       const _hitCashoutR = Boolean(_ev514R && Array.isArray(_ev514R.riskTags) && _ev514R.riskTags.includes("CASHOUT"));
       const isLoomDead = !isSealed && ((it.px > 0 && it.px < 2.5 && it.tr < 3.0) || it.amtWan < 3500);
       const isLightChipShrink = !isSealed && !isLoomDead && it.amtWan >= 5000 && it.px >= 2.5 && it.vr > 0 && it.vr < 1.2 && ov05 <= 8.0 && wallTag !== "HEAVY" && (wallEatSec == null || wallEatSec <= 90);
-      const isSTierBurst = !isSealed && !hasRedSwan && !_hitCashoutR && !_g60MissingR && g60 < 25.0 && _inMorningSTierWin && it.vr >= 3.5 && it.amtWan >= 5000 && it.aboveVwap && it.pbFromHi <= 1.0 && (it.reboundPct >= 4.0 || it.speed >= 2.0) && wallTag !== "HEAVY";
+      const isSTierBurst = !isSealed && _wbR.hasBook5 && !isLoomDead && !hasRedSwan && !_hitCashoutR && !_g60MissingR && g60 < 25.0 && _inMorningSTierWin && it.vr >= 3.5 && it.amtWan >= 5000 && it.aboveVwap && it.pbFromHi <= 1.0 && (it.reboundPct >= 4.0 || it.speed >= 2.0) && wallTag !== "HEAVY";
       const isSelfZt = it.chg >= 9.85;
       const isSelfSurge = it.speed >= 0.8 && it.chg >= 1.5;
       // 剔除自身算真板块共振
@@ -5021,6 +5029,7 @@ async function runHunterPulse6s(forceRun = false) {
       const missing = [];
       if (!isSealed) {
         if (_g60MissingR) missing.push("次新缺60日锚(MNAR高危)");
+        if (!_wbR.hasBook5) missing.push("待五档验墙");
         if (isLoomDead) missing.push(it.amtWan < 3500 ? `成交稀薄(${Math.round(it.amtWan)}万<3500万)` : `低价织布机(${it.px.toFixed(2)}元/换${it.tr.toFixed(1)}%)`);
         if (wallTag === "HEAVY") missing.push(`卖墙难破(${askBidRatio5.toFixed(1)}x/${fmtWallTimeV576(wallEatSec) || "厚"})`);
         if (it.tr >= 18.0) missing.push(`换手过热(${it.tr.toFixed(1)}%)`);
@@ -5127,11 +5136,11 @@ async function runHunterPulse6s(forceRun = false) {
       if ((b.radarEvScore || 0) !== (a.radarEvScore || 0)) return (b.radarEvScore || 0) - (a.radarEvScore || 0);
       return (b.speed - a.speed) || (b.chg - a.chg);
     };
-    const surgeTop = allItems.filter((it) => it.speed > 0 || it.chg >= 2.0).map((it) => enrichRadarVerdict(it, "surge"));
+    const surgeTop = surgeRaw.map((it) => enrichRadarVerdict(it, "surge"));
     surgeTop.sort(_radarTierSort);
-    const pullTop = allItems.filter((it) => it.prevClose > 0 && it.low > 0 && it.low <= it.prevClose * 0.985 && (it.reboundPct >= 2.0 || it.speed >= 0.8)).map((it) => enrichRadarVerdict(it, "pull"));
+    const pullTop = pullRaw.map((it) => enrichRadarVerdict(it, "pull"));
     pullTop.sort(_radarTierSort);
-    const unsealTop = allItems.filter((it) => it.prevClose > 0 && it.low > 0 && it.amtWan >= 2000 && it.low <= it.prevClose * 0.905 && it.px > it.prevClose * 0.91).map((it) => enrichRadarVerdict(it, "unseal"));
+    const unsealTop = unsealRaw.map((it) => enrichRadarVerdict(it, "unseal"));
     unsealTop.sort(_radarTierSort);
     V49.liveSurgeListV569 = surgeTop.slice(0, 24);
     V49.livePullbackListV570 = pullTop.slice(0, 24);
@@ -5764,7 +5773,8 @@ function evalLivePoolDefenseV568(rec, chip, kind = "AN") {
   const dbVal = (chip && Number.isFinite(chip.dBreak) && chip.dBreak > 0)
     ? chip.dBreak
     : Number((rec && rec.d_break != null && Number.isFinite(Number(rec.d_break))) ? rec.d_break : (chip && Number.isFinite(chip.dBreak) ? chip.dBreak : 0.5));
-  const dbLightOk = Boolean(Number.isFinite(dbVal) && dbVal >= 0 && dbVal <= 0.8 && !(chip && chip.dBreakIsIron));
+  const _ov05DefVal = (chip && Number.isFinite(chip.ov05)) ? chip.ov05 : Number((rec && rec.ov05 != null) ? rec.ov05 : 15);
+  const dbLightOk = Boolean(_ov05DefVal <= 15.0 && !(chip && chip.dBreakIsIron));
   const rawGray = Boolean(rec && rec.is_gray);
   const rawReason = String((rec && rec.gray_reason) || "");
   const hasHardStockDefect = Boolean(
@@ -6094,7 +6104,8 @@ function evalUnifiedBuyVerdictV51(code) {
       } else if (board.isMainboardNonSt && _adEval) {
         const _adGrayEff = evalEffectiveAdGrayV532(_adEval, chip);
         const _adDbVal = (chip && Number.isFinite(chip.dBreak) && chip.dBreak > 0) ? chip.dBreak : Number(_adEval.d_break ?? 0.5);
-        const _adUnfrozen = Boolean(_is0925UnfreezeV536 && Number.isFinite(_adDbVal) && _adDbVal >= 0 && _adDbVal <= 0.8 && !(chip && chip.dBreakIsIron));
+        const _adOv05Val = (chip && Number.isFinite(chip.ov05)) ? chip.ov05 : Number(_adEval.ov05 ?? 15);
+        const _adUnfrozen = Boolean(_is0925UnfreezeV536 && _adOv05Val <= 15.0 && !(chip && chip.dBreakIsIron));
         const _adV525Def = Boolean(
           (_isWeakMktDefV533 && !_adUnfrozen) ||
           (_adEval.side === "under" && _is0925WeakV536) ||
@@ -10095,7 +10106,7 @@ function classifyUnifiedTierV52(it, ctx) {
     _sgPctV523 <= -5.0 ||
     _sgScoreV523 < 50
   ));
-  const _v526HardRedT = Boolean(uv && uv.chip && (uv.chip.dBreakIsIron || uv.chip.falseStop));
+  const _v526HardRedT = Boolean(uv && uv.chip && uv.chip.dBreakIsIron);
   const _lowScoreBanT = Boolean(_sgScoreV523 < 50 && !it.isHold);
   const adHardGray = Boolean(adIsGray && !adOnlyWeakMarket);
   if (isHardBan || _v526HardRedT || _lowScoreBanT || sgNegOb || sgDangerBan || (adHardGray && !it.lineKey && !hRec && !diRec)) {
@@ -10465,7 +10476,7 @@ function renderLeftPoolCardsV49(autoSelectFirst = false) {
       isTrueVacuum: _uc.isTrueVacuum,
       isResonanceWall: _uc.isResonanceWall,
       dBreak: _uc.dBreak, dBreakGrade: _uc.dBreakGrade, dBreakIsIron: _uc.dBreakIsIron, sup1Px: _uc.sup1Px, supA: _uc.supA, b1Stop: _uc.b1Stop, falseStop: _uc.falseStop, qTag: _uc.qTag, qCn: _uc.qCn,
-      effScoreV521: sc.score - (_uc.isResonanceWall ? Number(getV521VacuumReswallSsot().resonance_wall_r0_penalty ?? 15.0) : 0) + (_uc.qTag === "Q1" ? 8 : 0) + (_uc.supA ? 5 : 0) - (_uc.qTag === "Q4" || _uc.falseStop ? 15 : 0) - (_uc.dBreakIsIron ? 25 : 0),
+      effScoreV521: sc.score - (_uc.isResonanceWall ? Number(getV521VacuumReswallSsot().resonance_wall_r0_penalty ?? 15.0) : 0) - (_uc.dBreakIsIron ? 25 : 0),
       isLightTrap,
       darkAlpha: _da,
       darkAlphaScore: _da ? _da.total : -1,
@@ -10657,7 +10668,7 @@ function renderLeftPoolCardsV49(autoSelectFirst = false) {
     const _v525OnlyResWallC = Boolean(_adGrayEffC.softWallDowngraded && _v525RawRsnsC.length > 0 && _v525RawRsnsC.every(r => /共振强墙/.test(String(r))));
     const _v525IsGray = Boolean(!it.isHold && _v525Rec && _v525Rec.v525_is_gray === true && !_v525OnlyResWallC);
     const _isMacroDefCleanCard = Boolean(!it.isHold && _ti.tier === 7 && _ti.subRole === "MACRO_DEFENSE_CLEAN" && !(it.uv && it.uv.verdictTone === "ban"));
-    const _isHardBanCardV568 = Boolean(!it.isHold && (_ti.tier === 8 || (it.uv && it.uv.verdictTone === "ban") || it.dBreakIsIron || it.falseStop));
+    const _isHardBanCardV568 = Boolean(!it.isHold && (_ti.tier === 8 || (it.uv && it.uv.verdictTone === "ban") || it.dBreakIsIron));
     const _isBlockedCardV532 = Boolean(!it.isHold && (_ti.tier >= 7 || (it.uv && it.uv.verdictTone === "ban") || _isDualGray || _v525IsGray));
     const dimCls = _isMacroDefCleanCard
       ? "is-dimmed v50-gray-row v50-defense-row"
@@ -10714,14 +10725,14 @@ function renderLeftPoolCardsV49(autoSelectFirst = false) {
       v31Badges.push(`<span class="sc2-tag" onclick="openResWallDetailV521(event,'${it.code}')" style="cursor:pointer;background:linear-gradient(90deg,rgba(245,158,11,0.34),rgba(34,197,94,0.28));color:#fef08a;border:1px solid rgba(251,191,36,0.85);font-weight:900;">⚡突破复活(冲穿铁板)</span>`);
     }
     if (it.dBreakIsIron) {
-      v31Badges.push(`<span class="sc2-tag act-sell" onclick="openResWallDetailV521(event,'${it.code}')" style="cursor:pointer;">🔴头顶铁板(需${Number(it.dBreak || 0).toFixed(1)}天)</span>`);
-    } else if (!_isHardBanCardV568 && Number.isFinite(it.dBreak) && it.dBreak > 0) {
-      const _dbStyle = it.dBreak < 0.6 ? "background:rgba(34,197,94,0.14);color:#86efac;border:1px solid rgba(34,197,94,0.38);" : (it.dBreak <= 1.2 ? "background:rgba(245,158,11,0.14);color:#fde68a;border:1px solid rgba(245,158,11,0.38);" : "background:rgba(249,115,22,0.16);color:#fdba74;border:1px solid rgba(249,115,22,0.42);");
-      const _dbShortPlain = it.dBreak < 0.6 ? "🟢轻松好拉" : (it.dBreak <= 1.2 ? "🟡中等阻力" : "🟠上方偏重");
-      v31Badges.push(`<span class="sc2-tag" onclick="openResWallDetailV521(event,'${it.code}')" style="cursor:pointer;${_dbStyle}">${_dbShortPlain}(${Number(it.dBreak).toFixed(1)}天)</span>`);
+      v31Badges.push(`<span class="sc2-tag act-sell" onclick="openResWallDetailV521(event,'${it.code}')" style="cursor:pointer;">🔴贴身巨套(近套${Number(it.ov05 || 0).toFixed(0)}%)</span>`);
+    } else if (!_isHardBanCardV568 && Number.isFinite(it.ov05) && it.ov05 < 99) {
+      const _ovStyle = it.ov05 <= 5.0 ? "background:rgba(34,197,94,0.14);color:#86efac;border:1px solid rgba(34,197,94,0.38);" : (it.ov05 <= 12.0 ? "background:rgba(245,158,11,0.14);color:#fde68a;border:1px solid rgba(245,158,11,0.38);" : "background:rgba(249,115,22,0.16);color:#fdba74;border:1px solid rgba(249,115,22,0.42);");
+      const _ovShortPlain = it.ov05 <= 5.0 ? "🟢轻套好拉" : (it.ov05 <= 12.0 ? "🟡中套阻力" : "🟠套牢偏重");
+      v31Badges.push(`<span class="sc2-tag" onclick="openResWallDetailV521(event,'${it.code}')" style="cursor:pointer;${_ovStyle}">${_ovShortPlain}(近套${Number(it.ov05).toFixed(0)}%)</span>`);
     }
     if (it.falseStop) {
-      v31Badges.push(`<span class="sc2-tag act-sell" onclick="openResWallDetailV521(event,'${it.code}')" style="cursor:pointer;">🔴放量假止跌</span>`);
+      v31Badges.push(`<span class="sc2-tag act-wait" onclick="openResWallDetailV521(event,'${it.code}')" style="cursor:pointer;">⚠️放量破均线滞跌</span>`);
     } else if (!_isHardBanCardV568 && (it.supA || it.b1Stop)) {
       v31Badges.push(`<span class="sc2-tag" onclick="openResWallDetailV521(event,'${it.code}')" style="cursor:pointer;background:rgba(16,185,129,0.14);color:#6ee7b7;border:1px solid rgba(16,185,129,0.38);">🛡️${it.supA ? "底仓托底" : ""}${it.supA && it.b1Stop ? "+" : ""}${it.b1Stop ? "放量抄底" : ""}</span>`);
     }
@@ -11006,7 +11017,7 @@ function renderLeftPoolCardsV49(autoSelectFirst = false) {
       <div class="v50-card-actions">
         ${(!it.isHold && V49.masterPool === "SHADOW")
           ? `<button type="button" class="card-act-btn" onclick="event.stopPropagation();showToast('🧪 盈利影子仅模拟追踪，暂勿实盘买入','info',2200);" style="${(V49.shadowMap && V49.shadowMap[it.code] && (V49.shadowMap[it.code].phase_type === "avoid" || V49.shadowMap[it.code].mode === "avoid_alert")) ? "background:rgba(239,68,68,0.18);border-color:rgba(239,68,68,0.45);color:#fca5a5;" : "background:rgba(148,163,184,0.16);border-color:rgba(148,163,184,0.42);color:#cbd5e1;cursor:default;"}">${(V49.shadowMap && V49.shadowMap[it.code] && (V49.shadowMap[it.code].phase_type === "avoid" || V49.shadowMap[it.code].mode === "avoid_alert")) ? "🚫避雷禁买" : "🧪仅模拟·暂勿买"}</button>`
-          : ((!it.isHold && (_ti.tier === 8 || (it.uv && it.uv.verdictTone === "ban") || it.dBreakIsIron || it.falseStop || (it.sc && it.sc.score < 50)))
+          : ((!it.isHold && (_ti.tier === 8 || (it.uv && it.uv.verdictTone === "ban") || it.dBreakIsIron || (it.sc && it.sc.score < 50)))
             ? `<button type="button" class="card-act-btn" onclick="openRiskAuditDetailModalV50(event,'${it.code}')" style="background:rgba(239,68,68,0.16);border-color:rgba(239,68,68,0.45);color:#fca5a5;font-weight:900;" title="命中硬风控排雷，点看具体原因">⛔禁买</button>`
             : ((!it.isHold && (_ti.tier === 7 || (it.uv && it.uv.verdictTone === "defense")))
               ? `<button type="button" class="card-act-btn" onclick="openRiskAuditDetailModalV50(event,'${it.code}')" style="background:rgba(148,163,184,0.16);border-color:rgba(148,163,184,0.42);color:#cbd5e1;font-weight:800;" title="大盘或环境防守观望，暂不下单，点看明细">👀观望</button>`
@@ -11326,7 +11337,7 @@ function renderAiDeskCardsV526() {
     const chip = uv.chip || getUnifiedChipAndResV51(c);
     const mingW = Number(qt.mingWan ?? (row.lw_3layer && row.lw_3layer.mp_wan) ?? 0);
     const hsl = Number(qt.turn ?? row.turn ?? chip.ma5Turn ?? 0);
-    const isBan = Boolean(uv.verdictTone === "ban" || chip.dBreakIsIron || chip.falseStop || sc.score < 50);
+    const isBan = Boolean(uv.verdictTone === "ban" || chip.dBreakIsIron || sc.score < 50);
     const toneCls = isBan ? "tone-ban" : (sc.score >= 70 && !chip.dBreakIsIron ? "tone-ok" : "");
     const pxCls = chg > 0 ? "up" : (chg < 0 ? "dn" : "");
     const dbCol = chip.dBreakIsIron ? "background:rgba(239,68,68,0.18);color:#fca5a5;border:1px solid rgba(239,68,68,0.45);" : (chip.dBreak < 0.6 ? "background:rgba(34,197,94,0.16);color:#86efac;border:1px solid rgba(34,197,94,0.42);" : (chip.dBreak <= 1.2 ? "background:rgba(245,158,11,0.16);color:#fde68a;border:1px solid rgba(245,158,11,0.42);" : "background:rgba(249,115,22,0.16);color:#fdba74;border:1px solid rgba(249,115,22,0.42);"));
@@ -11759,7 +11770,7 @@ function refreshRightCabinLiveHeaderAndOb5V49() {
     kpiEl.innerHTML = `
       <div class="d5-item"><div style="font-size:9.6px;color:var(--txt-3);">60日位置</div><div style="font-weight:900;color:${g60v < 15 ? "var(--dn)" : "var(--gold)"};">${g60v.toFixed(1)}%</div></div>
       <div class="d5-item"><div style="font-size:9.6px;color:var(--txt-3);">近套0~5%</div><div style="font-weight:900;color:${ov05v <= 15 ? "var(--dn)" : "var(--warn)"};">${ov05v < 99 ? ov05v.toFixed(1) + "%" : "--"}</div></div>
-      <div class="d5-item" onclick="openResWallDetailV521(event,'${c}')" style="cursor:pointer;" title="点击查看CYQ_V2第一压力与穿透天数"><div style="font-size:9.6px;color:var(--txt-3);">第一压力(Db=${_ucK.dBreak > 0 ? _ucK.dBreak.toFixed(1) + "天" : "--"})</div><div style="font-weight:900;color:${_ucK.dBreakIsIron ? "#fca5a5" : (_ucK.isTrueVacuum ? "#fde68a" : "var(--blue)")};">${distV >= 0 ? "+" : ""}${distV.toFixed(1)}%</div></div>
+      <div class="d5-item" onclick="openResWallDetailV521(event,'${c}')" style="cursor:pointer;" title="点击查看CYQ_V2第一压力与近套结构"><div style="font-size:9.6px;color:var(--txt-3);">第一压力(近套${ov05v < 99 ? ov05v.toFixed(0) + "%" : "--"})</div><div style="font-weight:900;color:${_ucK.dBreakIsIron ? "#fca5a5" : (_ucK.isTrueVacuum ? "#fde68a" : "var(--blue)")};">${distV >= 0 ? "+" : ""}${distV.toFixed(1)}%</div></div>
       <div class="d5-item"><div style="font-size:9.6px;color:var(--txt-3);">新正交六灯</div><div style="font-weight:900;color:var(--txt-1);">${lgtv > 0 ? lgtv + " / 6" : "日K实时"}</div></div>
     `;
   }
@@ -13692,7 +13703,7 @@ function updateTopClockAndMacroPillsV49() {
           ? ` ｜ 🔴全A股红盘 ${ouObj.ratio.toFixed(1)}% <35% · 双控A反核/水下停火`
           : ` ｜ 🟡全A股红盘 ${ouObj.ratio.toFixed(1)}% (双控A正常)`))
       : " ｜ 📡正在拉取全A股实时红盘率(≥55%自动解冻昨晚防守)";
-    const rawBanner575 = String(v525Sum.defense_banner || "🛡️ V57.5 气象已就绪").replace(/V56\.8/g, "V57.5");
+    const rawBanner575 = String(v525Sum.defense_banner || "🛡️ V57.6 气象已就绪").replace(/V56\.8|V57\.5/g, "V57.6");
     v525Txt.textContent = rawBanner575 + ouSuffix;
     if (ouObj.valid && ouObj.ratio >= 55.0) {
       v525Bar.style.borderColor = "rgba(52,211,153,0.72)";
@@ -14598,7 +14609,7 @@ async function bootV49SuperCockpit() {
 }
 
 /* ==================== V51.14 永久防旧缓存四重引擎（交易日自动清临时缓存 + 实时优先判定 + 顶部新鲜度状态灯 + 新版网页自动热检） ==================== */
-const DWL_APP_BUILD_VER_V5114 = "V57.5";
+const DWL_APP_BUILD_VER_V5114 = "V57.6";
 const DWL_LAST_TRADING_YMD_KEY_V5114 = "DWL_V5114_LAST_TRADING_YMD";
 let _lastVerCheckTsV5114 = 0;
 
@@ -17984,13 +17995,13 @@ function updateOrderGearHintBarV49(code, px, qt) {
     "VOL_BREAK_VWAP_LOCK", "CLOCK_LOCKED"
   ]);
   const _uvGear = (!rul.isHolding && typeof evalUnifiedBuyVerdictV51 === "function") ? evalUnifiedBuyVerdictV51(c) : null;
-  const _gearIronOrBan = Boolean(!rul.isHolding && _uvGear && (_uvGear.verdictTone === "ban" || (_uvGear.chip && (_uvGear.chip.dBreakIsIron || _uvGear.chip.falseStop))));
+  const _gearIronOrBan = Boolean(!rul.isHolding && _uvGear && (_uvGear.verdictTone === "ban" || (_uvGear.chip && _uvGear.chip.dBreakIsIron)));
   if (bEl) {
     if (_gearIronOrBan) {
       V49.lastGearPrices.buy = 0;
       const _banWhy = (_uvGear.failReasons && _uvGear.failReasons.length)
         ? _uvGear.failReasons.slice(0, 2).map(x => x.label).join(" + ")
-        : ((_uvGear.chip && _uvGear.chip.dBreakIsIron) ? `头顶套牢铁板(需${_uvGear.chip.dBreak.toFixed(1)}天换手)` : "命中风控排雷");
+        : ((_uvGear.chip && _uvGear.chip.dBreakIsIron) ? `贴身巨量套牢墙(近套${Number(_uvGear.chip.ov05 || 0).toFixed(0)}%)` : "命中风控排雷");
       bEl.innerHTML = `<span>⛔ 当前命中禁买排雷（${esc(_banWhy)}），已屏蔽买入挂单，请管住手！</span>`;
       bEl.style.color = "#fca5a5";
     } else if (!rul.isHolding && od && od.codeTag === "LOCKED_T0_TOMORROW") {
@@ -18395,15 +18406,9 @@ function isDarkInflowQualifiedStrictV5111(code) {
     if (ev && Array.isArray(ev.riskTags) && ev.riskTags.length > 0) {
       return { ok: false, reason: `存在风险预警(${ev.riskTags.length}项)`, da };
     }
-    // 1b) V52.6 水下暗吸硬闸：禁贴身铁板(Db>1.8) + 禁放量假止跌 + 需放量收脚止跌 B1
+    // 1b) V57.6 水下暗吸硬闸：仅保留6年证真的贴身巨量套牢墙(ov05>=24%且距首压<3.5%)，废除老版噪音falseStop/b1Stop拦截
     if (_uc && _uc.dBreakIsIron) {
-      return { ok: false, reason: `🔴贴身铁板(Db=${Number(_uc.dBreak || 0).toFixed(2)}>1.8)`, da };
-    }
-    if (_uc && _uc.falseStop) {
-      return { ok: false, reason: "🔴放量假止跌排雷", da };
-    }
-    if (di && di.b1_stop === false) {
-      return { ok: false, reason: "未触发B1放量收脚止跌", da };
+      return { ok: false, reason: `🔴贴身巨量套牢墙(近套${Number(_uc.ov05 || 0).toFixed(0)}%)`, da };
     }
     // 2) 零新闻黑天鹅 / 零龙虎榜净卖雷
     if (typeof getNewsAndLhbBadgesV496 === "function") {

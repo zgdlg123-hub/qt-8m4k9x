@@ -597,7 +597,8 @@ function evalLivePoolDefenseV568(rec, chip, kind = "AN") {
   const dbVal = (chip && Number.isFinite(chip.dBreak) && chip.dBreak > 0)
     ? chip.dBreak
     : Number((rec && rec.d_break != null && Number.isFinite(Number(rec.d_break))) ? rec.d_break : (chip && Number.isFinite(chip.dBreak) ? chip.dBreak : 0.5));
-  const dbLightOk = Boolean(Number.isFinite(dbVal) && dbVal >= 0 && dbVal <= 0.8 && !(chip && chip.dBreakIsIron));
+  const _ov05DefVal = (chip && Number.isFinite(chip.ov05)) ? chip.ov05 : Number((rec && rec.ov05 != null) ? rec.ov05 : 15);
+  const dbLightOk = Boolean(_ov05DefVal <= 15.0 && !(chip && chip.dBreakIsIron));
   const rawGray = Boolean(rec && rec.is_gray);
   const rawReason = String((rec && rec.gray_reason) || "");
   const hasHardStockDefect = Boolean(
@@ -927,7 +928,8 @@ function evalUnifiedBuyVerdictV51(code) {
       } else if (board.isMainboardNonSt && _adEval) {
         const _adGrayEff = evalEffectiveAdGrayV532(_adEval, chip);
         const _adDbVal = (chip && Number.isFinite(chip.dBreak) && chip.dBreak > 0) ? chip.dBreak : Number(_adEval.d_break ?? 0.5);
-        const _adUnfrozen = Boolean(_is0925UnfreezeV536 && Number.isFinite(_adDbVal) && _adDbVal >= 0 && _adDbVal <= 0.8 && !(chip && chip.dBreakIsIron));
+        const _adOv05Val = (chip && Number.isFinite(chip.ov05)) ? chip.ov05 : Number(_adEval.ov05 ?? 15);
+        const _adUnfrozen = Boolean(_is0925UnfreezeV536 && _adOv05Val <= 15.0 && !(chip && chip.dBreakIsIron));
         const _adV525Def = Boolean(
           (_isWeakMktDefV533 && !_adUnfrozen) ||
           (_adEval.side === "under" && _is0925WeakV536) ||

@@ -15,7 +15,7 @@ const REPO = (() => {
     : "zgdlg123-hub/qt-8m4k9x";
 })();
 const INITIAL_DATA = __INITIAL_DATA_JSON__;
-const EMBEDDED_TPL_VER_SHORT = "V57.5";
+const EMBEDDED_TPL_VER_SHORT = "V57.6";
 const DWL_RELEASE_BUNDLE_V1 = "V49.0_FOUR_IN_ONE_SUPER_COCKPIT";
 
 let UPGRADE_BUSY = false;
@@ -2829,12 +2829,20 @@ async function runHunterPulse6s(forceRun = false) {
       }
     });
     V49.radarPulseStreakV571 = nextStreak;
-    // V57.4/V57.5 免费腾讯五档盘口卖压雷达（单次批量请求 top 30 未封板候选，<0.3s）
-    const _wallCodes = [];
-    allItems.filter((x) => x.chg < 9.5 && x.chg > -9.5).sort((a, b) => (b.speed - a.speed) || (b.vr - a.vr)).slice(0, 30).forEach((x) => _wallCodes.push(x.code));
+    // V57.6 全候选池免费腾讯五档盘口卖压验真（覆盖飙升+水下反抽+跌停反核全部未封板票，彻底消除水下池五档盲区！）
+    const surgeRaw = allItems.filter((it) => (it.speed > 0 || it.chg >= 2.0) && !(it.px < 2.2 && it.amtWan < 5000));
+    const pullRaw = allItems.filter((it) => it.prevClose > 0 && it.low > 0 && it.low <= it.prevClose * 0.985 && (it.reboundPct >= 2.0 || it.speed >= 0.8) && !(it.px < 2.2 && it.amtWan < 5000));
+    const unsealRaw = allItems.filter((it) => it.prevClose > 0 && it.low > 0 && it.amtWan >= 2000 && it.low <= it.prevClose * 0.905 && it.px > it.prevClose * 0.91);
+    const _wallCodeSet = new Set();
+    [...surgeRaw, ...pullRaw, ...unsealRaw]
+      .filter((x) => x.chg < 9.5 && x.chg > -9.5)
+      .sort((a, b) => (b.speed - a.speed) || (b.reboundPct - a.reboundPct) || (b.amtWan - a.amtWan))
+      .slice(0, 90)
+      .forEach((x) => _wallCodeSet.add(x.code));
+    const _wallCodes = Array.from(_wallCodeSet);
     if (_wallCodes.length && typeof fetchTencentQuotes === "function") {
       try {
-        const wQt = await _rCapV5124(fetchTencentQuotes(_wallCodes), 2200, "radar_wall");
+        const wQt = await _rCapV5124(fetchTencentQuotes(_wallCodes), 2600, "radar_wall");
         if (wQt && typeof wQt === "object") {
           V49.liveQt = V49.liveQt || {};
           Object.keys(wQt).forEach((k) => {
@@ -2911,7 +2919,7 @@ async function runHunterPulse6s(forceRun = false) {
       const _hitCashoutR = Boolean(_ev514R && Array.isArray(_ev514R.riskTags) && _ev514R.riskTags.includes("CASHOUT"));
       const isLoomDead = !isSealed && ((it.px > 0 && it.px < 2.5 && it.tr < 3.0) || it.amtWan < 3500);
       const isLightChipShrink = !isSealed && !isLoomDead && it.amtWan >= 5000 && it.px >= 2.5 && it.vr > 0 && it.vr < 1.2 && ov05 <= 8.0 && wallTag !== "HEAVY" && (wallEatSec == null || wallEatSec <= 90);
-      const isSTierBurst = !isSealed && !hasRedSwan && !_hitCashoutR && !_g60MissingR && g60 < 25.0 && _inMorningSTierWin && it.vr >= 3.5 && it.amtWan >= 5000 && it.aboveVwap && it.pbFromHi <= 1.0 && (it.reboundPct >= 4.0 || it.speed >= 2.0) && wallTag !== "HEAVY";
+      const isSTierBurst = !isSealed && _wbR.hasBook5 && !isLoomDead && !hasRedSwan && !_hitCashoutR && !_g60MissingR && g60 < 25.0 && _inMorningSTierWin && it.vr >= 3.5 && it.amtWan >= 5000 && it.aboveVwap && it.pbFromHi <= 1.0 && (it.reboundPct >= 4.0 || it.speed >= 2.0) && wallTag !== "HEAVY";
       const isSelfZt = it.chg >= 9.85;
       const isSelfSurge = it.speed >= 0.8 && it.chg >= 1.5;
       // 剔除自身算真板块共振
@@ -2948,6 +2956,7 @@ async function runHunterPulse6s(forceRun = false) {
       const missing = [];
       if (!isSealed) {
         if (_g60MissingR) missing.push("次新缺60日锚(MNAR高危)");
+        if (!_wbR.hasBook5) missing.push("待五档验墙");
         if (isLoomDead) missing.push(it.amtWan < 3500 ? `成交稀薄(${Math.round(it.amtWan)}万<3500万)` : `低价织布机(${it.px.toFixed(2)}元/换${it.tr.toFixed(1)}%)`);
         if (wallTag === "HEAVY") missing.push(`卖墙难破(${askBidRatio5.toFixed(1)}x/${fmtWallTimeV576(wallEatSec) || "厚"})`);
         if (it.tr >= 18.0) missing.push(`换手过热(${it.tr.toFixed(1)}%)`);
@@ -3054,11 +3063,11 @@ async function runHunterPulse6s(forceRun = false) {
       if ((b.radarEvScore || 0) !== (a.radarEvScore || 0)) return (b.radarEvScore || 0) - (a.radarEvScore || 0);
       return (b.speed - a.speed) || (b.chg - a.chg);
     };
-    const surgeTop = allItems.filter((it) => it.speed > 0 || it.chg >= 2.0).map((it) => enrichRadarVerdict(it, "surge"));
+    const surgeTop = surgeRaw.map((it) => enrichRadarVerdict(it, "surge"));
     surgeTop.sort(_radarTierSort);
-    const pullTop = allItems.filter((it) => it.prevClose > 0 && it.low > 0 && it.low <= it.prevClose * 0.985 && (it.reboundPct >= 2.0 || it.speed >= 0.8)).map((it) => enrichRadarVerdict(it, "pull"));
+    const pullTop = pullRaw.map((it) => enrichRadarVerdict(it, "pull"));
     pullTop.sort(_radarTierSort);
-    const unsealTop = allItems.filter((it) => it.prevClose > 0 && it.low > 0 && it.amtWan >= 2000 && it.low <= it.prevClose * 0.905 && it.px > it.prevClose * 0.91).map((it) => enrichRadarVerdict(it, "unseal"));
+    const unsealTop = unsealRaw.map((it) => enrichRadarVerdict(it, "unseal"));
     unsealTop.sort(_radarTierSort);
     V49.liveSurgeListV569 = surgeTop.slice(0, 24);
     V49.livePullbackListV570 = pullTop.slice(0, 24);

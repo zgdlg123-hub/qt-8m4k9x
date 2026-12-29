@@ -393,13 +393,13 @@ function updateOrderGearHintBarV49(code, px, qt) {
     "VOL_BREAK_VWAP_LOCK", "CLOCK_LOCKED"
   ]);
   const _uvGear = (!rul.isHolding && typeof evalUnifiedBuyVerdictV51 === "function") ? evalUnifiedBuyVerdictV51(c) : null;
-  const _gearIronOrBan = Boolean(!rul.isHolding && _uvGear && (_uvGear.verdictTone === "ban" || (_uvGear.chip && (_uvGear.chip.dBreakIsIron || _uvGear.chip.falseStop))));
+  const _gearIronOrBan = Boolean(!rul.isHolding && _uvGear && (_uvGear.verdictTone === "ban" || (_uvGear.chip && _uvGear.chip.dBreakIsIron)));
   if (bEl) {
     if (_gearIronOrBan) {
       V49.lastGearPrices.buy = 0;
       const _banWhy = (_uvGear.failReasons && _uvGear.failReasons.length)
         ? _uvGear.failReasons.slice(0, 2).map(x => x.label).join(" + ")
-        : ((_uvGear.chip && _uvGear.chip.dBreakIsIron) ? `头顶套牢铁板(需${_uvGear.chip.dBreak.toFixed(1)}天换手)` : "命中风控排雷");
+        : ((_uvGear.chip && _uvGear.chip.dBreakIsIron) ? `贴身巨量套牢墙(近套${Number(_uvGear.chip.ov05 || 0).toFixed(0)}%)` : "命中风控排雷");
       bEl.innerHTML = `<span>⛔ 当前命中禁买排雷（${esc(_banWhy)}），已屏蔽买入挂单，请管住手！</span>`;
       bEl.style.color = "#fca5a5";
     } else if (!rul.isHolding && od && od.codeTag === "LOCKED_T0_TOMORROW") {
@@ -804,15 +804,9 @@ function isDarkInflowQualifiedStrictV5111(code) {
     if (ev && Array.isArray(ev.riskTags) && ev.riskTags.length > 0) {
       return { ok: false, reason: `存在风险预警(${ev.riskTags.length}项)`, da };
     }
-    // 1b) V52.6 水下暗吸硬闸：禁贴身铁板(Db>1.8) + 禁放量假止跌 + 需放量收脚止跌 B1
+    // 1b) V57.6 水下暗吸硬闸：仅保留6年证真的贴身巨量套牢墙(ov05>=24%且距首压<3.5%)，废除老版噪音falseStop/b1Stop拦截
     if (_uc && _uc.dBreakIsIron) {
-      return { ok: false, reason: `🔴贴身铁板(Db=${Number(_uc.dBreak || 0).toFixed(2)}>1.8)`, da };
-    }
-    if (_uc && _uc.falseStop) {
-      return { ok: false, reason: "🔴放量假止跌排雷", da };
-    }
-    if (di && di.b1_stop === false) {
-      return { ok: false, reason: "未触发B1放量收脚止跌", da };
+      return { ok: false, reason: `🔴贴身巨量套牢墙(近套${Number(_uc.ov05 || 0).toFixed(0)}%)`, da };
     }
     // 2) 零新闻黑天鹅 / 零龙虎榜净卖雷
     if (typeof getNewsAndLhbBadgesV496 === "function") {
