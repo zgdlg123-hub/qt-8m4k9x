@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-29 12:34",
+  "updated_at": "2026-12-29 13:22",
   "model": "gemini-3.5-flash-lite",
   "mode": "gemini_api",
   "items": {
@@ -1089,15 +1089,15 @@
       "code": "600714",
       "name": "金瑞矿业",
       "verdict": "NEUTRAL",
-      "badge": "⚪日常股东会公告",
+      "badge": "⚪无重大消息",
       "theme_core": "杂毛",
       "catalyst_stage": "无",
-      "summary": "金瑞矿业近期仅披露第四次临时股东会会议资料等常规公告，无近端实质性利好或黑天鹅风险。",
+      "summary": "金瑞矿业近期仅披露临时股东会会议资料，无其他实质性利好与黑天鹅风险，属于常规无事状态。",
       "risks": [],
       "catalysts": [],
-      "weekend_or_sector_catalyst": "煤炭行业近期无重大突发热点",
-      "action_hint": "量能一般，建议保持观望。",
-      "hold_advice": "若无持仓暂不关注，持仓者注意支撑位得失。",
+      "weekend_or_sector_catalyst": "无",
+      "action_hint": "盘面缺乏明确催化，建议保持观望。",
+      "hold_advice": "当前无持仓，跟随大盘弱势震荡，不宜盲目参与。",
       "is_holding": false,
       "announcements": [
         {
@@ -1112,7 +1112,7 @@
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-3.5-flash-lite",
-      "analyzed_at": "2026-12-29 12:34"
+      "analyzed_at": "2026-12-29 13:22"
     },
     "000608": {
       "code": "000608",
@@ -1277,19 +1277,20 @@
       "code": "603069",
       "name": "海汽集团",
       "verdict": "YELLOW_CAUTION",
-      "badge": "🟡重组存障碍警惕",
+      "badge": "🟡股票异动与重组风险",
       "theme_core": "分支",
-      "catalyst_stage": "持续发酵",
-      "summary": "海汽集团近期频繁发布股票交易异常波动公告及重大资产重组进展，市场提示重组存重大障碍风险。",
+      "catalyst_stage": "新催化",
+      "summary": "海汽集团于2026-12-29再次发布股票交易异常波动公告，且重组事项存重大障碍并伴随龙虎榜大幅净卖。,",
       "risks": [
-        "重大资产重组事项存在重大障碍风险提示(2026-12-22)"
+        "2026-12-29 再次发布股票交易异常波动公告",
+        "2026-12-22 提示重大资产重组存重大障碍风险"
       ],
       "catalysts": [
-        "重大资产重组事项持续推进中(2026-12-19)"
+        "2026-12-19 发布重大资产重组事项进展公告"
       ],
-      "weekend_or_sector_catalyst": "无",
-      "action_hint": "重组不确定性较大，短线超短操作宜回避。",
-      "hold_advice": "若已持仓遇反抽建议逢高减半仓，严守风控纪律。",
+      "weekend_or_sector_catalyst": "重大资产重组进展持续推进但存不确定性",
+      "action_hint": "近期处于异动监管与重组博弈期，注意回调风险，谨慎追高。",
+      "hold_advice": "当前无持仓，若盘中冲高注意防范重组分歧回落风险。",
       "is_holding": false,
       "announcements": [
         {
@@ -1335,7 +1336,7 @@
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-3.5-flash-lite",
-      "analyzed_at": "2026-12-29 12:34"
+      "analyzed_at": "2026-12-29 13:22"
     },
     "600467": {
       "code": "600467",
@@ -1417,17 +1418,17 @@
       "code": "001259",
       "name": "利仁科技",
       "verdict": "NEUTRAL",
-      "badge": "⚪近期无硬雷",
+      "badge": "⚪无近期重磅利空",
       "theme_core": "杂毛",
       "catalyst_stage": "无",
-      "summary": "利仁科技近期无重大实质性利空，实控人股权转让协议已获深交所确认，前期异动已过14天窗口。",
+      "summary": "利仁科技实控人股权转让获深交所确认书，近期无新增风险，前期异动已满13天，属于常规波动阶段。",
       "risks": [],
       "catalysts": [
-        "实控人股权转让协议已获深交所确认书(2026-12-16)"
+        "2026-12-16 实控人股权转让协议已获深交所确认书"
       ],
       "weekend_or_sector_catalyst": "无",
-      "action_hint": "短线缺乏强催化，建议保持观望。",
-      "hold_advice": "当前无持仓无需担忧，盘中若无量拉升注意逢高减仓。",
+      "action_hint": "短线无明显主线催化，建议观望为宜。",
+      "hold_advice": "当前无持仓，若拟关注请等待缩量企稳信号再行决策。",
       "is_holding": false,
       "announcements": [
         {
@@ -1455,7 +1456,7 @@
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-3.5-flash-lite",
-      "analyzed_at": "2026-12-29 12:34"
+      "analyzed_at": "2026-12-29 13:22"
     }
   },
   "search_grounded": false,
@@ -1464,9 +1465,9 @@
   "search_grounded_cnt": 0,
   "market_context": {
     "trade_date": "2026-12-29",
-    "up_ratio": 63.1,
-    "zt_cnt": 53,
-    "dt_cnt": 26,
+    "up_ratio": 61.1,
+    "zt_cnt": 58,
+    "dt_cnt": 31,
     "hot_sectors": [
       {
         "industry": "电子信息",
@@ -1474,10 +1475,10 @@
       },
       {
         "industry": "汽车制造",
-        "zt_cnt": 4
+        "zt_cnt": 3
       },
       {
-        "industry": "机械行业",
+        "industry": "汽车零部件",
         "zt_cnt": 3
       },
       {
@@ -1485,7 +1486,7 @@
         "zt_cnt": 2
       },
       {
-        "industry": "汽车零部件",
+        "industry": "机械行业",
         "zt_cnt": 2
       },
       {
