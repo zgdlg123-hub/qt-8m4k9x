@@ -237,7 +237,9 @@ window.addEventListener("popstate", (ev) => {
   if (st && st.page === "detail" && st.code) {
     selectFocusStockV49(st.code, false);
     openStockDetailPageV50(st.code, false);
-  } else if (V49.activePage === "detail") {
+  } else if (st && st.page === "radar") {
+    openLiveSurgeRadarPageV570(null, true, true);
+  } else if (V49.activePage === "detail" || V49.activePage === "radar") {
     openHomePageV50(true);
   }
 });

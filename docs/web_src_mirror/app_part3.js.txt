@@ -124,28 +124,37 @@ function updateLiveSurgeRadarBadgeV570() {
   el.textContent = String(getLiveRadarCountsV570().total || 0);
 }
 
-function openLiveSurgeRadarPageV570(tab = null, fromDetailBack = false) {
+function openLiveSurgeRadarPageV570(tab = null, fromDetailBack = false, fromPopState = false) {
+  if (V49.activePage === "home") window.__POOL_SCROLL_Y = window.scrollY || 0;
   window.__RETURN_TO_RADAR_V570 = false;
+  window.__RETURN_TO_AI_DESK = false;
+  window.__RETURN_TO_HISTORY_V534 = false;
   if (tab) V49.radarTabV570 = tab;
   if (!V49.radarTabV570) V49.radarTabV570 = "ALL";
   V49.activePage = "radar";
   document.body.classList.remove("v50-page-home", "v50-page-detail", "v50-page-aidesk", "v50-page-history");
   document.body.classList.add("v50-page-radar");
-  if (!fromDetailBack) window.scrollTo({ top: 0, behavior: "instant" });
-  renderLiveSurgeRadarPageV570();
+  if (!fromPopState && window.history && window.history.pushState) {
+    try { window.history.pushState({ page: "radar" }, "", "#radar"); } catch (_) {}
+  }
+  renderLiveSurgeRadarPageV570(false);
+  const targetY = fromDetailBack ? Number(window.__RADAR_SCROLL_Y || 0) : 0;
+  window.scrollTo({ top: targetY > 0 ? targetY : 0, behavior: "instant" });
   if (typeof runHunterPulse6s === "function") runHunterPulse6s(true);
 }
 
 function switchRadarTabV570(tab) {
   V49.radarTabV570 = tab || "ALL";
-  renderLiveSurgeRadarPageV570();
+  renderLiveSurgeRadarPageV570(false);
 }
 
 function openStockFromRadarV570(code) {
   const c = normalizeCode6(code);
   if (!c) return;
+  window.__RADAR_SCROLL_Y = window.scrollY || 0;
   window.__RETURN_TO_RADAR_V570 = true;
   window.__RETURN_TO_AI_DESK = false;
+  window.__RETURN_TO_HISTORY_V534 = false;
   selectFocusStockV49(c, true);
 }
 
@@ -251,12 +260,17 @@ function renderRadarCardHtmlV570(it, kind) {
   if (it.radarResonance === "HOLD") badges.push(`<span class="radar-badge" style="background:rgba(234,179,8,0.25);color:#fef08a;border:1px solid rgba(250,204,21,0.7);">💼持仓</span>`);
   else if (it.radarResonance === "POOL") badges.push(`<span class="radar-badge" style="background:rgba(168,85,247,0.25);color:#e9d5ff;border:1px solid rgba(192,132,252,0.65);">⭐池内共振</span>`);
   else if (it.radarResonance === "STAR") badges.push(`<span class="radar-badge" style="background:rgba(59,130,246,0.22);color:#bfdbfe;border:1px solid rgba(96,165,250,0.55);">★自选</span>`);
+  if (it.radarIsSTier) badges.push(`<span class="radar-badge" style="background:rgba(239,68,68,0.3);color:#fef08a;border:1px solid rgba(250,204,21,0.85);font-weight:900;">🔥S级直通</span>`);
+  if (it.radarWallTag === "HEAVY") badges.push(`<span class="radar-badge" style="background:rgba(239,68,68,0.22);color:#fca5a5;border:1px solid rgba(248,113,113,0.55);">🧱卖墙难破 ${Number(it.radarAskBidR || 0).toFixed(1)}x</span>`);
+  else if (it.radarWallTag === "EAT") badges.push(`<span class="radar-badge" style="background:rgba(249,115,22,0.22);color:#fed7aa;border:1px solid rgba(251,146,60,0.6);">⚡吃墙破局</span>`);
+  else if (it.radarWallTag === "LIGHT") badges.push(`<span class="radar-badge" style="background:rgba(16,185,129,0.16);color:#6ee7b7;border:1px solid rgba(52,211,153,0.45);">🟢盘口轻</span>`);
   const posMetaTxt = `60日${Number(it.radarG60 || 0) >= 0 ? "+" : ""}${Number(it.radarG60 || 0).toFixed(0)}% · 距压+${Number(it.radarDRes || 0).toFixed(1)}%`;
   const evScoreVal = Number(it.radarEvScore || 0);
   const rTier = it.radarTier || "WATCH";
   let verdictHtml = "";
   if (rTier === "TRUE") {
-    verdictHtml = `<div style="margin-top:4px;padding:4px 7px;border-radius:6px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.58);font-size:10.5px;color:#6ee7b7;font-weight:800;">🟢真起爆·${evScoreVal}分｜挂限价≤<b>${Number(it.radarLimitPx || it.px).toFixed(2)}</b>(+4%卖半/-3%损/2日)</div>`;
+    const sTxt = it.radarIsSTier ? "🔥S级爆量直通" : "🟢真起爆";
+    verdictHtml = `<div style="margin-top:4px;padding:4px 7px;border-radius:6px;background:rgba(16,185,129,0.18);border:1px solid ${it.radarIsSTier ? "rgba(250,204,21,0.85)" : "rgba(52,211,153,0.58)"};font-size:10.5px;color:${it.radarIsSTier ? "#fef08a" : "#6ee7b7"};font-weight:800;">${sTxt}·${evScoreVal}分｜挂限价≤<b>${Number(it.radarLimitPx || it.px).toFixed(2)}</b>(+4%卖半/-3%损/2日)</div>`;
   } else if (rTier === "SEALED") {
     verdictHtml = `<div style="margin-top:4px;padding:3px 7px;border-radius:6px;background:rgba(148,163,184,0.12);border:1px solid rgba(148,163,184,0.35);font-size:10.2px;color:#cbd5e1;font-weight:700;">🔒已封板(仅作板块情绪锚) · 不可追买</div>`;
   } else if (rTier === "FAKE") {
@@ -296,7 +310,8 @@ function renderRadarCardHtmlV570(it, kind) {
   </div>`;
 }
 
-function renderLiveSurgeRadarPageV570() {
+function renderLiveSurgeRadarPageV570(preserveScroll = false) {
+  const savedScrollY = preserveScroll ? (window.scrollY || 0) : null;
   const tabsEl = document.getElementById("radarTabsV570");
   const contentEl = document.getElementById("radarContentV570");
   const statusEl = document.getElementById("radarStatusBadgeV570");
@@ -306,7 +321,7 @@ function renderLiveSurgeRadarPageV570() {
   const u = Array.isArray(V49.liveUnsealListV570) ? V49.liveUnsealListV570 : [];
   const cnt = getLiveRadarCountsV570();
   const hms = V49.liveSurgeHmsV569 || "";
-  if (statusEl) statusEl.textContent = hms ? `自动每10秒扫盘 · ${hms}` : "自动每10秒实时扫盘中";
+  if (statusEl) statusEl.textContent = V49.radarNetWarnV574 ? `⚠️网络波动·保持上帧 ${hms}` : (hms ? `自动每10秒扫盘 · ${hms}` : "自动每10秒实时扫盘中");
   const curTab = V49.radarTabV570 || "ALL";
   const tabDefs = [
     ["ALL", "全部异动", cnt.total],
@@ -385,6 +400,9 @@ function renderLiveSurgeRadarPageV570() {
   pushSec(curTab === "ALL" || curTab === "PULL", "🌊 水下拉升", "急拉未封板优先置顶 · 已涨停沉底 · 盘中低点≤-1.5%", p, "pull", "暂未扫到符合条件的水下拉升标的，盘中每10秒自动刷新…");
   pushSec(curTab === "ALL" || curTab === "UNSEAL", "🛟 水下开板 / 撬板", "急拉未封板优先置顶 · 曾触跌停(≤-9.5%) · 额≥2000万", u, "unseal", "暂未扫到撬板/开板标的，盘中每10秒自动刷新…");
   contentEl.innerHTML = trueBannerHtml + moodBarHtml + secs.join("");
+  if (savedScrollY !== null && savedScrollY > 0) {
+    window.scrollTo({ top: savedScrollY, behavior: "instant" });
+  }
 }
 
 function toggleRadarTierFilterV571(tier) {
@@ -417,30 +435,38 @@ function toggleRadarStrongAlertMuteV572() {
 
 function triggerRadarTrueStrongAlertV572(trueList) {
   if (!Array.isArray(trueList) || !trueList.length || V49.radarStrongAlertMutedV572) return;
+  const hasS = trueList.some((x) => x.radarIsSTier);
+  try {
+    if (navigator && typeof navigator.vibrate === "function") {
+      navigator.vibrate(hasS ? [200, 100, 200, 100, 300] : [180, 90, 180]);
+    }
+  } catch (_) {}
   try {
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     if (AudioCtx) {
       const ctx = new AudioCtx();
-      [880, 1175, 1568].forEach((freq, idx) => {
+      const freqs = hasS ? [1047, 1319, 1568, 2093] : [880, 1175, 1568];
+      freqs.forEach((freq, idx) => {
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
-        osc.type = "triangle";
+        osc.type = hasS ? "sawtooth" : "triangle";
         osc.frequency.value = freq;
-        gain.gain.setValueAtTime(0.001, ctx.currentTime + idx * 0.14);
-        gain.gain.exponentialRampToValueAtTime(0.28, ctx.currentTime + idx * 0.14 + 0.02);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.14 + 0.13);
+        gain.gain.setValueAtTime(0.001, ctx.currentTime + idx * 0.13);
+        gain.gain.exponentialRampToValueAtTime(hasS ? 0.30 : 0.25, ctx.currentTime + idx * 0.13 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.13 + 0.12);
         osc.connect(gain);
         gain.connect(ctx.destination);
-        osc.start(ctx.currentTime + idx * 0.14);
-        osc.stop(ctx.currentTime + idx * 0.14 + 0.15);
+        osc.start(ctx.currentTime + idx * 0.13);
+        osc.stop(ctx.currentTime + idx * 0.13 + 0.14);
       });
     }
   } catch (_) {}
-  const msg = `🚨 真起爆(${trueList.length}只)：${trueList.slice(0, 3).map((x) => `${x.name} ${x.chg >= 0 ? "+" : ""}${Number(x.chg || 0).toFixed(1)}%`).join(" · ")}`;
-  if (typeof showToast === "function") showToast(msg, "ok", 6500);
+  const tag = hasS ? "🔥S级爆量直通" : "🚨真起爆";
+  const msg = `${tag}(${trueList.length}只)：${trueList.slice(0, 3).map((x) => `${x.name} ${x.chg >= 0 ? "+" : ""}${Number(x.chg || 0).toFixed(1)}%`).join(" · ")}`;
+  if (typeof showToast === "function") showToast(msg, "ok", 7000);
   try {
     if (typeof Notification !== "undefined" && Notification.permission === "granted") {
-      new Notification("🚨 🟢真起爆强提醒", { body: msg });
+      new Notification(tag, { body: msg });
     }
   } catch (_) {}
 }
