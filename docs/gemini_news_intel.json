@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-29 23:44",
+  "updated_at": "2026-12-29 23:50",
   "model": "gemini-helium",
   "mode": "gemini_api",
   "items": {
@@ -1217,18 +1217,18 @@
     "000521": {
       "code": "000521",
       "name": "长虹美菱",
-      "verdict": "NEUTRAL",
-      "badge": "⚪无重大利空",
-      "theme_core": "杂毛",
+      "verdict": "GOLD_CATALYST",
+      "badge": "🔥基地投产催化",
+      "theme_core": "分支",
       "catalyst_stage": "新催化",
-      "summary": "12-26绵阳洗衣机基地投产(总投资超5亿元、规划年产能200万台)偏中长线利好；12-17异动距今已12天属旧闻，无近端硬雷。",
+      "summary": "2026-12-26公告总投资超5亿元的绵阳洗衣机基地投产，规划产能200万台，属实质利好。12-17异动已过12天无近端警报。",
       "risks": [],
       "catalysts": [
-        "12-26 绵阳洗衣机生产基地投产，总投资超5亿元、规划产能200万台"
+        "12月26日绵阳洗衣机基地投产，总投资超5亿元、规划年产能200万台"
       ],
-      "weekend_or_sector_catalyst": "12-26公司绵阳洗衣机基地投产，属中长期产能释放，短线情绪带动一般。",
-      "action_hint": "非主线核心，可在+1%~+5%区间轻仓低吸或观望。",
-      "hold_advice": "无持仓；若持有按+4%卖半抬保本，余半随情绪去留。",
+      "weekend_or_sector_catalyst": "12月26日绵阳洗衣机生产基地投产，规划年产能200万台",
+      "action_hint": "有实质投产利好，留意+1.0%~+5.0%买带低吸机会",
+      "hold_advice": "按V55.6纪律冲高+4%卖半锁利，余半不封顶",
       "is_holding": false,
       "announcements": [
         {
@@ -1268,7 +1268,7 @@
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-helium",
-      "analyzed_at": "2026-12-29 23:44"
+      "analyzed_at": "2026-12-29 23:50"
     },
     "603069": {
       "code": "603069",
@@ -1336,19 +1336,19 @@
       "code": "600467",
       "name": "好当家",
       "verdict": "NEUTRAL",
-      "badge": "⚪常规无硬雷",
+      "badge": "⚪近期无硬雷",
       "theme_core": "杂毛",
       "catalyst_stage": "无",
-      "summary": "12-29公告控股股东12-25解质押1000万股(累计质押仍占其持股58.59%)，12-25预计2027年日常关联交易均属常规；12-10旧异动已超14天不计警报。",
+      "summary": "2026-12-29控股股东解质押1000万股，累计质押比例仍达58.59%；12-25日常关联交易属常规，旧异动已超14天。",
       "risks": [
-        "控股股东累计质押占其持股58.59%(占总股本21.45%)"
+        "12月29日公告控股股东累计质押3.13亿股，占其所持股份58.59%"
       ],
       "catalysts": [
-        "12-29 控股股东部分股份(1000万股)办理解质押"
+        "12月25日控股股东解质押1000万股"
       ],
       "weekend_or_sector_catalyst": "无",
-      "action_hint": "质押比例偏高且无硬催化，退潮期谨慎观望。",
-      "hold_advice": "无持仓；若持有冲高+4%卖半，余半破5日线果断走。",
+      "action_hint": "质押率偏高且非主线，退潮期建议观望少动",
+      "hold_advice": "借脉冲冲高+4%卖半，余半盯紧支撑防回落",
       "is_holding": false,
       "announcements": [
         {
@@ -1406,7 +1406,7 @@
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-helium",
-      "analyzed_at": "2026-12-29 23:44"
+      "analyzed_at": "2026-12-29 23:50"
     },
     "001259": {
       "code": "001259",
@@ -1458,15 +1458,15 @@
       "verdict": "NEUTRAL",
       "badge": "⚪近期无硬雷",
       "theme_core": "分支",
-      "catalyst_stage": "持续发酵",
-      "summary": "12-24完成董事会换届与高管聘任属常规事项；12-29玻纤概念走强封涨停，但12-28刚上龙虎榜且板块涨停数偏少，无硬催化亦无黑天鹅。",
+      "catalyst_stage": "无",
+      "summary": "2026-12-24完成董事会换届与高管聘任，无实质利空。12月29日受玻纤概念走强带动封板，但属非核心主线分支。",
       "risks": [],
       "catalysts": [
-        "12-29 玻纤概念股盘中走强，山东玻纤封上涨停"
+        "12月29日玻纤概念股盘中走强，山东玻纤封上涨停"
       ],
-      "weekend_or_sector_catalyst": "12-29玻纤概念盘中走强带动个股涨停，暂未见重磅政策或行业电报催化。",
-      "action_hint": "退潮期不宜盲目追高，等分歧低吸大长腿确认。",
-      "hold_advice": "无持仓；若持有则冲高+4%卖半抬保本，余半盯5日线格局。",
+      "weekend_or_sector_catalyst": "无",
+      "action_hint": "退潮期低吸大长腿标的，忌追高，等分歧低吸",
+      "hold_advice": "冲高+4%卖半抬保本，余半盯5日线不破则格局",
       "is_holding": false,
       "announcements": [
         {
@@ -1524,7 +1524,7 @@
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-helium",
-      "analyzed_at": "2026-12-29 23:44"
+      "analyzed_at": "2026-12-29 23:50"
     },
     "603138": {
       "code": "603138",
@@ -2119,15 +2119,15 @@
       "code": "002059",
       "name": "云南旅游",
       "verdict": "NEUTRAL",
-      "badge": "⚪近期无消息",
-      "theme_core": "杂毛",
+      "badge": "⚪近期无硬雷",
+      "theme_core": "分支",
       "catalyst_stage": "无",
-      "summary": "近期无新公告、无新闻、无电报催化亦无硬利空；大盘处于RETREAT退潮期且酒店旅游非最强主线，纯看情绪与量能。",
+      "summary": "近期无公告与新鲜新闻，无实质利好亦无硬雷，属酒店旅游涨停梯队（3家）带动下的题材跟随。",
       "risks": [],
       "catalysts": [],
       "weekend_or_sector_catalyst": "无",
-      "action_hint": "缺乏硬催化，退潮期建议观望或极轻仓试错。",
-      "hold_advice": "无持仓；若持有则冲高+4%卖半，余半破5日线离场。",
+      "action_hint": "无个股硬催化，控制仓位按买带+1.0%~+5.0%试错",
+      "hold_advice": "冲高+4%卖半抬保本，若行业退潮则及时离场",
       "is_holding": false,
       "announcements": [],
       "news": [],
@@ -2135,21 +2135,21 @@
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-helium",
-      "analyzed_at": "2026-12-29 23:44"
+      "analyzed_at": "2026-12-29 23:50"
     },
     "600250": {
       "code": "600250",
       "name": "南京商旅",
       "verdict": "NEUTRAL",
       "badge": "⚪近期无硬雷",
-      "theme_core": "杂毛",
+      "theme_core": "分支",
       "catalyst_stage": "无",
-      "summary": "12-22仅披露2026年第二次临时股东会资料属常规事项，近期无新闻与电报催化，无明显黑天鹅风险。",
+      "summary": "2026-12-22仅发布临时股东会会议资料，无实质利好或利空，属常规信息披露与旅游分支轮动。",
       "risks": [],
       "catalysts": [],
       "weekend_or_sector_catalyst": "无",
-      "action_hint": "无实质消息驱动，退潮期严控仓位观望为主。",
-      "hold_advice": "无持仓；若持有则冲高+4%卖半抬保本，余半不封顶。",
+      "action_hint": "常规股东会资料无催化，退潮期谨慎追高",
+      "hold_advice": "冲高+4%卖半落袋，余半破5日线果断兑现",
       "is_holding": false,
       "announcements": [
         {
@@ -2164,23 +2164,23 @@
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-helium",
-      "analyzed_at": "2026-12-29 23:44"
+      "analyzed_at": "2026-12-29 23:50"
     },
     "000020": {
       "code": "000020",
       "name": "深华发Ａ",
       "verdict": "YELLOW_CAUTION",
-      "badge": "🟡子公司停产",
+      "badge": "🟡业务停工警惕",
       "theme_core": "杂毛",
       "catalyst_stage": "无",
-      "summary": "12-19公告全资子公司传统显示器业务临时停工停产(距今10天)，基本面存在阶段性经营承压风险，且近期无利好对冲。",
+      "summary": "2026-12-19公告全资子公司传统显示器业务临时停工停产，虽已过去10天但仍属经营面偏空扰动，需警惕基本面风险。",
       "risks": [
-        "12-19 全资子公司传统显示器业务临时停工停产"
+        "12月19日公告全资子公司传统显示器业务临时停工停产"
       ],
       "catalysts": [],
       "weekend_or_sector_catalyst": "无",
-      "action_hint": "存在停产利空压制，低吸大长腿也应放弃或严格防雷。",
-      "hold_advice": "无持仓；若持有建议趁反抽减仓避险，防基本面扰动。",
+      "action_hint": "存在业务停工隐患，尽量回避或仅极轻仓低吸",
+      "hold_advice": "趁反抽避险减仓为主，严守纪律防雷离场",
       "is_holding": false,
       "announcements": [
         {
@@ -2195,7 +2195,7 @@
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-helium",
-      "analyzed_at": "2026-12-29 23:44"
+      "analyzed_at": "2026-12-29 23:50"
     }
   },
   "search_grounded": false,
