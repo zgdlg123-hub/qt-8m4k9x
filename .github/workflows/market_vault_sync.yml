@@ -10,8 +10,11 @@ on:
   schedule:
     # 节点1：北京时间 周一~周五 09:25 (UTC 01:25) 录制全主板竞价与五档委比/压单墙
     - cron: '25 1 * * 1-5'
-    # 节点2：北京时间 周一~周五 15:35 (UTC 07:35) 日线+指标+资金流+5m线+电报+行业梯队
+    # 节点2（多保险防漏跑）：北京时间 15:35 / 16:40 / 18:10 / 20:30；已最新则秒跳过，滞后自动补跑 daily_1535
     - cron: '35 7 * * 1-5'
+    - cron: '40 8 * * 1-5'
+    - cron: '10 10 * * 1-5'
+    - cron: '30 12 * * 1-5'
     # 节点3：北京时间 周一~周五 17:45 (UTC 09:45) 龙虎榜+机构席位+解禁减持+电报
     - cron: '45 9 * * 1-5'
   workflow_dispatch:
@@ -141,6 +144,15 @@ jobs:
             sleep 20
             "$PY" market_data_vault.py --vault-dir market_data_vault --auction-0925
           elif [ "$MODE" = "daily_1535" ]; then
+            if [ "$EVENT_NAME" = "schedule" ] && [ -f market_data_vault/manifest_meta.json ]; then
+              TODAY_BJ=$(TZ=Asia/Shanghai date '+%Y-%m-%d')
+              CUR_MAX=$("$PY" -c "import json; print(str(json.load(open('market_data_vault/manifest_meta.json')).get('trade_date_max',''))[:10])" 2>/dev/null || echo "")
+              if [ "$CUR_MAX" = "$TODAY_BJ" ]; then
+                echo "✅ [自动补跑跳过] 6年库已包含今日($TODAY_BJ)数据，无需重复运行 daily_1535。"
+                exit 0
+              fi
+              echo "🔄 [滞后自动补跑] 当前库=$CUR_MAX < 今日=$TODAY_BJ，立即补跑 daily_1535！"
+            fi
             "$PY" market_data_vault.py --vault-dir market_data_vault --daily-1535 --workers 28
           elif [ "$MODE" = "lhb_events_1745" ]; then
             "$PY" market_data_vault.py --vault-dir market_data_vault --lhb-events-1745
@@ -190,6 +202,47 @@ jobs:
           else
             gh release create "$TAG" "${FILES[@]}" --title "🗄️ qt-8m4k9x V3.1 全维度6年真实量化数据库 (K线+基本面+指标+龙虎榜+资金流+竞价五档+行业梯队)" --notes-file docs/vault_health_report.txt
           fi
+
+      - name: 三端对齐体检（Release / data.json / shadow_arena）+ 滞后微信提醒
+        if: always() && github.event.inputs.mode != 'verify'
+        env:
+          PUSHPLUS_TOKEN: ${{ secrets.PUSHPLUS_TOKEN }}
+        run: |
+          "$HOME/.dwl_vault_venv/bin/python" - << 'PYEOF'
+          import json, os, pathlib, urllib.request
+          def read_date(p, key):
+              fp = pathlib.Path(p)
+              if not fp.exists(): return "MISSING"
+              try:
+                  d = json.loads(fp.read_text(encoding="utf-8"))
+                  if key == "adc":
+                      return str((d.get("auction_dual_core") or {}).get("signal_date") or d.get("last_date") or "")[:10]
+                  return str(d.get(key) or "")[:10]
+              except Exception:
+                  return "ERR"
+          v_dt = read_date("market_data_vault/manifest_meta.json", "trade_date_max")
+          d_dt = read_date("docs/data.json", "trade_date")
+          s_dt = read_date("docs/shadow_arena_state.json", "adc")
+          line = f"- 三端日期对齐核验：Vault={v_dt} | data.json={d_dt} | shadow_arena={s_dt}"
+          print(line)
+          rep = pathlib.Path("docs/vault_health_report.txt")
+          if rep.exists():
+              txt = rep.read_text(encoding="utf-8")
+              if "三端日期对齐核验" not in txt:
+                  rep.write_text(txt.rstrip() + "\n\n## 三端同步对齐状态\n" + line + "\n", encoding="utf-8")
+          tok = os.environ.get("PUSHPLUS_TOKEN", "").strip()
+          if tok and (v_dt < d_dt or s_dt < d_dt):
+              msg = f"### ⚠️ 三端数据包滞后提醒\n- 6年库 Vault：`{v_dt}`\n- 网页快照 data.json：`{d_dt}`\n- 模拟擂台 shadow_arena：`{s_dt}`\n\n系统将在下一个补跑窗口自动对齐。"
+              try:
+                  req = urllib.request.Request(
+                      "https://www.pushplus.plus/send",
+                      data=json.dumps({"token": tok, "title": "⚠️ 数据包滞后提醒", "content": msg, "template": "markdown"}).encode("utf-8"),
+                      headers={"Content-Type": "application/json"},
+                  )
+                  urllib.request.urlopen(req, timeout=10)
+              except Exception:
+                  pass
+          PYEOF
 
       - name: 同步体检报告 docs/vault_health_report.txt 进仓库 (供云盘报告池直读)
         run: |
