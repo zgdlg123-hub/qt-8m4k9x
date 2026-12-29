@@ -587,6 +587,8 @@ def build_phase_signals_and_panorama(df: pd.DataFrame, start_date: str):
             else:
                 _yest_bomb_i = bool(_h_pct_i >= 9.85 and float(pct[i]) < 9.85)
             _dyn_mv_i = float(dyn_mv_yi[i]) if np.isfinite(dyn_mv_yi[i]) else 0.0
+            _rng_i = float(h[i]) - float(l[i])
+            _ush_i = round((float(h[i]) - max(float(o[i]), float(c[i]))) / _rng_i, 4) if _rng_i > 1e-6 else 0.0
             _gray_reasons_i = []
             if float(pano["g60"]) > 35.0:
                 _gray_reasons_i.append("[灰·高位g60>35%]")
@@ -594,12 +596,15 @@ def build_phase_signals_and_panorama(df: pd.DataFrame, start_date: str):
                 _gray_reasons_i.append("[灰·信号日炸板]")
             if _dyn_mv_i > 80.0:
                 _gray_reasons_i.append("[灰·重盘>80亿]")
+            if _ush_i > 0.35 and float(pct[i]) < 9.7:
+                _gray_reasons_i.append(f"[灰·长上影避雷针({_ush_i*100:.0f}%>35%)]")
             auction_dual_items.append({
                 "code": code, "name": name, "industry": ind,
                 "float_mv": round(_dyn_mv_i, 2),
                 "dyn_mv_yi": round(_dyn_mv_i, 2),
                 "prev_close": pc_v, "pct": round(float(pct[i]), 2),
                 "yest_high_pct": round(_h_pct_i, 2),
+                "upper_sh": _ush_i,
                 "yest_bomb": _yest_bomb_i,
                 "is_gray": len(_gray_reasons_i) > 0,
                 "gray_reasons": _gray_reasons_i,

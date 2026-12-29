@@ -15,7 +15,7 @@
   [PASS] 前端内置兜底 DEFAULT_STRATEGY_RULES 与 strategy_rules.json 100% 一致
   [PASS] 后端 core_v98.DEFAULT_STRATEGY_RULES 与 strategy_rules.json 100% 一致
   [PASS] core_v98.SYSTEM_VERSION 同步为 V51.2 (actual=V51.2)
-  [PASS] dashboard_template.html 模板版本号与顶栏标已同步(V58.13)
+  [PASS] dashboard_template.html 模板版本号与顶栏标已同步(V58.14)
   [PASS] [默认SSOT] S1A(LOW_QI) 标尺/持仓尺/退出档案 0.00 元对齐 (lo=9.65, hi=10.1, stop=9.7, hold_stop=9.7)
   [PASS] [默认SSOT] S1B(ORTHO_QI) 标尺/持仓尺/退出档案 0.00 元对齐 (lo=9.65, lim=9.88, hi=9.92, stop=9.58, hold_stop=9.7)
   [PASS] [热改参] S1A 上限联动 +1.2% -> 10.12

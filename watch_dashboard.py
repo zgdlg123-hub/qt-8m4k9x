@@ -4429,6 +4429,18 @@ def attach_phase2_auction_dual_core_py(state_obj: dict) -> None:
                 if _rc:
                     rw_lookup[_rc] = _r
 
+        _anc526_dc_all = state_obj.get("_anchor_v526_map") if isinstance(state_obj.get("_anchor_v526_map"), dict) else {}
+        if not _anc526_dc_all:
+            try:
+                _al_dc_p = os.path.join(BASE_DIR, "docs", "daily_anchor_lite.json")
+                if os.path.isfile(_al_dc_p):
+                    with open(_al_dc_p, "r", encoding="utf-8") as _alf_dc:
+                        _al_dc_j = json.load(_alf_dc)
+                    if isinstance(_al_dc_j, dict) and isinstance(_al_dc_j.get("map"), dict):
+                        _anc526_dc_all = _al_dc_j["map"]
+            except Exception:
+                _anc526_dc_all = {}
+
         pre_day_cnt = len(raw_items) if (0 < len(raw_items) <= iso_max_cnt) else None
         out_items = []
         for it in raw_items:
@@ -4448,8 +4460,7 @@ def attach_phase2_auction_dual_core_py(state_obj: dict) -> None:
                     row["dist_res_atr"] = _rw_ref.get("dist_res_atr")
                 if "is_resonance_wall" not in row and "is_resonance_wall" in _rw_ref:
                     row["is_resonance_wall"] = bool(_rw_ref.get("is_resonance_wall"))
-            _anc526_dc = state_obj.get("_anchor_v526_map") if isinstance(state_obj.get("_anchor_v526_map"), dict) else {}
-            _cv2_dc = _v526_extract_from_anchor(_anc526_dc.get(c))
+            _cv2_dc = _v526_extract_from_anchor(_anc526_dc_all.get(c))
             if _cv2_dc.get("has_cyq_v2"):
                 for _k2, _v2 in _cv2_dc.items():
                     if _k2 != "has_cyq_v2" and _k2 not in row:
@@ -4472,8 +4483,66 @@ def attach_phase2_auction_dual_core_py(state_obj: dict) -> None:
                 continue
             out_items.append(row)
 
-        # V58.13 精锐瘦身（对齐历史验真6~8只口径，绝不把30只淘汰灰票倒进主界面）：
-        # 1) 高亮无硬伤票最多取前 8 只最高分精锐；2) 修复分歧日自动打轻仓提示标；3) 灰显票仅在亮票不足6只时补足至最多6只观察
+        # V58.14 全维度实战精锐综合分(100分制) + 统一长上影/重套压顶排雷闸：
+        # 1) 筹码真空度35分(ov05/d_break/距首压) + 2) 板块主线合力25分(sector_zt_cnt) + 3) 真资金承接20分(fund_score) + 4) 轻盘低位性价比20分(float_mv/g60)
+        _mb_dc = state_obj.get("market_breadth") if isinstance(state_obj.get("market_breadth"), dict) else {}
+        _sec_zt_dc = state_obj.get("sector_zt_map") or _mb_dc.get("sector_zt_map") or {}
+        _an_ush_map = {}
+        for _an_r in (state_obj.get("anti_nuke_longleg_pool") or []):
+            if isinstance(_an_r, dict) and _an_r.get("code") and _an_r.get("upper_sh") is not None:
+                _an_ush_map[str(_an_r.get("code")).zfill(6)] = float(_an_r.get("upper_sh") or 0.0)
+
+        for _it in out_items:
+            _c6 = str(_it.get("code") or "").zfill(6)
+            _ind_dc = str(_it.get("industry") or _it.get("ind") or "").strip()
+            _szt_dc = int(_sec_zt_dc.get(_ind_dc, _it.get("v525_sec_zt") or 0) or 0)
+            _it["sector_zt_cnt"] = _szt_dc
+            _ov5_v = float(_it.get("ov05_v2") if _it.get("ov05_v2") is not None else (_it.get("ov05") or 12.0))
+            _db_v = float(_it.get("d_break") if _it.get("d_break") is not None else 2.5)
+            _dr1_v = float(_it.get("dist_res1_pct") if _it.get("dist_res1_pct") is not None else 5.0)
+            _mv_v = float(_it.get("dyn_mv_yi") or _it.get("float_mv") or 40.0)
+            _g60_v = float(_it.get("g60") or 15.0)
+            _fnd_v = float(_it.get("fund_score") or 0.0)
+            _pct_v = float(_it.get("pct") or 0.0)
+            _ush_v = _it.get("upper_sh")
+            if _ush_v is None:
+                _ush_v = _an_ush_map.get(_c6)
+            if _ush_v is None:
+                _q_dc = qt_map.get(("sh" if _c6.startswith("6") else "sz") + _c6) or qt_map.get(_c6) or {}
+                _qh, _ql, _qo, _qc = float(_q_dc.get("high") or 0), float(_q_dc.get("low") or 0), float(_q_dc.get("open") or 0), float(_q_dc.get("price") or 0)
+                if _qh > _ql > 0 and _qo > 0 and _qc > 0:
+                    _ush_v = round((_qh - max(_qo, _qc)) / (_qh - _ql), 4)
+            _ush_f = float(_ush_v or 0.0)
+            _it["upper_sh"] = round(_ush_f, 4)
+
+            _grs = list(_it.get("gray_reasons") or [])
+            if _ush_f > 0.35 and _pct_v < 9.7:
+                _u_tag = f"[灰·长上影避雷针({_ush_f*100:.0f}%>35%)]"
+                if _u_tag not in _grs:
+                    _grs.append(_u_tag)
+            if _db_v > 4.5 and _ov5_v >= 14.0:
+                _db_tag = f"[灰·重套压顶(Db={_db_v:.1f}天)]"
+                if _db_tag not in _grs:
+                    _grs.append(_db_tag)
+            if _grs:
+                _it["is_gray"] = True
+                _it["gray_reasons"] = _grs
+
+            # 1) 筹码真空度 (35分)
+            _s_ov = 15.0 if _ov5_v <= 5.0 else (11.0 if _ov5_v <= 10.0 else (6.0 if _ov5_v <= 15.0 else 1.0))
+            _s_db = 12.0 if _db_v <= 1.0 else (8.0 if _db_v <= 2.0 else (4.0 if _db_v <= 3.5 else 0.0))
+            _s_dr = 8.0 if _dr1_v >= 12.0 else (6.0 if _dr1_v >= 6.0 else (3.0 if _dr1_v >= 3.5 else 0.0))
+            # 2) 板块主线合力 (25分)
+            _s_sec = 25.0 if _szt_dc >= 5 else (20.0 if _szt_dc >= 3 else (14.0 if _szt_dc == 2 else (8.0 if _szt_dc == 1 else 0.0)))
+            # 3) 真资金承接 (20分)
+            _s_fnd = min(20.0, max(0.0, _fnd_v * 4.0))
+            # 4) 轻盘与低位性价比 (20分)
+            _s_mv = 10.0 if (10.0 <= _mv_v <= 45.0) else (6.0 if (_mv_v < 10.0 or _mv_v <= 65.0) else 2.0)
+            _s_g60 = 10.0 if _g60_v <= 15.0 else (7.0 if _g60_v <= 25.0 else (4.0 if _g60_v <= 32.0 else 1.0))
+            _elite_sc = round(_s_ov + _s_db + _s_dr + _s_sec + _s_fnd + _s_mv + _s_g60, 1)
+            _it["elite_score_v5814"] = _elite_sc
+            _it["score"] = _elite_sc
+
         out_items.sort(key=lambda x: (1 if x.get("is_gray") else 0, -float(x.get("score") or 0.0)))
         clean_list = [x for x in out_items if not x.get("is_gray")][:8]
         if e3_reg == "REPAIR_DIVERGE":
@@ -4591,11 +4660,11 @@ def attach_v525_s_tier_defense_py(state_obj: dict) -> None:
         hot_secs = sorted([(k, int(v)) for k, v in sec_zt_map.items() if int(v) >= 4], key=lambda x: -x[1])[:8]
         tot_s = s_up_cnt + s_un_cnt
         if up_ratio < 40.0:
-            banner = f"🛡️ V58.13防守日：全市场上涨{up_ratio:.1f}%<40%，非S级标的已灰显，建议空仓观望"
+            banner = f"🛡️ V58.14防守日：全市场上涨{up_ratio:.1f}%<40%，非S级标的已灰显，建议空仓观望"
         elif tot_s > 0:
-            banner = f"🔥 V58.13主攻日：广度{up_ratio:.1f}% · 命中S级主攻 {tot_s} 只（追强{s_up_cnt} / 水下{s_un_cnt}）"
+            banner = f"🔥 V58.14主攻日：广度{up_ratio:.1f}% · 命中S级主攻 {tot_s} 只（追强{s_up_cnt} / 水下{s_un_cnt}）"
         else:
-            banner = f"⚪ V58.13观望日：广度{up_ratio:.1f}%达标但暂无满足S级主攻标的，非S级已灰显"
+            banner = f"⚪ V58.14观望日：广度{up_ratio:.1f}%达标但暂无满足S级主攻标的，非S级已灰显"
 
         state_obj["v525_s_tier_summary"] = {
             "enabled": True,
