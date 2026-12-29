@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-29 20:25",
+  "updated_at": "2026-12-29 20:52",
   "model": "gemini-3.5-flash-lite",
   "mode": "gemini_api",
   "items": {
@@ -1218,17 +1218,17 @@
       "code": "000521",
       "name": "长虹美菱",
       "verdict": "NEUTRAL",
-      "badge": "⚪新基地投产无雷",
+      "badge": "⚪基地投产无硬雷",
       "theme_core": "杂毛",
-      "catalyst_stage": "新催化",
-      "summary": "12月26日长虹美菱绵阳洗衣机基地投产，总投资超5亿元规划年产能200万台。",
+      "catalyst_stage": "无",
+      "summary": "长虹美菱绵阳洗衣机生产基地于2026年12月26日正式投产，规划年产能200万台。",
       "risks": [],
       "catalysts": [
-        "2026-12-26 绵阳洗衣机基地投产总投资超5亿元"
+        "2026-12-26 绵阳洗衣机基地投产 总投资超5亿元"
       ],
-      "weekend_or_sector_catalyst": "家电龙头产能扩张，受市场关注",
-      "action_hint": "基本面有支撑，可逢低关注右侧机会",
-      "hold_advice": "持股者以5日均线为防守位持有",
+      "weekend_or_sector_catalyst": "家电行业保持稳健运营",
+      "action_hint": "前期异动后进入盘整，等待放量突破",
+      "hold_advice": "多看少动，逢支撑位低吸",
       "is_holding": false,
       "announcements": [
         {
@@ -1268,25 +1268,24 @@
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-3.5-flash-lite",
-      "analyzed_at": "2026-12-29 20:25"
+      "analyzed_at": "2026-12-29 20:52"
     },
     "603069": {
       "code": "603069",
       "name": "海汽集团",
       "verdict": "YELLOW_CAUTION",
-      "badge": "🟡重组异动监管警惕",
+      "badge": "🟡重组进展及异动",
       "theme_core": "杂毛",
-      "catalyst_stage": "见光死预警",
-      "summary": "12月29日海汽集团发布股票交易异常波动公告，重大资产重组事项持续推进中存障碍。",
+      "catalyst_stage": "持续发酵",
+      "summary": "海汽集团于2026年12月29日发布股票交易异常波动公告，重大资产重组事项持续推进中。",
       "risks": [
-        "2026-12-29 再次发布股票交易异常波动公告"
+        "2026-12-29 发布股票交易异常波动公告",
+        "重组事项仍存重大障碍风险"
       ],
-      "catalysts": [
-        "2026-12-19 重大资产重组事项持续推进"
-      ],
-      "weekend_or_sector_catalyst": "重组预期博弈但异动频繁",
-      "action_hint": "处于异动监管期，严控仓位切勿盲目追高",
-      "hold_advice": "设好止损位，警惕重组不及预期风险",
+      "catalysts": [],
+      "weekend_or_sector_catalyst": "重组概念股近期监管关注度较高",
+      "action_hint": "处于异动监管期，切勿盲目跟风买入",
+      "hold_advice": "注意高位震荡风险，严格执行纪律",
       "is_holding": false,
       "announcements": [
         {
@@ -1332,7 +1331,7 @@
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-3.5-flash-lite",
-      "analyzed_at": "2026-12-29 20:25"
+      "analyzed_at": "2026-12-29 20:52"
     },
     "600467": {
       "code": "600467",
@@ -1341,16 +1340,16 @@
       "badge": "🟡控股股东解质押",
       "theme_core": "杂毛",
       "catalyst_stage": "持续发酵",
-      "summary": "12月25日控股股东好当家集团办理1000万股解质押，累计质押占其所持股份58.59%。",
+      "summary": "好当家控股股东于2026年12月25日解质押1000万股，累计质押占其所持股份58.59%。",
       "risks": [
-        "控股股东股份累计质押比例仍高达58.59%"
+        "控股股东累计质押股份占其所持比例达58.59%"
       ],
       "catalysts": [
         "2026-12-28 控股股东解质押1000万股"
       ],
-      "weekend_or_sector_catalyst": "无特定行业强催化",
-      "action_hint": "高质押压顶，短线谨慎观望",
-      "hold_advice": "注意盘面承接，遇反抽逢高减仓",
+      "weekend_or_sector_catalyst": "农林牧渔板块近期表现温和",
+      "action_hint": "注意盘中冲高回落风险，谨慎观望",
+      "hold_advice": "设好5日线防守位，反抽注意减仓",
       "is_holding": false,
       "announcements": [
         {
@@ -1408,7 +1407,7 @@
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-3.5-flash-lite",
-      "analyzed_at": "2026-12-29 20:25"
+      "analyzed_at": "2026-12-29 20:52"
     },
     "001259": {
       "code": "001259",
@@ -1461,14 +1460,14 @@
       "badge": "🔥玻纤涨停催化",
       "theme_core": "分支",
       "catalyst_stage": "新催化",
-      "summary": "12月29日玻纤概念股盘中走强，山东玻纤封上涨停，近期完成董事会换届。",
+      "summary": "玻纤概念股盘中走强，山东玻纤于2026年12月29日封上涨停，近期完成董事会换届。",
       "risks": [],
       "catalysts": [
-        "2026-12-29 玻纤概念股盘中走强封上涨停"
+        "2026-12-29 玻纤概念股盘中走强 山东玻纤封上涨停"
       ],
-      "weekend_or_sector_catalyst": "玻纤板块盘中异动，山东玻纤率先封板",
-      "action_hint": "顺势跟踪板块连板机会，逢低轻仓参与",
-      "hold_advice": "无持仓观望，若已持仓冲高逢高止盈一半",
+      "weekend_or_sector_catalyst": "玻纤板块盘中异动拉升",
+      "action_hint": "顺势跟踪板块表现，逢低吸纳为主",
+      "hold_advice": "未持仓者盘中关注回封力度，切勿盲目高追",
       "is_holding": false,
       "announcements": [
         {
@@ -1526,7 +1525,7 @@
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-3.5-flash-lite",
-      "analyzed_at": "2026-12-29 20:25"
+      "analyzed_at": "2026-12-29 20:52"
     },
     "603138": {
       "code": "603138",
@@ -1918,15 +1917,15 @@
       "code": "600749",
       "name": "西藏旅游",
       "verdict": "NEUTRAL",
-      "badge": "⚪旅游板块无硬雷",
+      "badge": "⚪近期无重大消息",
       "theme_core": "杂毛",
       "catalyst_stage": "无",
-      "summary": "近期无重大实质性利空或利好，属酒店旅游板块常规波动。",
+      "summary": "西藏旅游近期无重大实质利空或新催化，前期异动已过14天窗口期。",
       "risks": [],
       "catalysts": [],
-      "weekend_or_sector_catalyst": "酒店旅游板块小幅活跃",
-      "action_hint": "板块未成主流主线，逢低轻仓博弈",
-      "hold_advice": "跟随板块联动，无大单催化不宜重仓",
+      "weekend_or_sector_catalyst": "酒店旅游板块局部活跃",
+      "action_hint": "短线观望，等待板块放量催化",
+      "hold_advice": "保持耐心，跟随均线操作",
       "is_holding": false,
       "announcements": [
         {
@@ -1941,21 +1940,21 @@
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-3.5-flash-lite",
-      "analyzed_at": "2026-12-29 20:25"
+      "analyzed_at": "2026-12-29 20:52"
     },
     "002820": {
       "code": "002820",
       "name": "桂发祥",
       "verdict": "NEUTRAL",
-      "badge": "⚪近期无硬雷",
+      "badge": "⚪水下暗吸无异动",
       "theme_core": "杂毛",
       "catalyst_stage": "无",
-      "summary": "公司近期无重大公告披露，基本面平稳，无近端实质性利空或黑天鹅。",
+      "summary": "桂发祥盘面近期表现平稳，无近端实质性利空及违规公告。",
       "risks": [],
       "catalysts": [],
-      "weekend_or_sector_catalyst": "无",
-      "action_hint": "盘面缩量时多看少动",
-      "hold_advice": "无亮点催化，破位及时离场",
+      "weekend_or_sector_catalyst": "食品综合行业近期无重大政策扰动",
+      "action_hint": "逢低关注，不宜追高",
+      "hold_advice": "震荡行情中控制仓位",
       "is_holding": false,
       "announcements": [],
       "news": [],
@@ -1963,23 +1962,23 @@
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-3.5-flash-lite",
-      "analyzed_at": "2026-12-29 20:25"
+      "analyzed_at": "2026-12-29 20:52"
     },
     "001266": {
       "code": "001266",
       "name": "宏英智能",
       "verdict": "NEUTRAL",
-      "badge": "⚪股权激励登记完",
+      "badge": "⚪股权激励登记完成",
       "theme_core": "杂毛",
       "catalyst_stage": "无",
-      "summary": "12月29日完成2026年限制性股票激励计划授予登记及回购股份处理。",
+      "summary": "宏英智能于2026年12月30日公告2026年限制性股票激励计划授予登记完成。",
       "risks": [],
       "catalysts": [
-        "2026-12-29 限制性股票激励计划授予登记完成"
+        "2026-12-30 限制性股票激励计划授予登记完成"
       ],
-      "weekend_or_sector_catalyst": "储能设备板块个股内部治理公告",
-      "action_hint": "公告偏中性，等待量能配合再做决定",
-      "hold_advice": "持股者关注量能变化，择机高抛低吸",
+      "weekend_or_sector_catalyst": "储能设备板块近期走势分化",
+      "action_hint": "关注换届选举及激励落地后的盘面反馈",
+      "hold_advice": "持股者注意均线支撑，逢高适度兑现",
       "is_holding": false,
       "announcements": [
         {
@@ -2018,21 +2017,21 @@
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-3.5-flash-lite",
-      "analyzed_at": "2026-12-29 20:25"
+      "analyzed_at": "2026-12-29 20:52"
     },
     "603081": {
       "code": "603081",
       "name": "大丰实业",
       "verdict": "NEUTRAL",
-      "badge": "⚪近期无硬雷",
+      "badge": "⚪专用设备无雷",
       "theme_core": "杂毛",
       "catalyst_stage": "无",
-      "summary": "近期无重大负面舆情或违规警示，常规运作中。",
+      "summary": "大丰实业近期无重要风险提示及负面公告，维持正常经营节奏。",
       "risks": [],
       "catalysts": [],
-      "weekend_or_sector_catalyst": "无",
-      "action_hint": "缺乏独立催化，暂时观望",
-      "hold_advice": "无催化跟随大盘波动，注意控制回撤",
+      "weekend_or_sector_catalyst": "专用设备板块交投平稳",
+      "action_hint": "暂无明确买点，以日常跟踪为主",
+      "hold_advice": "观察量能变化，不破趋势可持有",
       "is_holding": false,
       "announcements": [],
       "news": [],
@@ -2040,7 +2039,7 @@
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-3.5-flash-lite",
-      "analyzed_at": "2026-12-29 20:25"
+      "analyzed_at": "2026-12-29 20:52"
     },
     "002982": {
       "code": "002982",
@@ -2049,14 +2048,12 @@
       "badge": "⚪募集资金已归还",
       "theme_core": "杂毛",
       "catalyst_stage": "无",
-      "summary": "12月23日公告已将前次临时补充流动资金的募集资金归还至募集资金专户。",
+      "summary": "湘佳股份此前于2026年12月23日公告归还募集资金，近端无新增负面。",
       "risks": [],
-      "catalysts": [
-        "2026-12-23 顺利归还募集资金"
-      ],
-      "weekend_or_sector_catalyst": "养殖板块平稳运行",
-      "action_hint": "资金归还属合规常规动作，观望为宜",
-      "hold_advice": "无大涨逻辑支撑，建议逢高兑现",
+      "catalysts": [],
+      "weekend_or_sector_catalyst": "养殖板块整体表现稳健",
+      "action_hint": "逢支撑位低吸，快进快出",
+      "hold_advice": "关注板块情绪，破位及时离场",
       "is_holding": false,
       "announcements": [
         {
@@ -2071,39 +2068,23 @@
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-3.5-flash-lite",
-      "analyzed_at": "2026-12-29 20:25"
+      "analyzed_at": "2026-12-29 20:52"
     },
     "002105": {
       "code": "002105",
       "name": "信隆健康",
-      "verdict": "YELLOW_CAUTION",
-      "badge": "🟡高管辞职股权回购",
+      "verdict": "NEUTRAL",
+      "badge": "⚪日常交运无异动",
       "theme_core": "杂毛",
-      "catalyst_stage": "持续发酵",
-      "summary": "12月29日公告完成未成就解除限售条件的部分限制性股票回购注销，此前财务总监离职。",
-      "risks": [
-        "2026-12-21 财务总监辞职高管变动",
-        "2026-12-29 部分限制性股票回购注销"
-      ],
+      "catalyst_stage": "无",
+      "summary": "信隆健康前期财务总监辞职属于正常高管变动，近端无其他重大风险。",
+      "risks": [],
       "catalysts": [],
-      "weekend_or_sector_catalyst": "交运设备行业小幅震荡",
-      "action_hint": "高管变动及股权激励未达标回购影响短期情绪，回避",
-      "hold_advice": "反弹无力建议择机调仓换股",
+      "weekend_or_sector_catalyst": "交运设备板块近期无突发重磅消息",
+      "action_hint": "维持观望，等待右侧放量信号",
+      "hold_advice": "注意盘面承接力度，做好风险防范",
       "is_holding": false,
-      "announcements": [
-        {
-          "date": "2026-12-29",
-          "title": "信隆健康:关于2023年限制性股票激励计划第二个解除限售期解除限售条件未成就相关的部分限制性股票回购注销完成的公告",
-          "category": "股本变动",
-          "age_days": "0"
-        },
-        {
-          "date": "2026-12-22",
-          "title": "信隆健康:关于高级管理人员辞职的公告",
-          "category": "高管人员任职变动",
-          "age_days": "7"
-        }
-      ],
+      "announcements": [],
       "news": [
         {
           "date": "2026-12-21 17:43",
@@ -2116,7 +2097,7 @@
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-3.5-flash-lite",
-      "analyzed_at": "2026-12-29 20:25"
+      "analyzed_at": "2026-12-29 20:52"
     }
   },
   "search_grounded": false,
