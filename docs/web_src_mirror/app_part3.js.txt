@@ -255,6 +255,7 @@ function renderRadarCardHtmlV570(it, kind) {
   if (it.radarLeaderTag === "LEAD") badges.push(`<span class="radar-badge" style="background:rgba(250,204,21,0.2);color:#fde047;border:1px solid rgba(250,204,21,0.5);">👑领涨</span>`);
   else if (it.radarLeaderTag === "FOLLOW") badges.push(`<span class="radar-badge" style="background:rgba(100,116,139,0.2);color:#94a3b8;border:1px solid rgba(100,116,139,0.35);">🔗后排</span>`);
   if (it.radarVolTag === "BIG") badges.push(`<span class="radar-badge" style="background:rgba(16,185,129,0.18);color:#6ee7b7;border:1px solid rgba(52,211,153,0.45);">⚡放量${Number(it.vr || 0).toFixed(1)}</span>`);
+  else if (it.radarVolTag === "LIGHT_LOCK") badges.push(`<span class="radar-badge" style="background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.45);">🔒锁筹轻推</span>`);
   else if (it.radarVolTag === "LOW") badges.push(`<span class="radar-badge" style="background:rgba(245,158,11,0.14);color:#fde68a;border:1px solid rgba(251,191,36,0.35);">⚠️缩量${Number(it.vr || 0).toFixed(1)}</span>`);
   else if (it.radarVolTag === "LOCK") badges.push(`<span class="radar-badge" style="background:rgba(148,163,184,0.18);color:#e2e8f0;border:1px solid rgba(148,163,184,0.4);">🔒锁筹封板</span>`);
   if (it.radarResonance === "HOLD") badges.push(`<span class="radar-badge" style="background:rgba(234,179,8,0.25);color:#fef08a;border:1px solid rgba(250,204,21,0.7);">💼持仓</span>`);

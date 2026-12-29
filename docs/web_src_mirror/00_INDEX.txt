@@ -1,12 +1,12 @@
 # web_src 云盘可读 TXT 镜像索引
 # 原路径 web_src/<文件名> -> 镜像路径 docs/web_src_mirror/<文件名>.txt
 
-- app_part1.js -> app_part1.js.txt (196,052 B / 191.5 KB)
-- app_part2.js -> app_part2.js.txt (173,550 B / 169.5 KB)
-- app_part3.js -> app_part3.js.txt (206,967 B / 202.1 KB)
-- app_part4.js -> app_part4.js.txt (177,546 B / 173.4 KB)
-- app_part5.js -> app_part5.js.txt (174,638 B / 170.5 KB)
-- app_part6.js -> app_part6.js.txt (176,642 B / 172.5 KB)
+- app_part1.js -> app_part1.js.txt (197,954 B / 193.3 KB)
+- app_part2.js -> app_part2.js.txt (173,961 B / 169.9 KB)
+- app_part3.js -> app_part3.js.txt (207,172 B / 202.3 KB)
+- app_part4.js -> app_part4.js.txt (177,635 B / 173.5 KB)
+- app_part5.js -> app_part5.js.txt (174,827 B / 170.7 KB)
+- app_part6.js -> app_part6.js.txt (175,944 B / 171.8 KB)
 - app_part7.js -> app_part7.js.txt (53,150 B / 51.9 KB)
 - manifest.json -> manifest.json.txt (357 B / 0.3 KB)
 - shell.html -> shell.html.txt (70,588 B / 68.9 KB)

@@ -535,7 +535,8 @@ function refreshRightCabinLiveHeaderAndOb5V49() {
     const ico = rk.level === "red" ? "🚨" : "⚠️";
     return `<span class="rk-chip ${hitCls} audit-click" onclick="openRiskAuditDetailModalV50(event,'${c}')" title="点击查看具体排雷明细">${ico}${esc(rk.label)}</span>`;
   }).join("");
-  const v521ResChip = uv.chip.isTrueVacuum
+  const _hasHardRedChip = hitRisks.some(rk => rk.level === "red");
+  const v521ResChip = (uv.chip.isTrueVacuum && !_hasHardRedChip)
     ? `<span class="rk-chip audit-click" onclick="openResWallDetailV521(event,'${c}')" style="color:#fde68a;border-color:rgba(245,158,11,0.45);background:rgba(245,158,11,0.14);">👑真真空无墙(+${uv.chip.distResPct.toFixed(1)}%) · 置顶</span>`
     : (uv.chip.isResonanceWall
       ? `<span class="rk-chip hit-red audit-click" onclick="openResWallDetailV521(event,'${c}')" title="点击查看共振强墙来源明细">🧱多源共振强墙(距${uv.chip.distResAtr.toFixed(1)}ATR·已沉底)</span>`
