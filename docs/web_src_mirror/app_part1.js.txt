@@ -15,7 +15,7 @@ const REPO = (() => {
     : "zgdlg123-hub/qt-8m4k9x";
 })();
 const INITIAL_DATA = __INITIAL_DATA_JSON__;
-const EMBEDDED_TPL_VER_SHORT = "V58.7";
+const EMBEDDED_TPL_VER_SHORT = "V58.8";
 const DWL_RELEASE_BUNDLE_V1 = "V49.0_FOUR_IN_ONE_SUPER_COCKPIT";
 
 let UPGRADE_BUSY = false;
@@ -95,7 +95,7 @@ const V49 = {
   threeLineCohort: "ALL",   // ALL | T1_TODAY | T0_NEXT
   sortMode: "SMART",        // SMART | TIME | SCORE | CHG | FLOW
   focusCode: "",
-  activePage: "home",       // home | detail (主页选股总览 <-> 个股全宽深度详情页)
+  activePage: "radar",      // radar (作战雷达主页) | home (10大选股池副页) | detail (个股深度详情页)
   lastPoolOrder: [],        // 当前列表排序后的代码列表（供详情页 上一只/下一只 快速切换）
   leftChartTab: "fs",       // fs | dk | d30 | quad
   klineFull12Words: false,  // 默认精简核心关键点(底/伏/启/炸/破)，防满图文字重叠

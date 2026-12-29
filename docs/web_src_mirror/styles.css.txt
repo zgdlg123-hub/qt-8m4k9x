@@ -933,6 +933,31 @@
 
     /* 下段全宽唯一主图切换区（4个标签各只对应唯一1张图；📊筹码&盘口在PC/Fold8内屏并排同显） */
     .v49-chart-split { display: block; }
+    /* V58.8 详情页左图右评布局（PC 6:4，移动端上下堆叠） */
+    .v588-detail-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1.48fr) minmax(0, 1fr);
+      gap: 12px;
+      align-items: start;
+      width: 100%;
+    }
+    .v588-split-left,
+    .v588-split-right {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+    .v588-split-right .v50-term-cockpit {
+      grid-template-columns: 1fr;
+    }
+    @media (max-width: 959px) {
+      .v588-detail-split {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+    }
     .v50-cyq-ob5-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 10px; align-items: stretch; }
     .v50-cyq-ob5-grid #rightOb5Wrap { display: flex !important; height: auto; min-height: 368px; border-left: 1px dashed var(--border-sub); padding-left: 10px; }
     .v50-cyq-subtabs { display: none; gap: 4px; margin-bottom: 6px; }

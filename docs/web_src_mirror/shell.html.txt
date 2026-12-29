@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
-  <title>双核驾驶舱 V58.7 · 三档分色 × 原带双轨3秒监控 × 全市场马前炮总控台</title>
+  <title>双核驾驶舱 V58.8 · 作战雷达主页 × 详情左图右评</title>
   <meta name="theme-color" content="#131A29" id="v457ThemeColorMeta">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -36,7 +36,7 @@
   </script>
   <style>/*__WEB_SRC_CSS_SLOT__*/</style>
 </head>
-<body class="v50-page-home">
+<body class="v50-page-radar">
 <div class="wrap">
   <!-- 1. 顶栏（1~2行极简高密度） -->
   <header class="v49-topbar" id="v49TopShell">
@@ -44,7 +44,7 @@
       <div class="brand-chip" onclick="showVersionToastV49()" title="qt-8m4k9x × FlowRadar × StockDoctor × ForwardLedger 四页合一大一统主站">
         <img id="v457TopBrandImg" alt="" style="width:18px;height:18px;border-radius:4px;display:none;">
         <span>⚡ 双核驾驶舱</span>
-        <span class="brand-ver">V58.7</span>
+        <span class="brand-ver">V58.8</span>
       </div>
 
       <div class="status-pill ok num" id="clockStatusPill" onclick="pollWatchPoolNow(true)" title="点击立即手动刷新盘口">
@@ -154,7 +154,7 @@
       <div class="ai-desk-hero">
         <div class="ai-desk-topbar">
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-            <button type="button" class="v50-back-btn" onclick="openHomePageV50()">← 返回选股主页</button>
+            <button type="button" class="v50-back-btn" onclick="openHomePageV50()">🎯 进入选股池(10)</button>
             <span class="ai-desk-title"><span class="ai-desk-pulse"></span>AI 盯盘诊股台 · LIVE</span>
             <span id="aiDeskLiveStatus" style="font-size:10.6px;font-weight:800;color:#6ee7b7;background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.34);padding:2px 7px;border-radius:99px;">实时同步中…</span>
           </div>
@@ -182,7 +182,7 @@
       <div class="hv-hero">
         <div class="ai-desk-topbar">
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-            <button type="button" class="v50-back-btn" onclick="openHomePageV50()">← 返回选股主页</button>
+            <button type="button" class="v50-back-btn" onclick="openHomePageV50()">🎯 进入选股池(10)</button>
             <span class="ai-desk-title">📊 策略历史验真与收益复盘台</span>
             <span id="hvRangeBadgeV534" style="font-size:10.6px;font-weight:800;color:#6ee7b7;background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.34);padding:2px 7px;border-radius:99px;">加载近30日真实数据…</span>
           </div>
@@ -228,7 +228,7 @@
       <div class="radar-hero">
         <div class="ai-desk-topbar">
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-            <button type="button" class="v50-back-btn" onclick="openHomePageV50()">← 返回选股主页</button>
+            <button type="button" class="v50-back-btn" onclick="openHomePageV50()">🎯 进入选股池(10)</button>
             <span style="display:inline-flex;align-items:center;gap:5px;font-size:13.8px;font-weight:900;color:#fed7aa;">
               <span style="width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 8px #22c55e;display:inline-block;"></span>
               🎯 盘中作战总控台 · 3秒资金监控 × 马前炮雷达
@@ -296,6 +296,51 @@
         </div>
       </div>
 
+      <!-- V58.8 左图右评布局（内容100%保持不变，PC端6:4并排，移动端上下堆叠） -->
+      <div class="v588-detail-split">
+        <div class="v588-split-left">
+      <!-- 模块3：形态结构与全宽4标签唯一主图 -->
+      <div class="space-layer-bar num" id="spaceLayerToolbar">
+        <button type="button" class="pill-btn gold-act" id="btnToggleSpaceLayer" onclick="toggleSpaceLayerV49()">📐空间&amp;猎手图层:开</button>
+        <div id="stockPatternCapsules" style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">
+          <span class="pat-cap">形态结构就绪</span>
+        </div>
+      </div>
+
+      <div class="v49-chart-split">
+        <div class="chart-card">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
+            <div class="ch-tabs">
+              <button type="button" class="ch-tab active" data-ltab="fs" onclick="switchLeftMainChartTab('fs')">⚡三联分时</button>
+              <button type="button" class="ch-tab" data-ltab="dk" onclick="switchLeftMainChartTab('dk')">🕯️前复权日K</button>
+              <button type="button" class="ch-tab" data-ltab="d30" onclick="switchLeftMainChartTab('d30')">📈15日分时</button>
+              <button type="button" class="ch-tab" data-ltab="cyq" onclick="switchLeftMainChartTab('cyq')">📊筹码&盘口</button>
+            </div>
+            <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;"><span id="d15SpanToggle" style="display:none;align-items:center;gap:2px;background:rgba(15,23,42,.65);border:1px solid var(--border-sub);border-radius:999px;padding:1px;"><button type="button" class="pill-btn" id="btnD15M5" onclick="switchFineTrendSpanV500('15d5m')" style="padding:1px 6px;font-size:10px;border:none;background:rgba(248,207,92,.22);color:#f8cf5c;">15日(5分)</button><button type="button" class="pill-btn" id="btnD15M1" onclick="switchFineTrendSpanV500('5d1m')" style="padding:1px 6px;font-size:10px;border:none;background:transparent;color:var(--txt-3);">5日(1分)</button></span><button type="button" class="pill-btn" id="btnToggleKlineMa" onclick="toggleKlineMaLinesV53()" style="display:none;padding:1px 6px;font-size:10px;" title="默认极简去均线，只留压力线与止损线；点击可按需显示MA5/10/20/60">📈均线:关</button><button type="button" class="pill-btn" id="btnToggleKline12Words" onclick="toggleKline12WordsV50()" style="display:none;padding:1px 6px;font-size:10px;" title="切换极简核心点(底/伏/启/炸/破)与全提纯标注(含吸/⚠攻)">🏷️全字:关</button><span style="font-size:10.4px;font-weight:800;color:var(--txt-3);" id="leftChartSubNote">两阶段竞速就绪</span><button type="button" class="pill-btn" id="btnZoomLeftChart" onclick="openChartZoomModalV49(V49.leftChartTab==='cyq'?'right':'left')" title="全屏高清放大看图">🔍放大</button></div>
+          </div>
+          <div id="chLeftMain" class="main-echart-dom"></div>
+          <div id="v50CyqOb5Panel" style="display:none;padding-top:4px;">
+            <div class="v50-cyq-subtabs">
+              <button type="button" class="ch-tab active" data-rtab="cyq" onclick="switchRightSideTab('cyq')">📊300日筹码峰</button>
+              <button type="button" class="ch-tab" data-rtab="ob5" onclick="switchRightSideTab('ob5')">🧱五档盘口</button>
+            </div>
+            <div class="v50-cyq-ob5-grid">
+              <div id="rightCyqWrap">
+                <div id="chRightCyq" class="side-echart-dom"></div>
+                <div class="cyq-metrics-strip num" id="cyqMetricsStrip">
+                  <span>获利盘: --%</span>
+                  <span>近套0~5%: --%</span>
+                  <span>SCR: --</span>
+                  <span>距压: --%</span>
+                </div>
+              </div>
+              <div id="rightOb5Wrap" class="ob5-box num"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+        </div>
+        <div class="v588-split-right">
       <!-- 模块1：单评分圆章 + 三句操盘裁决与触发式排雷（同一信息只留一个模块） -->
       <div class="v50-term-cockpit num">
         <div class="v50-score-only-panel">
@@ -386,45 +431,6 @@
           <span class="gear-chip sell" id="gearSellChip" onclick="copyOrderGearPriceV49('sell')" title="点击复制急卖档位价">🔴急卖挂买三/买四 --（按买一最高价秒清）</span>
         </div>
       </div>
-
-      <!-- 模块3：形态结构与全宽4标签唯一主图 -->
-      <div class="space-layer-bar num" id="spaceLayerToolbar">
-        <button type="button" class="pill-btn gold-act" id="btnToggleSpaceLayer" onclick="toggleSpaceLayerV49()">📐空间&amp;猎手图层:开</button>
-        <div id="stockPatternCapsules" style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">
-          <span class="pat-cap">形态结构就绪</span>
-        </div>
-      </div>
-
-      <div class="v49-chart-split">
-        <div class="chart-card">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
-            <div class="ch-tabs">
-              <button type="button" class="ch-tab active" data-ltab="fs" onclick="switchLeftMainChartTab('fs')">⚡三联分时</button>
-              <button type="button" class="ch-tab" data-ltab="dk" onclick="switchLeftMainChartTab('dk')">🕯️前复权日K</button>
-              <button type="button" class="ch-tab" data-ltab="d30" onclick="switchLeftMainChartTab('d30')">📈15日分时</button>
-              <button type="button" class="ch-tab" data-ltab="cyq" onclick="switchLeftMainChartTab('cyq')">📊筹码&盘口</button>
-            </div>
-            <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;"><span id="d15SpanToggle" style="display:none;align-items:center;gap:2px;background:rgba(15,23,42,.65);border:1px solid var(--border-sub);border-radius:999px;padding:1px;"><button type="button" class="pill-btn" id="btnD15M5" onclick="switchFineTrendSpanV500('15d5m')" style="padding:1px 6px;font-size:10px;border:none;background:rgba(248,207,92,.22);color:#f8cf5c;">15日(5分)</button><button type="button" class="pill-btn" id="btnD15M1" onclick="switchFineTrendSpanV500('5d1m')" style="padding:1px 6px;font-size:10px;border:none;background:transparent;color:var(--txt-3);">5日(1分)</button></span><button type="button" class="pill-btn" id="btnToggleKlineMa" onclick="toggleKlineMaLinesV53()" style="display:none;padding:1px 6px;font-size:10px;" title="默认极简去均线，只留压力线与止损线；点击可按需显示MA5/10/20/60">📈均线:关</button><button type="button" class="pill-btn" id="btnToggleKline12Words" onclick="toggleKline12WordsV50()" style="display:none;padding:1px 6px;font-size:10px;" title="切换极简核心点(底/伏/启/炸/破)与全提纯标注(含吸/⚠攻)">🏷️全字:关</button><span style="font-size:10.4px;font-weight:800;color:var(--txt-3);" id="leftChartSubNote">两阶段竞速就绪</span><button type="button" class="pill-btn" id="btnZoomLeftChart" onclick="openChartZoomModalV49(V49.leftChartTab==='cyq'?'right':'left')" title="全屏高清放大看图">🔍放大</button></div>
-          </div>
-          <div id="chLeftMain" class="main-echart-dom"></div>
-          <div id="v50CyqOb5Panel" style="display:none;padding-top:4px;">
-            <div class="v50-cyq-subtabs">
-              <button type="button" class="ch-tab active" data-rtab="cyq" onclick="switchRightSideTab('cyq')">📊300日筹码峰</button>
-              <button type="button" class="ch-tab" data-rtab="ob5" onclick="switchRightSideTab('ob5')">🧱五档盘口</button>
-            </div>
-            <div class="v50-cyq-ob5-grid">
-              <div id="rightCyqWrap">
-                <div id="chRightCyq" class="side-echart-dom"></div>
-                <div class="cyq-metrics-strip num" id="cyqMetricsStrip">
-                  <span>获利盘: --%</span>
-                  <span>近套0~5%: --%</span>
-                  <span>SCR: --</span>
-                  <span>距压: --%</span>
-                </div>
-              </div>
-              <div id="rightOb5Wrap" class="ob5-box num"></div>
-            </div>
-          </div>
         </div>
       </div>
     </section>
