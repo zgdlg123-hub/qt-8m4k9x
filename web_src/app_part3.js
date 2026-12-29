@@ -261,8 +261,14 @@ function renderRadarCardHtmlV570(it, kind) {
   if (it.radarResonance === "HOLD") badges.push(`<span class="radar-badge" style="background:rgba(234,179,8,0.25);color:#fef08a;border:1px solid rgba(250,204,21,0.7);">💼持仓</span>`);
   else if (it.radarResonance === "POOL") badges.push(`<span class="radar-badge" style="background:rgba(168,85,247,0.25);color:#e9d5ff;border:1px solid rgba(192,132,252,0.65);">⭐池内共振</span>`);
   else if (it.radarResonance === "STAR") badges.push(`<span class="radar-badge" style="background:rgba(59,130,246,0.22);color:#bfdbfe;border:1px solid rgba(96,165,250,0.55);">★自选</span>`);
-  if (it.radarIsSTier) badges.push(`<span class="radar-badge" style="background:rgba(239,68,68,0.3);color:#fef08a;border:1px solid rgba(250,204,21,0.85);font-weight:900;">🔥S级直通</span>`);
-  if (it.radarMonsterWatch) badges.push(`<span class="radar-badge" style="background:rgba(168,85,247,0.26);color:#e9d5ff;border:1px solid rgba(192,132,252,0.75);font-weight:900;">🟣妖王撬板哨·仅观察</span>`);
+  const _prioBadgeMapV579 = {
+    0: `<span class="radar-badge" style="background:linear-gradient(90deg,rgba(250,204,21,0.34),rgba(34,197,94,0.28));color:#fef08a;border:1px solid rgba(250,204,21,0.9);font-weight:900;">👑P0王炸共振</span>`,
+    1: `<span class="radar-badge" style="background:rgba(239,68,68,0.3);color:#fef08a;border:1px solid rgba(250,204,21,0.85);font-weight:900;">🔥P1早盘抢板</span>`,
+    2: `<span class="radar-badge" style="background:rgba(14,165,233,0.28);color:#bae6fd;border:1px solid rgba(56,189,248,0.8);font-weight:900;">🌊P2水下抢跑</span>`,
+    3: `<span class="radar-badge" style="background:rgba(16,185,129,0.24);color:#86efac;border:1px solid rgba(52,211,153,0.7);font-weight:900;">🟢P3真起爆</span>`,
+  };
+  if (it.radarPrio != null && _prioBadgeMapV579[it.radarPrio]) badges.unshift(_prioBadgeMapV579[it.radarPrio]);
+  if (it.radarMonsterWatch) badges.push(`<span class="radar-badge" style="background:rgba(168,85,247,0.26);color:#e9d5ff;border:1px solid rgba(192,132,252,0.75);font-weight:900;">🟣P4妖王哨·仅观察</span>`);
   const _wTimeStr = (it.radarWallEatSec != null && Number.isFinite(Number(it.radarWallEatSec)))
     ? `·${Number(it.radarWallEatSec) >= 120 ? Math.round(Number(it.radarWallEatSec) / 60) + "分" : Math.round(Number(it.radarWallEatSec)) + "s"}`
     : "";
@@ -386,6 +392,16 @@ function renderLiveSurgeRadarPageV570(preserveScroll = false) {
     const active = curTier === tier;
     return `<button type="button" onclick="toggleRadarTierFilterV571('${tier}')" title="点击只看${m.lbl}（再次点击显示全部）" style="display:inline-flex;align-items:center;gap:2px;padding:1px 6px;border-radius:999px;font-size:10.5px;font-weight:800;cursor:pointer;line-height:1.35;border:1px solid ${active ? m.bd : "rgba(148,163,184,0.28)"};background:${active ? m.bg : "rgba(15,23,42,0.45)"};color:${active ? m.fg : "var(--txt-2)"};">${icon}${n}</button>`;
   };
+  const actionTop = Array.isArray(V49.radarActionTopListV579) ? V49.radarActionTopListV579 : [];
+  const actionZoneHtml = actionTop.length
+    ? `<div style="margin-bottom:10px;padding:10px 10px 8px;border-radius:12px;background:linear-gradient(135deg,rgba(16,185,129,0.12),rgba(250,204,21,0.08));border:1px solid rgba(52,211,153,0.65);">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
+          <span style="font-size:12.5px;font-weight:900;color:#fef08a;">👑 第一屏·立即出手战区 (${actionTop.length}只) · 按 P0王炸 &gt; P1抢板 &gt; P2水下 &gt; P3起爆 &gt; P4妖王哨 置顶</span>
+          <span style="font-size:10.3px;color:#6ee7b7;font-weight:700;">同级按实时吃墙速度 + 大资金净流入排第1格</span>
+        </div>
+        <div class="radar-grid">${actionTop.map((it) => renderRadarCardHtmlV570(it, it.radarTrack === "DT_REV" ? "unseal" : (it.chg < 0 ? "pull" : "surge"))).join("")}</div>
+      </div>`
+    : trueBannerHtml;
   const secs = [];
   const pushSec = (show, title, sub, arr, kind, emptyTxt) => {
     if (!show) return;
@@ -395,17 +411,22 @@ function renderLiveSurgeRadarPageV570(preserveScroll = false) {
     const sCnt = baseArr.filter(x => x.radarTier === "SEALED").length;
     const fCnt = baseArr.filter(x => x.radarTier === "FAKE").length;
     const statPill = `<span style="display:inline-flex;align-items:center;gap:4px;margin-left:6px;vertical-align:middle;">${mkTierPill("TRUE", "🟢", tCnt)}${mkTierPill("WATCH", "🟡", wCnt)}${mkTierPill("SEALED", "🔒", sCnt)}${mkTierPill("FAKE", "🔴", fCnt)}${curTier !== "ALL" ? `<button type="button" onclick="toggleRadarTierFilterV571('ALL')" style="padding:1px 6px;border-radius:999px;font-size:10px;font-weight:800;cursor:pointer;border:1px solid rgba(148,163,184,0.35);background:transparent;color:var(--txt-3);">全部</button>` : ""}</span>`;
-    const filtered = curTier === "ALL" ? baseArr : baseArr.filter(x => (x.radarTier || "WATCH") === curTier);
+    // V57.9 默认清场减噪：ALL 视图只展开 TRUE + 妖王哨 + 前8只高分 WATCH，自动折叠封板与骗炮（点上方 🔒/🔴 随时展开）
+    let filtered = curTier === "ALL"
+      ? [...baseArr.filter(x => x.radarTier === "TRUE" || x.radarMonsterWatch), ...baseArr.filter(x => (x.radarTier === "WATCH" || !x.radarTier) && !x.radarMonsterWatch).slice(0, 8)]
+      : baseArr.filter(x => (x.radarTier || "WATCH") === curTier);
+    const hiddenNoiseCnt = curTier === "ALL" ? Math.max(0, baseArr.length - filtered.length) : 0;
+    const foldHintHtml = hiddenNoiseCnt > 0 ? `<div style="margin-top:6px;font-size:10.5px;color:var(--txt-3);text-align:center;">已自动折叠 ${hiddenNoiseCnt} 只封板/骗炮/低分票（点上方 <b>🟡 / 🔒 / 🔴</b> 随时展开）</div>` : "";
     const tierEmptyTxt = curTier !== "ALL" && baseArr.length ? `当前暂无 ${tierMeta[curTier].lbl} 标的，点击上方标签可切回全部` : ((curFlow !== "ALL" || curSec) && arr.length ? "当前情绪/板块筛选下暂无标的，点「清除筛选」查看全部" : emptyTxt);
     const body = filtered.length
-      ? `<div class="radar-grid">${filtered.map((it) => renderRadarCardHtmlV570(it, kind)).join("")}</div>`
-      : `<div class="radar-empty">${tierEmptyTxt}</div>`;
-    secs.push(`<div class="radar-sec-hd"><span>${title} (${filtered.length}${(curTier !== "ALL" || curFlow !== "ALL" || curSec) ? `/${arr.length}` : ""}) ${statPill}</span><span style="font-size:10.4px;color:var(--txt-3);font-weight:700;">${sub}</span></div>${body}`);
+      ? `<div class="radar-grid">${filtered.map((it) => renderRadarCardHtmlV570(it, kind)).join("")}</div>${foldHintHtml}`
+      : `<div class="radar-empty">${tierEmptyTxt}${foldHintHtml}</div>`;
+    secs.push(`<div class="radar-sec-hd"><span>${title} (${filtered.length}${(curTier !== "ALL" || curFlow !== "ALL" || curSec || hiddenNoiseCnt > 0) ? `/${baseArr.length}` : ""}) ${statPill}</span><span style="font-size:10.4px;color:var(--txt-3);font-weight:700;">${sub}</span></div>${body}`);
   };
-  pushSec(curTab === "ALL" || curTab === "SURGE", "⚡ 全市场急涨", "主板非ST · 涨速排行 · 额≥1500万", s, "surge", "暂未扫到急涨标的，盘中每10秒自动刷新…");
-  pushSec(curTab === "ALL" || curTab === "PULL", "🌊 水下拉升", "急拉未封板优先置顶 · 已涨停沉底 · 盘中低点≤-1.5%", p, "pull", "暂未扫到符合条件的水下拉升标的，盘中每10秒自动刷新…");
-  pushSec(curTab === "ALL" || curTab === "UNSEAL", "🛟 水下开板 / 撬板", "急拉未封板优先置顶 · 曾触跌停(≤-9.5%) · 额≥2000万", u, "unseal", "暂未扫到撬板/开板标的，盘中每10秒自动刷新…");
-  contentEl.innerHTML = trueBannerHtml + moodBarHtml + secs.join("");
+  pushSec(curTab === "ALL" || curTab === "SURGE", "⚡ 全市场急涨", "主板非ST · 优先按大资金急拉+吃墙速度排", s, "surge", "暂未扫到急涨标的，盘中每10秒自动刷新…");
+  pushSec(curTab === "ALL" || curTab === "PULL", "🌊 水下拉升", "水下未翻红(-5%~-0.3%)优先置顶 · 已涨停自动折叠", p, "pull", "暂未扫到符合条件的水下拉升标的，盘中每10秒自动刷新…");
+  pushSec(curTab === "ALL" || curTab === "UNSEAL", "🛟 水下开板 / 撬板", "🟣妖王撬板哨置顶观察 · 普通开板6年大面高自动折叠", u, "unseal", "暂未扫到撬板/开板标的，盘中每10秒自动刷新…");
+  contentEl.innerHTML = actionZoneHtml + moodBarHtml + secs.join("");
   if (savedScrollY !== null && savedScrollY > 0) {
     window.scrollTo({ top: savedScrollY, behavior: "instant" });
   }
@@ -480,27 +501,37 @@ function triggerRadarTrueStrongAlertV572(trueList) {
 function renderLiveSurgeStripV569() {
   const el = document.getElementById("arcLiveSurgeStrip");
   if (!el) return;
+  const actionList = Array.isArray(V49.radarActionTopListV579) ? V49.radarActionTopListV579 : [];
   const list = Array.isArray(V49.liveSurgeListV569) ? V49.liveSurgeListV569 : [];
   const cnt = getLiveRadarCountsV570();
   const hms = V49.liveSurgeHmsV569 || "";
-  const lbl = `<span class="arc-lbl" style="background:rgba(249,115,22,0.16);color:#fdba74;border:1px solid rgba(249,115,22,0.45);cursor:pointer;" onclick="openLiveSurgeRadarPageV570('ALL')" title="点击进入独立异动雷达页（急涨 / 水下拉升 / 水下开板）">⚡全市场急涨${hms ? `·${hms.slice(0, 5)}` : ""}</span>`;
-  if (!list.length) {
-    el.innerHTML = `${lbl}<span style="font-size:11.2px;color:var(--txt-3);">全自动直扫沪深主板中…</span><span class="arc-chip" style="border-color:rgba(249,115,22,0.45);color:#fdba74;cursor:pointer;" onclick="openLiveSurgeRadarPageV570('ALL')">全部 ${cnt.total} ›</span>`;
+  const hasAction = actionList.length > 0;
+  const lbl = `<span class="arc-lbl" style="background:${hasAction ? "rgba(16,185,129,0.24)" : "rgba(249,115,22,0.16)"};color:${hasAction ? "#86efac" : "#fdba74"};border:1px solid ${hasAction ? "rgba(52,211,153,0.75)" : "rgba(249,115,22,0.45)"};cursor:pointer;font-weight:900;" onclick="openLiveSurgeRadarPageV570('ALL')" title="点击进入盘中主战场·异动雷达（P0~P4黄金优先战区）">${hasAction ? `👑雷达主攻(${actionList.length})` : "⚡异动雷达"}${hms ? `·${hms.slice(0, 5)}` : ""}</span>`;
+  const showArr = hasAction ? actionList.slice(0, 5) : list.slice(0, 6);
+  if (!showArr.length) {
+    el.innerHTML = `${lbl}<span style="font-size:11.2px;color:var(--txt-3);">全自动直扫沪深主板中…</span><span class="arc-chip" style="border-color:rgba(249,115,22,0.55);color:#fdba74;cursor:pointer;font-weight:900;" onclick="openLiveSurgeRadarPageV570('ALL')">进主战场 ${cnt.total} ›</span>`;
     return;
   }
-  const chips = list.slice(0, 6).map((it) => {
+  const pTagMap = { 0: "👑P0", 1: "🔥P1", 2: "🌊P2", 3: "🟢P3", 4: "🟣P4" };
+  const chips = showArr.map((it) => {
+    const isAct = Number(it.radarPrio ?? 9) <= 4;
+    const pTag = isAct ? `<span style="font-weight:900;color:${it.radarPrio === 4 ? "#e9d5ff" : "#fef08a"};">${pTagMap[it.radarPrio] || ""}</span>` : "";
     const spdStr = it.speed > 0 ? `⚡+${it.speed.toFixed(1)}%` : "";
     const chgCls = it.chg >= 0 ? "up" : "dn";
     const chgStr = `${it.chg >= 0 ? "+" : ""}${it.chg.toFixed(1)}%`;
-    const indStr = it.ind ? `<span style="color:var(--txt-3);font-size:10px;">${esc(it.ind.slice(0, 4))}</span>` : "";
-    return `<span class="arc-chip" style="border-color:rgba(249,115,22,0.35);background:rgba(249,115,22,0.08);" onclick="selectFocusStockV49('${it.code}', true)" title="点击看诊 ${esc(it.name)}(${it.code}) · 仅异动观察，不代表系统推荐买入">
-      <b>${esc(it.name)}</b>
+    const limBtn = (isAct && it.radarTier === "TRUE" && it.radarLimitPx > 0)
+      ? `<span style="font-size:9.8px;color:#86efac;font-weight:800;">≤${Number(it.radarLimitPx).toFixed(2)}</span><span onclick="openBrokerAppWithCodeV50(event,'${it.code}','ths')" style="margin-left:2px;padding:0 4px;border-radius:4px;background:rgba(244,63,94,0.22);color:#fda4af;border:1px solid rgba(244,63,94,0.5);font-size:9.6px;font-weight:900;" title="一键复制并直达同花顺">同花顺</span>`
+      : (it.ind ? `<span style="color:var(--txt-3);font-size:10px;">${esc(it.ind.slice(0, 4))}</span>` : "");
+    const bdCol = isAct ? (it.radarPrio === 4 ? "rgba(192,132,252,0.65)" : "rgba(52,211,153,0.68)") : "rgba(249,115,22,0.35)";
+    const bgCol = isAct ? (it.radarPrio === 4 ? "rgba(168,85,247,0.14)" : "rgba(16,185,129,0.14)") : "rgba(249,115,22,0.08)";
+    return `<span class="arc-chip" style="border-color:${bdCol};background:${bgCol};" onclick="selectFocusStockV49('${it.code}', true)" title="点击看诊 ${esc(it.name)}(${it.code})">
+      ${pTag}<b>${esc(it.name)}</b>
       ${spdStr ? `<span style="color:#fdba74;font-weight:900;">${spdStr}</span>` : ""}
       <span class="${chgCls}" style="font-weight:800;">${chgStr}</span>
-      ${indStr}
+      ${limBtn}
     </span>`;
   }).join("");
-  el.innerHTML = `${lbl}${chips}<span class="arc-chip" style="border-color:rgba(249,115,22,0.55);background:rgba(249,115,22,0.16);color:#fed7aa;font-weight:900;cursor:pointer;" onclick="openLiveSurgeRadarPageV570('ALL')">全部 ${cnt.total} ›</span>`;
+  el.innerHTML = `${lbl}${chips}<span class="arc-chip" style="border-color:rgba(52,211,153,0.65);background:rgba(16,185,129,0.18);color:#86efac;font-weight:900;cursor:pointer;" onclick="openLiveSurgeRadarPageV570('ALL')">进主战场 ${cnt.total} ›</span>`;
 }
 
 function quickAddHunterToStarV49(code) {
