@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
-  <title>双核驾驶舱 V57.7 · 09:25早盘抢板 × 水下未翻红抢跑 × 6年6月实证定版</title>
+  <title>双核驾驶舱 V57.8 · 全站10池五档吃墙对齐 × 近板≥7%防大面 × 零打架真源</title>
   <meta name="theme-color" content="#131A29" id="v457ThemeColorMeta">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1239,7 +1239,7 @@
       <div class="brand-chip" onclick="showVersionToastV49()" title="qt-8m4k9x × FlowRadar × StockDoctor × ForwardLedger 四页合一大一统主站">
         <img id="v457TopBrandImg" alt="" style="width:18px;height:18px;border-radius:4px;display:none;">
         <span>⚡ 双核驾驶舱</span>
-        <span class="brand-ver">V57.7</span>
+        <span class="brand-ver">V57.8</span>
       </div>
 
       <div class="status-pill ok num" id="clockStatusPill" onclick="pollWatchPoolNow(true)" title="点击立即手动刷新盘口">
@@ -2088,7 +2088,7 @@ const REPO = (() => {
     : "zgdlg123-hub/qt-8m4k9x";
 })();
 const INITIAL_DATA = __INITIAL_DATA_JSON__;
-const EMBEDDED_TPL_VER_SHORT = "V57.7";
+const EMBEDDED_TPL_VER_SHORT = "V57.8";
 const DWL_RELEASE_BUNDLE_V1 = "V49.0_FOUR_IN_ONE_SUPER_COCKPIT";
 
 let UPGRADE_BUSY = false;
@@ -5965,6 +5965,10 @@ function evalUnifiedBuyVerdictV51(code) {
     if (hitSt) addFail("ST退市风险", nm, "非ST主板", "6年实证", "red");
     if (hit2B) addFail("二连板越界", "已2连板", "仅纯首板", "6年实证", "red");
     if (chip.dBreakIsIron) addFail("🔴贴身巨量套牢墙(ov05>=24%)", `0~5%近套${chip.ov05.toFixed(1)}%且距首压仅+${chip.distResPct.toFixed(1)}%`, "近套<24%", "筹码空间", "red");
+    // V57.8 6年436万行实证硬护栏：盘中实时现价>=+7.0%近板高追大面率43%~45%(PF0.42~0.52)，严禁盘中追买（不影响次日备战P1首板）
+    if (!sch.isAfterCloseOrOffDay && cohort !== "T0_NEXT" && chg >= 7.0) {
+      addFail("🔴近板高追大面雷(≥+7%)", `盘中现涨+${chg.toFixed(1)}%(6年大面43%·PF0.42)`, "<+7.0%买区", "6年实证", "red");
+    }
     if (lineKey && row.unified_verdict && row.unified_verdict.is_blocked) {
       const _bkReason = String(row.unified_verdict.block_reason || row.unified_verdict.verdict_cn || "后端风控拦截");
       addFail("后端三线硬拦截", _bkReason.slice(0, 28), "通过三线总审", "后端SSOT", "red");
@@ -10036,8 +10040,8 @@ function evalEffectiveAdGrayV532(adRec, chip) {
   const onlyWeakMkt = rawReasons.length > 0 && rawReasons.every(r => /弱市|退潮|广度|小盘.*失血/.test(String(r)));
   const ouAd = (typeof getLive0925OpenBreadthV536 === "function") ? getLive0925OpenBreadthV536() : { valid: false, ratio: null };
   const needRatioAd = onlySvbBleed ? 65.0 : 55.0;
-  const dbAd = (chip && Number.isFinite(chip.dBreak) && chip.dBreak > 0) ? chip.dBreak : Number((adRec && adRec.d_break != null) ? adRec.d_break : 0.5);
-  if (onlyWeakMkt && ouAd.valid && ouAd.ratio >= needRatioAd && Number.isFinite(dbAd) && dbAd >= 0 && dbAd <= 0.8 && !(chip && chip.dBreakIsIron)) {
+  const _ov05Ad = (chip && Number.isFinite(chip.ov05)) ? chip.ov05 : Number((adRec && adRec.ov05 != null) ? adRec.ov05 : 15);
+  if (onlyWeakMkt && ouAd.valid && ouAd.ratio >= needRatioAd && _ov05Ad <= 15.0 && !(chip && chip.dBreakIsIron)) {
     return { isGray: false, reasons: [], softWallDowngraded: false, softNote: onlySvbBleed ? "🔥极阴转极阳(≥65%)自动解冻" : "🔥今日全A股强反抽自动解冻" };
   }
   return { isGray: true, reasons: rawReasons, softWallDowngraded: false, softNote: "" };
@@ -10496,7 +10500,9 @@ function renderLeftPoolCardsV49(autoSelectFirst = false) {
       isTrueVacuum: _uc.isTrueVacuum,
       isResonanceWall: _uc.isResonanceWall,
       dBreak: _uc.dBreak, dBreakGrade: _uc.dBreakGrade, dBreakIsIron: _uc.dBreakIsIron, sup1Px: _uc.sup1Px, supA: _uc.supA, b1Stop: _uc.b1Stop, falseStop: _uc.falseStop, qTag: _uc.qTag, qCn: _uc.qCn,
-      effScoreV521: sc.score - (_uc.isResonanceWall ? Number(getV521VacuumReswallSsot().resonance_wall_r0_penalty ?? 15.0) : 0) - (_uc.dBreakIsIron ? 25 : 0),
+      obWall: (typeof computeOrderBookWallV575 === "function") ? computeOrderBookWallV575(qt, qt && qt.amtWan, (qt && (qt.vr || qt.vr5)) || (row && row.vr5) || 1.0, Number((qt && qt.chg) || 0) >= 9.5) : null,
+      isLowPxLoom: Boolean(px > 0 && px < 2.5),
+      effScoreV521: sc.score - (_uc.isResonanceWall ? Number(getV521VacuumReswallSsot().resonance_wall_r0_penalty ?? 15.0) : 0) - (_uc.dBreakIsIron ? 25 : 0) - (((typeof computeOrderBookWallV575 === "function") && computeOrderBookWallV575(qt, qt && qt.amtWan, (qt && (qt.vr || qt.vr5)) || (row && row.vr5) || 1.0, Number((qt && qt.chg) || 0) >= 9.5).wallTag === "HEAVY") ? 12 : 0) - ((px > 0 && px < 2.5 && xsRec) ? 8 : 0),
       isLightTrap,
       darkAlpha: _da,
       darkAlphaScore: _da ? _da.total : -1,
@@ -10755,6 +10761,19 @@ function renderLeftPoolCardsV49(autoSelectFirst = false) {
       v31Badges.push(`<span class="sc2-tag act-wait" onclick="openResWallDetailV521(event,'${it.code}')" style="cursor:pointer;">⚠️放量破均线滞跌</span>`);
     } else if (!_isHardBanCardV568 && (it.supA || it.b1Stop)) {
       v31Badges.push(`<span class="sc2-tag" onclick="openResWallDetailV521(event,'${it.code}')" style="cursor:pointer;background:rgba(16,185,129,0.14);color:#6ee7b7;border:1px solid rgba(16,185,129,0.38);">🛡️${it.supA ? "底仓托底" : ""}${it.supA && it.b1Stop ? "+" : ""}${it.b1Stop ? "放量抄底" : ""}</span>`);
+    }
+    // V57.8 全站10池首页卡片透出实时五档吃墙状态 + 低价织布机警示
+    if (it.obWall && it.obWall.hasBook5 && !it.isHold) {
+      if (it.obWall.wallTag === "HEAVY") {
+        v31Badges.push(`<span class="sc2-tag act-sell" title="卖1~3吃墙>=3分钟，建议避开死墙">${esc(it.obWall.labelPlain)}</span>`);
+      } else if (it.obWall.wallTag === "EAT") {
+        v31Badges.push(`<span class="sc2-tag" style="background:rgba(249,115,22,0.18);color:#fed7aa;border:1px solid rgba(251,146,60,0.5);">${esc(it.obWall.labelPlain)}</span>`);
+      } else if (it.obWall.wallTag === "LIGHT" && !_isHardBanCardV568) {
+        v31Badges.push(`<span class="sc2-tag" style="background:rgba(16,185,129,0.14);color:#6ee7b7;border:1px solid rgba(52,211,153,0.4);">${esc(it.obWall.labelPlain)}</span>`);
+      }
+    }
+    if (it.isLowPxLoom && !it.isHold) {
+      v31Badges.push(`<span class="sc2-tag act-wait" title="股价低于2.5元，单跳幅度大且易成低价织布机">⚠️低价织布机(&lt;2.5元)</span>`);
     }
     if (!it.isHold && _v525Rec && _v525Rec.v525_tier) {
       const _v525Cfg = (typeof getV525STierDefenseSsot === "function") ? getV525STierDefenseSsot() : {};
@@ -13723,7 +13742,7 @@ function updateTopClockAndMacroPillsV49() {
           ? ` ｜ 🔴全A股红盘 ${ouObj.ratio.toFixed(1)}% <35% · 双控A反核/水下停火`
           : ` ｜ 🟡全A股红盘 ${ouObj.ratio.toFixed(1)}% (双控A正常)`))
       : " ｜ 📡正在拉取全A股实时红盘率(≥55%自动解冻昨晚防守)";
-    const rawBanner575 = String(v525Sum.defense_banner || "🛡️ V57.7 气象已就绪").replace(/V56\.8|V57\.5|V57\.6/g, "V57.7");
+    const rawBanner575 = String(v525Sum.defense_banner || "🛡️ V57.8 气象已就绪").replace(/V56\.8|V57\.5|V57\.6|V57\.7/g, "V57.8");
     v525Txt.textContent = rawBanner575 + ouSuffix;
     if (ouObj.valid && ouObj.ratio >= 55.0) {
       v525Bar.style.borderColor = "rgba(52,211,153,0.72)";
@@ -14629,7 +14648,7 @@ async function bootV49SuperCockpit() {
 }
 
 /* ==================== V51.14 永久防旧缓存四重引擎（交易日自动清临时缓存 + 实时优先判定 + 顶部新鲜度状态灯 + 新版网页自动热检） ==================== */
-const DWL_APP_BUILD_VER_V5114 = "V57.7";
+const DWL_APP_BUILD_VER_V5114 = "V57.8";
 const DWL_LAST_TRADING_YMD_KEY_V5114 = "DWL_V5114_LAST_TRADING_YMD";
 let _lastVerCheckTsV5114 = 0;
 
