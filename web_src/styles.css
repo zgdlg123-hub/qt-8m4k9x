@@ -933,12 +933,12 @@
 
     /* 下段全宽唯一主图切换区（4个标签各只对应唯一1张图；📊筹码&盘口在PC/Fold8内屏并排同显） */
     .v49-chart-split { display: block; }
-    /* V58.8 详情页左图右评布局（PC 6:4，移动端上下堆叠） */
+    /* V58.15 详情页对称双层布局（上半左图右评严丝合缝 + 标尺前置 + 双高密核心卡 + 下半双列填平黑洞） */
     .v588-detail-split {
       display: grid;
-      grid-template-columns: minmax(0, 1.48fr) minmax(0, 1fr);
+      grid-template-columns: minmax(0, 1.38fr) minmax(0, 1fr);
       gap: 12px;
-      align-items: start;
+      align-items: stretch;
       width: 100%;
     }
     .v588-split-left,
@@ -948,12 +948,95 @@
       gap: 10px;
       min-width: 0;
     }
+    .v588-split-left .v49-chart-split,
+    .v588-split-left .chart-card {
+      flex: 1;
+    }
     .v588-split-right .v50-term-cockpit {
       grid-template-columns: 1fr;
+      flex: 1;
+    }
+    .v5815-score-bar-head {
+      flex-direction: row !important;
+      justify-content: space-between !important;
+      align-items: center !important;
+      text-align: left !important;
+      padding: 10px 12px !important;
+      gap: 10px !important;
+    }
+    .v5815-verdict-head {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+      flex: 1;
+    }
+    .v5815-ruler-under-score {
+      background: #0d1320;
+      border-color: rgba(148, 163, 184, 0.24);
+      padding: 9px 11px;
+    }
+    .v5815-kpi2-grid {
+      display: grid !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 8px !important;
+    }
+    .v5815-rich-card {
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 10px;
+      padding: 9px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+    .v5815-rich-card.ok { border-color: rgba(34, 229, 139, 0.35); }
+    .v5815-rich-card.warn { border-color: rgba(248, 207, 92, 0.38); }
+    .v5815-rich-card.bad { border-color: rgba(255, 77, 90, 0.42); }
+    .v5815-rc-hd {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-size: 10.6px;
+      font-weight: 800;
+      color: var(--txt-3);
+    }
+    .v5815-rc-val {
+      font-size: 15px;
+      font-weight: 900;
+      color: var(--txt-1);
+      line-height: 1.25;
+      white-space: normal;
+      word-break: break-word;
+    }
+    .v5815-rc-line {
+      font-size: 11px;
+      line-height: 1.48;
+      color: var(--txt-2);
+      white-space: normal;
+      word-break: break-word;
+    }
+    .v5815-rc-line b { color: var(--txt-1); }
+    .v5815-detail-bottom-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+      align-items: stretch;
+      width: 100%;
+    }
+    .v5815-bot-col {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
     }
     @media (max-width: 959px) {
-      .v588-detail-split {
-        display: flex;
+      .v588-detail-split,
+      .v5815-detail-bottom-grid,
+      .v5815-kpi2-grid {
+        display: flex !important;
         flex-direction: column;
         gap: 10px;
       }

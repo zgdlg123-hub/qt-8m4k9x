@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
-  <title>双核驾驶舱 V58.14 · 5维真精锐排序(真空+主线+资金+轻盘+防长上影)</title>
+  <title>双核驾驶舱 V58.15 · 对称详情舱 × 标尺前置 × 多源资金/筹码突破双卡</title>
   <meta name="theme-color" content="#131A29" id="v457ThemeColorMeta">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -969,12 +969,12 @@
 
     /* 下段全宽唯一主图切换区（4个标签各只对应唯一1张图；📊筹码&盘口在PC/Fold8内屏并排同显） */
     .v49-chart-split { display: block; }
-    /* V58.8 详情页左图右评布局（PC 6:4，移动端上下堆叠） */
+    /* V58.15 详情页对称双层布局（上半左图右评严丝合缝 + 标尺前置 + 双高密核心卡 + 下半双列填平黑洞） */
     .v588-detail-split {
       display: grid;
-      grid-template-columns: minmax(0, 1.48fr) minmax(0, 1fr);
+      grid-template-columns: minmax(0, 1.38fr) minmax(0, 1fr);
       gap: 12px;
-      align-items: start;
+      align-items: stretch;
       width: 100%;
     }
     .v588-split-left,
@@ -984,12 +984,95 @@
       gap: 10px;
       min-width: 0;
     }
+    .v588-split-left .v49-chart-split,
+    .v588-split-left .chart-card {
+      flex: 1;
+    }
     .v588-split-right .v50-term-cockpit {
       grid-template-columns: 1fr;
+      flex: 1;
+    }
+    .v5815-score-bar-head {
+      flex-direction: row !important;
+      justify-content: space-between !important;
+      align-items: center !important;
+      text-align: left !important;
+      padding: 10px 12px !important;
+      gap: 10px !important;
+    }
+    .v5815-verdict-head {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+      flex: 1;
+    }
+    .v5815-ruler-under-score {
+      background: #0d1320;
+      border-color: rgba(148, 163, 184, 0.24);
+      padding: 9px 11px;
+    }
+    .v5815-kpi2-grid {
+      display: grid !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 8px !important;
+    }
+    .v5815-rich-card {
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 10px;
+      padding: 9px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+    .v5815-rich-card.ok { border-color: rgba(34, 229, 139, 0.35); }
+    .v5815-rich-card.warn { border-color: rgba(248, 207, 92, 0.38); }
+    .v5815-rich-card.bad { border-color: rgba(255, 77, 90, 0.42); }
+    .v5815-rc-hd {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-size: 10.6px;
+      font-weight: 800;
+      color: var(--txt-3);
+    }
+    .v5815-rc-val {
+      font-size: 15px;
+      font-weight: 900;
+      color: var(--txt-1);
+      line-height: 1.25;
+      white-space: normal;
+      word-break: break-word;
+    }
+    .v5815-rc-line {
+      font-size: 11px;
+      line-height: 1.48;
+      color: var(--txt-2);
+      white-space: normal;
+      word-break: break-word;
+    }
+    .v5815-rc-line b { color: var(--txt-1); }
+    .v5815-detail-bottom-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+      align-items: stretch;
+      width: 100%;
+    }
+    .v5815-bot-col {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
     }
     @media (max-width: 959px) {
-      .v588-detail-split {
-        display: flex;
+      .v588-detail-split,
+      .v5815-detail-bottom-grid,
+      .v5815-kpi2-grid {
+        display: flex !important;
         flex-direction: column;
         gap: 10px;
       }
@@ -1258,7 +1341,7 @@
       <div class="brand-chip" onclick="showVersionToastV49()" title="qt-8m4k9x × FlowRadar × StockDoctor × ForwardLedger 四页合一大一统主站">
         <img id="v457TopBrandImg" alt="" style="width:18px;height:18px;border-radius:4px;display:none;">
         <span>⚡ 双核驾驶舱</span>
-        <span class="brand-ver">V58.14</span>
+        <span class="brand-ver">V58.15</span>
       </div>
 
       <div class="status-pill ok num" id="clockStatusPill" onclick="pollWatchPoolNow(true)" title="点击立即手动刷新盘口">
@@ -1555,29 +1638,90 @@
       </div>
         </div>
         <div class="v588-split-right">
-      <!-- 模块1：单评分圆章 + 三句操盘裁决与触发式排雷（同一信息只留一个模块） -->
+      <!-- 模块1：顶部评分环 + 一眼结论 + 原版分段标尺紧贴打分下方 + 多源资金/筹码突破双卡 -->
       <div class="v50-term-cockpit num">
-        <div class="v50-score-only-panel">
-          <div style="font-size:10.4px;font-weight:900;color:var(--txt-3);">综合评分</div>
-          <div class="score-ring-box num">
-            <svg width="68" height="68" viewBox="0 0 68 68">
-              <circle cx="34" cy="34" r="29" fill="none" stroke="rgba(148,163,184,0.18)" stroke-width="5.5"></circle>
-              <circle id="rdScoreArc" cx="34" cy="34" r="29" fill="none" stroke="#f8cf5c" stroke-width="5.5"
-                      stroke-linecap="round" stroke-dasharray="182.2" stroke-dashoffset="45"></circle>
-            </svg>
-            <div class="sr-num" id="rdScoreNum">--</div>
-            <div class="sr-grd" id="rdScoreGrade">待评</div>
+        <div class="v50-score-only-panel v5815-score-bar-head">
+          <div style="display:flex;align-items:center;gap:12px;min-width:0;flex:1;">
+            <div class="score-ring-box num">
+              <svg width="68" height="68" viewBox="0 0 68 68">
+                <circle cx="34" cy="34" r="29" fill="none" stroke="rgba(148,163,184,0.18)" stroke-width="5.5"></circle>
+                <circle id="rdScoreArc" cx="34" cy="34" r="29" fill="none" stroke="#f8cf5c" stroke-width="5.5"
+                        stroke-linecap="round" stroke-dasharray="182.2" stroke-dashoffset="45"></circle>
+              </svg>
+              <div class="sr-num" id="rdScoreNum">--</div>
+              <div class="sr-grd" id="rdScoreGrade">待评</div>
+            </div>
+            <div id="rdScoreVerdictV5815" class="v5815-verdict-head">
+              <div style="font-size:13.5px;font-weight:900;color:var(--txt-1);">综合评分与风控裁决</div>
+              <div style="font-size:11px;color:var(--txt-3);">正在同步五维评分与实时盘口…</div>
+            </div>
           </div>
-          <span id="rdCyqCacheTag" style="font-size:9.8px;font-weight:800;color:var(--blue);">⚡底仓就绪</span>
-          <div id="rdStratScorePill" style="display:none;margin-top:4px;padding:3px 6px;border-radius:7px;font-size:9.8px;font-weight:800;text-align:center;line-height:1.3;"></div>
+          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0;">
+            <span id="rdCyqCacheTag" style="font-size:9.8px;font-weight:800;color:var(--blue);">⚡底仓就绪</span>
+            <div id="rdStratScorePill" style="display:none;padding:3px 6px;border-radius:7px;font-size:9.8px;font-weight:800;text-align:center;line-height:1.3;"></div>
+          </div>
+        </div>
+
+        <!-- V58.15 原版分段价格标尺紧贴打分正下方（含百分比 + 买带 + 一键复制 + 记持仓） -->
+        <div class="ruler-sec num v5815-ruler-under-score">
+          <div class="prog-track-row">
+            <span id="rdProgLeftLbl">止损 --</span>
+            <div class="prog-bar-bg">
+              <div class="prog-seg seg-stop" id="rdSegStop" style="width:22%;"></div>
+              <div class="prog-seg seg-buy" id="rdSegBuy" style="width:26%;"></div>
+              <div class="prog-seg seg-half" id="rdSegHalf" style="width:27%;"></div>
+              <div class="prog-seg seg-res" id="rdSegRes" style="width:25%;"></div>
+              <div class="prog-tick" id="rdTickBuy" style="left:22%;"><span class="prog-tick-lbl" id="rdTickBuyLbl">低吸</span></div>
+              <div class="prog-tick" id="rdTickHalf" style="left:48%;"><span class="prog-tick-lbl" id="rdTickHalfLbl">+4.0%</span></div>
+              <div class="prog-tick" id="rdTickRes" style="left:75%;"><span class="prog-tick-lbl" id="rdTickResLbl">3.8%压</span></div>
+              <div class="prog-thumb" id="rdProgThumb" style="left:50%;"></div>
+            </div>
+            <span id="rdProgRightLbl">目标/压力 --</span>
+            <span id="rdProgCurPill" class="prog-cur-pill zone-buy">现价待同步</span>
+          </div>
+          <div class="v51-band-strip num" id="rdDigitalBandStrip">正在计算精确买卖带与交易时间窗…</div>
+          <div class="order4-grid">
+            <div class="ord-box" onclick="copyRulerBoxPrice(0)" title="点击复制价格">
+              <span class="ord-k" id="ordK0">🎯 参考低吸/防守锚</span>
+              <span class="ord-v dn" id="ordV0">--</span>
+              <span class="ord-p" id="ordP0">点即复制</span>
+            </div>
+            <div class="ord-box" onclick="copyRulerBoxPrice(1)" title="点击复制止损/防核价">
+              <span class="ord-k" id="ordK1">🔴 止损/防核底线</span>
+              <span class="ord-v up" id="ordV1">--</span>
+              <span class="ord-p" id="ordP1">点即复制</span>
+            </div>
+            <div class="ord-box" onclick="copyRulerBoxPrice(2)" title="点击复制+4.0%卖半价">
+              <span class="ord-k" id="ordK2">🟡 +4.0%卖半保本</span>
+              <span class="ord-v gold" id="ordV2">--</span>
+              <span class="ord-p" id="ordP2">点即复制</span>
+            </div>
+            <div class="ord-box" onclick="copyRulerBoxPrice(3)" title="点击复制第一压力/留半参考价">
+              <span class="ord-k" id="ordK3">💰 首压/留半不封顶</span>
+              <span class="ord-v" style="color:var(--blue);" id="ordV3">--</span>
+              <span class="ord-p" id="ordP3">点即复制</span>
+            </div>
+            <div class="hold-act-col">
+              <button type="button" class="hold-act-btn" style="flex:1;" onclick="openHoldEditModalForCurrent()">
+              <span id="btnHoldActMain">💼 记持仓</span>
+              <span style="font-size:9.8px;opacity:0.85;" id="btnHoldActSub">改成本/平仓</span>
+              </button>
+              <button type="button" class="hold-sell-btn" id="btnQuickSellHold" onclick="openHoldSellQuickV49()" title="一键卖出/平仓结算">🔴 卖出/平仓</button>
+            </div>
+          </div>
+          <div class="order-gear-bar num" id="orderGearHintBar">
+            <span style="font-weight:900;color:var(--gold);">⚡档位秒成交挂单：</span>
+            <span class="gear-chip buy" id="gearBuyChip" onclick="copyOrderGearPriceV49('buy')" title="点击复制急买档位价">🟢急买挂卖二/卖三 --（按卖一实价扫货）</span>
+            <span class="gear-chip sell" id="gearSellChip" onclick="copyOrderGearPriceV49('sell')" title="点击复制急卖档位价">🔴急卖挂买三/买四 --（按买一最高价秒清）</span>
+          </div>
         </div>
 
         <div class="v50-term-panel">
           <div class="v50-term-hd">
-            <span>数字化体检矩阵与排雷 · V51 REALTIME</span>
-            <span style="color:var(--dn);">100分制 · 蓝=6年实证 / 黄=盘口</span>
+            <span>多源资金合验 × 筹码峰突破深度体检 · V58.15</span>
+            <span style="color:var(--dn);">东财 + 腾讯 + 五档 + CYQ_V2</span>
           </div>
-          <div class="v51-kpi8-grid num" id="rdDigitalKpi8"></div>
+          <div class="v51-kpi8-grid v5815-kpi2-grid num" id="rdDigitalKpi8"></div>
           <div class="verdict-3lines" id="rdPlain3Sentences">
             <div class="v3-line">① <b>盘口资金</b>：正在拉取腾讯五档内外盘与东财四档挂单对账…</div>
             <div class="v3-line">② <b>筹码空间</b>：正在读取260日对数筹码底仓与3.8%因果压力尺…</div>
@@ -1586,65 +1730,19 @@
           <div class="dim-fold-body open num" id="rdDimFoldBody">
             <div class="risk9-wrap" id="rdRisk9Wrap"></div>
           </div>
-          <div id="rdPlainRuleDynamic" style="margin-top:8px;padding:9px 11px;border-radius:10px;background:rgba(15,23,42,0.72);border:1px solid rgba(148,163,184,0.22);font-size:11.6px;line-height:1.68;color:#cbd5e1;"></div>
-          <div id="rdGeminiIntelBoxV56" style="margin-top:8px;"></div>
-          <div id="rdPhasePanoramaCardV513" style="margin-top:8px;"></div>
+        </div>
+      </div>
         </div>
       </div>
 
-      <!-- 模块2：统一价格执行尺 + 四要素点即复制 + 档位秒挂单 + 记持仓/平仓 -->
-      <div class="ruler-sec num">
-        <div class="prog-track-row">
-          <span id="rdProgLeftLbl">止损 --</span>
-          <div class="prog-bar-bg">
-            <div class="prog-seg seg-stop" id="rdSegStop" style="width:22%;"></div>
-            <div class="prog-seg seg-buy" id="rdSegBuy" style="width:26%;"></div>
-            <div class="prog-seg seg-half" id="rdSegHalf" style="width:27%;"></div>
-            <div class="prog-seg seg-res" id="rdSegRes" style="width:25%;"></div>
-            <div class="prog-tick" id="rdTickBuy" style="left:22%;"><span class="prog-tick-lbl" id="rdTickBuyLbl">低吸</span></div>
-            <div class="prog-tick" id="rdTickHalf" style="left:48%;"><span class="prog-tick-lbl" id="rdTickHalfLbl">+4.0%</span></div>
-            <div class="prog-tick" id="rdTickRes" style="left:75%;"><span class="prog-tick-lbl" id="rdTickResLbl">3.8%压</span></div>
-            <div class="prog-thumb" id="rdProgThumb" style="left:50%;"></div>
-          </div>
-          <span id="rdProgRightLbl">目标/压力 --</span>
-          <span id="rdProgCurPill" class="prog-cur-pill zone-buy">现价待同步</span>
+      <!-- V58.15 下半层：左右双列对称并排（彻底消灭左下角大黑洞：左下买卖计划 + 右下Gemini公告研判） -->
+      <div class="v5815-detail-bottom-grid num">
+        <div class="v5815-bot-col">
+          <div id="rdPlainRuleDynamic" style="padding:11px 13px;border-radius:11px;background:rgba(15,23,42,0.78);border:1px solid rgba(148,163,184,0.22);font-size:12px;line-height:1.72;color:#cbd5e1;height:100%;"></div>
         </div>
-        <div class="v51-band-strip num" id="rdDigitalBandStrip">正在计算精确买卖带与交易时间窗…</div>
-        <div class="order4-grid">
-          <div class="ord-box" onclick="copyRulerBoxPrice(0)" title="点击复制价格">
-            <span class="ord-k" id="ordK0">🎯 参考低吸/防守锚</span>
-            <span class="ord-v dn" id="ordV0">--</span>
-            <span class="ord-p" id="ordP0">点即复制</span>
-          </div>
-          <div class="ord-box" onclick="copyRulerBoxPrice(1)" title="点击复制止损/防核价">
-            <span class="ord-k" id="ordK1">🔴 止损/防核底线</span>
-            <span class="ord-v up" id="ordV1">--</span>
-            <span class="ord-p" id="ordP1">点即复制</span>
-          </div>
-          <div class="ord-box" onclick="copyRulerBoxPrice(2)" title="点击复制+4.0%卖半价">
-            <span class="ord-k" id="ordK2">🟡 +4.0%卖半保本</span>
-            <span class="ord-v gold" id="ordV2">--</span>
-            <span class="ord-p" id="ordP2">点即复制</span>
-          </div>
-          <div class="ord-box" onclick="copyRulerBoxPrice(3)" title="点击复制第一压力/留半参考价">
-            <span class="ord-k" id="ordK3">💰 首压/留半不封顶</span>
-            <span class="ord-v" style="color:var(--blue);" id="ordV3">--</span>
-            <span class="ord-p" id="ordP3">点即复制</span>
-          </div>
-          <div class="hold-act-col">
-            <button type="button" class="hold-act-btn" style="flex:1;" onclick="openHoldEditModalForCurrent()">
-            <span id="btnHoldActMain">💼 记持仓</span>
-            <span style="font-size:9.8px;opacity:0.85;" id="btnHoldActSub">改成本/平仓</span>
-            </button>
-            <button type="button" class="hold-sell-btn" id="btnQuickSellHold" onclick="openHoldSellQuickV49()" title="一键卖出/平仓结算">🔴 卖出/平仓</button>
-          </div>
-        </div>
-        <div class="order-gear-bar num" id="orderGearHintBar">
-          <span style="font-weight:900;color:var(--gold);">⚡档位秒成交挂单：</span>
-          <span class="gear-chip buy" id="gearBuyChip" onclick="copyOrderGearPriceV49('buy')" title="点击复制急买档位价">🟢急买挂卖二/卖三 --（按卖一实价扫货）</span>
-          <span class="gear-chip sell" id="gearSellChip" onclick="copyOrderGearPriceV49('sell')" title="点击复制急卖档位价">🔴急卖挂买三/买四 --（按买一最高价秒清）</span>
-        </div>
-      </div>
+        <div class="v5815-bot-col">
+          <div id="rdGeminiIntelBoxV56"></div>
+          <div id="rdPhasePanoramaCardV513" style="margin-top:8px;"></div>
         </div>
       </div>
     </section>
@@ -2114,7 +2212,7 @@ const REPO = (() => {
     : "zgdlg123-hub/qt-8m4k9x";
 })();
 const INITIAL_DATA = __INITIAL_DATA_JSON__;
-const EMBEDDED_TPL_VER_SHORT = "V58.14";
+const EMBEDDED_TPL_VER_SHORT = "V58.15";
 const DWL_RELEASE_BUNDLE_V1 = "V49.0_FOUR_IN_ONE_SUPER_COCKPIT";
 
 let UPGRADE_BUSY = false;
@@ -12358,22 +12456,94 @@ function refreshRightCabinLiveHeaderAndOb5V49() {
     }
   }
 
-  // V51 8格实时数字化体检矩阵（第1格「买不买」可直接点击查看完整原因与排雷明细）
+  // V58.15 评分环右侧一眼结论 + 透明算账徽章（基础分 -> 风控封顶/共振加分 -> 最终分）
+  const _rawDimSumHead = (Array.isArray(sc.dims5) && sc.dims5.length)
+    ? sc.dims5.reduce((acc, dm) => acc + (Number(dm && dm.val) || 0), 0)
+    : sc.score;
+  const _capGapHead = _rawDimSumHead - Number(sc.score || 0);
+  const _headMathHtml = _capGapHead > 1
+    ? `<span style="padding:2px 7px;border-radius:7px;font-size:10.6px;font-weight:800;background:rgba(255,77,90,0.16);border:1px solid rgba(255,77,90,0.38);color:#ff9aa2;">基础 ${_rawDimSumHead} → 命中风控封顶 ${sc.score}</span>`
+    : (_capGapHead < -1
+      ? `<span style="padding:2px 7px;border-radius:7px;font-size:10.6px;font-weight:800;background:rgba(34,229,139,0.14);border:1px solid rgba(34,229,139,0.35);color:#6ee7b7;">基础 ${_rawDimSumHead} → 共振加分 ${sc.score}</span>`
+      : `<span style="padding:2px 7px;border-radius:7px;font-size:10.6px;font-weight:700;background:rgba(148,163,184,0.14);color:var(--txt-2);">五维直算 ${sc.score} / 100 分</span>`);
+  const _vHeadEl = document.getElementById("rdScoreVerdictV5815");
+  if (_vHeadEl) {
+    const _vClr = uv.verdictTone === "buy" ? "#6ee7b7" : (uv.verdictTone === "ban" ? "#ff8c95" : "#fde68a");
+    _vHeadEl.innerHTML = `
+      <div onclick="openRiskAuditDetailModalV50(event,'${c}')" style="cursor:pointer;font-size:14.2px;font-weight:900;color:${_vClr};line-height:1.3;" title="点击查看完整排雷与买点明细">${esc(uv.verdictBadge || sc.grade)}</div>
+      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">${_headMathHtml}</div>
+      <div style="font-size:10.8px;color:var(--txt-3);line-height:1.38;">${esc((uv.verdictSummary || "").slice(0, 56))}</div>
+    `;
+  }
+
+  // V58.15 合并去重：去掉与标尺重复的 4 张价格卡，改为 2 张高信息密度核心卡（多源资金合验 + 筹码峰结构与突破难度）
   const kpi8El = document.getElementById("rdDigitalKpi8");
-  if (kpi8El && Array.isArray(uv.kpiTiles)) {
-    kpi8El.innerHTML = uv.kpiTiles.map((t, ti) => {
-      const clickAttr = ti === 0 ? ` onclick="openRiskAuditDetailModalV50(event,'${c}')" style="cursor:pointer;" title="点击查看为什么不能买/全部排雷与买点明细"` : "";
-      return `
-      <div class="v51-kpi-card ${t.state || "neutral"}"${clickAttr}>
-        <div class="v51-kpi-top">
-          <span>${esc(t.title)}</span>
-          <span class="v51-src-pill ${t.srcCls || ""}">${esc(t.src)}</span>
+  if (kpi8El) {
+    const _uc58 = uv.chip || {};
+    const _px58 = Number(uv.px || 0);
+    const _hsl58 = Number(uv.hsl || 0);
+    const _outer58 = Number(uv.outerR || 50);
+    const _ming58 = Number((qt && qt.mingWan) ?? (row && row.lw_ming_wan) ?? 0);
+    const _dark58 = Number(uv.calDarkW ?? (qt && qt.calDarkWan) ?? (row && row.lw_dark_wan) ?? 0);
+    const _act58 = Number((qt && qt.activeNetWan) ?? 0);
+    const _fmtW = (v) => {
+      const n = Number(v || 0);
+      const s = n >= 0 ? "+" : "-";
+      const a = Math.abs(n);
+      return a >= 10000 ? `${s}${(a / 10000).toFixed(2)}亿` : `${s}${Math.round(a)}万`;
+    };
+    const _wb58 = (typeof computeOrderBookWallV575 === "function")
+      ? computeOrderBookWallV575(qt, qt && qt.amtWan, (qt && (qt.vr || qt.vr5)) || (row && row.vr5) || 1.0, Number(uv.chg || 0) >= 9.5)
+      : null;
+    const _wbTxt58 = (_wb58 && _wb58.hasBook5) ? _wb58.labelPlain : (Number(uv.chg || 0) >= 9.5 ? "已封板·买盘锁定" : "待开盘五档");
+    const _flowNet = _dark58 !== 0 ? _dark58 : _ming58;
+    const _flowCls = _flowNet > 300 && _outer58 >= 52 ? "ok" : (_flowNet < -300 || _outer58 < 45 ? "bad" : "warn");
+    const _flowStateTxt = _flowNet > 500 ? "偏强承接" : (_flowNet < -500 ? "偏弱流出" : "多空博弈");
+
+    const _ov05 = Number(_uc58.ov05 ?? 0);
+    const _res1Px = Number(_uc58.resPx ?? 0);
+    const _dist1 = Number(_uc58.distResPct ?? 0);
+    const _res2Px = Number(_uc58.res2Px ?? 0);
+    const _dist2 = (_px58 > 0 && _res2Px > 0) ? ((_res2Px - _px58) / _px58 * 100) : null;
+    const _g60 = Number(_uc58.g60 ?? 0);
+    const _cyqCls = _uc58.dBreakIsIron || _uc58.isResonanceWall ? "bad" : ((_ov05 <= 5.0 || _uc58.isTrueVacuum) ? "ok" : "warn");
+    const _breakJudge = _uc58.isTrueVacuum
+      ? `<b style="color:var(--dn);">较易突破</b>（真真空无强墙，轻放量即可拉升）`
+      : (_uc58.dBreakIsIron || _uc58.isResonanceWall
+        ? `<b style="color:var(--up);">很难突破</b>（共振强墙/铁板压顶，忌盲目追高）`
+        : (_ov05 <= 6.0
+          ? `<b style="color:var(--dn);">相对容易</b>（贴身轻套甜区，站稳均线易冲高）`
+          : `<b style="color:var(--warn);">中等偏难</b>（需放量承接消化套牢，忌缩量冲高）`));
+    const _posBdg = (typeof classifyPosTierV51 === "function") ? classifyPosTierV51(_g60).badge : "";
+
+    kpi8El.innerHTML = `
+      <div class="v5815-rich-card ${_flowCls}">
+        <div class="v5815-rc-hd">
+          <span>💰 多源资金流向（东财 + 腾讯 + 五档）</span>
+          <span class="v51-src-pill s6y">四源合验</span>
         </div>
-        <div class="v51-kpi-val">${esc(t.value)}</div>
-        <div class="v51-kpi-sub" title="${esc(t.sub)}">${esc(t.sub)}</div>
+        <div class="v5815-rc-val" style="color:${_flowNet >= 0 ? "var(--up)" : "var(--dn)"};">
+          ${_flowNet >= 0 ? "净流入" : "净流出"} ${_fmtW(_flowNet)}
+          <span style="font-size:11.5px;font-weight:700;color:var(--txt-2);">· ${_flowStateTxt}</span>
+        </div>
+        <div class="v5815-rc-line">东财：明盘 <b style="color:${_ming58 >= 0 ? "var(--up)" : "var(--dn)"};">${_fmtW(_ming58)}</b> / 四源暗盘 <b style="color:${_dark58 >= 0 ? "var(--up)" : "var(--dn)"};">${_fmtW(_dark58)}</b></div>
+        <div class="v5815-rc-line">腾讯：主动外盘 <b>${_outer58.toFixed(1)}%</b>（主动净差 <b style="color:${_act58 >= 0 ? "var(--up)" : "var(--dn)"};">${_fmtW(_act58)}</b>）</div>
+        <div class="v5815-rc-line">五档：<b>${esc(_wbTxt58)}</b></div>
+      </div>
+      <div class="v5815-rich-card ${_cyqCls}" onclick="openResWallDetailV521(event,'${c}')" style="cursor:pointer;" title="点击查看筹码峰与压力墙完整明细">
+        <div class="v5815-rc-hd">
+          <span>⛰️ 筹码峰结构与突破难度</span>
+          <span class="v51-src-pill s6y">CYQ_V2</span>
+        </div>
+        <div class="v5815-rc-val">
+          贴身0~5%套牢 ${_ov05.toFixed(1)}%
+          <span style="font-size:11.5px;font-weight:700;color:${_cyqCls === "ok" ? "var(--dn)" : (_cyqCls === "bad" ? "var(--up)" : "var(--warn)")};">· ${esc(_uc58.dBreakPlain || _uc58.dBreakGrade || "中性")}</span>
+        </div>
+        <div class="v5815-rc-line">近压：<b style="color:var(--blue);">${_res1Px > 0 ? `${_res1Px.toFixed(2)}元 (${_dist1 >= 0 ? "+" : ""}${_dist1.toFixed(1)}%)` : "无近压"}</b> · 主峰 <b>${_res2Px > 0 ? `${_res2Px.toFixed(2)}元${_dist2 != null ? `(${_dist2 >= 0 ? "+" : ""}${_dist2.toFixed(1)}%)` : ""}` : "无"}</b></div>
+        <div class="v5815-rc-line">位置：60日 <b>${_g60 >= 0 ? "+" : ""}${_g60.toFixed(1)}%</b> ${_posBdg} · 换手 <b>${_hsl58 > 0 ? _hsl58.toFixed(1) + "%" : "--"}</b>（≥15%过热）</div>
+        <div class="v5815-rc-line">突破判断：${_breakJudge}</div>
       </div>
     `;
-    }).join("");
   }
 
   // 3句话大白话总评 + V51.6 明确写出「为什么不能买 / 触发哪些风险」且可点击展开详情
@@ -12628,8 +12798,10 @@ function refreshRightCabinLiveHeaderAndOb5V49() {
   document.getElementById("ordV3").textContent = rul.fullPx > 0 ? rul.fullPx.toFixed(2) : "--";
   document.getElementById("ordP3").textContent = (px > 0 && rul.fullPx > 0) ? `距现价 ${(((rul.fullPx - px) / px) * 100 >= 0 ? "+" : "") + (((rul.fullPx - px) / px) * 100).toFixed(1)}% · 点复制` : "点即复制";
 
-  document.getElementById("rdProgLeftLbl").textContent = `止损 ${rul.stopPx > 0 ? rul.stopPx.toFixed(2) : "--"}`;
-  document.getElementById("rdProgRightLbl").textContent = `${rul.isFastT1 ? "目标" : "首压"} ${rul.fullPx > 0 ? rul.fullPx.toFixed(2) : "--"}`;
+  const _stopPctStr5815 = (px > 0 && rul.stopPx > 0) ? ` (${(((rul.stopPx - px) / px) * 100).toFixed(1)}%)` : "";
+  const _fullPctStr5815 = (px > 0 && rul.fullPx > 0) ? ` (${(((rul.fullPx - px) / px) * 100 >= 0 ? "+" : "") + (((rul.fullPx - px) / px) * 100).toFixed(1)}%)` : "";
+  document.getElementById("rdProgLeftLbl").textContent = `止损 ${rul.stopPx > 0 ? rul.stopPx.toFixed(2) : "--"}${_stopPctStr5815}`;
+  document.getElementById("rdProgRightLbl").textContent = `${rul.isFastT1 ? "目标" : "首压"} ${rul.fullPx > 0 ? rul.fullPx.toFixed(2) : "--"}${_fullPctStr5815}`;
   updateRulerVisualSegmentsAndMicro4V49(c, px, rul, qt);
   if (false && px > 0 && rul.stopPx > 0 && rul.fullPx > rul.stopPx) {
     const ratio = Math.max(2, Math.min(98, ((px - rul.stopPx) / (rul.fullPx - rul.stopPx)) * 100));
@@ -14422,7 +14594,7 @@ function updateTopClockAndMacroPillsV49() {
       : (_schBan.isAfterCloseOrOffDay
         ? ` ｜ 🌙收盘全A红盘 ${upR525.toFixed(1)}% · 明早09:25实时红盘≥55%自动解冻`
         : " ｜ 📡正在拉取全A股实时红盘率(≥55%自动解冻昨晚防守)");
-    const rawBanner575 = String(v525Sum.defense_banner || "🛡️ V58.14 气象已就绪").replace(/V58\.\d+/g, "V58.14");
+    const rawBanner575 = String(v525Sum.defense_banner || "🛡️ V58.15 气象已就绪").replace(/V58\.\d+/g, "V58.15");
     v525Txt.textContent = rawBanner575 + ouSuffix;
     if (ouObj.valid && ouObj.ratio >= 55.0) {
       v525Bar.style.borderColor = "rgba(52,211,153,0.72)";
@@ -15339,7 +15511,7 @@ async function bootV49SuperCockpit() {
 }
 
 /* ==================== V51.14 永久防旧缓存四重引擎（交易日自动清临时缓存 + 实时优先判定 + 顶部新鲜度状态灯 + 新版网页自动热检） ==================== */
-const DWL_APP_BUILD_VER_V5114 = "V58.14";
+const DWL_APP_BUILD_VER_V5114 = "V58.15";
 const DWL_LAST_TRADING_YMD_KEY_V5114 = "DWL_V5114_LAST_TRADING_YMD";
 let _lastVerCheckTsV5114 = 0;
 
