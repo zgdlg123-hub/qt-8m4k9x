@@ -2096,13 +2096,19 @@ async function fetchTencentL1Batch(codes) {
   return out;
 }
 
-/* V57.5 统一免费腾讯五档卖压与吃墙秒数计算器（异动雷达 × 个股详情页单一真源） */
+/* V57.6 统一免费腾讯五档卖压与吃墙秒数计算器（修正低价股比值失真：绝对吃墙时间硬判定） */
+function fmtWallTimeV576(sec) {
+  if (sec == null || !Number.isFinite(Number(sec))) return "";
+  const s = Math.max(0, Math.round(Number(sec)));
+  return s >= 120 ? `${Math.round(s / 60)}分` : `${s}s`;
+}
+
 function computeOrderBookWallV575(qt, amtWan, vr, isSealed) {
   const q = qt || {};
   const bid5V = Number(q.bid5Vol || 0), ask5V = Number(q.ask5Vol || 0);
   const hasBook5 = (bid5V + ask5V) > 0 && Array.isArray(q.asks) && q.asks.length >= 3;
   if (!hasBook5) {
-    return { hasBook5: false, askBidRatio5: null, wallEatSec: null, wallTag: "", labelPlain: "五档待拉取" };
+    return { hasBook5: false, askBidRatio5: null, wallEatSec: null, wallTimeStr: "", wallTag: "", labelPlain: "五档待拉取" };
   }
   const askBidRatio5 = ask5V / Math.max(1, bid5V);
   const ask3AmtWan = q.asks.slice(0, 3).reduce((sum, a) => sum + (Number(a.px || 0) * Number(a.vol || 0) * 100 / 10000), 0);
@@ -2113,26 +2119,34 @@ function computeOrderBookWallV575(qt, amtWan, vr, isSealed) {
   const effAmtWan = Number(amtWan != null ? amtWan : (q.amtWan || 0));
   const amtPerSecWan = openMins > 0 ? (effAmtWan / (openMins * 60)) : 0;
   const wallEatSec = amtPerSecWan > 0.01 ? Math.round(ask3AmtWan / amtPerSecWan) : null;
+  const wallTimeStr = fmtWallTimeV576(wallEatSec);
   const effVr = Number(vr != null ? vr : (q.vr || q.vr5 || 1.0));
   let wallTag = "";
   let labelPlain = `五档均衡 ${askBidRatio5.toFixed(1)}x`;
   if (!isSealed) {
-    if (askBidRatio5 >= 1.8 && effVr < 2.0 && (wallEatSec == null || wallEatSec >= 120)) {
+    // 绝对卖墙硬判定：不管卖5/买5比值多低，只要吃穿卖1~3要>=180s(3分钟)就是死墙难破！
+    if (wallEatSec != null && wallEatSec >= 180) {
       wallTag = "HEAVY";
-      labelPlain = `🧱卖墙难破 ${askBidRatio5.toFixed(1)}x${wallEatSec != null ? `·吃墙${wallEatSec}s` : ""}`;
+      labelPlain = `🧱卖墙难破 ${askBidRatio5.toFixed(1)}x·吃墙${wallTimeStr}`;
+    } else if (askBidRatio5 >= 1.8 && effVr < 2.0 && (wallEatSec == null || wallEatSec >= 120)) {
+      wallTag = "HEAVY";
+      labelPlain = `🧱卖墙难破 ${askBidRatio5.toFixed(1)}x${wallTimeStr ? `·吃墙${wallTimeStr}` : ""}`;
     } else if (askBidRatio5 >= 1.8 && (effVr >= 2.5 || (wallEatSec != null && wallEatSec < 45))) {
       wallTag = "EAT";
-      labelPlain = `⚡吃墙破局 ${askBidRatio5.toFixed(1)}x${wallEatSec != null ? `·约${wallEatSec}s` : ""}`;
-    } else if (askBidRatio5 <= 1.15) {
+      labelPlain = `⚡吃墙破局 ${askBidRatio5.toFixed(1)}x${wallTimeStr ? `·约${wallTimeStr}` : ""}`;
+    } else if (askBidRatio5 <= 1.15 && (wallEatSec == null || wallEatSec <= 60)) {
       wallTag = "LIGHT";
-      labelPlain = `🟢盘口轻 ${askBidRatio5.toFixed(1)}x${wallEatSec != null ? `·${wallEatSec}s` : ""}`;
-    } else if (wallEatSec != null) {
-      labelPlain = `五档中性 ${askBidRatio5.toFixed(1)}x·约${wallEatSec}s`;
+      labelPlain = `🟢盘口轻 ${askBidRatio5.toFixed(1)}x${wallTimeStr ? `·${wallTimeStr}` : ""}`;
+    } else if (wallEatSec != null && wallEatSec > 60) {
+      wallTag = "MID";
+      labelPlain = `⚠️卖压偏厚 ${askBidRatio5.toFixed(1)}x·约${wallTimeStr}`;
+    } else if (wallTimeStr) {
+      labelPlain = `五档中性 ${askBidRatio5.toFixed(1)}x·约${wallTimeStr}`;
     }
   } else {
     labelPlain = "已封板";
   }
-  return { hasBook5: true, askBidRatio5, wallEatSec, wallTag, labelPlain };
+  return { hasBook5: true, askBidRatio5, wallEatSec, wallTimeStr, wallTag, labelPlain };
 }
 
 /* 东财 push2 四档资金流并发拉取（严禁使用禁用均价字段，均价一律走 f6/(f5*100) 区间护栏） */
@@ -2895,7 +2909,8 @@ async function runHunterPulse6s(forceRun = false) {
       const _inMorningSTierWin = bjNowR.hm >= "09:25" && bjNowR.hm <= "10:35";
       const _ev514R = (typeof getStockEvalTagsV514 === "function") ? getStockEvalTagsV514(it.code, findRowByCodeV49(it.code) || {}, qt) : null;
       const _hitCashoutR = Boolean(_ev514R && Array.isArray(_ev514R.riskTags) && _ev514R.riskTags.includes("CASHOUT"));
-      const isLightChipShrink = !isSealed && it.vr > 0 && it.vr < 1.2 && ov05 <= 8.0 && wallTag !== "HEAVY";
+      const isLoomDead = !isSealed && ((it.px > 0 && it.px < 2.5 && it.tr < 3.0) || it.amtWan < 3500);
+      const isLightChipShrink = !isSealed && !isLoomDead && it.amtWan >= 5000 && it.px >= 2.5 && it.vr > 0 && it.vr < 1.2 && ov05 <= 8.0 && wallTag !== "HEAVY" && (wallEatSec == null || wallEatSec <= 90);
       const isSTierBurst = !isSealed && !hasRedSwan && !_hitCashoutR && !_g60MissingR && g60 < 25.0 && _inMorningSTierWin && it.vr >= 3.5 && it.amtWan >= 5000 && it.aboveVwap && it.pbFromHi <= 1.0 && (it.reboundPct >= 4.0 || it.speed >= 2.0) && wallTag !== "HEAVY";
       const isSelfZt = it.chg >= 9.85;
       const isSelfSurge = it.speed >= 0.8 && it.chg >= 1.5;
@@ -2933,7 +2948,8 @@ async function runHunterPulse6s(forceRun = false) {
       const missing = [];
       if (!isSealed) {
         if (_g60MissingR) missing.push("次新缺60日锚(MNAR高危)");
-        if (wallTag === "HEAVY") missing.push(`卖墙难破(${askBidRatio5.toFixed(1)}x/${wallEatSec || 0}s)`);
+        if (isLoomDead) missing.push(it.amtWan < 3500 ? `成交稀薄(${Math.round(it.amtWan)}万<3500万)` : `低价织布机(${it.px.toFixed(2)}元/换${it.tr.toFixed(1)}%)`);
+        if (wallTag === "HEAVY") missing.push(`卖墙难破(${askBidRatio5.toFixed(1)}x/${fmtWallTimeV576(wallEatSec) || "厚"})`);
         if (it.tr >= 18.0) missing.push(`换手过热(${it.tr.toFixed(1)}%)`);
         if (it.vr >= 3.5 && g60 >= 25.0) missing.push(`高位天量派发(量比${it.vr.toFixed(1)})`);
         if (track === "DT_REV") {
@@ -3020,7 +3036,9 @@ async function runHunterPulse6s(forceRun = false) {
       else if (it.speed <= -0.3) evScore -= 5;
       if (streak >= 2) evScore += 3;
       if (wallTag === "LIGHT" || wallTag === "EAT") evScore += 4;
-      else if (wallTag === "HEAVY") evScore -= 8;
+      else if (wallTag === "HEAVY") evScore -= 14;
+      else if (wallTag === "MID") evScore -= 4;
+      if (isLoomDead) evScore -= 12;
       if (isSTierBurst) evScore += 6;
       if (resonance) evScore += 5;
       evScore = Math.max(0, Math.min(100, Math.round(evScore)));
