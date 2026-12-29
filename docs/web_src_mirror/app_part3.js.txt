@@ -306,6 +306,22 @@ async function pollOpenFundMonitor3sV586(force = false) {
     return;
   }
   _ofmPollBusyV586 = true;
+  if (!Array.isArray(V49.openFundMonitorItemsV586) || !V49.openFundMonitorItemsV586.length) {
+    V49.openFundMonitorItemsV586 = targets.map((tg) => {
+      const qt = (V49.liveQt && V49.liveQt[tg.code]) || {};
+      const px = Number(qt.price || tg.refClose || 0);
+      const prevC = Number(qt.prevClose || tg.refClose || px || 0);
+      const chg = (px > 0 && prevC > 0) ? ((px - prevC) / prevC * 100) : Number(qt.chg || 0);
+      return {
+        code: tg.code, name: tg.name, ind: tg.ind, pools: tg.pools, poolGray: tg.poolGray, isPinned: tg.isPinned,
+        px, prevC, openPx: Number(qt.open || px || 0), vwap: Number(qt.vwap || px || 0), chg, openPct: chg, fromOpenPct: 0, vwapBias: 0,
+        weibi5: null, dOuter15s: null, dNetAmt15s: null, wallThinning: false, wb: { hasBook5: false, wallTag: "", labelPlain: "拉取五档中" },
+        mingW: 0, calDarkW: 0, state: "WAIT", stateBadge: "⏳ 正在接入3秒VIP盘口…", stateReason: "已自动装入备战标的，正在同步五档与15s主动买盘",
+        stateColor: "#93c5fd", stateBg: "rgba(59,130,246,0.14)", stateBd: "rgba(59,130,246,0.45)", buyOrderPx: px > 0 ? Number((px * 1.003).toFixed(2)) : 0
+      };
+    });
+    renderOpenFundMonitorCabinV586();
+  }
   try {
     const codes = targets.map((t) => t.code);
     const nowMs = Date.now();
@@ -313,8 +329,8 @@ async function pollOpenFundMonitor3sV586(force = false) {
     if (needEm) _ofmLastEmMsV586 = nowMs;
     const _rTo = (p, ms) => Promise.race([Promise.resolve(p).catch(() => ({})), new Promise((r) => setTimeout(() => r({}), ms))]);
     const [l1Map, emMap] = await Promise.all([
-      (typeof fetchTencentL1Batch === "function") ? _rTo(fetchTencentL1Batch(codes), 2200) : Promise.resolve({}),
-      (needEm && typeof fetchEastmoney4TierBatch === "function") ? _rTo(fetchEastmoney4TierBatch(codes), 1800) : Promise.resolve({})
+      (typeof fetchTencentL1Batch === "function") ? _rTo(fetchTencentL1Batch(codes), 2000) : Promise.resolve({}),
+      (needEm && typeof fetchEastmoney4TierBatch === "function") ? _rTo(fetchEastmoney4TierBatch(codes), 1500) : Promise.resolve({})
     ]);
     if (!V49.openFundHistV586) V49.openFundHistV586 = {};
     if (!V49.openFundAlertedV586) V49.openFundAlertedV586 = {};
