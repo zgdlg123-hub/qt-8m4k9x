@@ -2857,8 +2857,14 @@ async function runHunterPulse6s(forceRun = false) {
         else if (askBidRatio5 >= 1.8 && (it.vr >= 2.5 || (wallEatSec != null && wallEatSec < 45))) wallTag = "EAT";
         else if (askBidRatio5 <= 1.15) wallTag = "LIGHT";
       }
-      // V57.4 S级爆量抢筹直通（防漏杀天普/东华，1次确认立即强提醒）
-      const isSTierBurst = !isSealed && !hasRedSwan && it.vr >= 3.5 && it.amtWan >= 5000 && it.aboveVwap && it.pbFromHi <= 1.0 && (it.reboundPct >= 4.0 || it.speed >= 2.0) && wallTag !== "HEAVY";
+      // V57.5 统一真源重构：S级直通锁死早盘(<=10:35)+低位(g60<25%)；跌停反核锁死强市/回暖政权；轻盘缩量不误杀；废除老Db铁板
+      const _g60MissingR = anc.g60 == null;
+      const _isIceRegimeR = (mbUpR < 40.0 || mbDtCnt >= 30);
+      const _inMorningSTierWin = bjNowR.hm >= "09:25" && bjNowR.hm <= "10:35";
+      const _ev514R = (typeof getStockEvalTagsV514 === "function") ? getStockEvalTagsV514(it.code, findRowByCodeV49(it.code) || {}, qt) : null;
+      const _hitCashoutR = Boolean(_ev514R && Array.isArray(_ev514R.riskTags) && _ev514R.riskTags.includes("CASHOUT"));
+      const isLightChipShrink = !isSealed && it.vr > 0 && it.vr < 1.2 && ov05 <= 8.0 && wallTag !== "HEAVY";
+      const isSTierBurst = !isSealed && !hasRedSwan && !_hitCashoutR && !_g60MissingR && g60 < 25.0 && _inMorningSTierWin && it.vr >= 3.5 && it.amtWan >= 5000 && it.aboveVwap && it.pbFromHi <= 1.0 && (it.reboundPct >= 4.0 || it.speed >= 2.0) && wallTag !== "HEAVY";
       const isSelfZt = it.chg >= 9.85;
       const isSelfSurge = it.speed >= 0.8 && it.chg >= 1.5;
       // 剔除自身算真板块共振
@@ -2869,7 +2875,7 @@ async function runHunterPulse6s(forceRun = false) {
       const flowTag = (otherSecZt >= 2 || otherSecSurge >= 3) ? "MAIN" : (indRes ? "ROTATE" : "LONE");
       const leaderObj = it.ind ? indLeaderMap[it.ind] : null;
       const leaderTag = (leaderObj && indRes) ? (leaderObj.code === it.code ? "LEAD" : "FOLLOW") : "";
-      const volTag = isSealed ? (it.vr > 0 && it.vr < 1.2 ? "LOCK" : "") : (it.vr >= 1.8 ? "BIG" : (it.vr > 0 && it.vr < 1.2 ? "LOW" : ""));
+      const volTag = isSealed ? (it.vr > 0 && it.vr < 1.2 ? "LOCK" : "") : (it.vr >= 1.8 ? "BIG" : (isLightChipShrink ? "LIGHT_LOCK" : (it.vr > 0 && it.vr < 1.2 ? "LOW" : "")));
       const resonance = holdCodeSet.has(it.code) ? "HOLD" : (poolCodeSet.has(it.code) ? "POOL" : (starCodeSet.has(it.code) ? "STAR" : ""));
       const streak = Number(nextStreak[it.code] || 0);
       // 四轨识别
@@ -2877,24 +2883,29 @@ async function runHunterPulse6s(forceRun = false) {
       if (lowPct <= -9.5 || kind === "unseal") track = "DT_REV";
       else if (lowPct <= -3.0 && it.reboundPct >= 2.5) track = "DEEP_V";
       else if (lowPct <= -1.0 && it.reboundPct >= 2.0) track = "SHALLOW_W";
-      // 骗炮硬隔离（假撬板严格隔离，真反核放行）
+      // 骗炮硬隔离（与详情页4大铁血红牌100%对齐，废除老版Db>1.8误杀）
       const fakeReasons = [];
       if (hasRedSwan) fakeReasons.push("公告硬雷");
-      if (g60 >= 35.0) fakeReasons.push(`高位g60=${g60.toFixed(0)}%`);
+      if (_hitCashoutR) fakeReasons.push("高位兑现(-1.55%红牌)");
+      if (!_g60MissingR && g60 >= 45.0) fakeReasons.push(`高位飞刀g60=${g60.toFixed(0)}%`);
+      if (ov05 >= 24.0 && dRes < 3.5) fakeReasons.push(`贴身巨套ov05=${ov05.toFixed(0)}%`);
       if (track === "DT_REV") {
         if (it.chg < -5.0 && it.vr < 1.5) fakeReasons.push("弱撬板缩量");
         if (it.pbFromHi > 2.5) fakeReasons.push(`撬板回落${it.pbFromHi.toFixed(1)}%`);
       } else {
         if (it.pbFromHi > 1.2) fakeReasons.push(`脉冲回落${it.pbFromHi.toFixed(1)}%`);
       }
-      if (dBreak > 1.8) fakeReasons.push(`铁板Db=${dBreak.toFixed(1)}`);
       if (hasDark && outerR != null && outerR < 50.0) fakeReasons.push(`外盘弱${outerR.toFixed(0)}%`);
       if (hasDark && it.mainNetWan > 0 && darkW < -100) fakeReasons.push("明拉暗出");
-      // 分轨验真条件
+      // 分轨验真条件（融入6年可成交证真规律 + 政权锁 + 轻盘缩量不误杀）
       const missing = [];
       if (!isSealed) {
+        if (_g60MissingR) missing.push("次新缺60日锚(MNAR高危)");
         if (wallTag === "HEAVY") missing.push(`卖墙难破(${askBidRatio5.toFixed(1)}x/${wallEatSec || 0}s)`);
+        if (it.tr >= 18.0) missing.push(`换手过热(${it.tr.toFixed(1)}%)`);
+        if (it.vr >= 3.5 && g60 >= 25.0) missing.push(`高位天量派发(量比${it.vr.toFixed(1)})`);
         if (track === "DT_REV") {
+          if (_isIceRegimeR) missing.push("冰点政权禁接跌停反核(6年PF=0.74)");
           if (it.chg < -5.0) missing.push(`反核不足(${it.chg.toFixed(1)}%)`);
           if (!it.aboveVwap) missing.push("未站均价线");
           if (it.pbFromHi > 1.5) missing.push(`回撤${it.pbFromHi.toFixed(1)}%`);
@@ -2907,7 +2918,7 @@ async function runHunterPulse6s(forceRun = false) {
           if (it.pbFromHi > 1.0) missing.push(`回撤${it.pbFromHi.toFixed(1)}%`);
           if (g60 >= 20.0) missing.push(`g60=${g60.toFixed(0)}%≥20%`);
           if (ov05 > 12.0) missing.push(`近套${ov05.toFixed(0)}%>12%`);
-          if (!(it.vr >= 1.2 || (it.vr >= 1.0 && indRes))) missing.push(`量比不足(${it.vr.toFixed(1)})`);
+          if (!isLightChipShrink && !(it.vr >= 1.1 || (it.vr >= 0.9 && indRes))) missing.push(`量比不足(${it.vr.toFixed(1)})`);
           if (!isSTierBurst && streak < 2) missing.push(`防脉冲${streak}/2`);
         } else if (track === "SHALLOW_W") {
           if (!(it.chg >= -0.5 && it.chg <= 5.5)) missing.push(it.chg > 5.5 ? `偏高+${it.chg.toFixed(1)}%` : `偏弱${it.chg.toFixed(1)}%`);
@@ -2916,35 +2927,34 @@ async function runHunterPulse6s(forceRun = false) {
           if (g60 >= 20.0) missing.push(`g60=${g60.toFixed(0)}%≥20%`);
           if (ov05 > 10.0) missing.push(`近套${ov05.toFixed(0)}%>10%`);
           if (dRes < 5.0) missing.push(`距压${dRes.toFixed(1)}%<5%`);
-          if (it.vr < 1.2) missing.push(`缩量(${it.vr.toFixed(1)}<1.2)`);
+          if (!isLightChipShrink && it.vr < 1.1) missing.push(`缩量撞墙(${it.vr.toFixed(1)})`);
           if (!indRes) missing.push("缺板块共振");
           if (!isSTierBurst && streak < 2) missing.push(`防脉冲${streak}/2`);
         } else {
           const inGoldA = it.chg >= 2.5 && it.chg <= 5.5;
-          const inChargeB = it.chg > 5.5 && it.chg <= 8.5 && g60 < 20.0 && ov05 <= 10.0 && it.pbFromHi <= 0.5 && it.vr >= 1.5;
+          const inChargeB = it.chg > 5.5 && it.chg <= 8.5 && g60 < 20.0 && ov05 <= 10.0 && it.pbFromHi <= 0.5 && it.vr >= 1.2;
           if (!inGoldA && !inChargeB) missing.push(it.chg > 5.5 ? `偏高+${it.chg.toFixed(1)}%` : `涨幅不足+${it.chg.toFixed(1)}%`);
           if (!it.aboveVwap) missing.push("未站均价线");
           if (it.pbFromHi > 0.8) missing.push(`回撤${it.pbFromHi.toFixed(1)}%`);
           if (g60 >= 20.0) missing.push(`g60=${g60.toFixed(0)}%≥20%`);
           if (ov05 > 10.0) missing.push(`近套${ov05.toFixed(0)}%>10%`);
-          if (dBreak > 1.0) missing.push(`Db=${dBreak.toFixed(1)}>1.0`);
           if (dRes < 5.0) missing.push(`距压${dRes.toFixed(1)}%<5%`);
-          if (it.vr < 1.2) missing.push(`缩量(${it.vr.toFixed(1)}<1.2)`);
+          if (!isLightChipShrink && it.vr < 1.1) missing.push(`缩量(${it.vr.toFixed(1)})`);
           if (!indRes) missing.push("缺板块共振");
           if (!inGoldWinR) missing.push("非黄金窗");
           if (!isSTierBurst && streak < 2) missing.push(`防脉冲${streak}/2`);
         }
         if (hasDark && ((outerR != null && outerR < 55.0) || it.mainNetWan < 0 || darkW < 0)) missing.push("明暗/外盘未齐");
+        if (!hasDark && it.mainNetWan < -50) missing.push("明盘净流出");
       }
-      const tier = isSealed ? "SEALED" : (fakeReasons.length > 0 ? "FAKE" : ((missing.length === 0 || isSTierBurst) ? "TRUE" : "WATCH"));
-      // 100分透明期望收益综合分
+      // V57.5 100分科学期望收益分（对齐全站：ov05<=5% + 真真空>=12% + turn_pct防过热 + vr非线性甜区 + 政权锁）
       let evScore = 0;
       if (track === "DT_REV") {
-        evScore += (it.chg >= -5.0 && it.chg <= 5.0) ? 25 : (it.chg > 5.0 ? 15 : 6);
+        evScore += (!_isIceRegimeR && it.chg >= -5.0 && it.chg <= 5.0) ? 25 : (_isIceRegimeR ? 5 : 14);
       } else if (track === "DEEP_V") {
-        evScore += (it.chg >= -3.5 && it.chg <= 4.5) ? 25 : (it.chg > 4.5 ? 12 : 8);
+        evScore += (it.chg >= -3.5 && it.chg <= 4.5) ? 22 : (it.chg > 4.5 ? 10 : 8);
       } else if (track === "SHALLOW_W") {
-        evScore += (it.chg >= -0.5 && it.chg <= 5.5) ? 25 : (it.chg > 5.5 ? 10 : 6);
+        evScore += (it.chg >= -0.5 && it.chg <= 5.5) ? 24 : (it.chg > 5.5 ? 10 : 6);
       } else {
         if (it.chg >= 2.5 && it.chg <= 5.5) evScore += 25;
         else if (it.chg > 5.5 && it.chg <= 8.5 && g60 < 20.0 && it.pbFromHi <= 0.5) evScore += 22;
@@ -2952,30 +2962,38 @@ async function runHunterPulse6s(forceRun = false) {
         else if (it.chg > 5.5) evScore += 6;
         else evScore += 2;
       }
-      if (g60 < 20.0) evScore += 8;
-      if (dBreak <= 0.8) evScore += 6;
-      if (dRes >= 8.0) evScore += 6;
-      else if (dRes >= 5.0) evScore += 3;
-      if (flowTag === "MAIN") evScore += 14;
-      else if (flowTag === "ROTATE") evScore += 8;
-      if (leaderTag === "LEAD" && !isSealed) evScore += 6;
+      if (!_g60MissingR && g60 < 20.0) evScore += 8;
+      else if (_g60MissingR) evScore -= 8;
+      if (ov05 <= 5.0) evScore += 8;
+      else if (ov05 >= 18.0) evScore -= 8;
+      if (dRes >= 12.0) evScore += 8;
+      else if (dRes >= 6.0) evScore += 4;
+      if (it.tr > 0 && it.tr <= 6.0) evScore += 6;
+      else if (it.tr >= 15.0) evScore -= 8;
+      if (flowTag === "MAIN") evScore += 12;
+      else if (flowTag === "ROTATE") evScore += 7;
+      if (leaderTag === "LEAD" && !isSealed) evScore += 5;
       else if (leaderTag === "FOLLOW") evScore += 1;
       if (it.aboveVwap) evScore += 5;
       if (it.pbFromHi <= 0.5) evScore += 5;
       if (!isSealed) {
-        if (it.vr >= 1.8) evScore += 5;
-        else if (it.vr > 0 && it.vr < 1.2) evScore -= 4;
+        if (it.vr >= 1.0 && it.vr <= 2.2) evScore += 6;
+        else if (isLightChipShrink) evScore += 4;
+        else if (it.vr >= 3.5 && g60 >= 20.0) evScore -= 8;
+        else if (it.vr > 0 && it.vr < 1.0) evScore -= 4;
       }
-      if (it.mainNetWan > 0 && (!hasDark || darkW >= 0)) evScore += 5;
-      if (it.speed >= 1.5) evScore += 6;
-      else if (it.speed >= 0.8) evScore += 4;
+      if (it.mainNetWan > 0 && (!hasDark || darkW >= 0)) evScore += 4;
+      if (it.speed >= 1.5) evScore += 5;
+      else if (it.speed >= 0.8) evScore += 3;
       else if (it.speed <= -0.3) evScore -= 5;
-      if (streak >= 2) evScore += 4;
+      if (streak >= 2) evScore += 3;
       if (wallTag === "LIGHT" || wallTag === "EAT") evScore += 4;
-      else if (wallTag === "HEAVY") evScore -= 6;
+      else if (wallTag === "HEAVY") evScore -= 8;
       if (isSTierBurst) evScore += 6;
       if (resonance) evScore += 5;
       evScore = Math.max(0, Math.min(100, Math.round(evScore)));
+      if (!isSealed && evScore < 60 && !isSTierBurst) missing.push(`科学分${evScore}<60`);
+      const tier = isSealed ? "SEALED" : (fakeReasons.length > 0 ? "FAKE" : ((missing.length === 0 || isSTierBurst) ? "TRUE" : "WATCH"));
       const limPx = it.prevClose > 0 ? Number(Math.min(it.px * 1.003, it.prevClose * 1.055).toFixed(2)) : Number((it.px * 1.003).toFixed(2));
       return Object.assign({}, it, { radarTier: tier, radarTrack: track, radarEvScore: evScore, radarIsSTier: isSTierBurst, radarWallTag: wallTag, radarAskBidR: askBidRatio5, radarWallEatSec: wallEatSec, radarFakeReasons: fakeReasons, radarMissing: missing, radarStreak: streak, radarLimitPx: limPx, radarG60: g60, radarDb: dBreak, radarDRes: dRes, radarSecZt: otherSecZt, radarSecSurge: otherSecSurge, radarFlowTag: flowTag, radarLeaderTag: leaderTag, radarVolTag: volTag, radarResonance: resonance });
     };

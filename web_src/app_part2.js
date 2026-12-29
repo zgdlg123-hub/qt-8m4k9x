@@ -1258,124 +1258,135 @@ function computeUnifiedScore100(code) {
     lineKey || _kwRecSc || _anRecSc || _diRecSc || (_adRecSc && _adRecSc.side === "under")
   );
   const wMax = isChaseScene
-    ? { chip: 25, trend: 20, flow: 25, mom: 20, safe: 10, label: "追击权重" }
+    ? { chip: 25, trend: 20, flow: 20, mom: 25, safe: 10, label: "追击科学分" }
     : (isDipScene
-      ? { chip: 35, trend: 20, flow: 15, mom: 20, safe: 10, label: "低吸权重" }
-      : { chip: 30, trend: 25, flow: 20, mom: 15, safe: 10, label: "通用均衡" });
+      ? { chip: 25, trend: 20, flow: 20, mom: 25, safe: 10, label: "低吸科学分" }
+      : { chip: 25, trend: 20, flow: 20, mom: 25, safe: 10, label: "V57.5统一科学分" });
 
-  // 1) 筹码双尺 CYQ_V2 (归一化 0~100 后映射到 wMax.chip)
-  let rChip = 46;
-  const _chipMissing = !(_uc.dBreak > 0 || ov05 > 0 || _uc.resPx > 0);
+  // V57.5 6年405万行可成交验真重构：废除反向dBreak/b1Stop/supA/SCR，提拔turn_pct/atr_pct/真真空/ov05
+  const _turnLive = Number((qt && qt.hsl) || row.turn || anc.turn || 0);
+  const _atrLive = Number(row.atr_pct || anc.atr_pct || 0);
+  const _g60Missing = (row.gain60 == null && anc.g60 == null);
+  const _vrLive = Number((qt && qt.vr) || row.vr5 || anc.vr5 || 1.2);
+
+  // 1) 筹码与空间 (25分)：纯 ov05 轻套 + 真真空无墙(>=12%)，剔除被换手率污染的 dBreak/b1Stop/supA
+  let rChip = 50;
+  const _chipMissing = !(ov05 > 0 || _uc.resPx > 0);
   if (_chipMissing) {
-    rChip = 30;
+    rChip = 40;
   } else {
-    if (_uc.dBreak > 0 && _uc.dBreak <= 0.5) rChip += 24;
-    else if (_uc.dBreak <= 0.9) rChip += 15;
-    else if (_uc.dBreak <= 1.2) rChip += 5;
-    else if (_uc.dBreak > 1.8) rChip -= 36;
-    else rChip -= 12;
-    if (ov05 <= 5.0) rChip += 18;
-    else if (ov05 <= 10.0) rChip += 6;
-    else if (ov05 > 15.0) rChip -= 24;
-    else rChip -= 14; // >10% 实证雷区重扣
-    if (distRes >= 6.0 || px >= resPx) rChip += 8; else if (distRes < 3.5) rChip -= 10;
-    if (_uc.supA) rChip += 6;
-    if (_uc.b1Stop) rChip += 6;
-    if (_uc.falseStop) rChip -= 30;
+    if (ov05 <= 5.0) rChip += 24;
+    else if (ov05 <= 10.0) rChip += 10;
+    else if (ov05 >= 20.0) rChip -= 28;
+    else if (ov05 > 14.0) rChip -= 14;
+    if (_uc.isTrueVacuum) rChip += 18;
+    else if (distRes >= 6.0 || px >= resPx) rChip += 8;
+    else if (distRes < 3.5) rChip -= 12;
   }
   const sChip = Math.max(1, Math.min(wMax.chip, Math.round(Math.max(4, Math.min(100, rChip)) * wMax.chip / 100)));
 
-  // 2) 新正交六灯 & 关键词形态
-  let rTrend = 28 + Math.min(48, Math.max(0, Math.round(lights * 8)));
-  if (px >= ma5) rTrend += 8;
-  if (px >= ma20) rTrend += 8;
-  if (_kwRecSc && !_kwRecSc.is_gray) rTrend += 8;
-  if (_anRecSc && !_anRecSc.is_gray) rTrend += 6;
+  // 2) 趋势与真Alpha (20分)：六灯降权防RSI共线，突出MA5与真策略池共振
+  let rTrend = 42 + Math.min(18, Math.max(0, Math.round(lights * 3)));
+  if (px >= ma5) rTrend += 12;
+  if (_kwRecSc && !_kwRecSc.is_gray) rTrend += 12;
+  if (_anRecSc && !_anRecSc.is_gray) rTrend += 10;
+  if (lineKey || hunterRec) rTrend += 8;
   const sTrend = Math.max(1, Math.min(wMax.trend, Math.round(Math.max(8, Math.min(100, rTrend)) * wMax.trend / 100)));
 
-  // 3) 真资金与盘口承接
+  // 3) 量能甜区与盘口承接 (20分)：1.0~2.2温和放量甜区 + 轻盘缩量保护 + 高位天量预警
   const isDipStage = detectCohortV49(row) === "T1_TODAY" && chg <= 0.5;
   const lw = evalLwDualTrackJs(qt, row, isDipStage);
-  let rFlow = 44;
-  if (lw.tier === "crown") rFlow += 34;
-  else if (lw.tier === "green") rFlow += 22;
-  else if (lw.tier === "wash_exempt") rFlow += 12;
-  else if (lw.tier === "red") rFlow -= 30;
-  if (outerR >= 55 || (qt && qt.isLimitUpSealed)) rFlow += 14; else if (outerR < 46 && chg < 9.5) rFlow -= 16;
-  if (px > 0 && vwap > 0 && px >= vwap) rFlow += 8; else if (px < vwap * 0.992) rFlow -= 10;
+  let rFlow = 50;
+  if (_vrLive >= 1.0 && _vrLive <= 2.2) rFlow += 16;
+  else if (_vrLive < 1.0 && ov05 <= 8.0) rFlow += 8; // 轻盘锁筹缩量不误杀
+  else if (_vrLive >= 3.5 && g60 >= 20.0) rFlow -= 24; // 中高位天量派发重扣
+  if (lw.tier === "crown") rFlow += 18;
+  else if (lw.tier === "green") rFlow += 10;
+  else if (lw.tier === "red") rFlow -= 14;
+  if (outerR >= 55 || (qt && qt.isLimitUpSealed)) rFlow += 10; else if (outerR < 46 && chg < 9.5) rFlow -= 12;
+  if (px > 0 && vwap > 0 && px >= vwap) rFlow += 8; else if (px < vwap * 0.992) rFlow -= 8;
   const sFlow = Math.max(1, Math.min(wMax.flow, Math.round(Math.max(5, Math.min(100, rFlow)) * wMax.flow / 100)));
 
-  // 4) 低位与板块主线（实证：g60<=15% 甜区重奖，>20% 雷区重扣）
-  let rMom = 36;
-  if (g60 < 0.0) rMom += 22;
-  else if (g60 <= 15.0) rMom += 28;
-  else if (g60 <= 22.0) rMom -= 6;
-  else if (g60 >= 35.0) rMom -= 30;
-  else rMom -= 18;
-  if (_secZtSc >= 4) rMom += 26;
-  else if (_secZtSc >= 2) rMom += 14;
-  else if (_secZtSc === 0) rMom -= 6;
-  if (lineKey || hunterRec) rMom += 8;
+  // 4) 位置与防过热双王 (25分)：唯一 g60(含次新MNAR防护) + 6/6年最强风控 turn_pct & atr_pct
+  let rMom = 52;
+  if (_g60Missing) {
+    rMom -= 22; // MNAR实证：次新股缺失gain60均亏-0.366%
+  } else if (g60 < 0.0) {
+    rMom += 18;
+  } else if (g60 <= 15.0) {
+    rMom += 22;
+  } else if (g60 <= 25.0) {
+    rMom -= 4;
+  } else if (g60 >= 40.0) {
+    rMom -= 32;
+  } else {
+    rMom -= 16;
+  }
+  if (_turnLive > 0) {
+    if (_turnLive <= 5.0) rMom += 14;
+    else if (_turnLive <= 10.0) rMom += 4;
+    else if (_turnLive >= 18.0) rMom -= 22;
+    else if (_turnLive >= 12.0) rMom -= 10;
+  }
+  if (_atrLive > 0) {
+    if (_atrLive <= 3.8) rMom += 10;
+    else if (_atrLive >= 6.5) rMom -= 14;
+  }
+  if (_secZtSc >= 3) rMom += 8;
   const sMom = Math.max(1, Math.min(wMax.mom, Math.round(Math.max(5, Math.min(100, rMom)) * wMax.mom / 100)));
 
-  // 5) 风控与大盘情绪闸 (0~10)
+  // 5) 宏观情绪与基础安全 (0~10分，不再重复扣g60)
   let sSafe = 7;
-  if (_upRatSc < 40.0) sSafe -= 4;
+  if (_upRatSc < 35.0) sSafe -= 3;
   else if (_upRatSc >= 55.0) sSafe += 3;
   else if (_upRatSc >= 45.0) sSafe += 1;
-  if (g60 >= 40) sSafe -= 4; else if (g60 >= 25) sSafe -= 2;
   if (board.isSt) sSafe -= 6;
   if (row.is_loss) sSafe -= 1;
   sSafe = Math.max(0, Math.min(wMax.safe, Math.round(sSafe)));
 
-  // 6红 3黄 排雷检查与硬熔断 (<=49分)
+  // V57.5 瘦身真排雷：只留6年可成交证真红牌（废除老Db铁板误杀/SCR>22/交投<6000万/hitWashTrap）
   const swanTxt = `${row.black_swan || ""} ${(row.bad_red_reasons || []).join(" ")}`;
   const hitBlackSwan = HARD_BLACK_SWAN_RE_V49.test(swanTxt) || Boolean(row.has_fatal_risk);
   const knifeCheck = chg < -2.5 ? evalUnderwaterAntiKnife4Gates(c, qt, anc, row) : { isFishingKnifeTrap: g60 >= 48 && chg < -4.5 };
   const hitKnife = Boolean(knifeCheck && knifeCheck.isFishingKnifeTrap);
-  // V50.3: 未经6年库实证的5源盘中估算暗盘仅作透明参考警告，严禁当作黑天鹅一票否决或强压至48分！
-  const hitWashTrap = false;
   const hitFlowDivergeWarn = lw.tier === "red";
-  const hitHeavyTrapped = ov05 >= 26.0 && distRes < 3.5 && px < resPx;
+  const hitHeavyTrapped = ov05 >= 24.0 && distRes < 3.5 && px < resPx;
   const hit2B = isPromoted2B(row);
   const hitSt = board.isSt;
+  const _ev514Pre = (typeof getStockEvalTagsV514 === "function") ? getStockEvalTagsV514(c, row, qt) : null;
+  const hitCashoutRed = Boolean(_ev514Pre && Array.isArray(_ev514Pre.riskTags) && _ev514Pre.riskTags.includes("CASHOUT"));
 
   const risks9 = [
     { label: "定增解禁/立案硬雷", level: "red", hit: hitBlackSwan },
-    { label: "高位退潮飞刀(60日>=45%)", level: "red", hit: hitKnife || g60 >= 45 },
-    { label: "⚠️5源参考暗盘分歧(仅参考)", level: "yel", hit: hitFlowDivergeWarn },
-    { label: "🔴头顶套牢铁板(极难涨)", level: "red", hit: Boolean(_uc.dBreakIsIron) || hitHeavyTrapped, detail: `上方套牢盘需 ${_uc.dBreak.toFixed(1)} 天平均换手才能啃穿（超过1.8天红线），上方第一道墙在 ${resPx.toFixed(2)} 元` },
-    { label: "🔴放量假止跌(没人真接)", level: "red", hit: Boolean(_uc.falseStop), detail: `放量却收在均价线下方且没拉起下影，属于砸盘出货而非真止跌（底仓5天留存${_uc.ret5Pct.toFixed(0)}%）` },
-    { label: "二连板越界硬隔离", level: "red", hit: hit2B },
+    { label: "高位退潮飞刀(60日>=45%)", level: "red", hit: hitKnife || (!_g60Missing && g60 >= 45) },
+    { label: "🔴高位兑现(放量派发)", level: "red", hit: hitCashoutRed, detail: "6年可成交最致命红牌(-1.55%/PF=0.52)：高位放量+超买回落，严禁接盘" },
+    { label: "🔴贴身巨量套牢墙(ov05>=24%)", level: "red", hit: hitHeavyTrapped, detail: `现价上方0~5%实打实套牢 ${ov05.toFixed(1)}% 且距首压不足3.5%，抛压极重` },
     { label: "ST退市风险警示", level: "red", hit: hitSt },
-    { label: "⚠️财报业绩亏损(仅提醒)", level: "yel", hit: Boolean(row.is_loss) },
-    { label: "⚠️筹码发散(SCR>22)", level: "yel", hit: scr > 22 },
-    { label: "⚠️交投清淡(<6000万)", level: "yel", hit: Number(anc.amt20 || 9999) < 6000 }
+    { label: "二连板越界纪律隔离", level: "yel", hit: hit2B },
+    { label: "⚠️5源参考暗盘分歧(仅参考)", level: "yel", hit: hitFlowDivergeWarn },
+    { label: "⚠️放量破均线滞跌(谨慎)", level: "yel", hit: Boolean(_uc.falseStop) },
+    { label: "⚠️次新缺60日锚(MNAR高危)", level: "yel", hit: _g60Missing },
+    { label: "⚠️财报业绩亏损(非PIT参考)", level: "yel", hit: Boolean(row.is_loss) }
   ];
 
-  let total = sTrend + sChip + sFlow + sMom + Math.max(0, Math.min(16, sSafe));
+  let total = sTrend + sChip + sFlow + sMom + Math.max(0, Math.min(10, sSafe));
   let fused = false;
   const hitBackendBlocked = Boolean(lineKey && row.unified_verdict && row.unified_verdict.is_blocked);
-  const hitBackendLwRed = Boolean(
-    lineKey && row.lw_3layer && String(row.lw_3layer.tier || "") === "red"
-    && !(qt && qt.isLimitUpSealed) && !row.is_zt
-    && !(mingW > 0 && calDarkW >= 0)
-    && ((Number(row.lw_3layer.ap_pct) <= -4.5) || (Number(row.lw_3layer.tot_pct) <= -5.5))
-  );
-  if (hitBlackSwan || hitKnife || hitSt || hitBackendBlocked || hitBackendLwRed || _uc.dBreakIsIron || _uc.falseStop) {
-    total = Math.min(total, (hitBlackSwan || hitSt) ? 36 : 48);
+  if (hitBlackSwan || hitKnife || hitSt || hitCashoutRed || hitHeavyTrapped || hitBackendBlocked) {
+    total = Math.min(total, (hitBlackSwan || hitSt || hitCashoutRed) ? 36 : 48);
     fused = true;
   }
   total = Math.max(12, Math.min(99, Math.round(total)));
 
-  // V51.5 统一口径：先叠加 6 年实证加分因子 + 10 大红牌预警，再生成 grade/color 与第③句裁决，确保圆环与文案 100% 同分！
+  // V57.5 叠加精简后的6年可成交实证标签净加减分
   try {
-    const _ev514 = (typeof getStockEvalTagsV514 === "function") ? getStockEvalTagsV514(c, row, qt) : null;
+    const _ev514 = _ev514Pre;
     if (_ev514 && _ev514.delta) {
       total = Math.max(12, Math.min(99, Math.round(total + _ev514.delta)));
     }
     if (_ev514 && _ev514.riskTags && _ev514.riskTags.length) {
       _ev514.riskTags.forEach((rk) => {
+        if (rk === "CASHOUT") return;
         const meta = window.TAG_EXPLAIN_DICT_V514 && window.TAG_EXPLAIN_DICT_V514[rk];
         if (meta && !risks9.some(x => x && x.label && x.label.includes(meta.short))) {
           risks9.push({ label: meta.short || meta.label, hit: true, level: "yel", detail: meta.oneLine || "" });
@@ -1501,10 +1512,10 @@ function computeUnifiedScore100(code) {
     color,
     fused,
     dims5: [
-      { name: "筹码双尺", val: sChip, max: wMax.chip },
-      { name: "六灯形态", val: sTrend, max: wMax.trend },
-      { name: "资金承接", val: sFlow, max: wMax.flow },
-      { name: "低位主线", val: sMom, max: wMax.mom },
+      { name: "筹码空间", val: sChip, max: wMax.chip },
+      { name: "趋势Alpha", val: sTrend, max: wMax.trend },
+      { name: "量能盘口", val: sFlow, max: wMax.flow },
+      { name: "低位防过热", val: sMom, max: wMax.mom },
       { name: "风控情绪", val: sSafe, max: wMax.safe }
     ],
     risks9,

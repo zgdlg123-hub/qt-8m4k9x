@@ -1599,6 +1599,10 @@ function renderPhasePanoramaCardV513(code) {
     ? `<div style="margin-top:6px;padding:6px 8px;border-radius:7px;background:rgba(239,68,68,0.16);border:1px solid rgba(239,68,68,0.45);color:#fecaca;font-size:11px;font-weight:700;">🚨 避雷提醒：${esc(pano.avoid_reason)}</div>`
     : "";
 
+  // V57.5 瘦身：真有效因子(BURST/CASHOUT/RSI/BIAS)已并入上方主评分与排雷区，隐藏冗余Ep3/SAR折叠条
+  box.innerHTML = "";
+  box.style.display = "none";
+  return;
   box.innerHTML = `
     <details style="padding:7px 11px;border-radius:10px;background:rgba(12,15,23,0.84);border:1px solid ${borderCol};font-size:11.5px;">
       <summary style="cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">

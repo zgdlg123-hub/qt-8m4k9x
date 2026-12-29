@@ -4930,8 +4930,14 @@ async function runHunterPulse6s(forceRun = false) {
         else if (askBidRatio5 >= 1.8 && (it.vr >= 2.5 || (wallEatSec != null && wallEatSec < 45))) wallTag = "EAT";
         else if (askBidRatio5 <= 1.15) wallTag = "LIGHT";
       }
-      // V57.4 S级爆量抢筹直通（防漏杀天普/东华，1次确认立即强提醒）
-      const isSTierBurst = !isSealed && !hasRedSwan && it.vr >= 3.5 && it.amtWan >= 5000 && it.aboveVwap && it.pbFromHi <= 1.0 && (it.reboundPct >= 4.0 || it.speed >= 2.0) && wallTag !== "HEAVY";
+      // V57.5 统一真源重构：S级直通锁死早盘(<=10:35)+低位(g60<25%)；跌停反核锁死强市/回暖政权；轻盘缩量不误杀；废除老Db铁板
+      const _g60MissingR = anc.g60 == null;
+      const _isIceRegimeR = (mbUpR < 40.0 || mbDtCnt >= 30);
+      const _inMorningSTierWin = bjNowR.hm >= "09:25" && bjNowR.hm <= "10:35";
+      const _ev514R = (typeof getStockEvalTagsV514 === "function") ? getStockEvalTagsV514(it.code, findRowByCodeV49(it.code) || {}, qt) : null;
+      const _hitCashoutR = Boolean(_ev514R && Array.isArray(_ev514R.riskTags) && _ev514R.riskTags.includes("CASHOUT"));
+      const isLightChipShrink = !isSealed && it.vr > 0 && it.vr < 1.2 && ov05 <= 8.0 && wallTag !== "HEAVY";
+      const isSTierBurst = !isSealed && !hasRedSwan && !_hitCashoutR && !_g60MissingR && g60 < 25.0 && _inMorningSTierWin && it.vr >= 3.5 && it.amtWan >= 5000 && it.aboveVwap && it.pbFromHi <= 1.0 && (it.reboundPct >= 4.0 || it.speed >= 2.0) && wallTag !== "HEAVY";
       const isSelfZt = it.chg >= 9.85;
       const isSelfSurge = it.speed >= 0.8 && it.chg >= 1.5;
       // 剔除自身算真板块共振
@@ -4942,7 +4948,7 @@ async function runHunterPulse6s(forceRun = false) {
       const flowTag = (otherSecZt >= 2 || otherSecSurge >= 3) ? "MAIN" : (indRes ? "ROTATE" : "LONE");
       const leaderObj = it.ind ? indLeaderMap[it.ind] : null;
       const leaderTag = (leaderObj && indRes) ? (leaderObj.code === it.code ? "LEAD" : "FOLLOW") : "";
-      const volTag = isSealed ? (it.vr > 0 && it.vr < 1.2 ? "LOCK" : "") : (it.vr >= 1.8 ? "BIG" : (it.vr > 0 && it.vr < 1.2 ? "LOW" : ""));
+      const volTag = isSealed ? (it.vr > 0 && it.vr < 1.2 ? "LOCK" : "") : (it.vr >= 1.8 ? "BIG" : (isLightChipShrink ? "LIGHT_LOCK" : (it.vr > 0 && it.vr < 1.2 ? "LOW" : "")));
       const resonance = holdCodeSet.has(it.code) ? "HOLD" : (poolCodeSet.has(it.code) ? "POOL" : (starCodeSet.has(it.code) ? "STAR" : ""));
       const streak = Number(nextStreak[it.code] || 0);
       // 四轨识别
@@ -4950,24 +4956,29 @@ async function runHunterPulse6s(forceRun = false) {
       if (lowPct <= -9.5 || kind === "unseal") track = "DT_REV";
       else if (lowPct <= -3.0 && it.reboundPct >= 2.5) track = "DEEP_V";
       else if (lowPct <= -1.0 && it.reboundPct >= 2.0) track = "SHALLOW_W";
-      // 骗炮硬隔离（假撬板严格隔离，真反核放行）
+      // 骗炮硬隔离（与详情页4大铁血红牌100%对齐，废除老版Db>1.8误杀）
       const fakeReasons = [];
       if (hasRedSwan) fakeReasons.push("公告硬雷");
-      if (g60 >= 35.0) fakeReasons.push(`高位g60=${g60.toFixed(0)}%`);
+      if (_hitCashoutR) fakeReasons.push("高位兑现(-1.55%红牌)");
+      if (!_g60MissingR && g60 >= 45.0) fakeReasons.push(`高位飞刀g60=${g60.toFixed(0)}%`);
+      if (ov05 >= 24.0 && dRes < 3.5) fakeReasons.push(`贴身巨套ov05=${ov05.toFixed(0)}%`);
       if (track === "DT_REV") {
         if (it.chg < -5.0 && it.vr < 1.5) fakeReasons.push("弱撬板缩量");
         if (it.pbFromHi > 2.5) fakeReasons.push(`撬板回落${it.pbFromHi.toFixed(1)}%`);
       } else {
         if (it.pbFromHi > 1.2) fakeReasons.push(`脉冲回落${it.pbFromHi.toFixed(1)}%`);
       }
-      if (dBreak > 1.8) fakeReasons.push(`铁板Db=${dBreak.toFixed(1)}`);
       if (hasDark && outerR != null && outerR < 50.0) fakeReasons.push(`外盘弱${outerR.toFixed(0)}%`);
       if (hasDark && it.mainNetWan > 0 && darkW < -100) fakeReasons.push("明拉暗出");
-      // 分轨验真条件
+      // 分轨验真条件（融入6年可成交证真规律 + 政权锁 + 轻盘缩量不误杀）
       const missing = [];
       if (!isSealed) {
+        if (_g60MissingR) missing.push("次新缺60日锚(MNAR高危)");
         if (wallTag === "HEAVY") missing.push(`卖墙难破(${askBidRatio5.toFixed(1)}x/${wallEatSec || 0}s)`);
+        if (it.tr >= 18.0) missing.push(`换手过热(${it.tr.toFixed(1)}%)`);
+        if (it.vr >= 3.5 && g60 >= 25.0) missing.push(`高位天量派发(量比${it.vr.toFixed(1)})`);
         if (track === "DT_REV") {
+          if (_isIceRegimeR) missing.push("冰点政权禁接跌停反核(6年PF=0.74)");
           if (it.chg < -5.0) missing.push(`反核不足(${it.chg.toFixed(1)}%)`);
           if (!it.aboveVwap) missing.push("未站均价线");
           if (it.pbFromHi > 1.5) missing.push(`回撤${it.pbFromHi.toFixed(1)}%`);
@@ -4980,7 +4991,7 @@ async function runHunterPulse6s(forceRun = false) {
           if (it.pbFromHi > 1.0) missing.push(`回撤${it.pbFromHi.toFixed(1)}%`);
           if (g60 >= 20.0) missing.push(`g60=${g60.toFixed(0)}%≥20%`);
           if (ov05 > 12.0) missing.push(`近套${ov05.toFixed(0)}%>12%`);
-          if (!(it.vr >= 1.2 || (it.vr >= 1.0 && indRes))) missing.push(`量比不足(${it.vr.toFixed(1)})`);
+          if (!isLightChipShrink && !(it.vr >= 1.1 || (it.vr >= 0.9 && indRes))) missing.push(`量比不足(${it.vr.toFixed(1)})`);
           if (!isSTierBurst && streak < 2) missing.push(`防脉冲${streak}/2`);
         } else if (track === "SHALLOW_W") {
           if (!(it.chg >= -0.5 && it.chg <= 5.5)) missing.push(it.chg > 5.5 ? `偏高+${it.chg.toFixed(1)}%` : `偏弱${it.chg.toFixed(1)}%`);
@@ -4989,35 +5000,34 @@ async function runHunterPulse6s(forceRun = false) {
           if (g60 >= 20.0) missing.push(`g60=${g60.toFixed(0)}%≥20%`);
           if (ov05 > 10.0) missing.push(`近套${ov05.toFixed(0)}%>10%`);
           if (dRes < 5.0) missing.push(`距压${dRes.toFixed(1)}%<5%`);
-          if (it.vr < 1.2) missing.push(`缩量(${it.vr.toFixed(1)}<1.2)`);
+          if (!isLightChipShrink && it.vr < 1.1) missing.push(`缩量撞墙(${it.vr.toFixed(1)})`);
           if (!indRes) missing.push("缺板块共振");
           if (!isSTierBurst && streak < 2) missing.push(`防脉冲${streak}/2`);
         } else {
           const inGoldA = it.chg >= 2.5 && it.chg <= 5.5;
-          const inChargeB = it.chg > 5.5 && it.chg <= 8.5 && g60 < 20.0 && ov05 <= 10.0 && it.pbFromHi <= 0.5 && it.vr >= 1.5;
+          const inChargeB = it.chg > 5.5 && it.chg <= 8.5 && g60 < 20.0 && ov05 <= 10.0 && it.pbFromHi <= 0.5 && it.vr >= 1.2;
           if (!inGoldA && !inChargeB) missing.push(it.chg > 5.5 ? `偏高+${it.chg.toFixed(1)}%` : `涨幅不足+${it.chg.toFixed(1)}%`);
           if (!it.aboveVwap) missing.push("未站均价线");
           if (it.pbFromHi > 0.8) missing.push(`回撤${it.pbFromHi.toFixed(1)}%`);
           if (g60 >= 20.0) missing.push(`g60=${g60.toFixed(0)}%≥20%`);
           if (ov05 > 10.0) missing.push(`近套${ov05.toFixed(0)}%>10%`);
-          if (dBreak > 1.0) missing.push(`Db=${dBreak.toFixed(1)}>1.0`);
           if (dRes < 5.0) missing.push(`距压${dRes.toFixed(1)}%<5%`);
-          if (it.vr < 1.2) missing.push(`缩量(${it.vr.toFixed(1)}<1.2)`);
+          if (!isLightChipShrink && it.vr < 1.1) missing.push(`缩量(${it.vr.toFixed(1)})`);
           if (!indRes) missing.push("缺板块共振");
           if (!inGoldWinR) missing.push("非黄金窗");
           if (!isSTierBurst && streak < 2) missing.push(`防脉冲${streak}/2`);
         }
         if (hasDark && ((outerR != null && outerR < 55.0) || it.mainNetWan < 0 || darkW < 0)) missing.push("明暗/外盘未齐");
+        if (!hasDark && it.mainNetWan < -50) missing.push("明盘净流出");
       }
-      const tier = isSealed ? "SEALED" : (fakeReasons.length > 0 ? "FAKE" : ((missing.length === 0 || isSTierBurst) ? "TRUE" : "WATCH"));
-      // 100分透明期望收益综合分
+      // V57.5 100分科学期望收益分（对齐全站：ov05<=5% + 真真空>=12% + turn_pct防过热 + vr非线性甜区 + 政权锁）
       let evScore = 0;
       if (track === "DT_REV") {
-        evScore += (it.chg >= -5.0 && it.chg <= 5.0) ? 25 : (it.chg > 5.0 ? 15 : 6);
+        evScore += (!_isIceRegimeR && it.chg >= -5.0 && it.chg <= 5.0) ? 25 : (_isIceRegimeR ? 5 : 14);
       } else if (track === "DEEP_V") {
-        evScore += (it.chg >= -3.5 && it.chg <= 4.5) ? 25 : (it.chg > 4.5 ? 12 : 8);
+        evScore += (it.chg >= -3.5 && it.chg <= 4.5) ? 22 : (it.chg > 4.5 ? 10 : 8);
       } else if (track === "SHALLOW_W") {
-        evScore += (it.chg >= -0.5 && it.chg <= 5.5) ? 25 : (it.chg > 5.5 ? 10 : 6);
+        evScore += (it.chg >= -0.5 && it.chg <= 5.5) ? 24 : (it.chg > 5.5 ? 10 : 6);
       } else {
         if (it.chg >= 2.5 && it.chg <= 5.5) evScore += 25;
         else if (it.chg > 5.5 && it.chg <= 8.5 && g60 < 20.0 && it.pbFromHi <= 0.5) evScore += 22;
@@ -5025,30 +5035,38 @@ async function runHunterPulse6s(forceRun = false) {
         else if (it.chg > 5.5) evScore += 6;
         else evScore += 2;
       }
-      if (g60 < 20.0) evScore += 8;
-      if (dBreak <= 0.8) evScore += 6;
-      if (dRes >= 8.0) evScore += 6;
-      else if (dRes >= 5.0) evScore += 3;
-      if (flowTag === "MAIN") evScore += 14;
-      else if (flowTag === "ROTATE") evScore += 8;
-      if (leaderTag === "LEAD" && !isSealed) evScore += 6;
+      if (!_g60MissingR && g60 < 20.0) evScore += 8;
+      else if (_g60MissingR) evScore -= 8;
+      if (ov05 <= 5.0) evScore += 8;
+      else if (ov05 >= 18.0) evScore -= 8;
+      if (dRes >= 12.0) evScore += 8;
+      else if (dRes >= 6.0) evScore += 4;
+      if (it.tr > 0 && it.tr <= 6.0) evScore += 6;
+      else if (it.tr >= 15.0) evScore -= 8;
+      if (flowTag === "MAIN") evScore += 12;
+      else if (flowTag === "ROTATE") evScore += 7;
+      if (leaderTag === "LEAD" && !isSealed) evScore += 5;
       else if (leaderTag === "FOLLOW") evScore += 1;
       if (it.aboveVwap) evScore += 5;
       if (it.pbFromHi <= 0.5) evScore += 5;
       if (!isSealed) {
-        if (it.vr >= 1.8) evScore += 5;
-        else if (it.vr > 0 && it.vr < 1.2) evScore -= 4;
+        if (it.vr >= 1.0 && it.vr <= 2.2) evScore += 6;
+        else if (isLightChipShrink) evScore += 4;
+        else if (it.vr >= 3.5 && g60 >= 20.0) evScore -= 8;
+        else if (it.vr > 0 && it.vr < 1.0) evScore -= 4;
       }
-      if (it.mainNetWan > 0 && (!hasDark || darkW >= 0)) evScore += 5;
-      if (it.speed >= 1.5) evScore += 6;
-      else if (it.speed >= 0.8) evScore += 4;
+      if (it.mainNetWan > 0 && (!hasDark || darkW >= 0)) evScore += 4;
+      if (it.speed >= 1.5) evScore += 5;
+      else if (it.speed >= 0.8) evScore += 3;
       else if (it.speed <= -0.3) evScore -= 5;
-      if (streak >= 2) evScore += 4;
+      if (streak >= 2) evScore += 3;
       if (wallTag === "LIGHT" || wallTag === "EAT") evScore += 4;
-      else if (wallTag === "HEAVY") evScore -= 6;
+      else if (wallTag === "HEAVY") evScore -= 8;
       if (isSTierBurst) evScore += 6;
       if (resonance) evScore += 5;
       evScore = Math.max(0, Math.min(100, Math.round(evScore)));
+      if (!isSealed && evScore < 60 && !isSTierBurst) missing.push(`科学分${evScore}<60`);
+      const tier = isSealed ? "SEALED" : (fakeReasons.length > 0 ? "FAKE" : ((missing.length === 0 || isSTierBurst) ? "TRUE" : "WATCH"));
       const limPx = it.prevClose > 0 ? Number(Math.min(it.px * 1.003, it.prevClose * 1.055).toFixed(2)) : Number((it.px * 1.003).toFixed(2));
       return Object.assign({}, it, { radarTier: tier, radarTrack: track, radarEvScore: evScore, radarIsSTier: isSTierBurst, radarWallTag: wallTag, radarAskBidR: askBidRatio5, radarWallEatSec: wallEatSec, radarFakeReasons: fakeReasons, radarMissing: missing, radarStreak: streak, radarLimitPx: limPx, radarG60: g60, radarDb: dBreak, radarDRes: dRes, radarSecZt: otherSecZt, radarSecSurge: otherSecSurge, radarFlowTag: flowTag, radarLeaderTag: leaderTag, radarVolTag: volTag, radarResonance: resonance });
     };
@@ -6357,124 +6375,135 @@ function computeUnifiedScore100(code) {
     lineKey || _kwRecSc || _anRecSc || _diRecSc || (_adRecSc && _adRecSc.side === "under")
   );
   const wMax = isChaseScene
-    ? { chip: 25, trend: 20, flow: 25, mom: 20, safe: 10, label: "追击权重" }
+    ? { chip: 25, trend: 20, flow: 20, mom: 25, safe: 10, label: "追击科学分" }
     : (isDipScene
-      ? { chip: 35, trend: 20, flow: 15, mom: 20, safe: 10, label: "低吸权重" }
-      : { chip: 30, trend: 25, flow: 20, mom: 15, safe: 10, label: "通用均衡" });
+      ? { chip: 25, trend: 20, flow: 20, mom: 25, safe: 10, label: "低吸科学分" }
+      : { chip: 25, trend: 20, flow: 20, mom: 25, safe: 10, label: "V57.5统一科学分" });
 
-  // 1) 筹码双尺 CYQ_V2 (归一化 0~100 后映射到 wMax.chip)
-  let rChip = 46;
-  const _chipMissing = !(_uc.dBreak > 0 || ov05 > 0 || _uc.resPx > 0);
+  // V57.5 6年405万行可成交验真重构：废除反向dBreak/b1Stop/supA/SCR，提拔turn_pct/atr_pct/真真空/ov05
+  const _turnLive = Number((qt && qt.hsl) || row.turn || anc.turn || 0);
+  const _atrLive = Number(row.atr_pct || anc.atr_pct || 0);
+  const _g60Missing = (row.gain60 == null && anc.g60 == null);
+  const _vrLive = Number((qt && qt.vr) || row.vr5 || anc.vr5 || 1.2);
+
+  // 1) 筹码与空间 (25分)：纯 ov05 轻套 + 真真空无墙(>=12%)，剔除被换手率污染的 dBreak/b1Stop/supA
+  let rChip = 50;
+  const _chipMissing = !(ov05 > 0 || _uc.resPx > 0);
   if (_chipMissing) {
-    rChip = 30;
+    rChip = 40;
   } else {
-    if (_uc.dBreak > 0 && _uc.dBreak <= 0.5) rChip += 24;
-    else if (_uc.dBreak <= 0.9) rChip += 15;
-    else if (_uc.dBreak <= 1.2) rChip += 5;
-    else if (_uc.dBreak > 1.8) rChip -= 36;
-    else rChip -= 12;
-    if (ov05 <= 5.0) rChip += 18;
-    else if (ov05 <= 10.0) rChip += 6;
-    else if (ov05 > 15.0) rChip -= 24;
-    else rChip -= 14; // >10% 实证雷区重扣
-    if (distRes >= 6.0 || px >= resPx) rChip += 8; else if (distRes < 3.5) rChip -= 10;
-    if (_uc.supA) rChip += 6;
-    if (_uc.b1Stop) rChip += 6;
-    if (_uc.falseStop) rChip -= 30;
+    if (ov05 <= 5.0) rChip += 24;
+    else if (ov05 <= 10.0) rChip += 10;
+    else if (ov05 >= 20.0) rChip -= 28;
+    else if (ov05 > 14.0) rChip -= 14;
+    if (_uc.isTrueVacuum) rChip += 18;
+    else if (distRes >= 6.0 || px >= resPx) rChip += 8;
+    else if (distRes < 3.5) rChip -= 12;
   }
   const sChip = Math.max(1, Math.min(wMax.chip, Math.round(Math.max(4, Math.min(100, rChip)) * wMax.chip / 100)));
 
-  // 2) 新正交六灯 & 关键词形态
-  let rTrend = 28 + Math.min(48, Math.max(0, Math.round(lights * 8)));
-  if (px >= ma5) rTrend += 8;
-  if (px >= ma20) rTrend += 8;
-  if (_kwRecSc && !_kwRecSc.is_gray) rTrend += 8;
-  if (_anRecSc && !_anRecSc.is_gray) rTrend += 6;
+  // 2) 趋势与真Alpha (20分)：六灯降权防RSI共线，突出MA5与真策略池共振
+  let rTrend = 42 + Math.min(18, Math.max(0, Math.round(lights * 3)));
+  if (px >= ma5) rTrend += 12;
+  if (_kwRecSc && !_kwRecSc.is_gray) rTrend += 12;
+  if (_anRecSc && !_anRecSc.is_gray) rTrend += 10;
+  if (lineKey || hunterRec) rTrend += 8;
   const sTrend = Math.max(1, Math.min(wMax.trend, Math.round(Math.max(8, Math.min(100, rTrend)) * wMax.trend / 100)));
 
-  // 3) 真资金与盘口承接
+  // 3) 量能甜区与盘口承接 (20分)：1.0~2.2温和放量甜区 + 轻盘缩量保护 + 高位天量预警
   const isDipStage = detectCohortV49(row) === "T1_TODAY" && chg <= 0.5;
   const lw = evalLwDualTrackJs(qt, row, isDipStage);
-  let rFlow = 44;
-  if (lw.tier === "crown") rFlow += 34;
-  else if (lw.tier === "green") rFlow += 22;
-  else if (lw.tier === "wash_exempt") rFlow += 12;
-  else if (lw.tier === "red") rFlow -= 30;
-  if (outerR >= 55 || (qt && qt.isLimitUpSealed)) rFlow += 14; else if (outerR < 46 && chg < 9.5) rFlow -= 16;
-  if (px > 0 && vwap > 0 && px >= vwap) rFlow += 8; else if (px < vwap * 0.992) rFlow -= 10;
+  let rFlow = 50;
+  if (_vrLive >= 1.0 && _vrLive <= 2.2) rFlow += 16;
+  else if (_vrLive < 1.0 && ov05 <= 8.0) rFlow += 8; // 轻盘锁筹缩量不误杀
+  else if (_vrLive >= 3.5 && g60 >= 20.0) rFlow -= 24; // 中高位天量派发重扣
+  if (lw.tier === "crown") rFlow += 18;
+  else if (lw.tier === "green") rFlow += 10;
+  else if (lw.tier === "red") rFlow -= 14;
+  if (outerR >= 55 || (qt && qt.isLimitUpSealed)) rFlow += 10; else if (outerR < 46 && chg < 9.5) rFlow -= 12;
+  if (px > 0 && vwap > 0 && px >= vwap) rFlow += 8; else if (px < vwap * 0.992) rFlow -= 8;
   const sFlow = Math.max(1, Math.min(wMax.flow, Math.round(Math.max(5, Math.min(100, rFlow)) * wMax.flow / 100)));
 
-  // 4) 低位与板块主线（实证：g60<=15% 甜区重奖，>20% 雷区重扣）
-  let rMom = 36;
-  if (g60 < 0.0) rMom += 22;
-  else if (g60 <= 15.0) rMom += 28;
-  else if (g60 <= 22.0) rMom -= 6;
-  else if (g60 >= 35.0) rMom -= 30;
-  else rMom -= 18;
-  if (_secZtSc >= 4) rMom += 26;
-  else if (_secZtSc >= 2) rMom += 14;
-  else if (_secZtSc === 0) rMom -= 6;
-  if (lineKey || hunterRec) rMom += 8;
+  // 4) 位置与防过热双王 (25分)：唯一 g60(含次新MNAR防护) + 6/6年最强风控 turn_pct & atr_pct
+  let rMom = 52;
+  if (_g60Missing) {
+    rMom -= 22; // MNAR实证：次新股缺失gain60均亏-0.366%
+  } else if (g60 < 0.0) {
+    rMom += 18;
+  } else if (g60 <= 15.0) {
+    rMom += 22;
+  } else if (g60 <= 25.0) {
+    rMom -= 4;
+  } else if (g60 >= 40.0) {
+    rMom -= 32;
+  } else {
+    rMom -= 16;
+  }
+  if (_turnLive > 0) {
+    if (_turnLive <= 5.0) rMom += 14;
+    else if (_turnLive <= 10.0) rMom += 4;
+    else if (_turnLive >= 18.0) rMom -= 22;
+    else if (_turnLive >= 12.0) rMom -= 10;
+  }
+  if (_atrLive > 0) {
+    if (_atrLive <= 3.8) rMom += 10;
+    else if (_atrLive >= 6.5) rMom -= 14;
+  }
+  if (_secZtSc >= 3) rMom += 8;
   const sMom = Math.max(1, Math.min(wMax.mom, Math.round(Math.max(5, Math.min(100, rMom)) * wMax.mom / 100)));
 
-  // 5) 风控与大盘情绪闸 (0~10)
+  // 5) 宏观情绪与基础安全 (0~10分，不再重复扣g60)
   let sSafe = 7;
-  if (_upRatSc < 40.0) sSafe -= 4;
+  if (_upRatSc < 35.0) sSafe -= 3;
   else if (_upRatSc >= 55.0) sSafe += 3;
   else if (_upRatSc >= 45.0) sSafe += 1;
-  if (g60 >= 40) sSafe -= 4; else if (g60 >= 25) sSafe -= 2;
   if (board.isSt) sSafe -= 6;
   if (row.is_loss) sSafe -= 1;
   sSafe = Math.max(0, Math.min(wMax.safe, Math.round(sSafe)));
 
-  // 6红 3黄 排雷检查与硬熔断 (<=49分)
+  // V57.5 瘦身真排雷：只留6年可成交证真红牌（废除老Db铁板误杀/SCR>22/交投<6000万/hitWashTrap）
   const swanTxt = `${row.black_swan || ""} ${(row.bad_red_reasons || []).join(" ")}`;
   const hitBlackSwan = HARD_BLACK_SWAN_RE_V49.test(swanTxt) || Boolean(row.has_fatal_risk);
   const knifeCheck = chg < -2.5 ? evalUnderwaterAntiKnife4Gates(c, qt, anc, row) : { isFishingKnifeTrap: g60 >= 48 && chg < -4.5 };
   const hitKnife = Boolean(knifeCheck && knifeCheck.isFishingKnifeTrap);
-  // V50.3: 未经6年库实证的5源盘中估算暗盘仅作透明参考警告，严禁当作黑天鹅一票否决或强压至48分！
-  const hitWashTrap = false;
   const hitFlowDivergeWarn = lw.tier === "red";
-  const hitHeavyTrapped = ov05 >= 26.0 && distRes < 3.5 && px < resPx;
+  const hitHeavyTrapped = ov05 >= 24.0 && distRes < 3.5 && px < resPx;
   const hit2B = isPromoted2B(row);
   const hitSt = board.isSt;
+  const _ev514Pre = (typeof getStockEvalTagsV514 === "function") ? getStockEvalTagsV514(c, row, qt) : null;
+  const hitCashoutRed = Boolean(_ev514Pre && Array.isArray(_ev514Pre.riskTags) && _ev514Pre.riskTags.includes("CASHOUT"));
 
   const risks9 = [
     { label: "定增解禁/立案硬雷", level: "red", hit: hitBlackSwan },
-    { label: "高位退潮飞刀(60日>=45%)", level: "red", hit: hitKnife || g60 >= 45 },
-    { label: "⚠️5源参考暗盘分歧(仅参考)", level: "yel", hit: hitFlowDivergeWarn },
-    { label: "🔴头顶套牢铁板(极难涨)", level: "red", hit: Boolean(_uc.dBreakIsIron) || hitHeavyTrapped, detail: `上方套牢盘需 ${_uc.dBreak.toFixed(1)} 天平均换手才能啃穿（超过1.8天红线），上方第一道墙在 ${resPx.toFixed(2)} 元` },
-    { label: "🔴放量假止跌(没人真接)", level: "red", hit: Boolean(_uc.falseStop), detail: `放量却收在均价线下方且没拉起下影，属于砸盘出货而非真止跌（底仓5天留存${_uc.ret5Pct.toFixed(0)}%）` },
-    { label: "二连板越界硬隔离", level: "red", hit: hit2B },
+    { label: "高位退潮飞刀(60日>=45%)", level: "red", hit: hitKnife || (!_g60Missing && g60 >= 45) },
+    { label: "🔴高位兑现(放量派发)", level: "red", hit: hitCashoutRed, detail: "6年可成交最致命红牌(-1.55%/PF=0.52)：高位放量+超买回落，严禁接盘" },
+    { label: "🔴贴身巨量套牢墙(ov05>=24%)", level: "red", hit: hitHeavyTrapped, detail: `现价上方0~5%实打实套牢 ${ov05.toFixed(1)}% 且距首压不足3.5%，抛压极重` },
     { label: "ST退市风险警示", level: "red", hit: hitSt },
-    { label: "⚠️财报业绩亏损(仅提醒)", level: "yel", hit: Boolean(row.is_loss) },
-    { label: "⚠️筹码发散(SCR>22)", level: "yel", hit: scr > 22 },
-    { label: "⚠️交投清淡(<6000万)", level: "yel", hit: Number(anc.amt20 || 9999) < 6000 }
+    { label: "二连板越界纪律隔离", level: "yel", hit: hit2B },
+    { label: "⚠️5源参考暗盘分歧(仅参考)", level: "yel", hit: hitFlowDivergeWarn },
+    { label: "⚠️放量破均线滞跌(谨慎)", level: "yel", hit: Boolean(_uc.falseStop) },
+    { label: "⚠️次新缺60日锚(MNAR高危)", level: "yel", hit: _g60Missing },
+    { label: "⚠️财报业绩亏损(非PIT参考)", level: "yel", hit: Boolean(row.is_loss) }
   ];
 
-  let total = sTrend + sChip + sFlow + sMom + Math.max(0, Math.min(16, sSafe));
+  let total = sTrend + sChip + sFlow + sMom + Math.max(0, Math.min(10, sSafe));
   let fused = false;
   const hitBackendBlocked = Boolean(lineKey && row.unified_verdict && row.unified_verdict.is_blocked);
-  const hitBackendLwRed = Boolean(
-    lineKey && row.lw_3layer && String(row.lw_3layer.tier || "") === "red"
-    && !(qt && qt.isLimitUpSealed) && !row.is_zt
-    && !(mingW > 0 && calDarkW >= 0)
-    && ((Number(row.lw_3layer.ap_pct) <= -4.5) || (Number(row.lw_3layer.tot_pct) <= -5.5))
-  );
-  if (hitBlackSwan || hitKnife || hitSt || hitBackendBlocked || hitBackendLwRed || _uc.dBreakIsIron || _uc.falseStop) {
-    total = Math.min(total, (hitBlackSwan || hitSt) ? 36 : 48);
+  if (hitBlackSwan || hitKnife || hitSt || hitCashoutRed || hitHeavyTrapped || hitBackendBlocked) {
+    total = Math.min(total, (hitBlackSwan || hitSt || hitCashoutRed) ? 36 : 48);
     fused = true;
   }
   total = Math.max(12, Math.min(99, Math.round(total)));
 
-  // V51.5 统一口径：先叠加 6 年实证加分因子 + 10 大红牌预警，再生成 grade/color 与第③句裁决，确保圆环与文案 100% 同分！
+  // V57.5 叠加精简后的6年可成交实证标签净加减分
   try {
-    const _ev514 = (typeof getStockEvalTagsV514 === "function") ? getStockEvalTagsV514(c, row, qt) : null;
+    const _ev514 = _ev514Pre;
     if (_ev514 && _ev514.delta) {
       total = Math.max(12, Math.min(99, Math.round(total + _ev514.delta)));
     }
     if (_ev514 && _ev514.riskTags && _ev514.riskTags.length) {
       _ev514.riskTags.forEach((rk) => {
+        if (rk === "CASHOUT") return;
         const meta = window.TAG_EXPLAIN_DICT_V514 && window.TAG_EXPLAIN_DICT_V514[rk];
         if (meta && !risks9.some(x => x && x.label && x.label.includes(meta.short))) {
           risks9.push({ label: meta.short || meta.label, hit: true, level: "yel", detail: meta.oneLine || "" });
@@ -6600,10 +6629,10 @@ function computeUnifiedScore100(code) {
     color,
     fused,
     dims5: [
-      { name: "筹码双尺", val: sChip, max: wMax.chip },
-      { name: "六灯形态", val: sTrend, max: wMax.trend },
-      { name: "资金承接", val: sFlow, max: wMax.flow },
-      { name: "低位主线", val: sMom, max: wMax.mom },
+      { name: "筹码空间", val: sChip, max: wMax.chip },
+      { name: "趋势Alpha", val: sTrend, max: wMax.trend },
+      { name: "量能盘口", val: sFlow, max: wMax.flow },
+      { name: "低位防过热", val: sMom, max: wMax.mom },
       { name: "风控情绪", val: sSafe, max: wMax.safe }
     ],
     risks9,
@@ -8538,6 +8567,7 @@ function renderRadarCardHtmlV570(it, kind) {
   if (it.radarLeaderTag === "LEAD") badges.push(`<span class="radar-badge" style="background:rgba(250,204,21,0.2);color:#fde047;border:1px solid rgba(250,204,21,0.5);">👑领涨</span>`);
   else if (it.radarLeaderTag === "FOLLOW") badges.push(`<span class="radar-badge" style="background:rgba(100,116,139,0.2);color:#94a3b8;border:1px solid rgba(100,116,139,0.35);">🔗后排</span>`);
   if (it.radarVolTag === "BIG") badges.push(`<span class="radar-badge" style="background:rgba(16,185,129,0.18);color:#6ee7b7;border:1px solid rgba(52,211,153,0.45);">⚡放量${Number(it.vr || 0).toFixed(1)}</span>`);
+  else if (it.radarVolTag === "LIGHT_LOCK") badges.push(`<span class="radar-badge" style="background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.45);">🔒锁筹轻推</span>`);
   else if (it.radarVolTag === "LOW") badges.push(`<span class="radar-badge" style="background:rgba(245,158,11,0.14);color:#fde68a;border:1px solid rgba(251,191,36,0.35);">⚠️缩量${Number(it.vr || 0).toFixed(1)}</span>`);
   else if (it.radarVolTag === "LOCK") badges.push(`<span class="radar-badge" style="background:rgba(148,163,184,0.18);color:#e2e8f0;border:1px solid rgba(148,163,184,0.4);">🔒锁筹封板</span>`);
   if (it.radarResonance === "HOLD") badges.push(`<span class="radar-badge" style="background:rgba(234,179,8,0.25);color:#fef08a;border:1px solid rgba(250,204,21,0.7);">💼持仓</span>`);
@@ -11680,7 +11710,8 @@ function refreshRightCabinLiveHeaderAndOb5V49() {
     const ico = rk.level === "red" ? "🚨" : "⚠️";
     return `<span class="rk-chip ${hitCls} audit-click" onclick="openRiskAuditDetailModalV50(event,'${c}')" title="点击查看具体排雷明细">${ico}${esc(rk.label)}</span>`;
   }).join("");
-  const v521ResChip = uv.chip.isTrueVacuum
+  const _hasHardRedChip = hitRisks.some(rk => rk.level === "red");
+  const v521ResChip = (uv.chip.isTrueVacuum && !_hasHardRedChip)
     ? `<span class="rk-chip audit-click" onclick="openResWallDetailV521(event,'${c}')" style="color:#fde68a;border-color:rgba(245,158,11,0.45);background:rgba(245,158,11,0.14);">👑真真空无墙(+${uv.chip.distResPct.toFixed(1)}%) · 置顶</span>`
     : (uv.chip.isResonanceWall
       ? `<span class="rk-chip hit-red audit-click" onclick="openResWallDetailV521(event,'${c}')" title="点击查看共振强墙来源明细">🧱多源共振强墙(距${uv.chip.distResAtr.toFixed(1)}ATR·已沉底)</span>`
@@ -15828,6 +15859,10 @@ function renderPhasePanoramaCardV513(code) {
     ? `<div style="margin-top:6px;padding:6px 8px;border-radius:7px;background:rgba(239,68,68,0.16);border:1px solid rgba(239,68,68,0.45);color:#fecaca;font-size:11px;font-weight:700;">🚨 避雷提醒：${esc(pano.avoid_reason)}</div>`
     : "";
 
+  // V57.5 瘦身：真有效因子(BURST/CASHOUT/RSI/BIAS)已并入上方主评分与排雷区，隐藏冗余Ep3/SAR折叠条
+  box.innerHTML = "";
+  box.style.display = "none";
+  return;
   box.innerHTML = `
     <details style="padding:7px 11px;border-radius:10px;background:rgba(12,15,23,0.84);border:1px solid ${borderCol};font-size:11.5px;">
       <summary style="cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
@@ -18259,8 +18294,8 @@ function calcDarkAlphaScoreV518(code, row, qt, di, px, vwap, chg, hsl, ov05, dis
   const cPct = Number(chg || 0);
   const pDrop = cPct < -5.0 ? Math.min(10.0, 4.0 + Math.abs(cPct + 5.0) * 1.5) : 0.0;
   const _ucDa = (typeof getUnifiedChipAndResV51 === "function") ? getUnifiedChipAndResV51(code) : null;
-  const _v526Bonus = _ucDa ? ((_ucDa.qTag === "Q1" ? 5.0 : 0.0) + (_ucDa.supA ? 3.0 : 0.0) + (_ucDa.b1Stop ? 3.0 : 0.0)) : 0.0;
-  const _v526Pen = _ucDa ? ((_ucDa.dBreakIsIron ? 18.0 : 0.0) + (_ucDa.falseStop ? 15.0 : 0.0)) : 0.0;
+  const _v526Bonus = (_ucDa && _ucDa.isTrueVacuum) ? 4.0 : 0.0;
+  const _v526Pen = (Number(ov05 || 0) >= 24.0 && Number(distRes || 99) < 3.5) ? 16.0 : 0.0;
   const pen = pMing + pDrop + _v526Pen;
   const total = Math.round(clamp(sFlow + sChip + sSafe + sMicro + sFac + _v526Bonus - pen, 0, 99.9) * 10) / 10;
   return {
@@ -18645,40 +18680,27 @@ function getStockEvalTagsV514(code, row, qt) {
   const riskSet = new Set();
   let delta = 0;
 
+  const _PRUNED_ALPHA_V575 = new Set(["LOW_EPS", "SAR_BUY"]);
+  const _PRUNED_RISK_V575 = new Set(["HIGH_EPS", "CCI_SELL_3D", "KDJ_SELL_3D", "BOLL_ABOVE_TRAP", "HIGH_G60"]);
   if (pano) {
-    (pano.alpha_tags || []).forEach(k => alphaSet.add(k));
-    (pano.risk_tags || []).forEach(k => riskSet.add(k));
-    if (typeof pano.eval_delta === "number") delta = pano.eval_delta;
-    else {
-      if (pano.phase_id === "burst") { alphaSet.add("BURST"); delta += 8; }
-      if (pano.phase_id === "cashout") { riskSet.add("CASHOUT"); delta -= 18; }
-      if (pano.phase_id === "trap") { riskSet.add("TRAP"); delta -= 16; }
-      if (pano.phase_id === "frog") { riskSet.add("FROG"); delta -= 10; }
-      if (Number(pano.g60) > 40) { riskSet.add("HIGH_G60"); delta -= 8; }
-      if (Number(pano.eps_i) >= 1.5) { riskSet.add("HIGH_EPS"); delta -= 5; }
-      if (Number(pano.eps_i) > 0 && Number(pano.eps_i) <= 1.0) { alphaSet.add("LOW_EPS"); delta += 4; }
-    }
-  }
-  const _liveCyqEval = (V49 && V49.cyqMemCache && V49.cyqMemCache[c] && V49.cyqMemCache[c].res) || null;
-  if (_liveCyqEval && Number.isFinite(Number(_liveCyqEval.dBreak))) {
-    const _dbLive = Number(_liveCyqEval.dBreak);
-    if (_dbLive <= 1.2) {
-      if (riskSet.has("HIGH_EPS")) { riskSet.delete("HIGH_EPS"); delta += 5; }
-      if (_dbLive < 0.6 && !alphaSet.has("LOW_EPS")) { alphaSet.add("LOW_EPS"); delta += 4; }
-    } else if (_dbLive > 1.8) {
-      if (alphaSet.has("LOW_EPS")) { alphaSet.delete("LOW_EPS"); delta -= 4; }
-      if (!riskSet.has("HIGH_EPS")) { riskSet.add("HIGH_EPS"); delta -= 5; }
-    }
+    (pano.alpha_tags || []).forEach(k => { if (!_PRUNED_ALPHA_V575.has(k)) alphaSet.add(k); });
+    (pano.risk_tags || []).forEach(k => { if (!_PRUNED_RISK_V575.has(k)) riskSet.add(k); });
+    if (pano.phase_id === "burst") { alphaSet.add("BURST"); delta += 8; }
+    if (pano.phase_id === "cashout") { riskSet.add("CASHOUT"); delta -= 18; }
+    if (pano.phase_id === "trap") { riskSet.add("TRAP"); delta -= 12; }
+    if (pano.phase_id === "frog") { riskSet.add("FROG"); delta -= 4; }
+    if (riskSet.has("RSI_SELL_3D")) delta -= 6;
+    if (alphaSet.has("BIAS_3D")) delta += 4;
   }
   if (adRec && Array.isArray(adRec.tier_keys)) {
-    adRec.tier_keys.forEach(k => alphaSet.add(k));
-    if (delta === 0) delta += 12;
+    adRec.tier_keys.forEach(k => { if (!_PRUNED_ALPHA_V575.has(k)) alphaSet.add(k); });
+    if (delta === 0) delta += 10;
   }
   const isMainLine = !!(row && (row.line_key || row.mode || row.pool_tag) && detectCohortV49(row));
-  const hasShadowWin = alphaSet.has("ABOVE_CHAMP") || alphaSet.has("ABOVE_ALLROUND") || alphaSet.has("UNDER_CHAMP") || alphaSet.has("UNDER_RUNNER") || alphaSet.has("BURST") || alphaSet.has("SAR_BUY");
+  const hasShadowWin = alphaSet.has("ABOVE_CHAMP") || alphaSet.has("ABOVE_ALLROUND") || alphaSet.has("UNDER_CHAMP") || alphaSet.has("UNDER_RUNNER") || alphaSet.has("BURST");
   if (isMainLine && hasShadowWin) {
     alphaSet.add("RESONANCE");
-    delta += 6;
+    delta += 5;
   }
   const q = qt || (V49.liveQt && V49.liveQt[c]) || {};
   const _bjEval = (typeof getBjNow === "function") ? getBjNow() : { ymd: "", minutesOfDay: 0 };

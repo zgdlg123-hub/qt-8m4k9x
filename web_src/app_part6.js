@@ -764,8 +764,8 @@ function calcDarkAlphaScoreV518(code, row, qt, di, px, vwap, chg, hsl, ov05, dis
   const cPct = Number(chg || 0);
   const pDrop = cPct < -5.0 ? Math.min(10.0, 4.0 + Math.abs(cPct + 5.0) * 1.5) : 0.0;
   const _ucDa = (typeof getUnifiedChipAndResV51 === "function") ? getUnifiedChipAndResV51(code) : null;
-  const _v526Bonus = _ucDa ? ((_ucDa.qTag === "Q1" ? 5.0 : 0.0) + (_ucDa.supA ? 3.0 : 0.0) + (_ucDa.b1Stop ? 3.0 : 0.0)) : 0.0;
-  const _v526Pen = _ucDa ? ((_ucDa.dBreakIsIron ? 18.0 : 0.0) + (_ucDa.falseStop ? 15.0 : 0.0)) : 0.0;
+  const _v526Bonus = (_ucDa && _ucDa.isTrueVacuum) ? 4.0 : 0.0;
+  const _v526Pen = (Number(ov05 || 0) >= 24.0 && Number(distRes || 99) < 3.5) ? 16.0 : 0.0;
   const pen = pMing + pDrop + _v526Pen;
   const total = Math.round(clamp(sFlow + sChip + sSafe + sMicro + sFac + _v526Bonus - pen, 0, 99.9) * 10) / 10;
   return {
@@ -1150,40 +1150,27 @@ function getStockEvalTagsV514(code, row, qt) {
   const riskSet = new Set();
   let delta = 0;
 
+  const _PRUNED_ALPHA_V575 = new Set(["LOW_EPS", "SAR_BUY"]);
+  const _PRUNED_RISK_V575 = new Set(["HIGH_EPS", "CCI_SELL_3D", "KDJ_SELL_3D", "BOLL_ABOVE_TRAP", "HIGH_G60"]);
   if (pano) {
-    (pano.alpha_tags || []).forEach(k => alphaSet.add(k));
-    (pano.risk_tags || []).forEach(k => riskSet.add(k));
-    if (typeof pano.eval_delta === "number") delta = pano.eval_delta;
-    else {
-      if (pano.phase_id === "burst") { alphaSet.add("BURST"); delta += 8; }
-      if (pano.phase_id === "cashout") { riskSet.add("CASHOUT"); delta -= 18; }
-      if (pano.phase_id === "trap") { riskSet.add("TRAP"); delta -= 16; }
-      if (pano.phase_id === "frog") { riskSet.add("FROG"); delta -= 10; }
-      if (Number(pano.g60) > 40) { riskSet.add("HIGH_G60"); delta -= 8; }
-      if (Number(pano.eps_i) >= 1.5) { riskSet.add("HIGH_EPS"); delta -= 5; }
-      if (Number(pano.eps_i) > 0 && Number(pano.eps_i) <= 1.0) { alphaSet.add("LOW_EPS"); delta += 4; }
-    }
-  }
-  const _liveCyqEval = (V49 && V49.cyqMemCache && V49.cyqMemCache[c] && V49.cyqMemCache[c].res) || null;
-  if (_liveCyqEval && Number.isFinite(Number(_liveCyqEval.dBreak))) {
-    const _dbLive = Number(_liveCyqEval.dBreak);
-    if (_dbLive <= 1.2) {
-      if (riskSet.has("HIGH_EPS")) { riskSet.delete("HIGH_EPS"); delta += 5; }
-      if (_dbLive < 0.6 && !alphaSet.has("LOW_EPS")) { alphaSet.add("LOW_EPS"); delta += 4; }
-    } else if (_dbLive > 1.8) {
-      if (alphaSet.has("LOW_EPS")) { alphaSet.delete("LOW_EPS"); delta -= 4; }
-      if (!riskSet.has("HIGH_EPS")) { riskSet.add("HIGH_EPS"); delta -= 5; }
-    }
+    (pano.alpha_tags || []).forEach(k => { if (!_PRUNED_ALPHA_V575.has(k)) alphaSet.add(k); });
+    (pano.risk_tags || []).forEach(k => { if (!_PRUNED_RISK_V575.has(k)) riskSet.add(k); });
+    if (pano.phase_id === "burst") { alphaSet.add("BURST"); delta += 8; }
+    if (pano.phase_id === "cashout") { riskSet.add("CASHOUT"); delta -= 18; }
+    if (pano.phase_id === "trap") { riskSet.add("TRAP"); delta -= 12; }
+    if (pano.phase_id === "frog") { riskSet.add("FROG"); delta -= 4; }
+    if (riskSet.has("RSI_SELL_3D")) delta -= 6;
+    if (alphaSet.has("BIAS_3D")) delta += 4;
   }
   if (adRec && Array.isArray(adRec.tier_keys)) {
-    adRec.tier_keys.forEach(k => alphaSet.add(k));
-    if (delta === 0) delta += 12;
+    adRec.tier_keys.forEach(k => { if (!_PRUNED_ALPHA_V575.has(k)) alphaSet.add(k); });
+    if (delta === 0) delta += 10;
   }
   const isMainLine = !!(row && (row.line_key || row.mode || row.pool_tag) && detectCohortV49(row));
-  const hasShadowWin = alphaSet.has("ABOVE_CHAMP") || alphaSet.has("ABOVE_ALLROUND") || alphaSet.has("UNDER_CHAMP") || alphaSet.has("UNDER_RUNNER") || alphaSet.has("BURST") || alphaSet.has("SAR_BUY");
+  const hasShadowWin = alphaSet.has("ABOVE_CHAMP") || alphaSet.has("ABOVE_ALLROUND") || alphaSet.has("UNDER_CHAMP") || alphaSet.has("UNDER_RUNNER") || alphaSet.has("BURST");
   if (isMainLine && hasShadowWin) {
     alphaSet.add("RESONANCE");
-    delta += 6;
+    delta += 5;
   }
   const q = qt || (V49.liveQt && V49.liveQt[c]) || {};
   const _bjEval = (typeof getBjNow === "function") ? getBjNow() : { ymd: "", minutesOfDay: 0 };
