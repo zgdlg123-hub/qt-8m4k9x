@@ -262,6 +262,7 @@ function renderRadarCardHtmlV570(it, kind) {
   else if (it.radarResonance === "POOL") badges.push(`<span class="radar-badge" style="background:rgba(168,85,247,0.25);color:#e9d5ff;border:1px solid rgba(192,132,252,0.65);">⭐池内共振</span>`);
   else if (it.radarResonance === "STAR") badges.push(`<span class="radar-badge" style="background:rgba(59,130,246,0.22);color:#bfdbfe;border:1px solid rgba(96,165,250,0.55);">★自选</span>`);
   if (it.radarIsSTier) badges.push(`<span class="radar-badge" style="background:rgba(239,68,68,0.3);color:#fef08a;border:1px solid rgba(250,204,21,0.85);font-weight:900;">🔥S级直通</span>`);
+  if (it.radarMonsterWatch) badges.push(`<span class="radar-badge" style="background:rgba(168,85,247,0.26);color:#e9d5ff;border:1px solid rgba(192,132,252,0.75);font-weight:900;">🟣妖王撬板哨·仅观察</span>`);
   const _wTimeStr = (it.radarWallEatSec != null && Number.isFinite(Number(it.radarWallEatSec)))
     ? `·${Number(it.radarWallEatSec) >= 120 ? Math.round(Number(it.radarWallEatSec) / 60) + "分" : Math.round(Number(it.radarWallEatSec)) + "s"}`
     : "";
