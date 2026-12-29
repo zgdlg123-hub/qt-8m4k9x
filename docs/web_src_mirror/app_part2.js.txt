@@ -1146,7 +1146,11 @@ function evalUnifiedBuyVerdictV51(code) {
     {
       title: "上方第一道墙",
       value: chip.resPx > 0 ? `${chip.resPx.toFixed(2)}元(${chip.distResPct >= 0 ? "+" : ""}${chip.distResPct.toFixed(1)}%)` : "--",
-      sub: `主套牢山:${chip.res2Px > 0 ? chip.res2Px.toFixed(2) + "元" : "无"} · 脚下地板:${chip.sup1Px > 0 ? chip.sup1Px.toFixed(2) + "元" : "无支撑"}`,
+      sub: (() => {
+        const _wbT = (typeof computeOrderBookWallV575 === "function") ? computeOrderBookWallV575(qt, qt && qt.amtWan, (qt && (qt.vr || qt.vr5)) || (row && row.vr5) || 1.0, Number((qt && qt.chg) || 0) >= 9.5) : null;
+        const _wTxt = (_wbT && _wbT.hasBook5) ? ` · ${_wbT.labelPlain}` : "";
+        return `主套牢山:${chip.res2Px > 0 ? chip.res2Px.toFixed(2) + "元" : "无"}${_wTxt}`;
+      })(),
       state: chip.dBreakIsIron || chip.isResonanceWall ? "bad" : (chip.isTrueVacuum || chip.distResPct >= 6 ? "ok" : (chip.distResPct >= 3.0 ? "warn" : "bad")),
       src: chip.qCn || "格局", srcCls: "s6y"
     },
@@ -1400,7 +1404,9 @@ function computeUnifiedScore100(code) {
 
   // 生成 3 句话大白话总评
   const vwapWord = (px > 0 && vwap > 0) ? (px >= vwap ? `稳站均价黄线(${vwap.toFixed(2)})上方` : `处于均价黄线(${vwap.toFixed(2)})水下`) : "待开盘合成均价线";
-  const line1Flow = `① <b>盘口真资金</b>：现价${vwapWord}，外盘主动买占比 <b>${outerR.toFixed(1)}%</b>（主动净差 ${actW >= 0 ? "+" : ""}${Math.round(actW)}万），${lw.label}（明盘${mingW >= 0 ? "+" : ""}${Math.round(mingW)}万 / 四源校准暗盘${calDarkW >= 0 ? "+" : ""}${Math.round(calDarkW)}万）。`;
+  const _wbD = (typeof computeOrderBookWallV575 === "function") ? computeOrderBookWallV575(qt, qt && qt.amtWan, (qt && (qt.vr || qt.vr5)) || (row && row.vr5) || 1.0, Number((qt && qt.chg) || 0) >= 9.5) : null;
+  const _wbDStr = (_wbD && _wbD.hasBook5) ? ` ｜ 五档卖压：<b>${_wbD.labelPlain}</b>` : "";
+  const line1Flow = `① <b>盘口真资金</b>：现价${vwapWord}，外盘主动买占比 <b>${outerR.toFixed(1)}%</b>（主动净差 ${actW >= 0 ? "+" : ""}${Math.round(actW)}万），${lw.label}（明盘${mingW >= 0 ? "+" : ""}${Math.round(mingW)}万 / 四源校准暗盘${calDarkW >= 0 ? "+" : ""}${Math.round(calDarkW)}万）${_wbDStr}。`;
   const sup010 = Number((cyq && cyq.sup010Pct) ?? (row.deep_audit && row.deep_audit.sup010_pct) ?? -1);
   const mainPeakPx = Number((cyq && cyq.mainPeakPx) ?? (row.deep_audit && row.deep_audit.main_peak_px) ?? 0);
   const peakDiffPct = (px > 0 && mainPeakPx > 0) ? ((mainPeakPx - px) / px) * 100 : null;

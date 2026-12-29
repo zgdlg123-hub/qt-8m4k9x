@@ -2096,6 +2096,45 @@ async function fetchTencentL1Batch(codes) {
   return out;
 }
 
+/* V57.5 统一免费腾讯五档卖压与吃墙秒数计算器（异动雷达 × 个股详情页单一真源） */
+function computeOrderBookWallV575(qt, amtWan, vr, isSealed) {
+  const q = qt || {};
+  const bid5V = Number(q.bid5Vol || 0), ask5V = Number(q.ask5Vol || 0);
+  const hasBook5 = (bid5V + ask5V) > 0 && Array.isArray(q.asks) && q.asks.length >= 3;
+  if (!hasBook5) {
+    return { hasBook5: false, askBidRatio5: null, wallEatSec: null, wallTag: "", labelPlain: "五档待拉取" };
+  }
+  const askBidRatio5 = ask5V / Math.max(1, bid5V);
+  const ask3AmtWan = q.asks.slice(0, 3).reduce((sum, a) => sum + (Number(a.px || 0) * Number(a.vol || 0) * 100 / 10000), 0);
+  const hm = (typeof getBjNow === "function") ? getBjNow().hm : "10:30";
+  const [hh, mm] = String(hm || "10:30").split(":").map(Number);
+  const t = (hh || 0) * 60 + (mm || 0);
+  const openMins = t <= 570 ? 5 : (t <= 690 ? Math.max(5, t - 570) : (t < 780 ? 120 : (t <= 900 ? Math.max(125, 120 + (t - 780)) : 240)));
+  const effAmtWan = Number(amtWan != null ? amtWan : (q.amtWan || 0));
+  const amtPerSecWan = openMins > 0 ? (effAmtWan / (openMins * 60)) : 0;
+  const wallEatSec = amtPerSecWan > 0.01 ? Math.round(ask3AmtWan / amtPerSecWan) : null;
+  const effVr = Number(vr != null ? vr : (q.vr || q.vr5 || 1.0));
+  let wallTag = "";
+  let labelPlain = `五档均衡 ${askBidRatio5.toFixed(1)}x`;
+  if (!isSealed) {
+    if (askBidRatio5 >= 1.8 && effVr < 2.0 && (wallEatSec == null || wallEatSec >= 120)) {
+      wallTag = "HEAVY";
+      labelPlain = `🧱卖墙难破 ${askBidRatio5.toFixed(1)}x${wallEatSec != null ? `·吃墙${wallEatSec}s` : ""}`;
+    } else if (askBidRatio5 >= 1.8 && (effVr >= 2.5 || (wallEatSec != null && wallEatSec < 45))) {
+      wallTag = "EAT";
+      labelPlain = `⚡吃墙破局 ${askBidRatio5.toFixed(1)}x${wallEatSec != null ? `·约${wallEatSec}s` : ""}`;
+    } else if (askBidRatio5 <= 1.15) {
+      wallTag = "LIGHT";
+      labelPlain = `🟢盘口轻 ${askBidRatio5.toFixed(1)}x${wallEatSec != null ? `·${wallEatSec}s` : ""}`;
+    } else if (wallEatSec != null) {
+      labelPlain = `五档中性 ${askBidRatio5.toFixed(1)}x·约${wallEatSec}s`;
+    }
+  } else {
+    labelPlain = "已封板";
+  }
+  return { hasBook5: true, askBidRatio5, wallEatSec, wallTag, labelPlain };
+}
+
 /* 东财 push2 四档资金流并发拉取（严禁使用禁用均价字段，均价一律走 f6/(f5*100) 区间护栏） */
 async function fetchEastmoney4TierBatch(codes) {
   const clean = Array.from(new Set((codes || []).map(normalizeCode6).filter(Boolean)));
@@ -2776,9 +2815,9 @@ async function runHunterPulse6s(forceRun = false) {
       }
     });
     V49.radarPulseStreakV571 = nextStreak;
-    // V57.4 免费腾讯五档盘口卖压雷达（单次批量请求 top 16 未封板候选，<0.2s）
+    // V57.4/V57.5 免费腾讯五档盘口卖压雷达（单次批量请求 top 30 未封板候选，<0.3s）
     const _wallCodes = [];
-    allItems.filter((x) => x.chg < 9.5 && x.chg > -9.5).sort((a, b) => (b.speed - a.speed) || (b.vr - a.vr)).slice(0, 16).forEach((x) => _wallCodes.push(x.code));
+    allItems.filter((x) => x.chg < 9.5 && x.chg > -9.5).sort((a, b) => (b.speed - a.speed) || (b.vr - a.vr)).slice(0, 30).forEach((x) => _wallCodes.push(x.code));
     if (_wallCodes.length && typeof fetchTencentQuotes === "function") {
       try {
         const wQt = await _rCapV5124(fetchTencentQuotes(_wallCodes), 2200, "radar_wall");
@@ -2845,19 +2884,11 @@ async function runHunterPulse6s(forceRun = false) {
       const hasRedSwan = Boolean(gIntel && (gIntel.level === "RED_BLACK_SWAN" || /硬雷|净资产为负|立案|退市/.test(String(gIntel.badge || ""))));
       const lowPct = (it.prevClose > 0 && it.low > 0) ? ((it.low / it.prevClose - 1) * 100) : 0;
       const isSealed = it.chg >= 9.5;
-      // V57.4 五档盘口卖压与吃墙秒数（免费腾讯五档）
-      const bid5V = Number(qt.bid5Vol || 0), ask5V = Number(qt.ask5Vol || 0);
-      const hasBook5 = (bid5V + ask5V) > 0 && Array.isArray(qt.asks) && qt.asks.length >= 3;
-      const askBidRatio5 = hasBook5 ? (ask5V / Math.max(1, bid5V)) : null;
-      const ask3AmtWan = hasBook5 ? qt.asks.slice(0, 3).reduce((sum, a) => sum + (Number(a.px || 0) * Number(a.vol || 0) * 100 / 10000), 0) : 0;
-      const amtPerSecWan = _openMinsNow > 0 ? (it.amtWan / (_openMinsNow * 60)) : 0;
-      const wallEatSec = (hasBook5 && amtPerSecWan > 0.01) ? Math.round(ask3AmtWan / amtPerSecWan) : null;
-      let wallTag = "";
-      if (hasBook5 && !isSealed) {
-        if (askBidRatio5 >= 1.8 && it.vr < 2.0 && (wallEatSec == null || wallEatSec >= 120)) wallTag = "HEAVY";
-        else if (askBidRatio5 >= 1.8 && (it.vr >= 2.5 || (wallEatSec != null && wallEatSec < 45))) wallTag = "EAT";
-        else if (askBidRatio5 <= 1.15) wallTag = "LIGHT";
-      }
+      // V57.4/V57.5 五档盘口卖压与吃墙秒数（免费腾讯五档·与详情页统一）
+      const _wbR = computeOrderBookWallV575(qt, it.amtWan, it.vr, isSealed);
+      const askBidRatio5 = _wbR.askBidRatio5;
+      const wallEatSec = _wbR.wallEatSec;
+      const wallTag = _wbR.wallTag;
       // V57.5 统一真源重构：S级直通锁死早盘(<=10:35)+低位(g60<25%)；跌停反核锁死强市/回暖政权；轻盘缩量不误杀；废除老Db铁板
       const _g60MissingR = anc.g60 == null;
       const _isIceRegimeR = (mbUpR < 40.0 || mbDtCnt >= 30);
