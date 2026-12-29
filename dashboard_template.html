@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
-  <title>双核驾驶舱 V57.9 · 第一屏P0~P4黄金战区 × 大资金急拉排第1格 × 首页直达主战场</title>
+  <title>双核驾驶舱 V58.0 · 前后端真源0打架 × T0备战基准价精准化 × 第一屏P0~P4战区</title>
   <meta name="theme-color" content="#131A29" id="v457ThemeColorMeta">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1239,7 +1239,7 @@
       <div class="brand-chip" onclick="showVersionToastV49()" title="qt-8m4k9x × FlowRadar × StockDoctor × ForwardLedger 四页合一大一统主站">
         <img id="v457TopBrandImg" alt="" style="width:18px;height:18px;border-radius:4px;display:none;">
         <span>⚡ 双核驾驶舱</span>
-        <span class="brand-ver">V57.9</span>
+        <span class="brand-ver">V58.0</span>
       </div>
 
       <div class="status-pill ok num" id="clockStatusPill" onclick="pollWatchPoolNow(true)" title="点击立即手动刷新盘口">
@@ -2088,7 +2088,7 @@ const REPO = (() => {
     : "zgdlg123-hub/qt-8m4k9x";
 })();
 const INITIAL_DATA = __INITIAL_DATA_JSON__;
-const EMBEDDED_TPL_VER_SHORT = "V57.9";
+const EMBEDDED_TPL_VER_SHORT = "V58.0";
 const DWL_RELEASE_BUNDLE_V1 = "V49.0_FOUR_IN_ONE_SUPER_COCKPIT";
 
 let UPGRADE_BUSY = false;
@@ -3331,8 +3331,12 @@ function getEffectiveRulerForStock(code) {
     };
   }
 
-  // 空仓视角：按各策略真实买入方式精准生成参考买价（简洁大白话，绝不截断）
-  const baseClose = Number((row && (row.fl_signal_close || row.sys2_signal_close)) || prevC || px);
+  // 空仓视角：V58.0 修复次日备战票(T0_NEXT)错拿昨收prevC当基准价的Bug！今日新选明早买必须以今日收盘px为基准
+  const _cohortR = (typeof detectCohortV49 === "function") ? detectCohortV49(row) : "";
+  const _isT0BaseR = Boolean(_cohortR === "T0_NEXT" || (row && String(row.fl_signal_date || "").slice(0, 10) === getBjNow().ymd));
+  const baseClose = _isT0BaseR
+    ? Number(px || (row && (row.price || row.close || row.fl_signal_close)) || prevC)
+    : Number((row && (row.fl_signal_close || row.sys2_signal_close)) || prevC || px);
   const openPx = Number(qt.open || (row && row.open) || 0);
   const scale = board.limitPct === 20 ? 1.35 : (board.limitPct === 30 ? 1.6 : (board.isSt ? 0.65 : 1.0));
   const v51R = getV51CombatSsot();
@@ -5949,7 +5953,10 @@ function evalUnifiedBuyVerdictV51(code) {
 
   const px = Number(qt.price || row.price || anc.c || 0);
   const prevC = Number(qt.prevClose || row.prev_close || (row.fl_signal_close || row.sys2_signal_close) || anc.c || px);
-  const baseClose = Number((row && (row.fl_signal_close || row.sys2_signal_close)) || prevC || px);
+  const _isT0BaseV = Boolean(cohort === "T0_NEXT" || (row && String(row.fl_signal_date || "").slice(0, 10) === getBjNow().ymd));
+  const baseClose = _isT0BaseV
+    ? Number(px || (row && (row.price || row.close || row.fl_signal_close)) || prevC)
+    : Number((row && (row.fl_signal_close || row.sys2_signal_close)) || prevC || px);
   const vwap = Number(qt.vwap || row.live_vwap || 0);
   const openPx = Number(qt.open || row.open || 0);
   const openPct = (prevC > 0 && openPx > 0) ? ((openPx - prevC) / prevC) * 100 : (px > 0 && prevC > 0 ? ((px - prevC) / prevC) * 100 : 0);
@@ -6412,9 +6419,9 @@ function evalUnifiedBuyVerdictV51(code) {
     {
       title: "上方套牢与空间",
       value: `${chip.dBreakPlain || chip.dBreakGrade} (近套${chip.ov05.toFixed(1)}%)`,
-      sub: `距首压 ${chip.distResPct >= 0 ? "+" : ""}${chip.distResPct.toFixed(1)}% ${chip.isTrueVacuum ? "· 👑真真空无墙" : ""} ｜ 换手${(chip.ma5Turn || 0).toFixed(1)}%`,
+      sub: `距首压 ${chip.distResPct >= 0 ? "+" : ""}${chip.distResPct.toFixed(1)}% ${chip.isTrueVacuum ? "· 👑真真空无墙" : ""} ｜ ${hsl > 0 ? `日换${hsl.toFixed(1)}%` : `5日均换${(chip.ma5Turn || 0).toFixed(1)}%`}`,
       state: chip.dBreakIsIron ? "bad" : ((chip.ov05 <= 5.0 || chip.isTrueVacuum) ? "ok" : "warn"),
-      src: "V57.5实证", srcCls: "s6y"
+      src: "V58.0实证", srcCls: "s6y"
     }
   ];
 
@@ -10214,7 +10221,8 @@ function classifyUnifiedTierV52(it, ctx) {
   const _v525WeakDay = Boolean(Number(_effMbT.up_ratio ?? 50) < 40.0 && !_isLiveUnfreezeT);
   const _v526IronT = Boolean(uv && uv.chip && uv.chip.dBreakIsIron);
   const _v525RawRsnsT = (_v525RecT && Array.isArray(_v525RecT.v525_reasons)) ? _v525RecT.v525_reasons.filter(Boolean) : [];
-  const _v525OnlyResWallT = Boolean(_adGrayEffT.softWallDowngraded && _v525RawRsnsT.length > 0 && _v525RawRsnsT.every(r => /共振强墙/.test(String(r))));
+  const _v525OnlyOldDbIronT = Boolean(!_v526IronT && _v525RawRsnsT.length > 0 && _v525RawRsnsT.every(r => /贴身铁板\(Db=/.test(String(r))));
+  const _v525OnlyResWallT = Boolean((_adGrayEffT.softWallDowngraded && _v525RawRsnsT.length > 0 && _v525RawRsnsT.every(r => /共振强墙/.test(String(r)))) || _v525OnlyOldDbIronT);
   const _kwLiveDefT = it.kwRec ? evalLivePoolDefenseV568(it.kwRec, uv && uv.chip, "KW").isDef : false;
   const _anLiveDefT = it.anRec ? evalLivePoolDefenseV568(it.anRec, uv && uv.chip, "AN").isDef : false;
   const _v525IsDefenseT = Boolean(
@@ -10752,8 +10760,10 @@ function renderLeftPoolCardsV49(autoSelectFirst = false) {
     const _isDualGray = _adGrayEffC.isGray;
     const _v525Rec = (_adRowChk && _adRowChk.v525_tier) ? _adRowChk : ((it.diRec && it.diRec.v525_tier) ? it.diRec : ((it.sgRec && it.sgRec.v525_tier) ? it.sgRec : row));
     const _v525IsS = Boolean(_v525Rec && _v525Rec.v525_is_s === true);
-    const _v525RawRsnsC = (_v525Rec && Array.isArray(_v525Rec.v525_reasons)) ? _v525Rec.v525_reasons.filter(Boolean) : [];
-    const _v525OnlyResWallC = Boolean(_adGrayEffC.softWallDowngraded && _v525RawRsnsC.length > 0 && _v525RawRsnsC.every(r => /共振强墙/.test(String(r))));
+    const _v525RawRsnsC = (_v525Rec && Array.isArray(_v525Rec.v525_reasons)) ? _v525Rec.v525_reasons.filter(Boolean).filter(r => !(!it.dBreakIsIron && /贴身铁板\(Db=/.test(String(r)))) : [];
+    const _v525HadRawRsnsC = Boolean(_v525Rec && Array.isArray(_v525Rec.v525_reasons) && _v525Rec.v525_reasons.filter(Boolean).length > 0);
+    const _v525OnlyOldDbIronC = Boolean(!it.dBreakIsIron && _v525HadRawRsnsC && _v525RawRsnsC.length === 0);
+    const _v525OnlyResWallC = Boolean((_adGrayEffC.softWallDowngraded && _v525RawRsnsC.length > 0 && _v525RawRsnsC.every(r => /共振强墙/.test(String(r)))) || _v525OnlyOldDbIronC);
     const _v525IsGray = Boolean(!it.isHold && _v525Rec && _v525Rec.v525_is_gray === true && !_v525OnlyResWallC);
     const _isMacroDefCleanCard = Boolean(!it.isHold && _ti.tier === 7 && _ti.subRole === "MACRO_DEFENSE_CLEAN" && !(it.uv && it.uv.verdictTone === "ban"));
     const _isHardBanCardV568 = Boolean(!it.isHold && (_ti.tier === 8 || (it.uv && it.uv.verdictTone === "ban") || it.dBreakIsIron));
@@ -10821,8 +10831,6 @@ function renderLeftPoolCardsV49(autoSelectFirst = false) {
     }
     if (it.falseStop) {
       v31Badges.push(`<span class="sc2-tag act-wait" onclick="openResWallDetailV521(event,'${it.code}')" style="cursor:pointer;">⚠️放量破均线滞跌</span>`);
-    } else if (!_isHardBanCardV568 && (it.supA || it.b1Stop)) {
-      v31Badges.push(`<span class="sc2-tag" onclick="openResWallDetailV521(event,'${it.code}')" style="cursor:pointer;background:rgba(16,185,129,0.14);color:#6ee7b7;border:1px solid rgba(16,185,129,0.38);">🛡️${it.supA ? "底仓托底" : ""}${it.supA && it.b1Stop ? "+" : ""}${it.b1Stop ? "放量抄底" : ""}</span>`);
     }
     // V57.8 全站10池首页卡片透出实时五档吃墙状态 + 低价织布机警示
     if (it.obWall && it.obWall.hasBook5 && !it.isHold) {
@@ -10855,7 +10863,7 @@ function renderLeftPoolCardsV49(autoSelectFirst = false) {
     const _kwBList = (it.kwRec && Array.isArray(it.kwRec.badges) && it.kwRec.badges.length)
       ? it.kwRec.badges
       : (Array.isArray(row.kw_v53_badges) ? row.kw_v53_badges : []);
-    _kwBList.slice(0, 3).forEach((kb) => {
+    _kwBList.filter((kb) => !(!it.dBreakIsIron && /Db=.*贴身铁板/.test(String(kb || "")))).slice(0, 3).forEach((kb) => {
       const s = String(kb || "");
       const isWarn = s.includes("⚠️") || s.includes("🚫") || s.includes("⛔");
       const st = isWarn
@@ -13069,10 +13077,12 @@ function renderRight300dCyqChartV49(code) {
     { yAxis: curIdx, lineStyle: { color: "#f8cf5c", width: 1.7 }, label: Object.assign({ formatter: "现价 " + curPx.toFixed(2) + " (0.0%)", position: curLblPos, color: "#f8cf5c", fontSize: 10 }, lblPill) },
     { yAxis: resIdx, lineStyle: { color: "#ff7849", type: "dashed", width: 1.6 }, label: Object.assign({ formatter: "第一道压力 " + cyq.firstResPx.toFixed(2) + " (+" + (curPx > 0 ? (((cyq.firstResPx - curPx) / curPx) * 100).toFixed(1) : "0.0") + "%)", position: resLblPos, color: "#fdba74", fontSize: 10 }, lblPill) }
   ];
-  if (res2Idx >= 0 && Math.abs(res2Idx - resIdx) >= 3) {
-    _cyqMarkLines.push({ yAxis: res2Idx, lineStyle: { color: "#38bdf8", type: "dotted", width: 1.4 }, label: Object.assign({ formatter: "上方主套牢山 " + cyq.res2Px.toFixed(2) + " (+" + (curPx > 0 ? (((cyq.res2Px - curPx) / curPx) * 100).toFixed(1) : "0.0") + "%)", position: "insideStartTop", color: "#7dd3fc", fontSize: 9.5 }, lblPill) });
+  if (res2Idx >= 0) {
+    _cyqMarkLines.push({ yAxis: res2Idx, lineStyle: { color: "#38bdf8", type: "dotted", width: 1.4 }, label: Object.assign({ formatter: "上方主套牢山 " + cyq.res2Px.toFixed(2) + " (+" + (curPx > 0 ? (((cyq.res2Px - curPx) / curPx) * 100).toFixed(1) : "0.0") + "%)", position: Math.abs(res2Idx - resIdx) >= 3 ? "insideStartTop" : "insideMiddleTop", color: "#7dd3fc", fontSize: 9.5 }, lblPill) });
   } else {
-    _cyqMarkLines.push({ yAxis: peakIdx, lineStyle: { color: "#a855f7", type: "dotted", width: 1.3 }, label: Object.assign({ formatter: "上方主套牢山 " + (cyq.prices[peakIdx] || 0).toFixed(2) + " (" + (yPcts[peakIdx] >= 0 ? "+" : "") + (yPcts[peakIdx] || 0).toFixed(1) + "%)", position: peakLblPos, color: "#d8b4fe", fontSize: 9.5 }, lblPill) });
+    const _pkPx = Number(cyq.prices[peakIdx] || 0);
+    const _pkLbl = _pkPx > curPx ? "上方主套牢山 " : "主力获利峰 ";
+    _cyqMarkLines.push({ yAxis: peakIdx, lineStyle: { color: _pkPx > curPx ? "#a855f7" : "#22e58b", type: "dotted", width: 1.3 }, label: Object.assign({ formatter: _pkLbl + _pkPx.toFixed(2) + " (" + (yPcts[peakIdx] >= 0 ? "+" : "") + (yPcts[peakIdx] || 0).toFixed(1) + "%)", position: peakLblPos, color: _pkPx > curPx ? "#d8b4fe" : "#86efac", fontSize: 9.5 }, lblPill) });
   }
   if (sup1Idx >= 0) {
     _cyqMarkLines.push({ yAxis: sup1Idx, lineStyle: { color: "#22e58b", type: "dashed", width: 1.5 }, label: Object.assign({ formatter: "脚下支撑地板 " + cyq.sup1Px.toFixed(2) + " (" + (curPx > 0 ? (((cyq.sup1Px - curPx) / curPx) * 100).toFixed(1) : "0.0") + "%)", position: "insideEndBottom", color: "#6ee7b7", fontSize: 10 }, lblPill) });
@@ -13122,7 +13132,7 @@ function renderRight300dCyqChartV49(code) {
     strip.innerHTML = `
       <div onclick="openResWallDetailV521(event,'${c}')" title="点击查看筹码大白话详细说明" style="width:100%;display:flex;flex-direction:column;gap:4px;padding:6px 8px;border-radius:8px;background:rgba(15,23,42,0.58);border:1px solid rgba(148,163,184,0.18);cursor:pointer;">
         <div style="display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;justify-content:space-between;">
-          <span>往上涨难不难: <b style="color:${_dbCol};">${esc(_dbPlain)}(需${Number(cyq.dBreak || 0).toFixed(1)}天换手)</b></span>
+          <span>往上涨难不难: <b style="color:${_dbCol};">${esc(_dbPlain)}(近套${Number(cyq.ov05Pct || 0).toFixed(1)}%)</b></span>
           <span>往下跌有人接吗: <b style="color:${_supCol};">${_supLbl}</b></span>
           <span>格局: <b style="color:#f8cf5c;">${esc(_qPlain)}</b></span>
         </div>
@@ -13804,7 +13814,7 @@ function updateTopClockAndMacroPillsV49() {
           ? ` ｜ 🔴全A股红盘 ${ouObj.ratio.toFixed(1)}% <35% · 双控A反核/水下停火`
           : ` ｜ 🟡全A股红盘 ${ouObj.ratio.toFixed(1)}% (双控A正常)`))
       : " ｜ 📡正在拉取全A股实时红盘率(≥55%自动解冻昨晚防守)";
-    const rawBanner575 = String(v525Sum.defense_banner || "🛡️ V57.9 气象已就绪").replace(/V56\.8|V57\.5|V57\.6|V57\.7|V57\.8/g, "V57.9");
+    const rawBanner575 = String(v525Sum.defense_banner || "🛡️ V58.0 气象已就绪").replace(/V56\.8|V57\.5|V57\.6|V57\.7|V57\.8|V57\.9/g, "V58.0");
     v525Txt.textContent = rawBanner575 + ouSuffix;
     if (ouObj.valid && ouObj.ratio >= 55.0) {
       v525Bar.style.borderColor = "rgba(52,211,153,0.72)";
@@ -14710,7 +14720,7 @@ async function bootV49SuperCockpit() {
 }
 
 /* ==================== V51.14 永久防旧缓存四重引擎（交易日自动清临时缓存 + 实时优先判定 + 顶部新鲜度状态灯 + 新版网页自动热检） ==================== */
-const DWL_APP_BUILD_VER_V5114 = "V57.9";
+const DWL_APP_BUILD_VER_V5114 = "V58.0";
 const DWL_LAST_TRADING_YMD_KEY_V5114 = "DWL_V5114_LAST_TRADING_YMD";
 let _lastVerCheckTsV5114 = 0;
 

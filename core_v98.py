@@ -509,15 +509,16 @@ def calc_cyq_v2_dual_ruler_arrays(
     mid_max = float(up_c.get("mid_max", 1.2))
     heavy_max = float(up_c.get("heavy_max", 1.8))
     iron_min = float(up_c.get("iron_hard_min", 1.8))
-    if d_break < easy_max:
-        d_break_grade = "🟢易破"
-    elif d_break <= mid_max:
-        d_break_grade = "🟡中压"
-    elif d_break <= heavy_max:
-        d_break_grade = "🟠偏重"
+    # V58.0 6年405万行实证根修正：废除被换手率污染的老Db>1.8铁板，统一改为贴身巨量套牢墙(ov05>=24%且距首压<3.5%)
+    d_break_is_iron = bool(ov05_v2 >= 24.0 and dist_res1_pct < 3.5)
+    if d_break_is_iron:
+        d_break_grade = "🔴贴身巨套"
+    elif ov05_v2 <= 5.0:
+        d_break_grade = "🟢轻套好拉"
+    elif ov05_v2 <= 12.0:
+        d_break_grade = "🟡中套阻力"
     else:
-        d_break_grade = "🔴贴身铁板"
-    d_break_is_iron = bool(d_break > iron_min)
+        d_break_grade = "🟠套牢偏重"
 
     # 下尺：S1 + A 底峰锁仓承接 + B1 单日放量收脚止跌 + 假止跌排雷
     s1_lo = cur_px * (1.0 + float(dn_c.get("s1_lo_pct", -8.0)) / 100.0)
@@ -740,12 +741,10 @@ def evaluate_dual_core_gray_rules(item: dict, is_m1_retreat: bool = False, day_d
                 reasons.append(str(labels.get("isolated_day") or "[灰·孤立日<=3只]"))
         except Exception:
             pass
-    # V52.6 全轨硬闸：D_break > 1.8 贴身铁板强制灰显拦截
-    _v526_up = (get_v526_cyq_dual_ruler_ssot().get('upper_ruler') or {})
-    _iron_lim = to_float(_v526_up.get('iron_hard_min'), 1.8)
+    # V58.0 全轨硬闸：仅由6年证真 d_break_is_iron (ov05>=24%且距首压<3.5%) 触发，不再用老Db>1.8误杀真真空好票
     _d_brk = to_float((item or {}).get('d_break', (item or {}).get('d_brk', 0.0)), 0.0)
-    if bool((item or {}).get('d_break_is_iron')) or _d_brk > _iron_lim:
-        reasons.append(f'[灰·贴身铁板Db={_d_brk:.2f}]')
+    if bool((item or {}).get('d_break_is_iron')):
+        reasons.append(f'[灰·贴身巨套Db={_d_brk:.2f}]')
 
     return {
         "is_gray": len(reasons) > 0,
@@ -784,7 +783,7 @@ def evaluate_v53_kw_resonance_stock(rec: dict, up_ratio: float = 50.0, sector_zt
     space = float(rec.get("dist_res1_pct") if rec.get("dist_res1_pct") is not None else (rec.get("eff_res_dist") if rec.get("eff_res_dist") is not None else 5.0))
     g60 = float(rec.get("gain60") or 0.0)
     db = float(rec.get("d_break") or 0.0)
-    is_iron = bool(rec.get("d_break_is_iron") or db > 1.5)
+    is_iron = bool(rec.get("d_break_is_iron") or (ov05 >= 24.0 and space < 3.5))
     close_px = float(rec.get("close") or rec.get("price") or 0.0)
     is_0925_unfreeze = (open_up_ratio is not None and float(open_up_ratio) >= 55.0)
     eff_breadth_ok = (up_ratio >= 40.0) or is_0925_unfreeze
@@ -1496,12 +1495,10 @@ def evaluate_v525_s_tier_defense(
         else:
             reasons.append("命中G6风控灰显")
 
-    # V52.6 全轨硬闸：D_break > 1.8 贴身铁板强制拦截进防守灰显，禁发皇冠与挂单价
-    _v526_up_c = (get_v526_cyq_dual_ruler_ssot().get('upper_ruler') or {})
-    _v526_iron_lim = to_float(_v526_up_c.get('iron_hard_min'), 1.8)
+    # V58.0 全轨硬闸：仅由6年证真 d_break_is_iron 触发，彻底根治真真空(+13.6%)被老Db>1.8灰显拦截的矛盾
     _v526_d_brk = to_float((item or {}).get('d_break', (item or {}).get('d_brk', 0.0)), 0.0)
-    if bool((item or {}).get('d_break_is_iron')) or _v526_d_brk > _v526_iron_lim:
-        reasons.append(f'贴身铁板(Db={_v526_d_brk:.2f}>{_v526_iron_lim:.1f})')
+    if bool((item or {}).get('d_break_is_iron')):
+        reasons.append(f'贴身巨量套牢墙(ov05≥24%·Db={_v526_d_brk:.2f})')
 
     if side_u == "AUX":
         u_cfg = cfg.get("up_s_tier") or {}

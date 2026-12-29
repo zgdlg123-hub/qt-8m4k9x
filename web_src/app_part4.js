@@ -1722,10 +1722,12 @@ function renderRight300dCyqChartV49(code) {
     { yAxis: curIdx, lineStyle: { color: "#f8cf5c", width: 1.7 }, label: Object.assign({ formatter: "现价 " + curPx.toFixed(2) + " (0.0%)", position: curLblPos, color: "#f8cf5c", fontSize: 10 }, lblPill) },
     { yAxis: resIdx, lineStyle: { color: "#ff7849", type: "dashed", width: 1.6 }, label: Object.assign({ formatter: "第一道压力 " + cyq.firstResPx.toFixed(2) + " (+" + (curPx > 0 ? (((cyq.firstResPx - curPx) / curPx) * 100).toFixed(1) : "0.0") + "%)", position: resLblPos, color: "#fdba74", fontSize: 10 }, lblPill) }
   ];
-  if (res2Idx >= 0 && Math.abs(res2Idx - resIdx) >= 3) {
-    _cyqMarkLines.push({ yAxis: res2Idx, lineStyle: { color: "#38bdf8", type: "dotted", width: 1.4 }, label: Object.assign({ formatter: "上方主套牢山 " + cyq.res2Px.toFixed(2) + " (+" + (curPx > 0 ? (((cyq.res2Px - curPx) / curPx) * 100).toFixed(1) : "0.0") + "%)", position: "insideStartTop", color: "#7dd3fc", fontSize: 9.5 }, lblPill) });
+  if (res2Idx >= 0) {
+    _cyqMarkLines.push({ yAxis: res2Idx, lineStyle: { color: "#38bdf8", type: "dotted", width: 1.4 }, label: Object.assign({ formatter: "上方主套牢山 " + cyq.res2Px.toFixed(2) + " (+" + (curPx > 0 ? (((cyq.res2Px - curPx) / curPx) * 100).toFixed(1) : "0.0") + "%)", position: Math.abs(res2Idx - resIdx) >= 3 ? "insideStartTop" : "insideMiddleTop", color: "#7dd3fc", fontSize: 9.5 }, lblPill) });
   } else {
-    _cyqMarkLines.push({ yAxis: peakIdx, lineStyle: { color: "#a855f7", type: "dotted", width: 1.3 }, label: Object.assign({ formatter: "上方主套牢山 " + (cyq.prices[peakIdx] || 0).toFixed(2) + " (" + (yPcts[peakIdx] >= 0 ? "+" : "") + (yPcts[peakIdx] || 0).toFixed(1) + "%)", position: peakLblPos, color: "#d8b4fe", fontSize: 9.5 }, lblPill) });
+    const _pkPx = Number(cyq.prices[peakIdx] || 0);
+    const _pkLbl = _pkPx > curPx ? "上方主套牢山 " : "主力获利峰 ";
+    _cyqMarkLines.push({ yAxis: peakIdx, lineStyle: { color: _pkPx > curPx ? "#a855f7" : "#22e58b", type: "dotted", width: 1.3 }, label: Object.assign({ formatter: _pkLbl + _pkPx.toFixed(2) + " (" + (yPcts[peakIdx] >= 0 ? "+" : "") + (yPcts[peakIdx] || 0).toFixed(1) + "%)", position: peakLblPos, color: _pkPx > curPx ? "#d8b4fe" : "#86efac", fontSize: 9.5 }, lblPill) });
   }
   if (sup1Idx >= 0) {
     _cyqMarkLines.push({ yAxis: sup1Idx, lineStyle: { color: "#22e58b", type: "dashed", width: 1.5 }, label: Object.assign({ formatter: "脚下支撑地板 " + cyq.sup1Px.toFixed(2) + " (" + (curPx > 0 ? (((cyq.sup1Px - curPx) / curPx) * 100).toFixed(1) : "0.0") + "%)", position: "insideEndBottom", color: "#6ee7b7", fontSize: 10 }, lblPill) });
@@ -1775,7 +1777,7 @@ function renderRight300dCyqChartV49(code) {
     strip.innerHTML = `
       <div onclick="openResWallDetailV521(event,'${c}')" title="点击查看筹码大白话详细说明" style="width:100%;display:flex;flex-direction:column;gap:4px;padding:6px 8px;border-radius:8px;background:rgba(15,23,42,0.58);border:1px solid rgba(148,163,184,0.18);cursor:pointer;">
         <div style="display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;justify-content:space-between;">
-          <span>往上涨难不难: <b style="color:${_dbCol};">${esc(_dbPlain)}(需${Number(cyq.dBreak || 0).toFixed(1)}天换手)</b></span>
+          <span>往上涨难不难: <b style="color:${_dbCol};">${esc(_dbPlain)}(近套${Number(cyq.ov05Pct || 0).toFixed(1)}%)</b></span>
           <span>往下跌有人接吗: <b style="color:${_supCol};">${_supLbl}</b></span>
           <span>格局: <b style="color:#f8cf5c;">${esc(_qPlain)}</b></span>
         </div>
@@ -2457,7 +2459,7 @@ function updateTopClockAndMacroPillsV49() {
           ? ` ｜ 🔴全A股红盘 ${ouObj.ratio.toFixed(1)}% <35% · 双控A反核/水下停火`
           : ` ｜ 🟡全A股红盘 ${ouObj.ratio.toFixed(1)}% (双控A正常)`))
       : " ｜ 📡正在拉取全A股实时红盘率(≥55%自动解冻昨晚防守)";
-    const rawBanner575 = String(v525Sum.defense_banner || "🛡️ V57.9 气象已就绪").replace(/V56\.8|V57\.5|V57\.6|V57\.7|V57\.8/g, "V57.9");
+    const rawBanner575 = String(v525Sum.defense_banner || "🛡️ V58.0 气象已就绪").replace(/V56\.8|V57\.5|V57\.6|V57\.7|V57\.8|V57\.9/g, "V58.0");
     v525Txt.textContent = rawBanner575 + ouSuffix;
     if (ouObj.valid && ouObj.ratio >= 55.0) {
       v525Bar.style.borderColor = "rgba(52,211,153,0.72)";

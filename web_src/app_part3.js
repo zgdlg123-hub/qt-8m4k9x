@@ -1781,7 +1781,8 @@ function classifyUnifiedTierV52(it, ctx) {
   const _v525WeakDay = Boolean(Number(_effMbT.up_ratio ?? 50) < 40.0 && !_isLiveUnfreezeT);
   const _v526IronT = Boolean(uv && uv.chip && uv.chip.dBreakIsIron);
   const _v525RawRsnsT = (_v525RecT && Array.isArray(_v525RecT.v525_reasons)) ? _v525RecT.v525_reasons.filter(Boolean) : [];
-  const _v525OnlyResWallT = Boolean(_adGrayEffT.softWallDowngraded && _v525RawRsnsT.length > 0 && _v525RawRsnsT.every(r => /共振强墙/.test(String(r))));
+  const _v525OnlyOldDbIronT = Boolean(!_v526IronT && _v525RawRsnsT.length > 0 && _v525RawRsnsT.every(r => /贴身铁板\(Db=/.test(String(r))));
+  const _v525OnlyResWallT = Boolean((_adGrayEffT.softWallDowngraded && _v525RawRsnsT.length > 0 && _v525RawRsnsT.every(r => /共振强墙/.test(String(r)))) || _v525OnlyOldDbIronT);
   const _kwLiveDefT = it.kwRec ? evalLivePoolDefenseV568(it.kwRec, uv && uv.chip, "KW").isDef : false;
   const _anLiveDefT = it.anRec ? evalLivePoolDefenseV568(it.anRec, uv && uv.chip, "AN").isDef : false;
   const _v525IsDefenseT = Boolean(
@@ -2319,8 +2320,10 @@ function renderLeftPoolCardsV49(autoSelectFirst = false) {
     const _isDualGray = _adGrayEffC.isGray;
     const _v525Rec = (_adRowChk && _adRowChk.v525_tier) ? _adRowChk : ((it.diRec && it.diRec.v525_tier) ? it.diRec : ((it.sgRec && it.sgRec.v525_tier) ? it.sgRec : row));
     const _v525IsS = Boolean(_v525Rec && _v525Rec.v525_is_s === true);
-    const _v525RawRsnsC = (_v525Rec && Array.isArray(_v525Rec.v525_reasons)) ? _v525Rec.v525_reasons.filter(Boolean) : [];
-    const _v525OnlyResWallC = Boolean(_adGrayEffC.softWallDowngraded && _v525RawRsnsC.length > 0 && _v525RawRsnsC.every(r => /共振强墙/.test(String(r))));
+    const _v525RawRsnsC = (_v525Rec && Array.isArray(_v525Rec.v525_reasons)) ? _v525Rec.v525_reasons.filter(Boolean).filter(r => !(!it.dBreakIsIron && /贴身铁板\(Db=/.test(String(r)))) : [];
+    const _v525HadRawRsnsC = Boolean(_v525Rec && Array.isArray(_v525Rec.v525_reasons) && _v525Rec.v525_reasons.filter(Boolean).length > 0);
+    const _v525OnlyOldDbIronC = Boolean(!it.dBreakIsIron && _v525HadRawRsnsC && _v525RawRsnsC.length === 0);
+    const _v525OnlyResWallC = Boolean((_adGrayEffC.softWallDowngraded && _v525RawRsnsC.length > 0 && _v525RawRsnsC.every(r => /共振强墙/.test(String(r)))) || _v525OnlyOldDbIronC);
     const _v525IsGray = Boolean(!it.isHold && _v525Rec && _v525Rec.v525_is_gray === true && !_v525OnlyResWallC);
     const _isMacroDefCleanCard = Boolean(!it.isHold && _ti.tier === 7 && _ti.subRole === "MACRO_DEFENSE_CLEAN" && !(it.uv && it.uv.verdictTone === "ban"));
     const _isHardBanCardV568 = Boolean(!it.isHold && (_ti.tier === 8 || (it.uv && it.uv.verdictTone === "ban") || it.dBreakIsIron));
@@ -2388,8 +2391,6 @@ function renderLeftPoolCardsV49(autoSelectFirst = false) {
     }
     if (it.falseStop) {
       v31Badges.push(`<span class="sc2-tag act-wait" onclick="openResWallDetailV521(event,'${it.code}')" style="cursor:pointer;">⚠️放量破均线滞跌</span>`);
-    } else if (!_isHardBanCardV568 && (it.supA || it.b1Stop)) {
-      v31Badges.push(`<span class="sc2-tag" onclick="openResWallDetailV521(event,'${it.code}')" style="cursor:pointer;background:rgba(16,185,129,0.14);color:#6ee7b7;border:1px solid rgba(16,185,129,0.38);">🛡️${it.supA ? "底仓托底" : ""}${it.supA && it.b1Stop ? "+" : ""}${it.b1Stop ? "放量抄底" : ""}</span>`);
     }
     // V57.8 全站10池首页卡片透出实时五档吃墙状态 + 低价织布机警示
     if (it.obWall && it.obWall.hasBook5 && !it.isHold) {
@@ -2422,7 +2423,7 @@ function renderLeftPoolCardsV49(autoSelectFirst = false) {
     const _kwBList = (it.kwRec && Array.isArray(it.kwRec.badges) && it.kwRec.badges.length)
       ? it.kwRec.badges
       : (Array.isArray(row.kw_v53_badges) ? row.kw_v53_badges : []);
-    _kwBList.slice(0, 3).forEach((kb) => {
+    _kwBList.filter((kb) => !(!it.dBreakIsIron && /Db=.*贴身铁板/.test(String(kb || "")))).slice(0, 3).forEach((kb) => {
       const s = String(kb || "");
       const isWarn = s.includes("⚠️") || s.includes("🚫") || s.includes("⛔");
       const st = isWarn
