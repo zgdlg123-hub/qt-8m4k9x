@@ -2,7 +2,6 @@
   "version": "V50.0",
   "updated_at": "2026-12-27 15:01:11 CST",
   "architecture": "PURE_MAINBOARD_NON_ST_CLOCK_GATED_INCREMENTAL_DOM_RADAR",
-  "entry_url": "docs/radar.html",
   "daily_anchor_source": "docs/daily_anchor_lite.json",
   "poll_interval_ms": 4000,
   "stock_universe": {
@@ -51,8 +50,7 @@
     "step_9_1_doctor_bridge": "Completed in 0981b8a: StockDoctor <-> FlowRadar V2.0 bidirectional cost sync & mainboard guardrail",
     "step_9_2_forward_bridge": {
       "synced_files": [
-        "forward_tracker.py (FORWARD_HUB_HTML_TEMPLATE SSOT)",
-        "docs/forward.html"
+        "forward_tracker.py (FORWARD_HUB_HTML_TEMPLATE SSOT)"
       ],
       "entry_points_in_forward": [
         "Top header glowing pill: 📡 主力雷达 ↗ (#btnFwdTopRadar) + 🩺 筹码深诊 ↗",
@@ -61,7 +59,7 @@
         "Tab 3 5-Day Rolling Watch Pool (Desktop table + Fold8 mobile cards): 📡 盯盘 / 📡 盯主力 + 🩺 筹码深诊",
         "Incoming ?code=XXXXXX Handoff Bar (#fwdFocusBar): auto-highlights & scrolls to matched stock across all 3 tabs + 1-tap prefilled ledger entry"
       ],
-      "holding_cost_sync": "Edits/deletions/hydrations in forward.html automatically sync dwl_forward_journal_cache_v45 and DWL_FLOW_RADAR_HOLD_COST_V1"
+      "holding_cost_sync": "Edits/deletions/hydrations in in-page ledger drawer automatically sync dwl_forward_journal_cache_v45 and DWL_FLOW_RADAR_HOLD_COST_V1"
     },
     "step_9_3_cockpit_bridge": {
       "synced_files": [
@@ -310,7 +308,7 @@
     "self_check_fn": "window.runFlowRadarFullSelfCheckV2()",
     "playwright_mobile_qa": [
       "Main Cockpit 390x844 render + #rrHomeBtn + Dip Window + Race Board",
-      "FlowRadar V2.0 (docs/radar.html) Fold8 Cover Screen (372x844) & Unfolded Inner Screen (884x960) zero-error render + Android back-handler + gallery bridge contract"
+      "FlowRadar V2.0 Fold8 Cover Screen (372x844) & Unfolded Inner Screen (884x960) zero-error render + Android back-handler + gallery bridge contract"
     ],
     "map_doc_updated": "MAP.md updated to V48.0 × FlowRadar V2.0 (24-step full-stack architecture)"
   },

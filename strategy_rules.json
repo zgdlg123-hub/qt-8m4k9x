@@ -860,7 +860,6 @@
     "updated_at": "2026-12-24 14:55:00 CST",
     "shallow_low_open_gold": {
       "enabled": true,
-      "card_key": "SHALLOW_GOLD",
       "card_title": "🌊 浅水低开金矿（09:25直买）",
       "gap_min_pct": -3.0,
       "gap_max_pct": -0.3,
@@ -986,12 +985,6 @@
         "master": "AUCTION_DUAL",
         "sub": "NONE",
         "title": "⚡ 09:25 竞价双核(6年冠军)"
-      },
-      {
-        "key": "SHALLOW_GOLD",
-        "master": "SHALLOW_GOLD",
-        "sub": "NONE",
-        "title": "🌊 浅水低开金矿（09:25直买）"
       },
       {
         "key": "DARK_INFLOW",

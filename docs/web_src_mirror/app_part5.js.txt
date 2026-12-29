@@ -2968,26 +2968,6 @@ async function scanDarkInflowLiveV517(isManual = false) {
   }
 }
 
-/* V51.8 独立刷新浅水低开金矿池 */
-async function refreshShallowGoldPoolV518() {
-  showToast("🌊 正在拉取最新浅水低开金矿池与实时盘口…", "info", 1800);
-  try {
-    const res = await fetchLocalDataJsonSafeV5119(6000);
-    V49.masterPool = "SHALLOW_GOLD";
-    V49.subCond = "NONE";
-    syncSafePoolsFromStateV515();
-    if (typeof pollWatchPoolNow === "function") {
-      try { await pollWatchPoolNow(true); } catch (_) {}
-    }
-    renderFilterCabinCountsV49();
-    renderLeftPoolCardsV49(true);
-    const cnt = Object.keys(V49.shallowGoldMap || {}).length;
-    showToast(res.ok ? `✅ 浅水低开金矿已刷新：当前 ${cnt} 只` : `✅ 浅水金矿实时盘口已刷新：当前 ${cnt} 只（云端快照暂未联通）`, "info", 2400);
-  } catch (_) {
-    showToast("⚠️ 刷新浅水低开金矿异常，请稍后重试", "warn", 2000);
-  }
-}
-
 /* V51.25 独立刷新 09:25 竞价双核池与实时盘口 */
 async function refreshAuctionDualPoolV5125() {
   if (V49.auctionDualRefreshing) return;

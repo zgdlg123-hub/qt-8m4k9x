@@ -18,7 +18,7 @@
 ## 二、核心代码与四页合一超级驾驶舱
 - `core_v98.py`：选股指标、筹码结构、3.8% 统一因果压力位、四重纯首板与 2 连板隔离、V51.2/V3.1 参数读取核心库。
 - `watch_dashboard.py`：三线选股与盯盘主引擎，生成 `docs/data.json`、`docs/daily_anchor_lite.json`（3,100+ 主板轻锚点）并编译 `dashboard_template.html` → `docs/index.html`。
-- `dashboard_template.html` → `docs/index.html`：**四页合一超级驾驶舱**（集主驾驶舱、FlowRadar 主力资金雷达、StockDoctor 300日筹码深诊、三合一实盘账本与7套主题于一体；`docs/radar.html`、`docs/doctor.html`、`docs/forward.html` 仅保留 0 秒无缝跳转兼容壳）。
+- `dashboard_template.html` → `docs/index.html`：**四页合一超级驾驶舱**（集主驾驶舱、FlowRadar 主力资金雷达、StockDoctor 300日筹码深诊、三合一实盘账本与7套主题于一体）。
 - `laowang_engine.py` + `laowang_history.json`：分阶段明暗盘洗盘豁免与资金校准引擎。
 - `forward_tracker.py`：实盘持仓永久台账（`holdings_journal.json`）与每日精品 5 日滚动追踪池（`docs/forward_payload.json`）。
 - `hold_monitor.py`：云端锁屏微信守护（PushPlus 唯一推送通道）：盘中双责守护（① 在持 SW3/SW2 + 破均出逃 + 定增解禁黑天鹅；② 全主板非 ST 独立猎手 4 道硬闸兜底）。

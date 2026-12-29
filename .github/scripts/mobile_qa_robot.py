@@ -6,8 +6,7 @@ qt-8m4k9x V55.6 真机三视口与全功能自动验收机器人 (Playwright)
 2. 左右独立「4模式复制 & 2x Retina 高清黑金截图」实测（左栏总池全景长图/纯净名单 + 右栏单股同屏战报图/名片图 + saveBase64Image 相册直存桥接）
 3. 页内「📒 账本&复盘」3 标签极速抽屉（永久账本 / 昨选4时段&猎手结算 / 精品5日追踪）+「⚙️ 设置」7套高定主题切换 + 安卓返回键逐级关窗
 4. 372×844 三星 Fold8 折叠窄外屏零溢出 + 884×960 Fold8 展开内屏左池右舱 sticky 双栏固定同屏
-5. 旧链接兼容跳转壳（radar.html / doctor.html / forward.html 携带 ?code=&view= 0秒无缝跳回 index.html 对应视图）
-6. 全流程 JS pageerror === 0 严苛门禁
+5. 全流程 JS pageerror === 0 严苛门禁
 """
 
 import http.server
@@ -193,17 +192,7 @@ def run_qa() -> int:
             page.screenshot(path=str(shot4), full_page=False)
             saved_shots.append(shot4.name)
 
-            # 6. 旧链接轻量兼容跳转壳实测 (radar.html?code=603200 & forward.html -> index.html 0秒无缝跳转)
-            page.goto(f"http://127.0.0.1:{port}/radar.html?code=603200", wait_until="domcontentloaded", timeout=20000)
-            page.wait_for_timeout(700)
-            redir1_ok = ("index.html" in page.url) and ("code=603200" in page.url)
-
-            page.goto(f"http://127.0.0.1:{port}/forward.html", wait_until="domcontentloaded", timeout=20000)
-            page.wait_for_timeout(700)
-            redir2_ok = ("index.html" in page.url) and page.evaluate("() => document.getElementById('ledgerDrawerModal').classList.contains('show')")
-            checks.append(("radar/doctor/forward 旧链接0秒无缝兼容跳转壳", bool(redir1_ok and redir2_ok), f"radar->{redir1_ok} | forward->{redir2_ok}"))
-
-            # 6.5 V56.7 核心视觉交互组件验收（10张2×5策略卡+底栏10标签1对1对齐+动态买卖卡+零溢出）
+            # 6. 核心视觉交互组件验收（10张2×5策略卡+底栏10标签1对1对齐+动态买卖卡+零溢出）
             page.goto(f"http://127.0.0.1:{port}/index.html", wait_until="domcontentloaded", timeout=20000)
             page.set_viewport_size({"width": 390, "height": 844})
             page.wait_for_timeout(1200)

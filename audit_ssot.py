@@ -723,8 +723,8 @@ def main():
         and "[灰·重盘>80亿]" in str((dc_cfg.get("gray_labels") or {}).get("heavy_mv") or "")
         and bool(p2_sec.get("enabled"))
         and int(p2_sec.get("top_n") or 0) == 3
-        and len(cards_8) == 8,
-        "strategy_rules.json 已固化 phase2_empirical_ssot + V52 (浅水<=25亿 + 竞价双核6000万/换手12%/4灰显[灰·重盘>80亿] + P2同板块前3 + 8卡真源)",
+        and len(cards_8) == 7,
+        "strategy_rules.json 已固化 phase2_empirical_ssot + V52 (竞价双核6000万/换手12%/4灰显[灰·重盘>80亿] + P2同板块前3 + 7卡真源)",
     )
     check(
         "def get_phase2_empirical_ssot" in core_txt
@@ -737,11 +737,10 @@ def main():
     )
     check(
         "repeat(4, minmax(0, 1fr))" in html_txt
-        and "SHALLOW_GOLD" in html_txt
         and "💎P1+P2双响" in html_txt
         and "🔥 多票共振日" in html_txt
         and "v50-gray-row" in html_txt,
-        "dashboard_template.html 已对齐 2×4 八卡布局、浅水金矿、双响徽章、多票共振日与三项灰显样式",
+        "dashboard_template.html 已对齐阶段二双响徽章、多票共振日与灰显样式",
     )
     dr_path = os.path.join(BASE_DIR, ".github", "scripts", "daily_review_1520.py")
     dr_txt = read_text(dr_path) if os.path.exists(dr_path) else ""

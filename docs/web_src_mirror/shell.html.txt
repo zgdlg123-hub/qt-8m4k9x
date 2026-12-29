@@ -629,7 +629,7 @@
   </div>
 </div>
 
-<!-- 📒 页内整合「账本&复盘」三合一极速抽屉（原 forward.html 全功能内聚：永久账本改价/清测试单 + 昨选4时段与猎手溢价结算 + 精品股D1~D5追踪） -->
+<!-- 📒 页内整合「账本&复盘」三合一极速抽屉（永久账本改价/清测试单 + 昨选4时段与猎手溢价结算 + 精品股D1~D5追踪） -->
 <div class="modal-bg" id="ledgerDrawerModal" onclick="if(event.target===this) closeModal('ledgerDrawerModal')">
   <div class="modal-card wide" onclick="event.stopPropagation()">
     <div class="modal-hd">

@@ -684,9 +684,6 @@ function filterCodesByActiveCabinV49(masterKey, subKey, cohortMode, includeExpir
       return rec && (rec.track_key === subKey || (Array.isArray(rec.tracks) && rec.tracks.includes(subKey)));
     });
   }
-  if (masterKey === "SHALLOW_GOLD") {
-    return Object.keys(V49.shallowGoldMap || {});
-  }
   if (masterKey === "DARK_INFLOW") {
     const dm = V49.darkInflowMap || {};
     const rawCodes = Object.keys(dm);
@@ -1031,16 +1028,7 @@ function renderFilterCabinCountsV49() {
         ${cutCnt > 0 ? `<span style="font-size:10.5px;color:var(--txt-3);padding:2px 6px;">🛡️已自动筛掉 ${cutCnt} 只预警/低分票</span>` : ""}
       `;
       r2.style.display = "flex";
-    } else if (V49.masterPool === "HOLD") { r2.innerHTML = `<span class="sub-lbl" style="color:#fca5a5;font-weight:900;">[💰我的实盘持仓管理 · 共 ${cntHold} 只]</span><button type="button" class="f-pill active" style="background:var(--gold-grad);color:var(--gold-on);font-weight:900;" onclick="openAddHoldingModalV564(event)">➕ 录入新持仓</button><button type="button" class="f-pill" onclick="openLedgerDrawer('journal')" style="border-color:rgba(56,189,248,0.55);color:#7dd3fc;">📒 实盘账本与交割</button><button type="button" class="pill-btn gold-act" onclick="refreshSinglePoolV534('HOLD')" style="margin-left:auto;">🔄 刷新持仓行情</button>`; r2.style.display = "flex"; } else if (V49.masterPool === "SHALLOW_GOLD") {
-      syncSafePoolsFromStateV515();
-      const cntSgAll = filterCodesByActiveCabinV49("SHALLOW_GOLD", "NONE", "ALL").length;
-      r2.innerHTML = `
-        <span class="sub-lbl" style="color:#7dd3fc;font-weight:800;">[🌊浅水低开金矿·09:25直买·-3.0%~-0.3%]</span>
-        <button type="button" class="f-pill active" onclick="setMasterFilterV49('SHALLOW_GOLD')">浅水低开金矿(${cntSgAll})</button>
-        <button type="button" class="pill-btn gold-act" onclick="refreshShallowGoldPoolV518()" style="border-color:rgba(14,165,233,0.65);color:#7dd3fc;">🔄 刷新浅水金矿与实时行情</button>
-      `;
-      r2.style.display = "flex";
-    } else {
+    } else if (V49.masterPool === "HOLD") { r2.innerHTML = `<span class="sub-lbl" style="color:#fca5a5;font-weight:900;">[💰我的实盘持仓管理 · 共 ${cntHold} 只]</span><button type="button" class="f-pill active" style="background:var(--gold-grad);color:var(--gold-on);font-weight:900;" onclick="openAddHoldingModalV564(event)">➕ 录入新持仓</button><button type="button" class="f-pill" onclick="openLedgerDrawer('journal')" style="border-color:rgba(56,189,248,0.55);color:#7dd3fc;">📒 实盘账本与交割</button><button type="button" class="pill-btn gold-act" onclick="refreshSinglePoolV534('HOLD')" style="margin-left:auto;">🔄 刷新持仓行情</button>`; r2.style.display = "flex"; } else {
       r2.innerHTML = "";
       r2.style.display = "none";
     }
@@ -1935,18 +1923,6 @@ function compareWithinPoolV52(a, b, poolHint) {
     if (tA.adGrayCnt !== tB.adGrayCnt) return tA.adGrayCnt - tB.adGrayCnt;
     return (tB.adScore - tA.adScore) || (b.sc.score - a.sc.score);
   }
-  if (poolHint === "SHALLOW_GOLD") {
-    const rankSg = (t) => (t.sgPosOb ? 0 : (t.sgNegOb ? 2 : 1));
-    const rA = rankSg(tA), rB = rankSg(tB);
-    if (rA !== rB) return rA - rB;
-    if (rA === 0) {
-      const wA = tA.liveWeibi != null ? tA.liveWeibi : -999;
-      const wB = tB.liveWeibi != null ? tB.liveWeibi : -999;
-      if (wB !== wA) return wB - wA;
-      return (tB.sgScore - tA.sgScore);
-    }
-    return (tB.sgScore - tA.sgScore) || (Number((a.sgRec && a.sgRec.float_mv) || 99) - Number((b.sgRec && b.sgRec.float_mv) || 99));
-  }
   if (poolHint === "DARK_INFLOW") {
     const sA = (a.diRec && a.diRec.v525_is_s) ? 1 : 0;
     const sB = (b.diRec && b.diRec.v525_is_s) ? 1 : 0;
@@ -2009,10 +1985,6 @@ function comparePoolItemsV52(a, b, masterPool, sortMode) {
     if (a.isHold !== b.isHold) return a.isHold ? -1 : 1;
     return compareWithinPoolV52(a, b, "AUCTION_DUAL");
   }
-  if (masterPool === "SHALLOW_GOLD") {
-    if (a.isHold !== b.isHold) return a.isHold ? -1 : 1;
-    return compareWithinPoolV52(a, b, "SHALLOW_GOLD");
-  }
   if (masterPool === "DARK_INFLOW") {
     if (a.isHold !== b.isHold) return a.isHold ? -1 : 1;
     return compareWithinPoolV52(a, b, "DARK_INFLOW");
@@ -2041,7 +2013,6 @@ function comparePoolItemsV52(a, b, masterPool, sortMode) {
     if (is3A !== is3B) return is3A - is3B;
     return is3A === 0 ? compareWithinPoolV52(a, b, "THREE_LINE") : compareWithinPoolV52(a, b, "HUNTER");
   }
-  if (tA.tier === 4) return compareWithinPoolV52(a, b, "SHALLOW_GOLD");
   if (tA.tier === 5) return compareWithinPoolV52(a, b, "DARK_INFLOW");
   if (tA.tier === 7) return compareWithinPoolV52(a, b, "AUCTION_DUAL");
   if (tA.tier === 8) {
@@ -2183,7 +2154,7 @@ function renderLeftPoolCardsV49(autoSelectFirst = false) {
     KW_RESONANCE: "🔑 关键词共振·超短核武（底→吸马前炮6年+162% · 底→启浅水胜70~80% · 删毒药[攻]）",
     ANTI_NUKE_LONGLEG: "🦵 09:25 反核大长腿（近10日大阳+回撤长下影/昨急跌反核 · CYQ_V2 Db≤1.8 + 广度≥40%保护）",
     XUSHI_TAIL: "🌊 14:50 尾盘蓄势（3模式实时动态切换B版 · M1慢牛抱团/M2全池水下/M3恐慌空仓 · 📌T+1未大涨不破底→拿至T+2高抛）",
-    THREE_LINE: _isAfterCloseTitleV523 ? "🎯 明日备战股票" : "🎯 今天可以看的股票", AUCTION_DUAL: "⚡ 09:25 竞价双核（轻盘≤80亿高亮 · 额≥6000万/换≤12% · 六项灰显置底）", SHALLOW_GOLD: "🌊 浅水低开金矿（09:25直买 · -3.0%~-0.3% · 市值≤25亿）", DARK_INFLOW: "🧲 暗吸双轨（V52.3 · 6年牛熊终审 A深水/B低位明洗暗吸 · 14:45尾盘确认）", SHADOW: "🧪 盈利影子·💥双击起爆（仅模拟测试·观察池·避雷红牌）", HUNTER: "👀 观察池（模拟对比）", STAR: "⭐ 我收藏的股票", DIAG: "🩺 临时查的股票",
+    THREE_LINE: _isAfterCloseTitleV523 ? "🎯 明日备战股票" : "🎯 今天可以看的股票", AUCTION_DUAL: "⚡ 09:25 竞价双核（轻盘≤80亿高亮 · 额≥6000万/换≤12% · 六项灰显置底）", DARK_INFLOW: "🧲 暗吸双轨（V52.3 · 6年牛熊终审 A深水/B低位明洗暗吸 · 14:45尾盘确认）", SHADOW: "🧪 盈利影子·💥双击起爆（仅模拟测试·观察池·避雷红牌）", HUNTER: "👀 观察池（模拟对比）", STAR: "⭐ 我收藏的股票", DIAG: "🩺 临时查的股票",
     YEST_3LINE: "📅 昨日三线汇总", YEST_HUNTER: "📅 昨日猎手汇总", YEST_ALL: "📅 昨日总汇总"
   };
   const kwSubNames = {
@@ -2212,9 +2183,7 @@ function renderLeftPoolCardsV49(autoSelectFirst = false) {
     V49.lastPoolOrder = [];
     const _hm = V49.hunterScanMeta || {}; const _hTip = V49.masterPool === "HUNTER" ? `<br><span style="color:var(--gold);">${V49.hunterScanning ? "⏳ 正在全主板扫描通过四道防飞刀铁闸的猎手标的…" : (_hm.seeds > 0 ? `最近已扫全主板活跃 ${_hm.seeds} 只（过四闸 ${_hm.passed4} 只 · 入池 ${_hm.hits} 只 · ${_hm.mode} ${_hm.hm}）` : "盘中自动6s/15s巡航，盘后支持一键回溯今日盘面")}</span><br><button type="button" class="pill-btn gold-act" style="margin-top:8px;padding:5px 10px;" onclick="scanHunterTodayRetroV49(true)">🔄 立即扫描今日全主板猎手</button>` : ""; const _extraTipV517 = V49.masterPool === "DARK_INFLOW"
       ? `<br><span style="font-size:11px;color:#7dd3fc;">点击下方按钮直接用本机国内网络秒扫全主板 -10%~+2% 明暗盘双正标的</span><br><button type="button" class="pill-btn gold-act" style="margin-top:8px;padding:6px 12px;border-color:rgba(14,165,233,0.75);color:#7dd3fc;" onclick="scanDarkInflowLiveV517(true)">📡 立即本机直扫全主板水下暗吸</button>`
-      : (V49.masterPool === "SHALLOW_GOLD"
-        ? `<br><button type="button" class="pill-btn gold-act" style="margin-top:8px;padding:6px 12px;border-color:rgba(14,165,233,0.7);color:#7dd3fc;" onclick="refreshShallowGoldPoolV518()">🌊 立即刷新浅水低开金矿池</button>`
-        : "");
+      : "";
     const _expHidden = Number(V49._expiredHiddenCntV514 || 0);
     const _expTipV5112 = _expHidden > 0
       ? `<br><span style="color:#fbbf24;font-weight:800;">🕒 当前有 ${_expHidden} 只过时/已收盘失效标的被自动隐藏（等待新批次更新）</span><br><button type="button" class="pill-btn gold-act" style="margin-top:8px;padding:6px 12px;border-color:rgba(248,207,92,0.75);color:#fde68a;" onclick="toggleShowExpiredPicksV5112()">👁️ 显示这 ${_expHidden} 只已过期标的</button>`
@@ -2282,12 +2251,6 @@ function renderLeftPoolCardsV49(autoSelectFirst = false) {
       }
     }
     let _badgeLbl = _ti.badge;
-    if (V49.masterPool === "SHALLOW_GOLD" && _ti.tier < 8 && _ti.sgPosOb) {
-      _sgBuySeqV52++;
-      if (_sgBuySeqV52 === 1) _badgeLbl = "🥇 浅水第1";
-      else if (_sgBuySeqV52 === 2) _badgeLbl = "🥈 浅水第2";
-      else if (_sgBuySeqV52 === 3) _badgeLbl = "🥉 浅水第3";
-    }
     const _prioPillV518 = `<span class="sc2-tag" style="${_ti.badgeStyle}">${_badgeLbl}</span>`;
     const _limitPxPillV52 = (_ti.limitOrder && _ti.tier <= 6 && _ti.tier !== 1)
       ? `<span class="sc2-tag" style="${_ti.limitOrder.mode === "direct" ? "background:rgba(16,185,129,0.22);color:#6ee7b7;border:1px solid rgba(16,185,129,0.62);font-weight:900;" : "background:rgba(245,158,11,0.18);color:#fde68a;border:1px solid rgba(245,158,11,0.52);font-weight:800;"}">🎯${_ti.limitOrder.label}</span>`

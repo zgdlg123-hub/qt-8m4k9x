@@ -10,7 +10,7 @@
   2) 🎯 每日精选精品股 5 日滚动追踪池 (forward_5d_watch.json)：
      - 每日自动收录选出的精品策略股（四核 / 首板 / 超短圣杯），按真实交易日记录 D1~D5 每天涨跌幅与累计涨跌幅；
      - 严格记录满 5 个交易日，到达第 6 个交易日时自动从活跃追踪池移出（并把 5 日终审战绩写入顶部汇总统计）。
-输出：docs/forward.html + holdings_journal.json + forward_5d_watch.json
+输出：docs/forward_payload.json + holdings_journal.json + forward_5d_watch.json
 """
 import datetime
 import html as _html
@@ -27,7 +27,6 @@ TRADE_LEDGER_FILE = "trade_ledger.json"
 HOLDINGS_JOURNAL_FILE = "holdings_journal.json"
 WATCH_5D_FILE = "forward_5d_watch.json"
 PAPER_LEDGER_FILE = "paper_trade_ledger.json"
-FORWARD_HTML_OUT = "docs/forward.html"
 
 
 def _load_json(path, default):
@@ -677,14 +676,12 @@ def render_forward_html(journal: dict, watch_db: dict, trade_date: str, state_ob
         "paper_ledger": paper_ledger if isinstance(paper_ledger, dict) else {"open": [], "closed": [], "stats": {}},
         "state_lite": _build_lite_state_for_forward(state_obj or {}),
     }
-    os.makedirs(os.path.dirname(FORWARD_HTML_OUT), exist_ok=True)
+    os.makedirs(os.path.dirname(FORWARD_PAYLOAD_JSON_OUT), exist_ok=True)
     with open(FORWARD_PAYLOAD_JSON_OUT, "w", encoding="utf-8") as jf:
         json.dump(payload, jf, ensure_ascii=False, separators=(",", ":"))
-    with open(FORWARD_HTML_OUT, "w", encoding="utf-8") as hf:
-        hf.write(FORWARD_HUB_HTML_TEMPLATE)
     h_recs = (journal or {}).get("records") or []
     w_active = (watch_db or {}).get("active") or []
-    print(f"✅ 已同步 V55.6 页内账本数据 {FORWARD_PAYLOAD_JSON_OUT} 与轻量跳转壳 {FORWARD_HTML_OUT}（实盘={len(h_recs)}笔 | 5日活跃={len(w_active)}只）", flush=True)
+    print(f"✅ 已同步 V55.6 页内账本数据 {FORWARD_PAYLOAD_JSON_OUT}（实盘={len(h_recs)}笔 | 5日活跃={len(w_active)}只）", flush=True)
 
 
 def run_forward_update(state_obj=None, qt_map=None):
