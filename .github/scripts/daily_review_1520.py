@@ -568,34 +568,10 @@ def run_daily_review() -> int:
             )
             lines.append(f"- **⚪ 明日竞价双核·灰显避险区（{len(dc_gray)} 只）**：{dc_g_str}")
 
-        sg_all = []  # 独立浅水低开金矿已下架（基因已并入P3）
-        if sg_all:
-            def _dr_v526_tag(it_x):
-                db_x = _sf(it_x.get("d_break"), 0.0)
-                b1_s = "·B1止跌" if it_x.get("b1_stop") else ""
-                ir_s = "·🔴铁板灰" if (it_x.get("d_break_is_iron") or db_x > 1.8) else (f"·Db{db_x:.2f}" if db_x > 0 else "")
-                q_s = f"·{it_x.get('q_cn')}" if it_x.get("q_cn") else ""
-                return f"{ir_s}{b1_s}{q_s}"
-            def _sg_band_str(it_x):
-                px_x = _sf(it_x.get("price"), 0.0)
-                lo_x = _sf(it_x.get("buy_lo_px"), 0.0)
-                hi_x = _sf(it_x.get("buy_hi_px"), 0.0)
-                if px_x > 0 and (lo_x <= 0 or hi_x <= 0 or hi_x > px_x * 1.002 or lo_x > hi_x):
-                    lo_x = round(px_x * 0.970, 2)
-                    hi_x = round(px_x * 0.997, 2)
-                return f"{lo_x:.2f}~{hi_x:.2f}"
-            sg_str = " ｜ ".join(
-                f"{it.get('name', it.get('code'))}(`{str(it.get('code') or '').zfill(6)}`·收{_sf(it.get('price'), 0):.2f}·带{_sg_band_str(it)}{_dr_v526_tag(it)})"
-                for it in sg_all[:10]
-            )
-            lines.append(f"- **🌊 明日浅水低开金矿（前 {min(len(sg_all), 10)}/{len(sg_all)} 只 · -3.0%~-0.3% · 含B1止跌闸）**：{sg_str}")
-        else:
-            lines.append("- **🌊 明日浅水低开金矿**：暂无合规标的。")
-
         dk_all = data.get("dark_inflow_pool") or []
         if dk_all:
             dk_str = " ｜ ".join(
-                f"{it.get('name', it.get('code'))}(`{str(it.get('code') or '').zfill(6)}`·收{_sf(it.get('price'), 0):.2f}·净入{_sf(it.get('total_inflow_wan'), 0):+.0f}万·Db{_sf(it.get('d_break'), 0):.2f}{'·B1' if it.get('b1_stop') else ''}{'·🔴铁板灰' if (it.get('d_break_is_iron') or _sf(it.get('d_break'), 0) > 1.8) else ''})"
+                f"{it.get('name', it.get('code'))}(`{str(it.get('code') or '').zfill(6)}`·收{_sf(it.get('price'), 0):.2f}·净入{_sf(it.get('total_inflow_wan'), 0):+.0f}万·近套{_sf(it.get('ov05_v2'), 0):.1f}%{'·🔴贴身巨套灰' if it.get('d_break_is_iron') else ''})"
                 for it in dk_all[:8]
             )
             lines.append(f"- **🧲 明日水下暗吸优选（前 {min(len(dk_all), 8)}/{len(dk_all)} 只）**：{dk_str}")

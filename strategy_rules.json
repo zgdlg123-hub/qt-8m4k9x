@@ -1,7 +1,7 @@
 {
   "version": "V51.2_UNIFIED_COMBAT_V31_PURIFIED_SSOT",
-  "updated_at": "2026-12-25 12:00:00",
-  "description": "V52.6 全栈上下双尺 CYQ_V2 终审定版（CYQ_V2 250日×120对数格×VWAP重心×盈亏差异化衰减；上尺 R1 不跳黄区 + 突破阻抗比 D_break>1.8 贴身铁板全轨灰显禁皇冠禁挂单；下尺 S1 底撑 + 底峰锁仓 A 软加权 + 水下系(浅水金矿/水下暗吸)专属 B1 放量收脚止跌硬闸与假止跌排雷；严格保留现网 B0 原有 P1/P2/P3 底座不杀光频次，全链路评价体系与界面 1:1 联动）。",
+  "updated_at": "2026-12-29 20:00:00",
+  "description": "V58.1 全仓清零纯净单一真源（CYQ_V2 250日×120对数格×VWAP重心 + 6年405万行实证贴身巨套ov05>=24%且距首压<3.5%硬拦截 + 实时五档吃墙 + 第一屏P0~P4战区 + 十大策略池全链路1:1对齐）。",
   "macro_gate_v48": {
     "enabled": true,
     "mode": "M1_CLIMAX3_ONLY_CRASH30_WARN",
@@ -1155,60 +1155,13 @@
       "k_base_sup10_min_pct": 10.0,
       "k_base_no_sup": 1.2,
       "k_base_with_sup": 1.0,
-      "ma5_turn_floor": 0.25,
-      "easy_max": 0.6,
-      "mid_max": 1.2,
-      "heavy_max": 1.8,
-      "iron_hard_min": 1.8
+      "ma5_turn_floor": 0.25
     },
     "lower_ruler": {
       "s1_lo_pct": -8.0,
       "s1_hi_pct": -0.5,
       "s1_peak_w3_min_pct": 4.0,
-      "sup_a_sup08_min_pct": 10.0,
-      "sup_a_ret5_min_pct": 70.0,
-      "sup_a_bias_min_pct": -2.0,
-      "sup_a_bias_max_pct": 12.0,
-      "b1_vr5_min": 1.2,
-      "b1_turn_max": 18.0,
-      "b1_lower_shd_min": 0.35,
-      "b1_hold_rate_min": 0.5,
-      "b1_vwap_ratio_min": 0.995,
-      "b1_chg_min_pct": -2.5,
-      "fake_stop_vr5_min": 1.5,
-      "fake_stop_hold_rate_max": 0.35,
       "hold_ret5_drop_warn_pct": 55.0
-    },
-    "gating_and_sort": {
-      "preserve_b0_base": true,
-      "d_break_iron_gray_all_tracks": true,
-      "d_break_iron_ban_crown_and_order": true,
-      "underwater_b1_hard_gate_tracks": [
-        "SHALLOW_GOLD",
-        "DARK_INFLOW"
-      ],
-      "underwater_ban_fake_stop": true,
-      "sort_boost_q1": 8.0,
-      "sort_boost_sup_a": 5.0,
-      "sort_penalty_q4_or_fake": -15.0
-    },
-    "profit_4knives_v527": {
-      "enabled": true,
-      "knife1_hard_kick_false_stop": true,
-      "knife1_hard_kick_q4_meatgrinder": true,
-      "knife1_hard_kick_extreme_iron_db": 2.5,
-      "knife1_underwater_kick_iron_db": 1.8,
-      "knife2_q1_crown_bonus": 18.0,
-      "knife2_q1_space_min_pct": 6.0,
-      "knife3_near_wall_lo_pct": 4.5,
-      "knife3_near_wall_hi_pct": 6.8,
-      "knife3_wall_front_ratio": 0.995,
-      "knife3_vacuum_db_max": 0.6,
-      "knife3_vacuum_space_min_pct": 10.0,
-      "knife3_vacuum_half_pct": 6.0,
-      "knife4_critical_iron_lo": 1.8,
-      "knife4_critical_iron_hi": 2.5,
-      "knife4_revive_db_max": 1.0
     }
   },
   "plan_a_resonance_ssot": {
@@ -1232,10 +1185,28 @@
     "enabled": true,
     "version": "V53.0",
     "name": "🔑 关键词共振(超短) · 马前炮[底→吸] + 新正交六灯 + 复活图4板块雷达",
-    "purified_pos_words": ["底", "伏", "吸", "启", "底→启"],
-    "purified_neg_words": ["炸", "破"],
-    "banned_buy_words": ["攻"],
-    "ortho_lights_names": ["位", "势", "量", "筹", "承", "风"],
+    "purified_pos_words": [
+      "底",
+      "伏",
+      "吸",
+      "启",
+      "底→启"
+    ],
+    "purified_neg_words": [
+      "炸",
+      "破"
+    ],
+    "banned_buy_words": [
+      "攻"
+    ],
+    "ortho_lights_names": [
+      "位",
+      "势",
+      "量",
+      "筹",
+      "承",
+      "风"
+    ],
     "resonance_min_cnt": 2,
     "slots_resonance": 2,
     "per_slot_pct": 50,
@@ -1316,16 +1287,16 @@
     }
   },
   "v556_exit_ssot": {
-      "version": "V55.6",
-      "split_half_pct": 4.0,
-      "be_px_pct": 0.3,
-      "uncapped_runner": true,
-      "trail_dd_default_pct": 4.5,
-      "trail_dd_antinuke_under_pct": 6.5,
-      "hard_nuke_antinuke_under_pct": -6.5,
-      "chase_strict_tp_pct": 4.0,
-      "chase_strict_sl_pct": -3.0,
-      "chase_strict_max_days": 2
+    "version": "V55.6",
+    "split_half_pct": 4.0,
+    "be_px_pct": 0.3,
+    "uncapped_runner": true,
+    "trail_dd_default_pct": 4.5,
+    "trail_dd_antinuke_under_pct": 6.5,
+    "hard_nuke_antinuke_under_pct": -6.5,
+    "chase_strict_tp_pct": 4.0,
+    "chase_strict_sl_pct": -3.0,
+    "chase_strict_max_days": 2
   },
   "v567_xushi_tail_ssot": {
     "enabled": true,

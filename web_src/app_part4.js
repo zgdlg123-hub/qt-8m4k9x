@@ -94,8 +94,7 @@ function renderAiDeskCardsV526() {
     const isBan = Boolean(uv.verdictTone === "ban" || chip.dBreakIsIron || sc.score < 50);
     const toneCls = isBan ? "tone-ban" : (sc.score >= 70 && !chip.dBreakIsIron ? "tone-ok" : "");
     const pxCls = chg > 0 ? "up" : (chg < 0 ? "dn" : "");
-    const dbCol = chip.dBreakIsIron ? "background:rgba(239,68,68,0.18);color:#fca5a5;border:1px solid rgba(239,68,68,0.45);" : (chip.dBreak < 0.6 ? "background:rgba(34,197,94,0.16);color:#86efac;border:1px solid rgba(34,197,94,0.42);" : (chip.dBreak <= 1.2 ? "background:rgba(245,158,11,0.16);color:#fde68a;border:1px solid rgba(245,158,11,0.42);" : "background:rgba(249,115,22,0.16);color:#fdba74;border:1px solid rgba(249,115,22,0.42);"));
-    const supCol = chip.falseStop ? "background:rgba(239,68,68,0.16);color:#fca5a5;border:1px solid rgba(239,68,68,0.45);" : ((chip.supA || chip.b1Stop) ? "background:rgba(16,185,129,0.15);color:#6ee7b7;border:1px solid rgba(16,185,129,0.4);" : "background:rgba(148,163,184,0.12);color:#cbd5e1;border:1px solid rgba(148,163,184,0.28);");
+    const dbCol = chip.dBreakIsIron ? "background:rgba(239,68,68,0.18);color:#fca5a5;border:1px solid rgba(239,68,68,0.45);" : (chip.ov05 <= 5.0 ? "background:rgba(34,197,94,0.16);color:#86efac;border:1px solid rgba(34,197,94,0.42);" : (chip.ov05 <= 12.0 ? "background:rgba(245,158,11,0.16);color:#fde68a;border:1px solid rgba(245,158,11,0.42);" : "background:rgba(249,115,22,0.16);color:#fdba74;border:1px solid rgba(249,115,22,0.42);"));
     const inStar = V49.starSet && V49.starSet.has(c);
     return `<div class="ai-desk-card ${toneCls}" onclick="openStockFromAiDeskV526('${c}')">
       <div class="ai-desk-c-hd">
@@ -110,9 +109,8 @@ function renderAiDeskCardsV526() {
       </div>
       <div class="ai-desk-c-pills">
         ${chip.isBreakoutRevived ? `<span class="sc2-tag" onclick="openResWallDetailV521(event,'${c}')" style="background:linear-gradient(90deg,rgba(245,158,11,0.34),rgba(34,197,94,0.28));color:#fef08a;border:1px solid rgba(251,191,36,0.85);font-weight:900;">⚡突破复活</span>` : ""}
-        <span class="sc2-tag" onclick="openResWallDetailV521(event,'${c}')" style="${dbCol}">${esc(chip.dBreakPlain || chip.dBreakGrade)}(${Number(chip.dBreak || 0).toFixed(1)}天)</span>
-        <span class="sc2-tag" onclick="openResWallDetailV521(event,'${c}')" style="${supCol}">${esc(chip.supPlain || "⚪脚下悬空")}</span>
-        <span class="sc2-tag" style="background:rgba(248,207,92,0.12);color:#fde68a;border:1px solid rgba(248,207,92,0.34);">${esc(chip.qPlain || chip.qCn || "")}</span>
+        <span class="sc2-tag" onclick="openResWallDetailV521(event,'${c}')" style="${dbCol}">${esc(chip.dBreakPlain || chip.dBreakGrade)}(近套${Number(chip.ov05 || 0).toFixed(1)}%)</span>
+        ${chip.isTrueVacuum ? `<span class="sc2-tag" onclick="openResWallDetailV521(event,'${c}')" style="background:rgba(245,158,11,0.18);color:#fde68a;border:1px solid rgba(245,158,11,0.45);">👑真真空无墙(+${Number(chip.distResPct || 0).toFixed(1)}%)</span>` : ""}
       </div>
       <div class="ai-desk-c-metrics">
         <span>第一道墙: <b style="color:#fdba74;">${chip.resPx > 0 ? chip.resPx.toFixed(2) + "(+" + chip.distResPct.toFixed(1) + "%)" : "--"}</b></span>
@@ -1767,23 +1765,20 @@ function renderRight300dCyqChartV49(code) {
 
   const strip = document.getElementById("cyqMetricsStrip");
   if (strip) {
-    const _dbCol = cyq.dBreakIsIron ? "#ff4d5a" : (cyq.dBreak < 0.6 ? "#22e58b" : (cyq.dBreak <= 1.2 ? "#fbbf24" : "#fb923c"));
-    const _dbPlain = cyq.dBreakPlain || (cyq.dBreak < 0.6 ? "🟢轻松好拉" : (cyq.dBreak <= 1.2 ? "🟡中等阻力" : (cyq.dBreak <= 1.8 ? "🟠上方偏重" : "🔴头顶铁板·极难涨")));
-    const _supLbl = cyq.falseStop ? "🔴放量假止跌(没人真接)" : ((cyq.supA && cyq.b1Stop) ? "🟢底仓托底+放量抄底" : (cyq.supA ? `🟢主力底仓托底(留存${Number(cyq.ret5Pct || 0).toFixed(0)}%)` : (cyq.b1Stop ? "🟢放量收脚有人抄底" : "⚪脚下悬空(没筹码垫)")));
-    const _supCol = cyq.falseStop ? "#ff4d5a" : ((cyq.supA || cyq.b1Stop) ? "#22e58b" : "#94a3b8");
-    const _qPlain = cyq.qPlain || cyq.qCn || "";
+    const _dbCol = cyq.dBreakIsIron ? "#ff4d5a" : (cyq.ov05Pct <= 5.0 ? "#22e58b" : (cyq.ov05Pct <= 12.0 ? "#fbbf24" : "#fb923c"));
+    const _dbPlain = cyq.dBreakPlain || (cyq.dBreakIsIron ? "🔴贴身巨量套牢墙" : (cyq.ov05Pct <= 5.0 ? "🟢轻套好拉" : (cyq.ov05Pct <= 12.0 ? "🟡中度阻力" : "🟠上方套牢偏重")));
     const _ov510Val = Number(cyq.ov510Pct || 0).toFixed(1);
     const _turnVal = cyq.ma5Turn > 0 ? `${Number(cyq.ma5Turn).toFixed(1)}%` : "--";
     strip.innerHTML = `
       <div onclick="openResWallDetailV521(event,'${c}')" title="点击查看筹码大白话详细说明" style="width:100%;display:flex;flex-direction:column;gap:4px;padding:6px 8px;border-radius:8px;background:rgba(15,23,42,0.58);border:1px solid rgba(148,163,184,0.18);cursor:pointer;">
         <div style="display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;justify-content:space-between;">
-          <span>往上涨难不难: <b style="color:${_dbCol};">${esc(_dbPlain)}(近套${Number(cyq.ov05Pct || 0).toFixed(1)}%)</b></span>
-          <span>往下跌有人接吗: <b style="color:${_supCol};">${_supLbl}</b></span>
-          <span>格局: <b style="color:#f8cf5c;">${esc(_qPlain)}</b></span>
+          <span>上方贴身套牢: <b style="color:${_dbCol};">${esc(_dbPlain)}(近套${Number(cyq.ov05Pct || 0).toFixed(1)}%)</b></span>
+          <span>距第一道墙: <b style="color:${Number(cyq.distToResPct || 0) >= 12 ? "#fde68a" : "#fdba74"};">${cyq.firstResPx}(+${cyq.distToResPct}%${Number(cyq.distToResPct || 0) >= 12 ? "·👑真真空" : ""})</b></span>
+          <span>脚下地板: <b style="color:#6ee7b7;">${cyq.sup1Px > 0 ? cyq.sup1Px + "元" : "无明显地板"}</b></span>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;justify-content:space-between;font-size:10px;color:var(--txt-3);border-top:1px dashed rgba(148,163,184,0.16);padding-top:4px;">
-          <span>套牢拆解: 近0~5%仅<b style="color:${cyq.ov05Pct <= 16 ? "var(--dn)" : "var(--warn)"};">${cyq.ov05Pct}%</b> · 5~10%有<b style="color:${Number(cyq.ov510Pct || 0) >= 15 ? "#ff7849" : "var(--txt-2)"};">${_ov510Val}%</b> · 5日均换<b>${_turnVal}</b></span>
-          <span>第一道墙: <b style="color:#fdba74;">${cyq.firstResPx}(+${cyq.distToResPct}%)</b> ｜ 脚下地板: <b style="color:#6ee7b7;">${cyq.sup1Px > 0 ? cyq.sup1Px + "元" : "无支撑"}</b></span>
+          <span>套牢拆解: 近0~5%仅<b style="color:${cyq.ov05Pct <= 15 ? "var(--dn)" : "var(--warn)"};">${cyq.ov05Pct}%</b> · 5~10%有<b style="color:${Number(cyq.ov510Pct || 0) >= 15 ? "#ff7849" : "var(--txt-2)"};">${_ov510Val}%</b> · 5日均换<b>${_turnVal}</b></span>
+          <span>低位峰留存: <b style="color:${Number(cyq.ret5Pct || 0) >= 55 ? "#6ee7b7" : "#fbbf24"};">${Number(cyq.ret5Pct || 0).toFixed(0)}%</b></span>
           <span style="color:var(--gold);text-decoration:underline;">点我看白话说明 ›</span>
         </div>
       </div>
@@ -2459,7 +2454,7 @@ function updateTopClockAndMacroPillsV49() {
           ? ` ｜ 🔴全A股红盘 ${ouObj.ratio.toFixed(1)}% <35% · 双控A反核/水下停火`
           : ` ｜ 🟡全A股红盘 ${ouObj.ratio.toFixed(1)}% (双控A正常)`))
       : " ｜ 📡正在拉取全A股实时红盘率(≥55%自动解冻昨晚防守)";
-    const rawBanner575 = String(v525Sum.defense_banner || "🛡️ V58.0 气象已就绪").replace(/V56\.8|V57\.5|V57\.6|V57\.7|V57\.8|V57\.9/g, "V58.0");
+    const rawBanner575 = String(v525Sum.defense_banner || "🛡️ V58.1 气象已就绪");
     v525Txt.textContent = rawBanner575 + ouSuffix;
     if (ouObj.valid && ouObj.ratio >= 55.0) {
       v525Bar.style.borderColor = "rgba(52,211,153,0.72)";

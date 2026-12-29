@@ -1,8 +1,8 @@
-# 选股器 AI 同步手册（AGENTS.md）· 当前版本 V56.8
+# 选股器 AI 同步手册（AGENTS.md）· 当前版本 V58.1
 
 > 这是本系统**唯一的最新真相说明书**。Gemini / Gems / Jules / Antigravity 等任何 AI 在回答或修改前，必须先读本文件。
 > 若与 `MAP.md`、`README.md`、旧聊天记忆或旧 Gemini「已保存的信息」冲突，**一律以本文件为准**（旧文档停留在 V51.2，仅作历史参考）。
-> 最后更新：2026-12-28 ｜ 版本：V56.8
+> 最后更新：2026-12-29 ｜ 版本：V58.1
 > 同步机制：GitHub 提交瞬间由 `.github/workflows/sync_ai_context_instant.yml` 触发 Apps Script V9.0 秒推（3~5 秒覆写云盘《选股器_AI同步手册（最新）》与可读源码索引），同时保留 1 分钟定时兜底。**AI 升级系统时只需更新本文件**，不要直接改云盘文档。
 
 ---
@@ -12,7 +12,7 @@
 - **线上驾驶舱**：https://zgdlg123-hub.github.io/qt-8m4k9x/
 - **市场范围**：A 股主板非 ST 超短线（1~5 日）。
 - **推送**：PushPlus 微信（001 选股群 + 个人告警）。
-- **任何密钥/Token 绝不写进代码、文档、聊天记忆**，只放 GitHub Secrets 或 Colab/Apps Script 的「脚本属性」。
+- **任何密钥/Token 绝不写进代码、文档、聊天记忆**，只放 GitHub Secrets 或 Apps Script 的「脚本属性」。
 
 ## 1. 时间口径（非常重要）
 - `选出日` = 盘后收盘选出（signal_date，收盘价 = 选出收）。

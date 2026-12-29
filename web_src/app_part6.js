@@ -566,28 +566,10 @@ function buildV496CardExtraStripHtml(code, suppressAlphaHype = false) {
 /* ==================== V51.4 全能评价词典 + 标签点击联动说明 + 过期票自动清屏 ==================== */
 window.TAG_EXPLAIN_DICT_V514 = {
   D_BREAK_IRON: {
-    label: "🔴头顶套牢铁板(极难涨)", short: "头顶铁板", kind: "risk",
-    oneLine: "头顶0~10%套牢盘太厚且近5天换手太低，按目前成交速度需要超过1.8天换手才能啃穿，一拉就容易被解套盘砸下来",
-    stats: "系统全轨硬拦截：自动沉底进排雷区、禁发👑皇冠、同步屏蔽顶部买入挂单建议。",
-    action: "头顶套牢未消化前坚决管住手不买，等放量突破第一道压力墙且换手放大后再看。"
-  },
-  SUP_A_LOCK: {
-    label: "🛡️主力底仓托底", short: "底仓托底", kind: "alpha",
-    oneLine: "脚下-8%~0%区域有扎实底仓垫着，且低位主力筹码峰近5天留存率≥70%（说明主力锁仓没跑）",
-    stats: "同梯队优先置顶并加分；如果同时上方好拉，归入最舒服的「Ⅰ黄金主升(好拉有垫)」格局。",
-    action: "回踩脚下支撑地板缩量企稳时胜率更高；如果持仓期间5天留存掉到55%以下，要警惕主力派发。"
-  },
-  B1_STOP_FEET: {
-    label: "🦶放量收脚有人抄底", short: "放量抄底", kind: "alpha",
-    oneLine: "下跌时放出1.2倍以上成交量并拉出长下影线或收在均价线上方，说明真有大资金在低位接盘",
-    stats: "水下低吸体系必备保命条件：浅水低开金矿与水下暗吸必须同时满足才放行。",
-    action: "有真实承接托底，大幅降低水下抄底接飞刀的风险。"
-  },
-  FALSE_STOP_TRAP: {
-    label: "🔴放量假止跌(没人真接)", short: "放量假止跌", kind: "risk",
-    oneLine: "虽然放了1.5倍以上大成交量，但收盘压在当天最低点附近且在均价线下方，说明是放量砸盘出货而非真止跌",
-    stats: "直接判定下方无承接，触发排雷扣分并屏蔽买入挂单。",
-    action: "坚决不抄底，防止次日继续低开杀跌。"
+    label: "🔴贴身巨量套牢墙(ov05≥24%)", short: "贴身巨套墙", kind: "risk",
+    oneLine: "现价上方 0~5% 贴身区间实打实套牢筹码 ≥24%，且距第一道有效阻力墙不足 3.5%，一拉即遇密集解套砸盘",
+    stats: "6年405万行可成交实证硬红牌：系统全轨自动沉底拦截、禁发👑皇冠、同步屏蔽顶部买入挂单建议。",
+    action: "贴身巨量套牢未消化前坚决管住手不买，等放量突破第一道压力墙后再观察。"
   },
   ABOVE_CHAMP: {
     label: "🔥水上冠军", short: "水上冠军", kind: "alpha",
@@ -619,23 +601,11 @@ window.TAG_EXPLAIN_DICT_V514 = {
     stats: "影子实盘模拟唯一保留主仓，全段净值领跑，与主战三线共振时确定性进一步放大。",
     action: "次日 09:25 开在 [-0.5%, +5.0%] 观察承接，严格执行 ATR自适应止损(-5%~-8.5%) 与避雷红牌即刻离场。"
   },
-  SAR_BUY: {
-    label: "🟢SAR水下神针", short: "SAR水下神针", kind: "alpha",
-    oneLine: "47项影子指标中唯一拿到「高确定性加分」的水下单因子",
-    stats: "水下OOS 17,575笔实测：单因子即把胜率拉高 +4.7%、均盈拉高 +0.43%，熊牛与Q4三段全正。",
-    action: "若该票次日深水低开，SAR翻多是极强企稳信号；叠加 BIAS买入(3D) 即升级为水下冠军。"
-  },
   BIAS_3D: {
     label: "🟢BIAS超跌底座", short: "BIAS超跌底座", kind: "alpha",
     oneLine: "近3日触发乖离超跌买点，水下全部冠军/亚军组合的底层底座",
     stats: "水下OOS 96,152笔胜率稳定提升 +2.9%，Q4 胜率 +2.9%，低吸安全垫充足。",
-    action: "适合配合 SAR买入 或 MACD买入 在次日深水错杀带低吸。"
-  },
-  LOW_EPS: {
-    label: "🟢低阻力轻装", short: "低阻力", kind: "alpha",
-    oneLine: "上方套牢筹码阻力 ε≤1.0，抛压极轻、拉升顺畅",
-    stats: "水下OOS 94,925笔胜率提升 +4.3%，近3月Q4 胜率大幅提升 +6.3%。",
-    action: "筹码结构干净，竞价进带后拉升阻力小，优先于高阻力标的。"
+    action: "适合配合 MACD买入 在次日深水错杀带低吸。"
   },
   RESONANCE: {
     label: "🤝三线×影子共振", short: "三线影子共振", kind: "alpha",
@@ -667,41 +637,11 @@ window.TAG_EXPLAIN_DICT_V514 = {
     stats: "水下OOS 5,881笔胜率反跌 -2.3%、均盈 -0.42%，Q4 胜率 -2.1%。",
     action: "若该票次日低开在水下，严禁看 EXPMA 金叉去抄底；仅在水上强势带才可参考。"
   },
-  BOLL_ABOVE_TRAP: {
-    label: "🟠BOLL水上假买", short: "BOLL水上假买", kind: "risk",
-    oneLine: "布林下轨买点只偏水下反抽，次日高开水上反而极易冲高回落",
-    stats: "水上高开带均盈拖累 -0.42%，近3月Q4水下也掉胜率 -6.0%。",
-    action: "水上高开时自动降级，不作为高开接力依据。"
-  },
   RSI_SELL_3D: {
     label: "🟠RSI卖点预警", short: "RSI卖点", kind: "risk",
     oneLine: "近3日触发RSI超买回落卖灯，水下低吸承接力显著变差",
     stats: "水下OOS 47,126笔均盈拖累 -0.35%，近3月Q4胜率暴跌 -4.5%。",
     action: "水下低开时一票过滤禁买，防止二次补跌。"
-  },
-  KDJ_SELL_3D: {
-    label: "🟠KDJ卖点预警", short: "KDJ卖点", kind: "risk",
-    oneLine: "近3日触发KDJ高位死叉卖灯，水上高开极易兑现砸盘",
-    stats: "水上高开带均盈暴跌 -0.41%，Q4 胜率 -2.9%。",
-    action: "水上高开严禁追高接力，宁可错过不做接盘侠。"
-  },
-  CCI_SELL_3D: {
-    label: "🟠CCI卖点预警", short: "CCI卖点", kind: "risk",
-    oneLine: "近3日触发CCI高位下穿+100卖灯，动量衰减预警",
-    stats: "水上高开带均盈拖累 -0.36%，Q4 胜率 -2.8%。",
-    action: "水上高开自动过滤，等待筹码充分换手后再看。"
-  },
-  HIGH_G60: {
-    label: "🟠高位g60>40%", short: "60日高位", kind: "risk",
-    oneLine: "60日累计涨幅已超40%，获利盘丰厚，水上接力盈亏比大幅恶化",
-    stats: "水上高开带均盈暴跌 -0.63%，熊市与震荡市回撤极大。",
-    action: "严控追高！除非极强主线龙头且轻仓快进快出，否则一律降级观望。"
-  },
-  HIGH_EPS: {
-    label: "🟠高阻力压盘", short: "高阻力", kind: "risk",
-    oneLine: "上方套牢盘阻力 ε≥1.5，拉升易遇解套盘砸盘",
-    stats: "水下OOS 161,980笔胜率 -2.4%（Q4 -4.4%），水上均盈同步拖累 -0.13%。",
-    action: "盘中冲高遇阻极易回落，不追高、优先换低阻力标的。"
   },
   FLAT_DEADZONE: {
     label: "⛔平开死区", short: "平开死区", kind: "risk",
@@ -804,7 +744,7 @@ function isDarkInflowQualifiedStrictV5111(code) {
     if (ev && Array.isArray(ev.riskTags) && ev.riskTags.length > 0) {
       return { ok: false, reason: `存在风险预警(${ev.riskTags.length}项)`, da };
     }
-    // 1b) V57.6 水下暗吸硬闸：仅保留6年证真的贴身巨量套牢墙(ov05>=24%且距首压<3.5%)，废除老版噪音falseStop/b1Stop拦截
+    // 1b) 水下暗吸硬闸：仅保留6年实证的贴身巨量套牢墙(ov05>=24%且距首压<3.5%)
     if (_uc && _uc.dBreakIsIron) {
       return { ok: false, reason: `🔴贴身巨量套牢墙(近套${Number(_uc.ov05 || 0).toFixed(0)}%)`, da };
     }
@@ -1144,11 +1084,9 @@ function getStockEvalTagsV514(code, row, qt) {
   const riskSet = new Set();
   let delta = 0;
 
-  const _PRUNED_ALPHA_V575 = new Set(["LOW_EPS", "SAR_BUY"]);
-  const _PRUNED_RISK_V575 = new Set(["HIGH_EPS", "CCI_SELL_3D", "KDJ_SELL_3D", "BOLL_ABOVE_TRAP", "HIGH_G60"]);
   if (pano) {
-    (pano.alpha_tags || []).forEach(k => { if (!_PRUNED_ALPHA_V575.has(k)) alphaSet.add(k); });
-    (pano.risk_tags || []).forEach(k => { if (!_PRUNED_RISK_V575.has(k)) riskSet.add(k); });
+    (pano.alpha_tags || []).forEach(k => alphaSet.add(k));
+    (pano.risk_tags || []).forEach(k => riskSet.add(k));
     if (pano.phase_id === "burst") { alphaSet.add("BURST"); delta += 8; }
     if (pano.phase_id === "cashout") { riskSet.add("CASHOUT"); delta -= 18; }
     if (pano.phase_id === "trap") { riskSet.add("TRAP"); delta -= 12; }
@@ -1157,7 +1095,7 @@ function getStockEvalTagsV514(code, row, qt) {
     if (alphaSet.has("BIAS_3D")) delta += 4;
   }
   if (adRec && Array.isArray(adRec.tier_keys)) {
-    adRec.tier_keys.forEach(k => { if (!_PRUNED_ALPHA_V575.has(k)) alphaSet.add(k); });
+    adRec.tier_keys.forEach(k => alphaSet.add(k));
     if (delta === 0) delta += 10;
   }
   const isMainLine = !!(row && (row.line_key || row.mode || row.pool_tag) && detectCohortV49(row));
@@ -1606,7 +1544,7 @@ function pushStockPoolToTopic001V49(isAuto = false) {
       isTrueVacuum: _uc.isTrueVacuum,
       isResonanceWall: _uc.isResonanceWall,
       dBreak: _uc.dBreak, dBreakGrade: _uc.dBreakGrade, dBreakIsIron: _uc.dBreakIsIron,
-      sup1Px: _uc.sup1Px, supA: _uc.supA, b1Stop: _uc.b1Stop, falseStop: _uc.falseStop, qTag: _uc.qTag, qCn: _uc.qCn,
+      sup1Px: _uc.sup1Px,
       effScoreV521: sc.score,
       isLightTrap: _uc.ov05 <= 15.0,
       darkAlpha: _da,

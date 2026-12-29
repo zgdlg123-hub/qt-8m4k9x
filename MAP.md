@@ -24,7 +24,7 @@
 - `hold_monitor.py`：云端锁屏微信守护（PushPlus 唯一推送通道）：盘中双责守护（① 在持 SW3/SW2 + 破均出逃 + 定增解禁黑天鹅；② 全主板非 ST 独立猎手 4 道硬闸兜底）。
 - `audit_ssot.py` + `.github/scripts/web_fuse_guard.py` + `.github/scripts/mobile_qa_robot.py`：SSOT 回归打假门禁、网页编译熔断守卫、Playwright 三视口（390×844 / 372×844 / 884×960）真机验收。
 
-## 三、6年全维度本地量化数据库 V3.1 与量化实验室（全面停用 Colab）
+## 三、6年全维度本地量化数据库 V3.1 与本地量化实验室
 - `market_data_vault.py` + `.github/workflows/market_vault_sync.yml`：6年全主板 K 线、财务基本面、5分钟 K 线、涨停质量/天梯、行业主线、解禁减持/可转债排雷、信号滑点日志；发布至 GitHub Release `market-data-6y-vault` 并与 Google 云盘 `06_6年真实行情数据库` 双认证原子同步。
 - `scripts/flow_db_manager.py` + `.github/workflows/flow_db_daily.yml`：免费多源资金数据库（新浪/东财/两融/龙虎榜）每日 15:35 增量入库。
 - `.github/scripts/record_5src_blackbox.py` + `.github/workflows/record_5src_blackbox.yml`：盘中 5 源资金黑匣子录制器。

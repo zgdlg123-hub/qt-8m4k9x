@@ -277,7 +277,7 @@ async function bootV49SuperCockpit() {
 }
 
 /* ==================== V51.14 永久防旧缓存四重引擎（交易日自动清临时缓存 + 实时优先判定 + 顶部新鲜度状态灯 + 新版网页自动热检） ==================== */
-const DWL_APP_BUILD_VER_V5114 = "V58.0";
+const DWL_APP_BUILD_VER_V5114 = "V58.1";
 const DWL_LAST_TRADING_YMD_KEY_V5114 = "DWL_V5114_LAST_TRADING_YMD";
 let _lastVerCheckTsV5114 = 0;
 
@@ -604,7 +604,7 @@ function buildExportTextV49(scope, mode) {
     const fullStr = it.rul.fullPx > 0 ? `${it.rul.fullPx.toFixed(2)}元 (${_fmtPctDiff(it.rul.fullPx, refPx)})` : "--";
     const actPlain = String(it.sc.line3Action || "").replace(/<[^>]+>/g, "").replace(/^③\s*[^：]+：/, "").trim();
     const _cExp = (typeof getUnifiedChipAndResV51 === "function") ? getUnifiedChipAndResV51(it.code) : null;
-    const _dualTxt = _cExp ? `好不好拉：${_cExp.dBreakPlain || _cExp.dBreakGrade}(需${_cExp.dBreak.toFixed(1)}天换手) ｜ 往下承接：${_cExp.supPlain || "脚下悬空"} ｜ 格局：${_cExp.qPlain || _cExp.qCn} ｜ 第一道墙 ${_cExp.resPx > 0 ? _cExp.resPx.toFixed(2) + "元" : "--"} / 脚下地板 ${_cExp.sup1Px > 0 ? _cExp.sup1Px.toFixed(2) + "元" : "无"}` : `上方套牢盘 ${it.ov05.toFixed(1)}%`;
+    const _dualTxt = _cExp ? `上方套牢：${_cExp.dBreakPlain || _cExp.dBreakGrade}(近0~5%套${_cExp.ov05.toFixed(1)}%) ｜ 第一道墙 ${_cExp.resPx > 0 ? _cExp.resPx.toFixed(2) + "元(+" + _cExp.distResPct.toFixed(1) + "%)" : "--"} / 脚下地板 ${_cExp.sup1Px > 0 ? _cExp.sup1Px.toFixed(2) + "元" : "无"}` : `上方套牢盘 ${it.ov05.toFixed(1)}%`;
     return [
       `${idx + 1}. ${it.name} (${it.code}) ｜ ${it.ind || "A股"} ｜ 现价 ${pxStr} ｜ 综合 ${it.sc.score}分(${it.sc.grade})`,
       `   - 怎么买：${bd.pxRange}${bd.pctTag ? " (" + bd.pctTag + ")" : ""} ｜ 时间窗：${bd.winTxt}`,

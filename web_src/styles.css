@@ -371,15 +371,6 @@
     }
     .f-pill .wr-sub { font-size: 10px; opacity: 0.86; font-weight: 800; }
     .f-pill.active .wr-sub { opacity: 0.95; }
-    .cohort-seg {
-      display: inline-flex; align-items: center; gap: 2px; background: var(--card-2);
-      border: 1px solid var(--border); border-radius: 7px; padding: 1.5px; flex-shrink: 0; flex-wrap: wrap; max-width: 100%;
-    }
-    .coh-btn {
-      border: none; background: transparent; color: var(--txt-3); font-size: 10.5px;
-      font-weight: 800; padding: 2.5px 6px; border-radius: 5px; cursor: pointer; white-space: nowrap;
-    }
-    .coh-btn.active { background: rgba(248,207,92,0.22); color: var(--gold); }
     .fc-grp-tag { font-size: 10.2px; font-weight: 900; color: var(--txt-3); padding: 0 3px; white-space: nowrap; flex-shrink: 0; }
 
     /* 主页全宽选股池列表（图四战报横排风格）& 双页切换视图 */
@@ -747,9 +738,6 @@
       font-size: 10.8px; font-weight: 900; color: var(--txt-3);
       border-bottom: 1px dashed rgba(148,163,184,0.16); padding-bottom: 5px;
     }
-    .verdict-hero {
-      display: flex; align-items: center; gap: 11px;
-    }
     .score-ring-box {
       width: 68px; height: 68px; flex-shrink: 0; position: relative;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -763,9 +751,7 @@
     }
     .v3-line { background: rgba(15,23,42,0.65); border: 1px solid rgba(148,163,184,0.18); padding: 5px 8px; border-radius: 6px; }
     .v3-line b { color: var(--txt-1); }
-    .dim-fold-bar { display: none; }
     .dim-fold-body { display: block; font-size: 11px; }
-    .dim5-grid { flex: 1; display: flex; flex-direction: column; gap: 5px; justify-content: center; }
     .v50-fbar-row { display: grid; grid-template-columns: 58px 1fr 44px; align-items: center; gap: 7px; font-size: 10.6px; font-weight: 800; }
     .v50-fbar-track { height: 7px; border-radius: 999px; background: rgba(30,41,59,0.9); overflow: hidden; border: 1px solid rgba(255,255,255,0.06); }
     .v50-fbar-fill { height: 100%; border-radius: 999px; transition: width .25s ease; }
@@ -833,11 +819,6 @@
     .prog-thumb.zone-half { background: #fbbf24; box-shadow: 0 0 12px #fbbf24, 0 0 4px #fff; z-index: 4; }
     .prog-thumb.zone-res  { background: #38bdf8; box-shadow: 0 0 12px #38bdf8, 0 0 4px #fff; z-index: 4; }
     .ord-box.ord-hit { border-color: var(--gold) !important; box-shadow: 0 0 10px rgba(248,207,92,0.38); background: rgba(248,207,92,0.09); }
-    .micro4-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 2px; }
-    .micro4-card {
-      background: var(--inset); border: 1px solid var(--border-sub); border-radius: 9px;
-      padding: 7px 9px; display: flex; flex-direction: column; gap: 3px; min-width: 0;
-    }
     /* V51 全数字化体检矩阵与精确买卖带条（四边均匀边框，零单边彩条） */
     .v51-kpi8-grid {
       display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -894,9 +875,7 @@
     .v51-band-chip.buy { border-color: rgba(34,229,139,0.45); color: #6ee7b7; }
     .v51-band-chip.ban { border-color: rgba(255,77,90,0.45); color: #fca5a5; }
     .v51-band-chip.win { border-color: rgba(248,207,92,0.45); color: var(--gold); }
-    .micro4-k { font-size: 10.4px; font-weight: 800; color: var(--txt-3); white-space: normal; word-break: break-word; line-height: 1.3; }
     .micro4-v { font-size: 13.4px; font-weight: 900; color: var(--txt-1); white-space: normal; word-break: break-word; line-height: 1.28; }
-    .micro4-s { font-size: 10.2px; font-weight: 700; color: var(--txt-3); white-space: normal; word-break: break-word; line-height: 1.32; }
     .space-layer-bar {
       display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding: 5px 8px;
       background: var(--inset); border: 1px solid var(--border-sub); border-radius: 9px; font-size: 10.6px;
@@ -910,8 +889,6 @@
       .prog-tick-lbl { display: none; }
       .zoom-modal-card { width: 98vw !important; height: 84vh; padding: 10px !important; }
       #wechatCatSwitchGrid { grid-template-columns: 1fr !important; }
-    }
-    .prog-bar-dummy-v495 { display: none;
     }
     .prog-thumb {
       position: absolute; top: 50%; transform: translate(-50%, -50%);
@@ -1187,10 +1164,8 @@
       .main-echart-dom { height: 615px; }
       .side-echart-dom { height: 340px; }
       .ch-tab { padding: 3px 6px; font-size: 10.4px; }
-      .micro4-card { padding: 5px 6px; }
       .order4-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .hold-act-btn { grid-column: span 2; padding: 7px; flex-direction: row; }
-      .dim5-grid { grid-template-columns: 1fr; }
       .mode4-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
   

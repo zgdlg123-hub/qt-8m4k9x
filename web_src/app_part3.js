@@ -1414,26 +1414,24 @@ function openResWallDetailV521(ev, code) {
   if (titleEl) titleEl.textContent = `📊 ${nm} (${c}) 筹码白话说明（好不好拉 & 有没有底）`;
   const bodyEl = document.getElementById("riskAuditModalBody");
   if (bodyEl) {
-    const _dbCls = chip.dBreakIsIron ? "bad" : (chip.dBreak <= 1.2 ? "ok" : "warn");
-    const _supCls = chip.falseStop ? "bad" : ((chip.supA || chip.b1Stop) ? "ok" : "warn");
-    const _qAdvice = chip.qTag === "Q1"
-      ? "上方套牢轻、脚下有底垫，属于最舒服的「好拉有垫」黄金格局，回踩买带可放心按纪律操作。"
-      : (chip.qTag === "Q2"
-        ? "脚下有人托底不容易大跌，但头顶套牢盘厚、拉升容易被解套盘砸下来，耐心等放量突破压力墙再看。"
-        : (chip.qTag === "Q3"
-          ? "上方阻力不大容易反弹，但脚下没筹码垫着，一旦跌破止损线千万别扛单。"
-          : "头顶是套牢铁板、脚下又悬空没地板，涨撞墙、跌无底，系统已自动拉响禁买红灯，坚决管住手！"));
-    const _turnDesc = chip.ma5Turn > 0 ? `近5天每天平均换手 ${chip.ma5Turn.toFixed(1)}%` : "按近期换手估算";
-    const _noBaseNote = chip.sup010 >= 0 && chip.sup010 < 10 ? "，加上脚下底仓不足10%（难度额外×1.2倍）" : "";
+    const _dbCls = chip.dBreakIsIron ? "bad" : (chip.ov05 <= 5.0 || chip.isTrueVacuum ? "ok" : "warn");
+    const _supCls = chip.sup1Px > 0 ? "ok" : "warn";
+    const _spaceAdvice = chip.dBreakIsIron
+      ? "现价上方 0~5% 贴身套牢盘 ≥24% 且距第一道压力墙不足 3.5%，一拉即遇密集解套砸盘，系统已自动硬拦截禁买。"
+      : (chip.isTrueVacuum
+        ? "上方距第一道有效压力墙 ≥12%（真真空无墙），拉升通道干净，回踩买带或突破起爆时盈亏比最佳。"
+        : (chip.ov05 <= 5.0
+          ? "贴身 0~5% 套牢盘 ≤5%（6年验证轻套甜区），抛压很轻，结合实时五档卖压与大盘广度按纪律执行即可。"
+          : "上方存在中度套牢筹码，拉升至第一道压力墙附近容易遇阻震荡，注意按墙前/卖半纪律锁定利润。"));
     bodyEl.innerHTML = `
       <div class="audit-sec-box">
-        <div style="font-weight:900;color:var(--gold);">① 往上涨难不难？（需要几天换手才能啃穿头顶套牢盘）</div>
+        <div style="font-weight:900;color:var(--gold);">① 上方贴身套牢重不重？（6年可成交实证口径）</div>
         <div class="audit-row-item ${_dbCls}">
           <div>
-            <b>${esc(chip.dBreakPlain || chip.dBreakGrade)}（约需 ${chip.dBreak.toFixed(1)} 天换手）</b>
+            <b>${esc(chip.dBreakPlain || chip.dBreakGrade)}（近0~5%套牢 ${chip.ov05.toFixed(1)}%）</b>
             <div style="color:var(--txt-3);font-size:10.8px;margin-top:2px;">
-              贴身0~5%浅套 <b>${chip.ov05.toFixed(1)}%</b>，但再往上5~10%区间套了 <b>${(chip.ov510 || 0).toFixed(1)}%</b>；${_turnDesc}${_noBaseNote}。<br/>
-              标准：&lt;0.6天=🟢轻松好拉 ｜ 0.6~1.2天=🟡中等阻力 ｜ 1.2~1.8天=🟠上方偏重 ｜ <b>&gt;1.8天=🔴头顶铁板(系统禁买)</b>。
+              贴身0~5%浅套 <b>${chip.ov05.toFixed(1)}%</b> ｜ 再往上5~10%套牢 <b>${(chip.ov510 || 0).toFixed(1)}%</b> ｜ 近5日均换手 <b>${(chip.ma5Turn || 0).toFixed(1)}%</b>。<br/>
+              标准：≤5%=🟢轻套甜区 ｜ 5~12%=🟡中度阻力 ｜ &gt;12%=🟠上方偏重 ｜ <b>≥24%且距首压&lt;3.5%=🔴贴身巨量套牢墙(系统禁买)</b>。
             </div>
           </div>
         </div>
@@ -1446,21 +1444,21 @@ function openResWallDetailV521(ev, code) {
           <div><b>上方主套牢山</b><div style="color:var(--txt-3);font-size:10.8px;">筹码图上蓝条最长、套人最多的核心成本山头</div></div>
           <span style="color:#7dd3fc;font-weight:900;">${chip.res2Px > 0 ? chip.res2Px.toFixed(2) + "元" : "上方无明显套牢山"}</span>
         </div>
-        <div style="font-weight:900;color:var(--gold);margin-top:6px;">③ 往下跌有人接吗？（脚下有没有成本地板垫着）</div>
+        <div style="font-weight:900;color:var(--gold);margin-top:6px;">③ 脚下有没有支撑地板？</div>
         <div class="audit-row-item ${_supCls}">
           <div>
-            <b>${esc(chip.supPlain || "⚪脚下悬空(没筹码垫)")}</b>
+            <b>${chip.sup1Px > 0 ? "🟢脚下有筹码地板支撑" : "⚪脚下暂未形成明显地板峰"}</b>
             <div style="color:var(--txt-3);font-size:10.8px;margin-top:2px;">
-              脚下 -8%~0% 获利底仓 <b>${chip.sup08.toFixed(1)}%</b>，低位主峰近5天留存率 <b>${chip.ret5Pct.toFixed(0)}%</b>（≥70%才说明主力没跑）。
+              脚下 -8%~0% 获利底仓 <b>${chip.sup08.toFixed(1)}%</b> ｜ 低位主峰近5天留存率 <b>${chip.ret5Pct.toFixed(0)}%</b>（持仓期间跌破55%预警派发）。
             </div>
           </div>
           <span style="color:#6ee7b7;font-weight:900;">${chip.sup1Px > 0 ? "地板 " + chip.sup1Px.toFixed(2) + "元" : "无地板支撑"}</span>
         </div>
-        <div style="font-weight:900;color:var(--gold);margin-top:6px;">④ 当前格局与大白话操作建议</div>
+        <div style="font-weight:900;color:var(--gold);margin-top:6px;">④ 空间裁决与操作建议</div>
         <div class="audit-row-item ${_dbCls}">
           <div>
-            <b>${esc(chip.qPlain || chip.qCn)}</b>
-            <div style="color:var(--txt-2);font-size:11px;margin-top:3px;line-height:1.5;">${_qAdvice}</div>
+            <b>${chip.isTrueVacuum ? "👑真真空无墙（空间≥12%）" : esc(chip.dBreakPlain || chip.dBreakGrade)}</b>
+            <div style="color:var(--txt-2);font-size:11px;margin-top:3px;line-height:1.5;">${_spaceAdvice}</div>
           </div>
         </div>
       </div>
@@ -1652,8 +1650,7 @@ function evalEffectiveAdGrayV532(adRec, chip) {
   // V53.2 统一压力唯一标尺（CYQ_V2）：仅因旧版 [灰·共振强墙<1ATR] 单项灰显，且实盘 CYQ_V2 证明筹码极轻（Db<=1.0天 且 近套<=8% 且非铁板）时，降级为轻压提醒，不再误杀禁买
   const onlyResWall = rawReasons.length > 0 && rawReasons.every(r => /共振强墙/.test(String(r)));
   const cyqLightEasy = Boolean(
-    chip && !chip.dBreakIsIron && !chip.falseStop &&
-    Number.isFinite(chip.dBreak) && chip.dBreak > 0 && chip.dBreak <= 1.0 &&
+    chip && !chip.dBreakIsIron &&
     Number.isFinite(chip.ov05) && chip.ov05 <= 8.0
   );
   if (onlyResWall && cyqLightEasy) {
@@ -1781,8 +1778,7 @@ function classifyUnifiedTierV52(it, ctx) {
   const _v525WeakDay = Boolean(Number(_effMbT.up_ratio ?? 50) < 40.0 && !_isLiveUnfreezeT);
   const _v526IronT = Boolean(uv && uv.chip && uv.chip.dBreakIsIron);
   const _v525RawRsnsT = (_v525RecT && Array.isArray(_v525RecT.v525_reasons)) ? _v525RecT.v525_reasons.filter(Boolean) : [];
-  const _v525OnlyOldDbIronT = Boolean(!_v526IronT && _v525RawRsnsT.length > 0 && _v525RawRsnsT.every(r => /贴身铁板\(Db=/.test(String(r))));
-  const _v525OnlyResWallT = Boolean((_adGrayEffT.softWallDowngraded && _v525RawRsnsT.length > 0 && _v525RawRsnsT.every(r => /共振强墙/.test(String(r)))) || _v525OnlyOldDbIronT);
+  const _v525OnlyResWallT = Boolean(_adGrayEffT.softWallDowngraded && _v525RawRsnsT.length > 0 && _v525RawRsnsT.every(r => /共振强墙/.test(String(r))));
   const _kwLiveDefT = it.kwRec ? evalLivePoolDefenseV568(it.kwRec, uv && uv.chip, "KW").isDef : false;
   const _anLiveDefT = it.anRec ? evalLivePoolDefenseV568(it.anRec, uv && uv.chip, "AN").isDef : false;
   const _v525IsDefenseT = Boolean(
@@ -2129,7 +2125,7 @@ function renderLeftPoolCardsV49(autoSelectFirst = false) {
       res1Type: _uc.res1Type,
       isTrueVacuum: _uc.isTrueVacuum,
       isResonanceWall: _uc.isResonanceWall,
-      dBreak: _uc.dBreak, dBreakGrade: _uc.dBreakGrade, dBreakIsIron: _uc.dBreakIsIron, sup1Px: _uc.sup1Px, supA: _uc.supA, b1Stop: _uc.b1Stop, falseStop: _uc.falseStop, qTag: _uc.qTag, qCn: _uc.qCn,
+      dBreak: _uc.dBreak, dBreakGrade: _uc.dBreakGrade, dBreakIsIron: _uc.dBreakIsIron, sup1Px: _uc.sup1Px,
       obWall: (typeof computeOrderBookWallV575 === "function") ? computeOrderBookWallV575(qt, qt && qt.amtWan, (qt && (qt.vr || qt.vr5)) || (row && row.vr5) || 1.0, Number((qt && qt.chg) || 0) >= 9.5) : null,
       isLowPxLoom: Boolean(px > 0 && px < 2.5),
       effScoreV521: sc.score - (_uc.isResonanceWall ? Number(getV521VacuumReswallSsot().resonance_wall_r0_penalty ?? 15.0) : 0) - (_uc.dBreakIsIron ? 25 : 0) - (((typeof computeOrderBookWallV575 === "function") && computeOrderBookWallV575(qt, qt && qt.amtWan, (qt && (qt.vr || qt.vr5)) || (row && row.vr5) || 1.0, Number((qt && qt.chg) || 0) >= 9.5).wallTag === "HEAVY") ? 12 : 0) - ((px > 0 && px < 2.5 && xsRec) ? 8 : 0),
@@ -2320,10 +2316,8 @@ function renderLeftPoolCardsV49(autoSelectFirst = false) {
     const _isDualGray = _adGrayEffC.isGray;
     const _v525Rec = (_adRowChk && _adRowChk.v525_tier) ? _adRowChk : ((it.diRec && it.diRec.v525_tier) ? it.diRec : ((it.sgRec && it.sgRec.v525_tier) ? it.sgRec : row));
     const _v525IsS = Boolean(_v525Rec && _v525Rec.v525_is_s === true);
-    const _v525RawRsnsC = (_v525Rec && Array.isArray(_v525Rec.v525_reasons)) ? _v525Rec.v525_reasons.filter(Boolean).filter(r => !(!it.dBreakIsIron && /贴身铁板\(Db=/.test(String(r)))) : [];
-    const _v525HadRawRsnsC = Boolean(_v525Rec && Array.isArray(_v525Rec.v525_reasons) && _v525Rec.v525_reasons.filter(Boolean).length > 0);
-    const _v525OnlyOldDbIronC = Boolean(!it.dBreakIsIron && _v525HadRawRsnsC && _v525RawRsnsC.length === 0);
-    const _v525OnlyResWallC = Boolean((_adGrayEffC.softWallDowngraded && _v525RawRsnsC.length > 0 && _v525RawRsnsC.every(r => /共振强墙/.test(String(r)))) || _v525OnlyOldDbIronC);
+    const _v525RawRsnsC = (_v525Rec && Array.isArray(_v525Rec.v525_reasons)) ? _v525Rec.v525_reasons.filter(Boolean) : [];
+    const _v525OnlyResWallC = Boolean(_adGrayEffC.softWallDowngraded && _v525RawRsnsC.length > 0 && _v525RawRsnsC.every(r => /共振强墙/.test(String(r))));
     const _v525IsGray = Boolean(!it.isHold && _v525Rec && _v525Rec.v525_is_gray === true && !_v525OnlyResWallC);
     const _isMacroDefCleanCard = Boolean(!it.isHold && _ti.tier === 7 && _ti.subRole === "MACRO_DEFENSE_CLEAN" && !(it.uv && it.uv.verdictTone === "ban"));
     const _isHardBanCardV568 = Boolean(!it.isHold && (_ti.tier === 8 || (it.uv && it.uv.verdictTone === "ban") || it.dBreakIsIron));
@@ -2389,9 +2383,6 @@ function renderLeftPoolCardsV49(autoSelectFirst = false) {
       const _ovShortPlain = it.ov05 <= 5.0 ? "🟢轻套好拉" : (it.ov05 <= 12.0 ? "🟡中套阻力" : "🟠套牢偏重");
       v31Badges.push(`<span class="sc2-tag" onclick="openResWallDetailV521(event,'${it.code}')" style="cursor:pointer;${_ovStyle}">${_ovShortPlain}(近套${Number(it.ov05).toFixed(0)}%)</span>`);
     }
-    if (it.falseStop) {
-      v31Badges.push(`<span class="sc2-tag act-wait" onclick="openResWallDetailV521(event,'${it.code}')" style="cursor:pointer;">⚠️放量破均线滞跌</span>`);
-    }
     // V57.8 全站10池首页卡片透出实时五档吃墙状态 + 低价织布机警示
     if (it.obWall && it.obWall.hasBook5 && !it.isHold) {
       if (it.obWall.wallTag === "HEAVY") {
@@ -2423,7 +2414,7 @@ function renderLeftPoolCardsV49(autoSelectFirst = false) {
     const _kwBList = (it.kwRec && Array.isArray(it.kwRec.badges) && it.kwRec.badges.length)
       ? it.kwRec.badges
       : (Array.isArray(row.kw_v53_badges) ? row.kw_v53_badges : []);
-    _kwBList.filter((kb) => !(!it.dBreakIsIron && /Db=.*贴身铁板/.test(String(kb || "")))).slice(0, 3).forEach((kb) => {
+    _kwBList.slice(0, 3).forEach((kb) => {
       const s = String(kb || "");
       const isWarn = s.includes("⚠️") || s.includes("🚫") || s.includes("⛔");
       const st = isWarn

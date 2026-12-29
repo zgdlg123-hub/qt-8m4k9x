@@ -2257,14 +2257,7 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
         _v521_on = bool(_v521_cfg.get("enabled", True))
         _rw_k = v98.calc_res_wall_v521(_s_k, idx=_n_k - 1, cfg=_v521_cfg) if (_v521_on and _n_k > 0 and hasattr(v98, "calc_res_wall_v521")) else {}
         _is_vac_k = 1 if (_v521_on and bool(_rw_k.get("is_true_vacuum"))) else 0
-        _v526_gs = (v98.get_v526_cyq_dual_ruler_ssot().get("gating_and_sort") or {}) if hasattr(v98, "get_v526_cyq_dual_ruler_ssot") else {}
         _r0_eff_k = float(r0_k) - (float(_v521_cfg.get("resonance_wall_r0_penalty", 15.0)) if (_v521_on and bool(_rw_k.get("is_resonance_wall"))) else 0.0)
-        if _rw_k.get("q_tag") == "Q1":
-            _r0_eff_k += float(_v526_gs.get("sort_boost_q1", 8.0))
-        if bool(_rw_k.get("sup_a")):
-            _r0_eff_k += float(_v526_gs.get("sort_boost_sup_a", 5.0))
-        if _rw_k.get("q_tag") == "Q4" or bool(_rw_k.get("false_stop")):
-            _r0_eff_k += float(_v526_gs.get("sort_penalty_q4_or_fake", -15.0))
         if bool(_rw_k.get("d_break_is_iron")):
             _r0_eff_k -= 25.0
         if lk_name == "P1_ZT_LOW":
@@ -2440,7 +2433,6 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
             "gain5": _g5, "gain20": _g20, "bias20": _bias20,
             "d_break": float(_a_rw.get("d_break", 0.0)),
             "d_break_is_iron": bool(_a_rw.get("d_break_is_iron", False)),
-            "false_stop": bool(_a_rw.get("false_stop", False)),
             "prev_is_zt": _prev_is_zt, "prev_bomb": _prev_bomb,
             "avg_amt20_wan": _amt20_v,
             "max_pct_10d": _max_pct_10d, "pb_10d": _pb_10d, "has_long_leg_5d": _has_ll_5d,
@@ -3513,56 +3505,47 @@ def build_v364_unified_badge_py(res: dict, fl_meta: dict, diag_6d: dict, lw_3lay
         "loss_warn": bool(is_loss),
     }
 
-def _v526_d_break_grade(d_brk: float) -> str:
-    if d_brk < 0.6:
-        return "🟢易破"
-    if d_brk <= 1.2:
-        return "🟡中压"
-    if d_brk <= 1.8:
-        return "🟠偏重"
-    return "🔴贴身铁板"
-
-
-def _v526_q_cn(q_tag: str) -> str:
-    return {"Q1": "Ⅰ黄金主升", "Q2": "Ⅱ蓄势磨底", "Q3": "Ⅲ悬空反抽", "Q4": "Ⅳ贴身绞肉"}.get(str(q_tag or ""), "Ⅲ悬空反抽")
+def _v526_d_break_grade(ov05_v: float) -> str:
+    if ov05_v <= 5.0:
+        return "🟢轻套好拉"
+    if ov05_v <= 12.0:
+        return "🟡中套阻力"
+    return "🟠套牢偏重"
 
 
 def _v526_extract_from_anchor(arr) -> dict:
     if not isinstance(arr, (list, tuple)) or len(arr) < 18:
         return {}
-    has_v2 = len(arr) >= 26
+    has_v2 = len(arr) >= 22
+    ov05_v = float(arr[5])
+    dist_res1_v = float(arr[12])
     d_brk = float(arr[19]) if has_v2 else 0.0
-    q_tag = str(arr[25] or "Q3") if has_v2 else "Q3"
+    is_iron = bool(ov05_v >= 24.0 and dist_res1_v < 3.5)
     return {
         "has_cyq_v2": has_v2,
-        "ov05_v2": float(arr[5]),
+        "ov05_v2": ov05_v,
         "res1_px": float(arr[10]),
         "res2_px": float(arr[11]),
-        "dist_res1_pct": float(arr[12]),
+        "dist_res1_pct": dist_res1_v,
         "dist_res_atr": float(arr[13]),
         "res1_type": str(arr[14] or ""),
         "is_true_vacuum": bool(arr[15]),
         "is_resonance_wall": bool(arr[16]),
         "sup1_px": float(arr[18]) if has_v2 else 0.0,
         "d_break": round(d_brk, 2),
-        "d_break_grade": _v526_d_break_grade(d_brk),
-        "d_break_is_iron": bool(has_v2 and d_brk > 1.8),
+        "d_break_grade": "🔴贴身巨套" if is_iron else _v526_d_break_grade(ov05_v),
+        "d_break_is_iron": is_iron,
         "sup08_v2": float(arr[20]) if has_v2 else 0.0,
         "ret5_pct": float(arr[21]) if has_v2 else 0.0,
-        "b1_stop": bool(arr[22]) if has_v2 else False,
-        "sup_a": bool(arr[23]) if has_v2 else False,
-        "false_stop": bool(arr[24]) if has_v2 else False,
-        "q_tag": q_tag,
-        "q_cn": _v526_q_cn(q_tag),
     }
 
 
 def export_daily_anchor_lite_json(state_obj: dict) -> None:
     """
-    V52.6 全市场日线 CYQ_V2 上下双尺与均线轻索引 (docs/daily_anchor_lite.json)：
-    - 直读本地 market_data_vault 近390日 kline_*.parquet，为全主板 ~3196 只统一计算真 CYQ_V2 双尺指标；
-    - 26字段向后兼容（0..17 保持旧索引不变，18..25 新增 sup1/d_brk/sup08/ret5/b1/sup_a/f_stop/q_tag）；
-    - 缓存于 state_obj["_anchor_v526_map"] 供下游浅水金矿/水下暗吸/竞价双核 O(1) 复用。
+    V58.1 全市场日线 CYQ_V2 筹码与均线轻索引 (docs/daily_anchor_lite.json)：
+    - 直读本地 market_data_vault 近390日 kline_*.parquet，为全主板 ~3196 只统一计算真 CYQ_V2 指标；
+    - 精简 22 字段单一真源（已物理清除废弃字段）；
+    - 缓存于 state_obj["_anchor_v526_map"] 供下游 O(1) 复用。
     """
     t0_anc = time.time()
     try:
@@ -3703,10 +3686,6 @@ def export_daily_anchor_lite_json(state_obj: dict) -> None:
                                 float(cyq2.get("d_break", 0.0)),
                                 float(cyq2.get("sup08_v2", 0.0)),
                                 float(cyq2.get("ret5_pct", 0.0)),
-                                1 if bool(cyq2.get("b1_stop")) else 0,
-                                1 if bool(cyq2.get("sup_a")) else 0,
-                                1 if bool(cyq2.get("false_stop")) else 0,
-                                str(cyq2.get("q_tag") or "Q3"),
                             ]
 
         for r in ((state_obj or {}).get("rows") or []):
@@ -3720,10 +3699,10 @@ def export_daily_anchor_lite_json(state_obj: dict) -> None:
                 continue
             da = r.get("deep_audit") if isinstance(r.get("deep_audit"), dict) else {}
             d6 = r.get("diag_6d") if isinstance(r.get("diag_6d"), dict) else {}
-            prev_item = list(anchor_map.get(cs) or [px_r, px_r, px_r, px_r, 0.0, 12.0, 15.0, 5000, 0.0, ""])
-            while len(prev_item) < 26:
+            prev_item = list(anchor_map.get(cs) or [px_r, px_r, px_r, px_r, 0.0, 12.0, 15.0, 5000, 0.0, ""])[:22]
+            while len(prev_item) < 22:
                 idx_p = len(prev_item)
-                prev_item.append("" if idx_p in (9, 14) else ("Q3" if idx_p == 25 else 0.0))
+                prev_item.append("" if idx_p in (9, 14) else 0.0)
             ma5_r = round(v98.to_float(r.get("ma5_px") or r.get("ma5"), prev_item[1]), 2)
             ma10_r = round(v98.to_float(r.get("ma10"), prev_item[2]), 2)
             ma20_r = round(v98.to_float(r.get("ma20"), prev_item[3]), 2)
@@ -3744,14 +3723,10 @@ def export_daily_anchor_lite_json(state_obj: dict) -> None:
             d_brk_r = round(v98.to_float(r.get("d_break"), prev_item[19]), 2)
             sup08_r = round(v98.to_float(r.get("sup08_v2"), prev_item[20]), 1)
             ret5_r = round(v98.to_float(r.get("ret5_pct"), prev_item[21]), 1)
-            b1_r = 1 if bool(r.get("b1_stop")) else (int(prev_item[22]) if "b1_stop" not in r else 0)
-            sup_a_r = 1 if bool(r.get("sup_a")) else (int(prev_item[23]) if "sup_a" not in r else 0)
-            f_stop_r = 1 if bool(r.get("false_stop")) else (int(prev_item[24]) if "false_stop" not in r else 0)
-            q_tag_r = str(r.get("q_tag") or prev_item[25] or "Q3")
             anchor_map[cs] = [
                 round(px_r, 2), ma5_r, ma10_r, ma20_r, res1_r, ov05_r, scr_r, amt20_r, g60_r, ind_r,
                 res1_r, res2_r, d_res1_r, d_atr_r, r1_type_r, vac_r, rwall_r, mv_r,
-                sup1_r, d_brk_r, sup08_r, ret5_r, b1_r, sup_a_r, f_stop_r, q_tag_r,
+                sup1_r, d_brk_r, sup08_r, ret5_r,
             ]
 
         if isinstance(state_obj, dict):
@@ -3765,7 +3740,7 @@ def export_daily_anchor_lite_json(state_obj: dict) -> None:
             "fields": [
                 "c", "ma5", "ma10", "ma20", "res", "ov05", "scr", "amt20", "g60", "ind",
                 "res1", "res2", "d_res1", "d_atr", "r1_type", "vac", "rwall", "mv",
-                "sup1", "d_brk", "sup08", "ret5", "b1", "sup_a", "f_stop", "q_tag",
+                "sup1", "d_brk", "sup08", "ret5",
             ],
             "map": anchor_map,
         }
@@ -4207,7 +4182,7 @@ def build_dark_inflow_and_shallow_gold_pools_py(state_obj: dict) -> None:
                 "score": round(max(0.0, 25.0 - mv_now) * 1.2 + max(0.0, 10.0 - ov05_v) * 2.0 + min(res_dist_v, 15.0) * 1.5, 2),
             })
 
-        # V52.6 水下系专属硬闸（浅水低开金矿叠加 B1 放量收脚止跌硬闸且剔除假止跌）+ 全轨 D_break>1.8 贴身铁板灰显
+        # V58.1 统一贴身巨量套牢墙硬闸（已物理移除淘汰的旧版筛选分支）
         _anc526_pool = state_obj.get("_anchor_v526_map") if isinstance(state_obj.get("_anchor_v526_map"), dict) else {}
         _sg_v526_filtered = []
         for _sg_item in shallow_gold_pool:
@@ -4215,13 +4190,8 @@ def build_dark_inflow_and_shallow_gold_pools_py(state_obj: dict) -> None:
             if _cv2.get("has_cyq_v2"):
                 _sg_item.update({k: v for k, v in _cv2.items() if k != "has_cyq_v2"})
                 _kick_sg, _ = v98.should_hard_kick_cyq_v527(_cv2, track="UNDERWATER")
-                if (not _cv2.get("b1_stop")) or _kick_sg:
+                if _kick_sg:
                     continue
-                if _cv2.get("q_tag") == "Q1":
-                    _q1_bonus = 18.0 if float(_cv2.get("dist_res1_pct") or 0.0) >= 6.0 else 8.0
-                    _sg_item["score"] = round(float(_sg_item.get("score") or 0.0) + _q1_bonus, 2)
-                if _cv2.get("sup_a"):
-                    _sg_item["score"] = round(float(_sg_item.get("score") or 0.0) + 5.0, 2)
             _sg_v526_filtered.append(_sg_item)
         shallow_gold_pool = _sg_v526_filtered
         shallow_gold_pool.sort(key=lambda r: (1 if r.get("is_gray") else 0, 0 if r.get("gap_hit") else 1, -float(r.get("score") or 0.0)))
@@ -4349,7 +4319,7 @@ def build_dark_inflow_and_shallow_gold_pools_py(state_obj: dict) -> None:
             bonus = 3.0 if r.get("dual_resonance_safe") else 0.0
             return round(s_flow + s_pos + s_safe + s_hsl + bonus - p_drop, 2)
 
-        # V52.6 水下暗吸叠加 B1 放量收脚止跌硬闸 + 剔除假止跌 + D_break>1.8 贴身铁板灰显
+        # V58.1 水下暗吸统一贴身巨量套牢墙硬闸
         _anc526_dk = state_obj.get("_anchor_v526_map") if isinstance(state_obj.get("_anchor_v526_map"), dict) else {}
         _dk_v526_filtered = []
         for _dk_item in dark_inflow_pool:
@@ -4357,7 +4327,7 @@ def build_dark_inflow_and_shallow_gold_pools_py(state_obj: dict) -> None:
             if _cv2.get("has_cyq_v2"):
                 _dk_item.update({k: v for k, v in _cv2.items() if k != "has_cyq_v2"})
                 _kick_dk, _ = v98.should_hard_kick_cyq_v527(_cv2, track="UNDERWATER")
-                if (not _cv2.get("b1_stop")) or _kick_dk:
+                if _kick_dk:
                     continue
             _dk_v526_filtered.append(_dk_item)
         dark_inflow_pool = _dk_v526_filtered
@@ -4365,7 +4335,7 @@ def build_dark_inflow_and_shallow_gold_pools_py(state_obj: dict) -> None:
         dark_inflow_pool.sort(
             key=lambda r: (
                 1 if r.get("is_gray") else 0,
-                -(_dark_sci_rank_py(r) + (8.0 if r.get("q_tag") == "Q1" else 0.0) + (5.0 if r.get("sup_a") else 0.0)),
+                -_dark_sci_rank_py(r),
                 -r["mv_absorb_pct"],
                 -r["inflow_ratio_pct"],
             )
@@ -4472,8 +4442,6 @@ def attach_phase2_auction_dual_core_py(state_obj: dict) -> None:
             _kick_dc, _ = v98.should_hard_kick_cyq_v527(row, track="UNDERWATER" if str(row.get("side") or "") == "under" else "STRONG")
             if _kick_dc:
                 continue
-            if str(row.get("q_tag") or "") == "Q1" and float(row.get("dist_res1_pct") or 0.0) >= 6.0:
-                row["score"] = round(float(row.get("score") or 0.0) + 18.0, 2)
             out_items.append(row)
 
         # 100% 留存不删票：高亮区置顶，灰显区置底，区内严格保留原评分顺序
@@ -4580,11 +4548,11 @@ def attach_v525_s_tier_defense_py(state_obj: dict) -> None:
         hot_secs = sorted([(k, int(v)) for k, v in sec_zt_map.items() if int(v) >= 4], key=lambda x: -x[1])[:8]
         tot_s = s_up_cnt + s_un_cnt
         if up_ratio < 40.0:
-            banner = f"🛡️ V58.0防守日：全市场上涨{up_ratio:.1f}%<40%，非S级标的已灰显，建议空仓观望"
+            banner = f"🛡️ V58.1防守日：全市场上涨{up_ratio:.1f}%<40%，非S级标的已灰显，建议空仓观望"
         elif tot_s > 0:
-            banner = f"🔥 V58.0主攻日：广度{up_ratio:.1f}% · 命中S级主攻 {tot_s} 只（追强{s_up_cnt} / 水下{s_un_cnt}）"
+            banner = f"🔥 V58.1主攻日：广度{up_ratio:.1f}% · 命中S级主攻 {tot_s} 只（追强{s_up_cnt} / 水下{s_un_cnt}）"
         else:
-            banner = f"⚪ V58.0观望日：广度{up_ratio:.1f}%达标但暂无满足S级主攻标的，非S级已灰显"
+            banner = f"⚪ V58.1观望日：广度{up_ratio:.1f}%达标但暂无满足S级主攻标的，非S级已灰显"
 
         state_obj["v525_s_tier_summary"] = {
             "enabled": True,
@@ -4604,7 +4572,7 @@ def attach_v525_s_tier_defense_py(state_obj: dict) -> None:
 def build_v53_kw_resonance_pool_py(state_obj: dict) -> None:
     """
     V53.0 独立「🔑 关键词共振(超短)」实战池构建器 + 全行业涨停数 sector_zt_map 补齐（供前端图4板块雷达读取）：
-    - 严格调用 core_v98.evaluate_v53_kw_resonance_stock，零马后炮、零毒药[攻]、零贴身铁板(Db>1.8)。
+    - 严格调用 core_v98.evaluate_v53_kw_resonance_stock，零马后炮、零毒药[攻]、零贴身巨量套牢墙(ov05≥24%)。
     - 输出 state_obj["kw_resonance_pool"]、state_obj["kw_resonance_meta"] 与 state_obj["sector_zt_map"]。
     """
     try:
@@ -6089,11 +6057,6 @@ def main():
             "d_break_is_iron": bool(res.get("d_break_is_iron", False)),
             "ret5_pct": res.get("ret5_pct"),
             "bias_low_peak_pct": res.get("bias_low_peak_pct"),
-            "sup_a": bool(res.get("sup_a", False)),
-            "b1_stop": bool(res.get("b1_stop", False)),
-            "false_stop": bool(res.get("false_stop", False)),
-            "q_tag": str(res.get("q_tag") or ""),
-            "q_cn": str(res.get("q_cn") or ""),
             "di5_gene": bool(res.get("di5_gene", False)),
             "zt_prev90": int(res.get("zt_prev90") or 0),
             "is_p1p2_dual": bool(res.get("is_p1p2_dual") or item.get("is_p1p2_dual")),

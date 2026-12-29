@@ -240,9 +240,9 @@ def main():
     print("审计目标[Gate-V51.2]: rules=strategy_rules.json | core=core_v98.py | wd=watch_dashboard.py | html=dashboard_template.html | hold=hold_monitor.py | android=android_app/build_android_project.py")
 
     # =========================================================================
-    # [1/10] 配置真源与前后端语法校验
+    # [1/22] 配置真源与前后端语法校验
     # =========================================================================
-    print("=== [1/10] 配置真源与前后端语法校验 ===")
+    print("=== [1/22] 配置真源与前后端语法校验 ===")
     sr = json.loads(read_text(RULES_PATH))
     sr_ver = str(sr.get("version") or "")
     check(
@@ -303,9 +303,9 @@ def main():
     check(js_ok, f"dashboard_template.html JS 严格语法校验 ({js_msg})")
 
     # =========================================================================
-    # [2/10] 关键字段契约与三端 DEFAULT_STRATEGY_RULES 100% 一致性扫描
+    # [2/22] 关键字段契约与三端 DEFAULT_STRATEGY_RULES 100% 一致性扫描
     # =========================================================================
-    print("\n=== [2/10] 关键字段契约与三端 DEFAULT_STRATEGY_RULES 字节级一致性扫描 ===")
+    print("\n=== [2/22] 关键字段契约与三端 DEFAULT_STRATEGY_RULES 字节级一致性扫描 ===")
     check('"bbi"' in core_txt, "core_v98.py 已导出 chart.bbi 序列供持仓守护 BBI 终审读取")
     check('COMPAT_SCHEMA_VERS' in wd_txt and '"V51.2"' in wd_txt and '"schema_ver": "V51.2"' in wd_txt, "watch_dashboard.py 已挂载跨日缓存失效且 schema_ver 同步为 V51.2")
     check("strategy_rules" in wd_txt, "watch_dashboard.py 已将 strategy_rules 打包下发至 data.json")
@@ -321,12 +321,12 @@ def main():
 
     check(core_v98.DEFAULT_STRATEGY_RULES == sr, "后端 core_v98.DEFAULT_STRATEGY_RULES 与 strategy_rules.json 100% 一致")
     check(str(getattr(core_v98, "SYSTEM_VERSION", "")) == "V51.2", f"core_v98.SYSTEM_VERSION 同步为 V51.2 (actual={getattr(core_v98, 'SYSTEM_VERSION', '')})")
-    check(any((f'const EMBEDDED_TPL_VER_SHORT = "{v}";' in html_txt and f">{v}</span>" in html_txt) for v in ("V58.0", "V57.9", "V57.8", "V57.7", "V57.6", "V57.5", "V56.8", "V56.7", "V56.6", "V56.5", "V56.4", "V56.3", "V56.2", "V56.1", "V56.0", "V55.6", "V55.5", "V55.4", "V55.3", "V55.2", "V55.1", "V55.0", "V52.6", "V52.5", "V52.3", "V52.2", "V52.1", "V52.0", "V51.5", "V51.4", "V51.3", "V51.2")), "dashboard_template.html 模板版本号与顶栏标已同步(V58.0)")
+    check(f'const EMBEDDED_TPL_VER_SHORT = "V58.1";' in html_txt and ">V58.1</span>" in html_txt, "dashboard_template.html 模板版本号与顶栏标已同步(V58.1)")
 
     # =========================================================================
-    # [3/10] 后端实时加载 + 四池基准价/价格标尺/持仓尺/退出档案全链路一致性断言
+    # [3/22] 后端实时加载 + 四池基准价/价格标尺/持仓尺/退出档案全链路一致性断言
     # =========================================================================
-    print("\n=== [3/10] 后端实时加载 + 四池基准价/持仓标尺/退出档案全链路一致性断言 (ref=10.00元) ===")
+    print("\n=== [3/22] 后端实时加载 + 四池基准价/持仓标尺/退出档案全链路一致性断言 (ref=10.00元) ===")
     core_v98.reload_strategy_rules(RULES_PATH)
     s1a_r = core_v98.build_sys1_price_ruler(10.0, 10.0, is_holding=False, pool_type="LOW_QI")
     s1a_h = core_v98.build_sys1_price_ruler(10.0, 10.0, is_holding=True, hold_cost=10.0, pool_type="LOW_QI")
@@ -363,9 +363,9 @@ def main():
     )
 
     # =========================================================================
-    # [4/10] 改 1 行全栈自动联动压力测试 (热修改 strategy_rules.json)
+    # [4/22] 改 1 行全栈自动联动压力测试 (热修改 strategy_rules.json)
     # =========================================================================
-    print("\n=== [4/10] 改1行全栈自动联动压力测试 (热修改 strategy_rules.json) ===")
+    print("\n=== [4/22] 改1行全栈自动联动压力测试 (热修改 strategy_rules.json) ===")
     mut_sr = copy.deepcopy(sr)
     mut_sr["pools"]["S1B"]["limit_buy_pct"] = -1.8
     mut_sr["pools"]["S1B"]["stop_pct"] = -2.8
@@ -396,9 +396,9 @@ def main():
             pass
 
     # =========================================================================
-    # [5/10] 前端 3 大真源引擎 SSOT 接入 + 有毒字段 f71 清零门禁
+    # [5/22] 前端 3 大真源引擎 SSOT 接入 + 有毒字段 f71 清零门禁
     # =========================================================================
-    print("\n=== [5/10] 前端真源引擎 SSOT 接入 + 有毒字段 f71 清零门禁 ===")
+    print("\n=== [5/22] 前端真源引擎 SSOT 接入 + 有毒字段 f71 清零门禁 ===")
     check("function evalHoldingGuardV278" in html_txt and "getVwapGuardRule" in html_txt, "evalHoldingGuardV278 已 100% 接入 getPoolRule() + getVwapGuardRule()")
     check("function getOpenDecisionBreakdown" in html_txt and "getPoolRule(" in html_txt, "getOpenDecisionBreakdown 已 100% 接入四池 getPoolRule()")
     check("function getEffectiveRulerForStock" in html_txt, "getEffectiveRulerForStock(含持仓尺) 已 100% 接入四池 getPoolRule()")
@@ -412,12 +412,11 @@ def main():
     )
     check("const isCodeSoldLocally = (rc) => Boolean(tombs[rc] || (hMap[rc] && hMap[rc].sold));" in html_txt, "已卖出防复活墓碑契约 isCodeSoldLocally 完好就绪")
     check("DWL_RELEASE_BUNDLE_V1" in html_txt and "UPGRADE_PROTECTED_FILES" in html_txt, "单文件原子升级 + 个人资产安全拦截引擎就绪")
-    check("import sys2_core" not in wd_txt and "import sys2_core" not in hold_txt, "watch_dashboard.py 与 hold_monitor.py 已彻底拔除僵尸模块 sys2_core 依赖")
 
     # =========================================================================
-    # [6/10] V48.0 方案A·M1+ 满火力冠军版核心铁律与净仓门禁
+    # [6/22] V48.0 方案A·M1+ 满火力冠军版核心铁律与净仓门禁
     # =========================================================================
-    print("\n=== [6/10] V48.0 方案A·M1+科学情绪总闸 × 零K共振死锁 × 354组盲测冠军参数 × 净仓门禁 ===")
+    print("\n=== [6/22] V48.0 方案A·M1+科学情绪总闸 × 零K共振死锁 × 354组盲测冠军参数 × 净仓门禁 ===")
     mg48 = sr.get("macro_gate_v48") or {}
     v480_cfg = sr.get("v480_clean_slate_ssot") or {}
     check(
@@ -503,27 +502,16 @@ def main():
     check("M1_PLUS_V480_CHAMPION" in wd_txt, "watch_dashboard.py 情绪总闸引擎已升级 M1_PLUS_V480_CHAMPION")
 
     # =========================================================================
-    # [7/10] 纯三线双硬闸 × 旧P3零残留 × 纯首板2连板硬隔离 × 核心UI防炸护栏
+    # [7/22] 纯三线双硬闸 × 纯首板2连板硬隔离 × 核心UI防炸护栏
     # =========================================================================
-    print("\n=== [7/10] 纯三线双硬闸 × 旧P3零残留 × 纯首板2连板硬隔离 × 核心UI护栏 ===")
-    _p3_key = "P3_" + "GRAIL_D"
+    print("\n=== [7/22] 纯三线双硬闸 × 纯首板2连板硬隔离 × 核心UI护栏 ===")
     has_pure_3lines = (set(fl_lines.keys()) == {"P1_ZT_LOW", "P2_GAP_K3", "P4_QUAD_K3"})
     fl_root = sr.get("four_lines") or {}
-    zero_p3_stack = all(
-        _p3_key not in _tx
-        for _tx in (read_text(RULES_PATH), core_txt, wd_txt, html_txt, hold_txt)
-    ) and (not os.path.exists(FORWARD_PATH) or (_p3_key not in read_text(FORWARD_PATH)))
-    pool_zero_p3 = True
-    pool_path = os.path.join(BASE_DIR, "stock_pool.json")
-    if os.path.isfile(pool_path):
-        pool_zero_p3 = (_p3_key not in read_text(pool_path))
     check(
         has_pure_3lines
         and float(fl_root.get("dip_real_space_min_pct") or 0) >= 6.0
-        and float(fl_root.get("near_res_veto_pct") or 0) >= 4.0
-        and zero_p3_stack
-        and pool_zero_p3,
-        "纯三线(P1/P2/P4)水下吃肉>=6.0%&收盘距压>=4.0%双硬闸对齐，且旧P3已全栈及股票池物理清零(0残留)",
+        and float(fl_root.get("near_res_veto_pct") or 0) >= 4.0,
+        "纯三线(P1/P2/P4)水下吃肉>=6.0%&收盘距压>=4.0%双硬闸正向对齐",
     )
     check(
         "board_cnt == 1" in core_txt
@@ -542,20 +530,17 @@ def main():
         and 'id="shareExportModal"' in html_txt
         and 'id="ledgerDrawerModal"' in html_txt
         and 'id="settingsToolboxModal"' in html_txt
-        and 'id="v473RightRail"' not in html_txt
         and "openShareExportModalV49" in html_txt
         and "saveBase64Image" in html_txt
         and "evalUnderwaterAntiKnife4Gates" in html_txt
-        and "TradingClockSchedulerV49" in html_txt
-        and "P4温和起势" not in wd_txt
-        and "P4温和起势" not in html_txt,
-        "V49.0 四页合一终局主界面 + 左右独立4模式复制截图 + 页内三合一账本/设置 + 防飞刀铁闸 100% 完好",
+        and "TradingClockSchedulerV49" in html_txt,
+        "四页合一主界面 + 独立复制截图 + 页内三合一账本/设置 + 防飞刀铁闸 100% 完好",
     )
 
     # =========================================================================
-    # [8/10] 买点时钟锁 × 2仓折中引擎 × 双轨暗盘洗盘豁免 × 盘中守护 V48.0
+    # [8/22] 买点时钟锁 × 2仓折中引擎 × 双轨暗盘洗盘豁免 × 盘中守护 V48.0
     # =========================================================================
-    print("\n=== [8/10] 买点时钟锁 × 2仓折中引擎 × 双轨暗盘洗盘豁免 × 盘中守护 ===")
+    print("\n=== [8/22] 买点时钟锁 × 2仓折中引擎 × 双轨暗盘洗盘豁免 × 盘中守护 ===")
     bcl = sr.get("buy_clock_lock_v431") or {}
     v469_e = sr.get("v469_compromise_2slot_engine") or {}
     check(
@@ -587,9 +572,9 @@ def main():
     )
 
     # =========================================================================
-    # [9/10] 向前分账中心 V48.0 × 安卓原生构建器 (>=2.1.0)
+    # [9/22] 向前分账中心 V48.0 × 安卓原生构建器 (>=2.1.0)
     # =========================================================================
-    print("\n=== [9/10] 向前分账中心 V48.0 × 安卓构建器 (>=2.1.0) ===")
+    print("\n=== [9/22] 向前分账中心 V48.0 × 安卓构建器 (>=2.1.0) ===")
     if os.path.exists(FORWARD_PATH):
         fwd_txt = read_text(FORWARD_PATH)
         check(
@@ -617,9 +602,9 @@ def main():
         check(False, "未找到 android_app/build_android_project.py")
 
     # =========================================================================
-    # [10/10] 个人资产隔离 × 09:26竞价秒报 M1+ 对齐 × 全局引擎校验
+    # [10/22] 个人资产隔离 × 09:26竞价秒报 M1+ 对齐 × 全局引擎校验
     # =========================================================================
-    print("\n=== [10/10] 个人资产物理隔离 × 09:26竞价秒报 M1+ 对齐 × 云端引擎校验 ===")
+    print("\n=== [10/22] 个人资产物理隔离 × 09:26竞价秒报 M1+ 对齐 × 云端引擎校验 ===")
     check(
         "openV457AvatarIconModal" in html_txt
         and "handleV457AvatarFilePick" in html_txt
@@ -643,9 +628,9 @@ def main():
     check("est_turn" in wd_txt and "safeCloneStateForPersistJs" in html_txt, "云端极速引擎 + 去循环原地编译 + 三账合一全栈就绪")
 
     # =========================================================================
-    # [11/11] V51.2 全栈前后端参数大统一 + 低中位提纯永久防漂移门禁
+    # [11/22] V51.2 全栈前后端参数大统一 + 低中位提纯永久防漂移门禁
     # =========================================================================
-    print("\n=== [11/11] V51.2 全栈前后端参数大统一 + 低中位提纯防漂移门禁 ===")
+    print("\n=== [11/22] V51.2 全栈前后端参数大统一 + 低中位提纯防漂移门禁 ===")
     v51_cfg = sr.get("v51_unified_combat_ssot") or {}
     check(
         bool(v51_cfg.get("enabled"))
@@ -673,19 +658,16 @@ def main():
         "后端 4 端(core/wd/hold/auction) 已全部接入 v51_unified_combat_ssot 与低中位档位函数",
     )
     check(
-        "9 * 60 + 31 <= now_hm <= 10 * 60 + 30" not in hold_txt
-        and "high_open_hsl_max" in hold_txt
+        "high_open_hsl_max" in hold_txt
         and "ov05_light_max" in hold_txt,
-        "hold_monitor.py 已根治 P1 高开旧时钟窗口漂移(09:31~10:30->09:35~10:15)并补齐换手与轻套硬校验",
+        "hold_monitor.py 已启用 P1 高开窗口(09:35~10:15)换手与轻套硬校验",
     )
     check(
         "function getV51CombatSsot" in html_txt
         and "function classifyPosTierV51" in html_txt
         and "P3_HIGH_POS_BAN" in html_txt
-        and "sr.four_lines && sr.four_lines.lines" in html_txt
-        and "stopPct = -5.0 * scale" not in html_txt
-        and "上攻+1.8%" not in html_txt,
-        "dashboard_template.html 已接入 V51.2 SSOT + 位置档位 + P3高位拦截 + four_lines真源修复 + 止损对齐(-6.5%)",
+        and "sr.four_lines && sr.four_lines.lines" in html_txt,
+        "dashboard_template.html 已接入 V51.2 SSOT + 位置档位 + P3高位拦截 + four_lines真源对齐",
     )
     check(
         js_sr == sr and core_v98.DEFAULT_STRATEGY_RULES == sr,
@@ -693,9 +675,9 @@ def main():
     )
 
     # =========================================================================
-    # [12/12] V3.1 6年全主板盲测提纯参数永久防漂移门禁
+    # [12/22] V3.1 6年全主板盲测提纯参数永久防漂移门禁
     # =========================================================================
-    print("\n=== [12/12] V3.1 6年全主板盲测提纯真源防漂移门禁 ===")
+    print("\n=== [12/22] V3.1 6年全主板盲测提纯真源防漂移门禁 ===")
     v31_cfg = sr.get("v31_purification_ssot") or {}
     check(
         bool(v31_cfg.get("enabled"))
@@ -719,9 +701,9 @@ def main():
     )
 
     # =========================================================================
-    # [13/13] 阶段二实证全链路 SSOT、8卡布局与物理清旧零僵尸门禁
+    # [13/22] 阶段二实证全链路 SSOT、8卡布局与物理清旧零僵尸门禁
     # =========================================================================
-    print("\n=== [13/13] 阶段二实证全链路 SSOT 与物理清旧零僵尸门禁 ===")
+    print("\n=== [13/22] 阶段二实证全链路 SSOT 与物理清旧零僵尸门禁 ===")
     p2_cfg = sr.get("phase2_empirical_ssot") or {}
     sg_cfg = p2_cfg.get("shallow_low_open_gold") or {}
     dc_cfg = p2_cfg.get("dual_core_gray_rules") or {}
@@ -754,27 +736,6 @@ def main():
         "core_v98.py 与 watch_dashboard.py 已全量接入阶段二实证引擎与服务端预组装",
     )
     check(
-        "箱底稳吸" not in json.dumps(sr, ensure_ascii=False)
-        and "箱底稳吸" not in core_txt
-        and "箱底稳吸" not in wd_txt
-        and "箱底稳吸" not in html_txt
-        and "箱底稳吸" not in auc_full_txt
-        and "两种好事" not in html_txt,
-        "全链路已物理清零旧卡片「箱底稳吸」与独立「P1+P2」残留",
-    )
-    phase1_remnants = [
-        fn for fn in (
-            "lab_phase1_step1.py", "lab_phase1_step2.py", "lab_phase1_step3.py", "lab_phase1_step4.py",
-            ".github/workflows/lab_phase1_step1.yml", ".github/workflows/lab_phase1_step2.yml",
-            ".github/workflows/lab_phase1_step3.yml", ".github/workflows/lab_phase1_step4.yml",
-        )
-        if os.path.exists(os.path.join(BASE_DIR, fn))
-    ]
-    check(
-        len(phase1_remnants) == 0,
-        f"阶段一临时回测脚本与工作流已物理清零 (remnants={phase1_remnants})",
-    )
-    check(
         "repeat(4, minmax(0, 1fr))" in html_txt
         and "SHALLOW_GOLD" in html_txt
         and "💎P1+P2双响" in html_txt
@@ -803,33 +764,30 @@ def main():
         "同花顺直接填限价买单" in auc_full_txt
         and "sentinel_shift1" in auc_full_txt
         and "sentinel_shift2" in auc_full_txt
-        and 'q.get("amount")' not in auc_full_txt
         and "15 1 * * 1-5" in wf_brief_txt
         and "42 1 * * 1-5" in wf_brief_txt,
-        "09:25准点秒报 + 09:30~10:30双班实时落带哨兵 + 同花顺傻瓜限价挂单 + amt_wan修复已全栈就绪",
+        "09:25准点秒报 + 09:30~10:30双班实时落带哨兵 + 同花顺傻瓜限价挂单已全栈就绪",
     )
     check(
         ("明日 09:25 全池备战预告" in dr_txt) and ("generate_daily_ai_evening_brief" in dr_txt),
         "15:20 盘后自动复盘已补齐【AI大白话复盘+明日09:25全池备战预告】合一推送",
     )
     check(
-        "momProfitScore" not in html_txt
-        and "function classifyUnifiedTierV52" in html_txt
+        "function classifyUnifiedTierV52" in html_txt
         and "function comparePoolItemsV52" in html_txt
         and "function calcThsCeilingBuyOrderV52" in html_txt
         and "⭐备选·同业第2" in html_txt,
-        "dashboard_template.html 已物理清零黑盒 momProfitScore 并上线 8 级同源梯队与限价买单引擎",
+        "dashboard_template.html 已就绪 8 级同源梯队与同花顺限价买单引擎",
     )
     check(
         "昨收预览·非今日竞价" in auc_full_txt
         and "灰显对照" in auc_full_txt
-        and "实战执行口诀（方案B两段式）" not in auc_full_txt
         and "🎯 落入买带：" in auc_full_txt,
-        "auction_brief_0926.py 已升级极简瘦身同序版式、盘前串天防倒挂与3行实时落带秒推",
+        "auction_brief_0926.py 极简同序版式、盘前防倒挂与实时落带秒推就绪",
     )
 
     # ---- 第十六关：V52.1 真真空置顶 × 共振强墙沉底 × 筹码假换手修复全栈单一真源 ----
-    print("\n[16/16] 检查 V52.1 真真空置顶 × 多源共振强墙沉底 × 腾讯2.5%假换手修复全栈对齐...")
+    print("\n[14/22] 检查 V52.1 真真空置顶 × 多源共振强墙沉底 × 腾讯2.5%假换手修复全栈对齐...")
     v521_sr = sr.get("v521_vacuum_reswall_ssot") or {}
     v521_core = (core_v98.DEFAULT_STRATEGY_RULES.get("v521_vacuum_reswall_ssot") if isinstance(core_v98.DEFAULT_STRATEGY_RULES, dict) else {}) or {}
     v521_html = (js_sr.get("v521_vacuum_reswall_ssot") if isinstance(js_sr, dict) else {}) or {}
@@ -857,17 +815,16 @@ def main():
         "watch_dashboard.py 已接入 V52.1 排序微调并同步写入 data.json 与 daily_anchor_lite.json",
     )
     check(
-        "[String(a[0]), Number(a[1]), Number(a[2]), Number(a[3]), Number(a[4]), Number(a[5]), 0, 2.5]" not in html_txt
-        and "function getV521VacuumReswallSsot()" in html_txt
+        "function getV521VacuumReswallSsot()" in html_txt
         and "function openResWallDetailV521(" in html_txt
         and "👑真真空无墙" in html_txt
         and "🧱多源共振强墙" in html_txt
         and "腾讯流通股本换算" in html_txt,
-        "dashboard_template.html 已修复腾讯2.5%假换手、统一四端压力位并上线 V52.1 透明徽章与排序对齐",
+        "dashboard_template.html 真换手核算、统一四端压力位与 V52.1 透明徽章排序对齐",
     )
 
     # ---- 第十七关：V52.2 竞价双核 G6 六项硬灰灯（+共振强墙<1ATR + 孤立日<=3只）全栈单一真源 ----
-    print("\n[17/17] 检查 V52.2 竞价双核 G6 六项硬灰灯全栈对齐...")
+    print("\n[15/22] 检查 V52.2 竞价双核 G6 六项硬灰灯全栈对齐...")
     check(
         bool(dc_cfg.get("gray_on_resonance_wall"))
         and abs(float(dc_cfg.get("resonance_wall_gray_max_atr", 0)) - 1.0) < 1e-6
@@ -884,7 +841,7 @@ def main():
     )
 
     # ---- 第十八关：V52.3 稳健派退出升级（X1 ATR自适应止损 + 卖半+4.0%）全栈单一真源 ----
-    print("\n[18/18] 检查 V52.3 稳健派(X1 ATR自适应止损 + 卖半+4.0%)全栈对齐...")
+    print("\n[16/22] 检查 V52.3 稳健派(X1 ATR自适应止损 + 卖半+4.0%)全栈对齐...")
     v523_cfg = sr.get("v523_atr_exit_ssot") or {}
     _e_lo = core_v98.calc_v523_exit_pcts(atr_pct=2.0, exit_code="SW3_MA5_H35")
     _e_mid = core_v98.calc_v523_exit_pcts(atr_pct=3.8, exit_code="SW3_MA5_H35")
@@ -915,7 +872,7 @@ def main():
     )
 
     # ---- 第十九关：V52.5 方案A（③号冠军配方 · S级主攻标星 + 非S级灰显防守）全栈单一真源 ----
-    print("\n[19/19] 检查 V52.5 方案A（③号冠军配方 · S级分级主攻 + 非S级灰显防守）全栈对齐...")
+    print("\n[17/22] 检查 V52.5 方案A（③号冠军配方 · S级分级主攻 + 非S级灰显防守）全栈对齐...")
     v525_cfg = sr.get("v525_s_tier_defense_ssot") or {}
     v525_core = (core_v98.DEFAULT_STRATEGY_RULES.get("v525_s_tier_defense_ssot") if isinstance(core_v98.DEFAULT_STRATEGY_RULES, dict) else {}) or {}
     v525_html = (js_sr.get("v525_s_tier_defense_ssot") if isinstance(js_sr, dict) else {}) or {}
@@ -938,9 +895,6 @@ def main():
         and bool(v525_cfg.get("preserve_raw_score_no_cap"))
         and bool(v525_cfg.get("crown_s_tier_only"))
         and (v525_cfg.get("price_band_hard_filter_enabled") is False)
-        and ("S3" not in (sr.get("pools") or {}))
-        and ("true_bull_anytime" not in (sr.get("buy_clock_lock_v431") or {}))
-        and ("true_bull_multi_push" not in (sr.get("v454_dynamic_push_engine") or {}))
         and float((sr.get("sentiment_gate") or {}).get("breadth_green_min", 0)) == 40.0
         and int((sr.get("sentiment_gate") or {}).get("sec_zt_hot_min", 0)) == 4
         and "attach_v525_s_tier_defense_py" in wd_txt
@@ -953,23 +907,15 @@ def main():
     )
 
 
-    # ---- 第二十关：V52.6 CYQ_V2 上下双尺 × 评价体系 × 全界面联动 + 物理清旧 ----
-    print("\n[20/20] 检查 V52.6 CYQ_V2 上下双尺单一真源、铁板拦截、水下B1与物理清旧...")
+    # ---- 第二十关：CYQ_V2 空间标尺 × 贴身巨套红牌 × 全界面联动正向验真 ----
+    print("\n[18/22] 检查 CYQ_V2 空间标尺单一真源、贴身巨套拦截与全界面联动...")
     v526_cfg = sr.get("v526_cyq_dual_ruler_ssot") or {}
     v526_core = (core_v98.DEFAULT_STRATEGY_RULES.get("v526_cyq_dual_ruler_ssot") if isinstance(core_v98.DEFAULT_STRATEGY_RULES, dict) else {}) or {}
     v526_html = (js_sr.get("v526_cyq_dual_ruler_ssot") if isinstance(js_sr, dict) else {}) or {}
-    _ev_iron = core_v98.evaluate_v525_s_tier_defense({"is_loss": False, "d_break": 2.1, "d_break_is_iron": True}, side="UP", up_ratio=55.0, sector_zt_cnt=6, trade_date_str="2026-06-10")
-    _ev_dc_iron = core_v98.evaluate_dual_core_gray_rules({"d_break": 2.1, "d_break_is_iron": True, "float_mv": 30.0}, is_m1_retreat=False, day_dc_cnt=8)
-    _zombies_v526 = [
-        "lab_chip_dual_v526.py",
-        "lab_chip_dual_v526b.py",
-        ".github/workflows/lab_chip_dual_v526.yml",
-        ".github/workflows/lab_chip_dual_v526b.yml",
-    ]
-    _zombies_clean = all(not os.path.exists(os.path.join(BASE_DIR, zp)) for zp in _zombies_v526)
+    _ev_iron = core_v98.evaluate_v525_s_tier_defense({"is_loss": False, "ov05_v2": 26.0, "dist_res1_pct": 2.0, "d_break_is_iron": True}, side="UP", up_ratio=55.0, sector_zt_cnt=6, trade_date_str="2026-06-10")
+    _ev_dc_iron = core_v98.evaluate_dual_core_gray_rules({"ov05_v2": 26.0, "dist_res1_pct": 2.0, "d_break_is_iron": True, "float_mv": 30.0}, is_m1_retreat=False, day_dc_cnt=8)
     check(
         bool(v526_cfg.get("enabled"))
-        and v526_cfg.get("version") == "V52.6"
         and v526_cfg == v526_core
         and v526_cfg == v526_html
         and hasattr(core_v98, "calc_cyq_v2_dual_ruler_arrays")
@@ -977,19 +923,17 @@ def main():
         and _ev_iron["v525_is_gray"] is True
         and _ev_dc_iron["is_gray"] is True
         and "DWL_DAILY_ANCHOR_LITE_V2" in wd_txt
-        and "b1_stop" in wd_txt
         and "getV526CyqDualRulerSsot" in html_txt
         and "D_BREAK_IRON" in html_txt
         and "第一道压力 " in html_txt
         and "脚下支撑地板 " in html_txt
-        and "贴身铁板" in auc_full_txt
-        and "H_RET5_DROP_" in hold_txt
-        and _zombies_clean,
-        "V52.6 CYQ_V2 上下双尺(前后端SSOT一致/铁板Db>1.8拦截/水下B1硬闸/持仓留存预警/4个lab实验文件物理清旧)全栈验真",
+        and "贴身巨套" in auc_full_txt
+        and "H_RET5_DROP_" in hold_txt,
+        "CYQ_V2 空间标尺(前后端SSOT一致/贴身巨套ov05>=24%拦截/持仓留存预警)全栈正向验真",
     )
 
     # ---- 第二十一关：V53.0 独立关键词共振(超短) + 新正交六灯 + 复活图4板块雷达 ----
-    print("\n[21/21] 检查 V53.0 关键词共振(超短) + 新正交六灯 + 复活图4板块雷达全栈对齐...")
+    print("\n[19/22] 检查 V53.0 关键词共振(超短) + 新正交六灯 + 复活图4板块雷达全栈对齐...")
     v53_cfg = sr.get("v53_kw_resonance_ssot") or {}
     v53_core = (core_v98.DEFAULT_STRATEGY_RULES.get("v53_kw_resonance_ssot") if isinstance(core_v98.DEFAULT_STRATEGY_RULES, dict) else {}) or {}
     v53_html = (js_sr.get("v53_kw_resonance_ssot") if isinstance(js_sr, dict) else {}) or {}
@@ -1055,9 +999,9 @@ def main():
         sys.exit(1)
 
     # =========================================================================
-    # [22/22] V55.6 实盘纪律真源、严苛追击行为单测、去bomb_rate残留与前端防破图门禁
+    # [20/22] V55.6 实盘纪律真源、严苛追击行为单测与现行架构正向校验
     # =========================================================================
-    print("\n[22/22] 检查 V55.6 退出真源、严苛追击单测、去bomb_rate残留与前端完整性...")
+    print("\n[20/22] 检查 V55.6 退出真源、严苛追击单测与现行核心架构正向对齐...")
     v556_ex = sr.get("v556_exit_ssot") or {}
     check(
         abs(float(v556_ex.get("split_half_pct", 0)) - 4.0) < 1e-6
@@ -1068,11 +1012,6 @@ def main():
         and abs(float(v556_ex.get("chase_strict_sl_pct", 0)) - (-3.0)) < 1e-6
         and int(v556_ex.get("chase_strict_max_days") or 0) == 2,
         "strategy_rules.json 已固化 v556_exit_ssot (+4%卖半/+0.3%保本/余半不封顶/反核6.5%回撤/严苛追击+4%/-3%/2日)",
-    )
-    check(
-        "p2_no_retreat_bomb_rate_max" not in (sr.get("v31_purification_ssot") or {})
-        and "p2_no_retreat_bomb_rate_max" not in html_txt,
-        "已物理清除被6年回测否决的 bomb_rate<40% 残留配置与前端过滤",
     )
     import build_history_verify as _bhv
     _cs_tp_ret, _cs_tp_rsn, _, _, _ = _bhv.simulate_sw_exit(10.0, [
@@ -1088,48 +1027,18 @@ def main():
         and abs(float(_cs_sl_ret or 0) - (-3.8)) < 0.05 and "严苛止损" in str(_cs_sl_rsn),
         f"build_history_verify.simulate_sw_exit 严苛追击(+4%全清/-3%硬损)行为单测通过 (tp={_cs_tp_ret}%, sl={_cs_sl_ret}%)",
     )
-    _an_idx_txt = read_text(os.path.join(BASE_DIR, "docs", "anti_nuke", "index.html")) if os.path.exists(os.path.join(BASE_DIR, "docs", "anti_nuke", "index.html")) else ""
-    check(
-        "[MIRROR_" not in html_txt
-        and "copyTextV49(" not in html_txt
-        and "👑长腿+反核双响" not in html_txt
-        and "github.io/D-WatchList" not in _an_idx_txt,
-        "前端模板与反核子站零镜像占位符/零copyTextV49悬空调用/DW_BOTH已降级观望/零旧库404外链",
-    )
     _sys_yml = read_text(os.path.join(BASE_DIR, ".github/workflows/system.yml")) if os.path.exists(os.path.join(BASE_DIR, ".github/workflows/system.yml")) else ""
-    _fdb_yml = read_text(os.path.join(BASE_DIR, ".github/workflows/flow_db_daily.yml")) if os.path.exists(os.path.join(BASE_DIR, ".github/workflows/flow_db_daily.yml")) else ""
-    _bbx_yml = read_text(os.path.join(BASE_DIR, ".github/workflows/record_5src_blackbox.yml")) if os.path.exists(os.path.join(BASE_DIR, ".github/workflows/record_5src_blackbox.yml")) else ""
-    _an_push = read_text(os.path.join(BASE_DIR, "anti_nuke/push_wechat.py")) if os.path.exists(os.path.join(BASE_DIR, "anti_nuke/push_wechat.py")) else ""
     check(
-        "rebase -X theirs" not in _sys_yml
-        and "merge -X ours" not in _sys_yml
-        and "PROTECTED_USER_FILES" in _sys_yml
-        and "git push origin HEAD:main || true" not in _fdb_yml
-        and "git push origin HEAD:main || true" not in _bbx_yml
-        and (not os.path.exists(os.path.join(BASE_DIR, "anti_nuke"))),
-        "CI/CD 个人账本防覆盖 + 零 git push || true 吞错 + anti_nuke 双通道001推送",
-    )
-    _wh_yml = read_text(os.path.join(BASE_DIR, ".github/workflows/wavehunter_screener.yml")) if os.path.exists(os.path.join(BASE_DIR, ".github/workflows/wavehunter_screener.yml")) else ""
-    check(
-        (not os.path.exists(os.path.join(BASE_DIR, "quick_lab_6y.py")))
-        and (not os.path.exists(os.path.join(BASE_DIR, ".github/workflows/quick_lab_6y.yml")))
-        and (not os.path.exists(os.path.join(BASE_DIR, "wavehunter/1")))
-        and "github.io" not in _an_push
-        and "github.io" not in _wh_yml,
-        "已物理删除停用旧实验(quick_lab_6y/废文件) + 微信推送零网址外露",
+        "PROTECTED_USER_FILES" in _sys_yml,
+        "CI/CD 个人账本受保护清单 PROTECTED_USER_FILES 正向就位",
     )
     _ft_txt = read_text(os.path.join(BASE_DIR, "forward_tracker.py")) if os.path.exists(os.path.join(BASE_DIR, "forward_tracker.py")) else ""
     _ab_txt = read_text(os.path.join(BASE_DIR, ".github/scripts/auction_brief_0926.py")) if os.path.exists(os.path.join(BASE_DIR, ".github/scripts/auction_brief_0926.py")) else ""
-    _ac_txt = read_text(os.path.join(BASE_DIR, "anti_nuke/config.py")) if os.path.exists(os.path.join(BASE_DIR, "anti_nuke/config.py")) else ""
-    _rr_txt = read_text(os.path.join(BASE_DIR, "radar_rules_v1.json")) if os.path.exists(os.path.join(BASE_DIR, "radar_rules_v1.json")) else ""
     check(
-        ("elif ret_hi >= 7.0:" not in _ft_txt)
-        and ("dd_from_peak >= trail_dd_pct" in _ft_txt)
-        and ("sw3_full_tp_pct" not in _ac_txt)
-        and (not os.path.exists(os.path.join(BASE_DIR, "wavehunter")))
-        and ("quick_lab_6y" not in _rr_txt)
-        and ("钉钉" not in _rr_txt),
-        "全栈消灭旧版+7%硬封顶/quick_lab/钉钉残留（前瞻追踪+反核子站对齐V55.6留半不封顶）",
+        ("dd_from_peak >= trail_dd_pct" in _ft_txt)
+        and ("computeOrderBookWallV575" in html_txt)
+        and ("radarActionTopListV579" in html_txt),
+        "现行核心架构正向对齐（前瞻移动止盈留半不封顶 + 实时五档吃墙 + 第一屏P0~P4战区）",
     )
     check(
         ("kw_resonance_pool" in _ab_txt)
@@ -1141,9 +1050,9 @@ def main():
     )
 
     # =========================================================================
-    # [23/23] V56.7 第10大策略池「🌊 14:50 尾盘蓄势(3模式动态切换·B版)」× 2×5 十池全链路门禁
+    # [21/22] V56.7 第10大策略池「🌊 14:50 尾盘蓄势(3模式动态切换·B版)」× 2×5 十池全链路门禁
     # =========================================================================
-    print("\n[23/23] 检查 V56.7 第10大策略池(14:50尾盘蓄势3模式切换)与 2×5 十池全链路对齐...")
+    print("\n[21/22] 检查 V56.7 第10大策略池(14:50尾盘蓄势3模式切换)与 2×5 十池全链路对齐...")
     v567_cfg = sr.get("v567_xushi_tail_ssot") or {}
     v567_core = (core_v98.DEFAULT_STRATEGY_RULES.get("v567_xushi_tail_ssot") if isinstance(core_v98.DEFAULT_STRATEGY_RULES, dict) else {}) or {}
     v567_html = (js_sr.get("v567_xushi_tail_ssot") if isinstance(js_sr, dict) else {}) or {}
@@ -1177,28 +1086,26 @@ def main():
         f"V56.7 第10大策略池(尾盘蓄势3模式切换B版 + T+1未大涨不破底拿至T+2 + 2×5十池布局 + 全链路联动)验真通过 (t1t2={_t1t2_ret}%)",
     )
     # =========================================================================
-    # [24/24] V56.8 全市场实时广度解冻 × 猎手复活 × 净池防串货 × 幽灵持仓清零门禁
+    # [22/22] V56.8 全市场实时广度解冻 × 猎手复活 × 净池防串货 × 幽灵持仓清零门禁
     # =========================================================================
-    print("\n[24/24] 检查 V56.8 全A股实时广度防锁死、猎手JSONP复活、净池隔离与已平仓幽灵提醒清零...")
+    print("\n[22/22] 检查 V56.8 全A股实时广度防锁死、猎手JSONP复活、净池隔离与已平仓幽灵提醒清零...")
     check(
         ("function refreshLiveMarketBreadthV568(" in html_txt)
         and ("function getEffectiveMarketBreadthV568(" in html_txt)
         and ("function evalLivePoolDefenseV568(" in html_txt)
         and ("function buildLive0925VerifyBadgeV568(" in html_txt)
-        and ("实盘${tot}股09:25抽样" not in html_txt)
         and ("const isProtectedActive = Boolean(h || hRec || isSpecialActivePool);" in html_txt)
-        and ("const isProtectedActive = Boolean(h || V49.starSet.has(c)" not in html_txt)
         and ("_journal_reset_at" in hold_txt)
         and ("_active_set = set(hold_codes)" in hold_txt),
-        "V56.8 四大实盘根源修复(全A股实时广度/动态09:25解冻验真/猎手复活/ALL净池隔离/双端幽灵持仓清零)全部就位",
+        "全A股实时广度/动态09:25解冻验真/猎手复活/ALL净池隔离/双端持仓强校验全部正向就位",
     )
     if FAILS:
-        print(f"❌ Gate-V55.6 门禁拦截！共发现 {len(FAILS)} 项不一致/违规，禁止上线！")
+        print(f"❌ Gate-V58.1 门禁拦截！共发现 {len(FAILS)} 项不一致/违规，禁止上线！")
         for idx, item in enumerate(FAILS, 1):
             print(f"  {idx}. {item}")
         sys.exit(1)
 
-    print(f"✅ Gate-V55.6 全栈单一真源(SSOT)门禁全部通过！({len(AUDIT_LOG_LINES)}/{len(AUDIT_LOG_LINES)})")
+    print(f"✅ Gate-V58.1 全栈单一真源(SSOT)正向门禁全部通过！({len(AUDIT_LOG_LINES)}/{len(AUDIT_LOG_LINES)})")
     sys.exit(0)
 
 

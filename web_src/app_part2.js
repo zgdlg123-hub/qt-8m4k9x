@@ -372,13 +372,6 @@ function getUnifiedChipAndResV51(code) {
   const dBreakGrade = dBreakIsIron ? "🔴巨量贴身墙" : (ov05 <= 5.0 ? "🟢轻套好拉" : (ov05 <= 12.0 ? "🟡中度套牢" : "🟠套牢偏重"));
   const dBreakPlain = dBreakIsIron ? "🔴贴身巨量套牢墙" : (ov05 <= 5.0 ? "🟢轻套好拉" : (ov05 <= 12.0 ? "🟡中度阻力" : "🟠上方套牢偏重"));
   const ret5Pct = _hasLiveCyq ? Number(cyq.ret5Pct ?? 0) : Number(row.ret5_pct ?? da.ret5_pct ?? anc.ret5 ?? 0);
-  const supA = _hasLiveCyq ? Boolean(cyq.supA) : Boolean(row.sup_a || da.sup_a || Number(anc.sup_a) === 1);
-  const b1Stop = _hasLiveCyq ? Boolean(cyq.b1Stop) : Boolean(row.b1_stop || da.b1_stop || Number(anc.b1) === 1);
-  const falseStop = _hasLiveCyq ? Boolean(cyq.falseStop) : Boolean(row.false_stop || da.false_stop || Number(anc.f_stop) === 1);
-  const supPlain = falseStop ? "🔴放量假止跌(没人真接)" : (supA && b1Stop ? "🟢主力底仓托底+放量抄底" : (supA ? `🟢主力底仓托底(5天留存${ret5Pct.toFixed(0)}%)` : (b1Stop ? "🟢放量收脚有人抄底" : "⚪脚下悬空(没筹码垫)")));
-  const qTag = _hasLiveCyq ? String(cyq.qTag || (dBreak <= 1.2 ? ((supA || b1Stop) && !falseStop ? "Q1" : "Q3") : ((supA || b1Stop) && !falseStop ? "Q2" : "Q4"))) : String(row.q_tag || da.q_tag || anc.q_tag || (dBreak <= 1.2 ? ((supA || b1Stop) && !falseStop ? "Q1" : "Q3") : ((supA || b1Stop) && !falseStop ? "Q2" : "Q4")));
-  const qCn = qTag === "Q1" ? "Ⅰ黄金主升" : (qTag === "Q2" ? "Ⅱ蓄势磨底" : (qTag === "Q3" ? "Ⅲ悬空反抽" : "Ⅳ贴身绞肉"));
-  const qPlain = qTag === "Q1" ? "Ⅰ黄金主升(好拉有垫)" : (qTag === "Q2" ? "Ⅱ蓄势磨底(难涨抗跌)" : (qTag === "Q3" ? "Ⅲ悬空反抽(好弹无垫)" : "Ⅳ贴身绞肉(撞墙无底)"));
   const res2Final = _hasLiveCyq ? Number(cyq.res2Px || 0) : Number(_res2Raw || 0);
   const _prevStaticDb = Number(row.d_break ?? anc.d_brk ?? 0);
   const isBreakoutRevived = Boolean(_hasLiveCyq && !dBreakIsIron && dBreak <= 1.0 && (Boolean(row.d_break_is_iron) || (_prevStaticDb >= 1.8 && _prevStaticDb <= 3.5)));
@@ -405,13 +398,6 @@ function getUnifiedChipAndResV51(code) {
     dBreakIsIron,
     sup08: Number(sup08.toFixed(1)),
     ret5Pct: Number(ret5Pct.toFixed(1)),
-    supA,
-    b1Stop,
-    falseStop,
-    supPlain,
-    qTag,
-    qCn,
-    qPlain,
     turnSrc: (cyq && cyq.turnSrc) || "",
     g60: Number(g60.toFixed(1)),
     scr: Number(scr.toFixed(1)),
@@ -1161,7 +1147,7 @@ function evalUnifiedBuyVerdictV51(code) {
         return `主套牢山:${chip.res2Px > 0 ? chip.res2Px.toFixed(2) + "元" : "无"}${_wTxt}`;
       })(),
       state: chip.dBreakIsIron || chip.isResonanceWall ? "bad" : (chip.isTrueVacuum || chip.distResPct >= 6 ? "ok" : (chip.distResPct >= 3.0 ? "warn" : "bad")),
-      src: chip.qCn || "格局", srcCls: "s6y"
+      src: "压力墙", srcCls: "s6y"
     },
     {
       title: "止损价",
@@ -1191,7 +1177,7 @@ function evalUnifiedBuyVerdictV51(code) {
       value: `${chip.dBreakPlain || chip.dBreakGrade} (近套${chip.ov05.toFixed(1)}%)`,
       sub: `距首压 ${chip.distResPct >= 0 ? "+" : ""}${chip.distResPct.toFixed(1)}% ${chip.isTrueVacuum ? "· 👑真真空无墙" : ""} ｜ ${hsl > 0 ? `日换${hsl.toFixed(1)}%` : `5日均换${(chip.ma5Turn || 0).toFixed(1)}%`}`,
       state: chip.dBreakIsIron ? "bad" : ((chip.ov05 <= 5.0 || chip.isTrueVacuum) ? "ok" : "warn"),
-      src: "V58.0实证", srcCls: "s6y"
+      src: "V58.1实证", srcCls: "s6y"
     }
   ];
 
@@ -1276,13 +1262,13 @@ function computeUnifiedScore100(code) {
       ? { chip: 25, trend: 20, flow: 20, mom: 25, safe: 10, label: "低吸科学分" }
       : { chip: 25, trend: 20, flow: 20, mom: 25, safe: 10, label: "V57.5统一科学分" });
 
-  // V57.5 6年405万行可成交验真重构：废除反向dBreak/b1Stop/supA/SCR，提拔turn_pct/atr_pct/真真空/ov05
+  // 6年405万行可成交实证统一科学分：主看换手、振幅ATR、真真空与贴身套牢ov05
   const _turnLive = Number((qt && qt.hsl) || row.turn || anc.turn || 0);
   const _atrLive = Number(row.atr_pct || anc.atr_pct || 0);
   const _g60Missing = (row.gain60 == null && anc.g60 == null);
   const _vrLive = Number((qt && qt.vr) || row.vr5 || anc.vr5 || 1.2);
 
-  // 1) 筹码与空间 (25分)：纯 ov05 轻套 + 真真空无墙(>=12%)，剔除被换手率污染的 dBreak/b1Stop/supA
+  // 1) 筹码与空间 (25分)：纯 ov05 轻套 + 真真空无墙(>=12%)
   let rChip = 50;
   const _chipMissing = !(ov05 > 0 || _uc.resPx > 0);
   if (_chipMissing) {
@@ -1377,7 +1363,6 @@ function computeUnifiedScore100(code) {
     { label: "ST退市风险警示", level: "red", hit: hitSt },
     { label: "二连板越界纪律隔离", level: "yel", hit: hit2B },
     { label: "⚠️5源参考暗盘分歧(仅参考)", level: "yel", hit: hitFlowDivergeWarn },
-    { label: "⚠️放量破均线滞跌(谨慎)", level: "yel", hit: Boolean(_uc.falseStop) },
     { label: "⚠️次新缺60日锚(MNAR高危)", level: "yel", hit: _g60Missing },
     { label: "⚠️财报业绩亏损(非PIT参考)", level: "yel", hit: Boolean(row.is_loss) }
   ];
@@ -1428,8 +1413,6 @@ function computeUnifiedScore100(code) {
   const belowChipStr = sup010 >= 0
     ? `下方0~10%支撑筹码 <b>${sup010.toFixed(1)}%</b>（${supEval}${peakNote}）`
     : `下方支撑（${supEval}${peakNote}）`;
-  const _supV526Txt = _uc.falseStop ? "<b style=\"color:#ff4d5a;\">🔴放量假止跌(砸盘没人接)</b>" : (_uc.supA && _uc.b1Stop ? "<b style=\"color:#22e58b;\">主力底仓托底+放量抄底</b>" : (_uc.supA ? "<b style=\"color:#22e58b;\">主力底仓托底</b>" : (_uc.b1Stop ? "<b style=\"color:#22e58b;\">放量收脚有人抄底</b>" : "<b style=\"color:#94a3b8;\">脚下悬空(没筹码垫)</b>")));
-  const _turnNote = _uc.ma5Turn > 0 ? `，按近5天日均换手${_uc.ma5Turn.toFixed(1)}%算` : "";
   const line2Space = `② <b>上方套牢与空间</b>：【<b>${_uc.dBreakPlain || _uc.dBreakGrade}</b>】贴身0~5%近套 <b>${ov05.toFixed(1)}%</b>（≤5%为6年验证轻套甜区）；上方第一道墙在 <b>${resPx > 0 ? resPx.toFixed(2) + "元" : "--"}</b>（${distRes >= 0 ? "+" : ""}${distRes.toFixed(1)}%${_uc.isTrueVacuum ? " · 👑真真空无墙" : ""}，主套牢山${_uc.res2Px > 0 ? _uc.res2Px.toFixed(2) + "元" : "无"}）；当日换手 <b>${_turnLive > 0 ? _turnLive.toFixed(1) + "%" : "--"}</b>（换手过热≥15%易回落）${row.is_loss ? "（⚠️财报亏损股，非PIT参考）" : ""}。`;
 
   let line3Action = "";

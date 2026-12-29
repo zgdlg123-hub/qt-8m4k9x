@@ -768,7 +768,7 @@ def backfill_30d_from_vault():
             an_ev = v98.evaluate_v53_anti_nuke_longleg_stock({
                 "close": c_now, "dyn_mv_yi": fmv, "ov05_v2": ov05, "dist_res1_pct": res_d,
                 "gain60": g60, "gain5": g5, "gain20": g20, "bias20": bias20,
-                "d_break": db, "d_break_is_iron": (db > 0.8), "false_stop": False,
+                "d_break": db, "d_break_is_iron": bool(ov05 >= 24.0 and res_d < 3.5),
                 "prev_is_zt": prev_zt, "prev_bomb": prev_bomb, "avg_amt20_wan": amt20,
                 "max_pct_10d": max_p10, "pb_10d": pb10, "has_long_leg_5d": has_ll,
                 "prev_pct": prev_pct, "two_day_drop": two_drop,

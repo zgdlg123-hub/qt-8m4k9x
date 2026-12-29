@@ -962,9 +962,8 @@ def scan_auction_dual_core_0926(
             gray_reasons.append("[灰·共振强墙<1ATR]")
         if day_dc_cnt <= 3 and "[灰·孤立日<=3只]" not in gray_reasons:
             gray_reasons.append("[灰·孤立日<=3只]")
-        _d_brk_ab = float(it.get("d_break") or 0.0)
-        if (bool(it.get("d_break_is_iron")) or _d_brk_ab > 1.8) and not any("贴身铁板" in str(g) for g in gray_reasons):
-            gray_reasons.append(f"[灰·贴身铁板Db={_d_brk_ab:.2f}]")
+        if bool(it.get("d_break_is_iron")) and not any("贴身巨套" in str(g) for g in gray_reasons):
+            gray_reasons.append(f"[灰·贴身巨套ov05={_sf(it.get('ov05_v2'), 0):.1f}%]")
         is_gray = len(gray_reasons) > 0
 
         ob_diag, ob_red = diagnose_auction_orderbook(q, 0.0)
@@ -1045,82 +1044,6 @@ def scan_auction_dual_core_0926(
     clean_cnt = len(clean_rows)
     is_multi_res = bool(clean_cnt >= 4)
     return [x[1] for x in clean_rows[:16]], [x[2] for x in gray_rows[:3]], clean_cnt, is_multi_res
-
-
-def scan_shallow_low_open_gold_0926(
-    data_obj: dict | None = None,
-    lhb_mines: dict | None = None,
-    telegraphs: list[dict] | None = None,
-) -> list[str]:
-    """
-    🌊 浅水低开金矿（09:25直买）实时扫描：
-    流通市值<=25亿 + ov05<=10% + 距3.8%压力位>=4% + g60<=35% + 剔昨涨停/连板/炸板；
-    09:25 实时开盘落入 [-3.0%, -0.3%) 直买，SW3 机械退出。
-    """
-    sg_pool = (data_obj.get("shallow_gold_pool") if isinstance(data_obj, dict) else None) or []
-    if not sg_pool:
-        return []
-    codes = [str(x.get("code") or "").strip().zfill(6) for x in sg_pool if str(x.get("code") or "").strip()]
-    if not codes:
-        return []
-    q_map = fetch_tx_quotes(codes)
-    lhb_map = lhb_mines if isinstance(lhb_mines, dict) else {}
-    teles = telegraphs if isinstance(telegraphs, list) else []
-
-    today_ymd = bj_now().strftime("%Y-%m-%d")
-    hits = []
-    for it in sg_pool:
-        code = str(it.get("code") or "").strip().zfill(6)
-        q = q_map.get(code)
-        if not q:
-            continue
-        if str(q.get("date") or "").strip()[:10] and str(q.get("date") or "").strip()[:10] != today_ymd:
-            continue
-        pc = _sf(q.get("prev_close"), _sf(it.get("prev_close"), 0.0))
-        op_px = _sf(q.get("open") or q.get("price"), 0.0)
-        if pc <= 0 or op_px <= 0:
-            continue
-        open_pct = (op_px - pc) / pc * 100.0
-        if not (-3.0 <= open_pct < -0.3):
-            continue
-        b5 = _sf(q.get("bid5_vol"), 0.0)
-        a5 = _sf(q.get("ask5_vol"), 0.0)
-        weibi = ((b5 - a5) / (b5 + a5) * 100.0) if (b5 + a5) > 0 else -1.0
-        # 严格同源：仅推正委比 (>0%) 标的，负委比砸盘直接过滤
-        if weibi <= 0.0:
-            continue
-        name = str(it.get("name") or q.get("name") or code)
-        ind = str(it.get("industry") or "")
-        if lhb_map.get(code):
-            continue
-        if teles and bool((eval_news_for_stock_0926(code, name, ind, teles) or {}).get("hard_neg")):
-            continue
-        sg_hi_px = round(pc * (1.0 - 0.003), 2)
-        ceil_px, _ = calc_ths_limit_buy_order(
-            q, buy_hi_px=sg_hi_px, cur_px=op_px, open_px=op_px, today_str=today_ymd
-        )
-        _nk_sg, _cs_sg, _sh_sg = calc_v523_exit_pcts_0926(it.get("atr_pct"))
-        stop_px = round(op_px * (1.0 + _cs_sg / 100.0), 2)
-        split_px = round(op_px * (1.0 + _sh_sg / 100.0), 2)
-        hits.append((
-            -weibi,
-            -_sf(it.get("score"), 0.0),
-            {
-                "code": code,
-                "name": name,
-                "open_px": op_px,
-                "open_pct": open_pct,
-                "metric": f"委比{weibi:+.0f}%·浅水{_sf(it.get('score'), 0.0):.0f}分",
-                "ceil_px": ceil_px,
-                "pos_tip": "建议半仓/33%仓",
-                "stop_px": stop_px,
-                "split_px": split_px,
-                "is_ambush": False,
-            },
-        ))
-    # 严格按五档委比降序 -> 静态分降序，仅推前3只
-    hits.sort(key=lambda x: (x[0], x[1]))
-    return [x[2] for x in hits[:3]]
 
 
 def _collect_eligible_final_pick_cands(

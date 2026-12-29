@@ -515,12 +515,8 @@ def build_phase_signals_and_panorama(df: pd.DataFrame, start_date: str):
             alpha_tags.append("UNDER_RUNNER"); eval_delta += 9
         if ph_id == "burst":
             alpha_tags.append("BURST"); eval_delta += 8
-        if bool(sig_sar_buy[i]):
-            alpha_tags.append("SAR_BUY"); eval_delta += 6
         if bias_3d_i:
             alpha_tags.append("BIAS_3D"); eval_delta += 4
-        if np.isfinite(eps_i[i]) and eps_i[i] <= 1.0:
-            alpha_tags.append("LOW_EPS"); eval_delta += 4
 
         if bool(m_cashout[i]):
             risk_tags.append("CASHOUT"); eval_delta -= 18
@@ -530,18 +526,10 @@ def build_phase_signals_and_panorama(df: pd.DataFrame, start_date: str):
             risk_tags.append("FROG"); eval_delta -= 10
         if bool(sig_expma_buy[i]):
             risk_tags.append("EXPMA_UNDER_TRAP"); eval_delta -= 6
-        if bool(sig_boll_buy[i]):
-            risk_tags.append("BOLL_ABOVE_TRAP"); eval_delta -= 6
         if rsi_s3_i:
             risk_tags.append("RSI_SELL_3D"); eval_delta -= 7
-        if kdj_s3_i:
-            risk_tags.append("KDJ_SELL_3D"); eval_delta -= 6
-        if cci_s3_i:
-            risk_tags.append("CCI_SELL_3D"); eval_delta -= 6
         if np.isfinite(g60[i]) and g60[i] > 40.0:
             risk_tags.append("HIGH_G60"); eval_delta -= 8
-        if np.isfinite(eps_i[i]) and eps_i[i] >= 1.5:
-            risk_tags.append("HIGH_EPS"); eval_delta -= 5
 
         pano["alpha_tags"] = alpha_tags
         pano["risk_tags"] = risk_tags
