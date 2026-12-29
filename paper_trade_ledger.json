@@ -1,23 +1,26 @@
 {
-  "updated_at": "2026-12-29 01:16:23",
-  "trade_date": "2026-12-28",
-  "open": [
+  "updated_at": "2026-12-29 11:12:11",
+  "trade_date": "2026-12-29",
+  "open": [],
+  "closed": [
     {
       "code": "000887",
       "name": "中鼎股份",
       "group": "MAIN",
       "cond_key": "P4_QUAD_K3",
       "entry_date": "2026-12-24",
-      "last_date": "2026-12-28",
+      "last_date": "2026-12-29",
       "entry_px": 16.2,
       "last_px": 16.2,
-      "hold_days": 2,
+      "hold_days": 3,
       "half_sold": false,
       "cur_ret_pct": 0.0,
-      "peak_px": 16.2
-    }
-  ],
-  "closed": [
+      "peak_px": 16.2,
+      "exit_date": "2026-12-29",
+      "exit_px": 16.2,
+      "exit_reason": "满3日结算",
+      "net_ret_pct": -0.2
+    },
     {
       "code": "603976",
       "name": "正川股份",
@@ -689,12 +692,12 @@
   ],
   "stats": {
     "MAIN_ALL": {
-      "trades": 37,
+      "trades": 38,
       "wins": 15,
-      "win_rate": 40.5,
+      "win_rate": 39.5,
       "avg_ret": -0.26,
-      "total_ret": -10.27,
-      "max_dd": -11.51
+      "total_ret": -10.45,
+      "max_dd": -11.69
     },
     "OBSERVE_ALL": {
       "trades": 2,
@@ -737,12 +740,12 @@
       "max_dd": -9.77
     },
     "P4_QUAD_K3": {
-      "trades": 10,
+      "trades": 11,
       "wins": 2,
-      "win_rate": 20.0,
-      "avg_ret": -1.58,
-      "total_ret": -14.87,
-      "max_dd": -16.3
+      "win_rate": 18.2,
+      "avg_ret": -1.45,
+      "total_ret": -15.04,
+      "max_dd": -16.46
     },
     "DUAL_SWORD": {
       "trades": 0,

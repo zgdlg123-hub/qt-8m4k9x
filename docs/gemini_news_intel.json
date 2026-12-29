@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-29 01:16",
+  "updated_at": "2026-12-29 11:12",
   "model": "gemini-3.5-flash-lite",
   "mode": "gemini_api",
   "items": {
@@ -1006,20 +1006,20 @@
       "code": "600293",
       "name": "三峡新材",
       "verdict": "YELLOW_CAUTION",
-      "badge": "🟡龙虎榜净卖警惕",
-      "theme_core": "分支",
-      "catalyst_stage": "持续发酵",
-      "summary": "三峡新材跨界收购锂电池电解液企业方案调整并推进，盘中触及三连板但龙虎榜出现2082万净卖出，警惕追高回调风险。",
+      "badge": "🟡重组进展龙虎榜净卖",
+      "theme_core": "真主线",
+      "catalyst_stage": "新催化",
+      "summary": "三峡新材跨界收购锂电电解液企业重组方案调整获新进展并盘中触及三连板，但伴随大额龙虎榜净卖出。",
       "risks": [
-        "12月28日龙虎榜净卖出金额达2082万元",
-        "近期股价波动剧烈且前期自高点回撤明显"
+        "2026-12-28龙虎榜数据显示机构与游资净卖出2082万元",
+        "前期自高点回撤幅度较大，追高风险不容忽视"
       ],
       "catalysts": [
-        "拟购买珠海赛纬100%股份并募集配套资金跨界锂电电解液"
+        "2026-12-28盘中触及三连板，跨界收购赛纬电子重组方案修订推进"
       ],
-      "weekend_or_sector_catalyst": "跨界收购锂电池电解液企业重组方案持续推进引发市场关注",
-      "action_hint": "短线分歧较大且有龙虎榜净卖，切忌盲目追涨。",
-      "hold_advice": "若已持仓遇冲高注意逢高兑现，严守5日线防守纪律。",
+      "weekend_or_sector_catalyst": "跨界锂电电解液重组概念受到市场高度关注",
+      "action_hint": "短线分歧较大且伴随大额净卖，谨慎追高回调风险",
+      "hold_advice": "已持仓者注意冲高至+4%逢高减半锁定利润，严守纪律",
       "is_holding": false,
       "announcements": [
         {
@@ -1083,21 +1083,21 @@
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-3.5-flash-lite",
-      "analyzed_at": "2026-12-29 01:16"
+      "analyzed_at": "2026-12-29 11:12"
     },
     "600714": {
       "code": "600714",
       "name": "金瑞矿业",
       "verdict": "NEUTRAL",
-      "badge": "⚪无重大消息",
+      "badge": "⚪近期无硬雷",
       "theme_core": "杂毛",
       "catalyst_stage": "无",
-      "summary": "金瑞矿业近期公告较少，仅召开临时股东会会议资料披露，无明显的实质性利好利空刺激。",
+      "summary": "金瑞矿业近期无重大实质性利空或重磅利好，日常经营与临时股东会资料按规披露，走势跟随大盘联动。",
       "risks": [],
       "catalysts": [],
-      "weekend_or_sector_catalyst": "无",
-      "action_hint": "煤炭行业表现平淡，建议暂且放进自选观望。",
-      "hold_advice": "当前无持仓，缺乏主力资金加持不宜盲目入场。",
+      "weekend_or_sector_catalyst": "煤炭及矿业板块表现平稳，缺乏强刺激催化",
+      "action_hint": "缺乏独立强势催化，建议保持观望等待主线明朗",
+      "hold_advice": "无明显催化支撑，建议根据大盘强弱择机灵活应对",
       "is_holding": false,
       "announcements": [
         {
@@ -1112,7 +1112,7 @@
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-3.5-flash-lite",
-      "analyzed_at": "2026-12-29 01:16"
+      "analyzed_at": "2026-12-29 11:12"
     },
     "000608": {
       "code": "000608",
@@ -1214,6 +1214,204 @@
       "search_grounded": false,
       "model": "gemini-3.1-flash-lite",
       "analyzed_at": "2026-12-28 17:26"
+    },
+    "000521": {
+      "code": "000521",
+      "name": "长虹美菱",
+      "verdict": "NEUTRAL",
+      "badge": "⚪近期无硬雷",
+      "theme_core": "分支",
+      "catalyst_stage": "新催化",
+      "summary": "长虹美菱绵阳洗衣机基地近期投产，总投资超5亿元且规划产能200万台，暂无实质性重大利空。",
+      "risks": [],
+      "catalysts": [
+        "2026-12-26绵阳洗衣机生产基地正式投产"
+      ],
+      "weekend_or_sector_catalyst": "家电制造基地投产带来产业增量预期",
+      "action_hint": "关注板块情绪，可在逢低支撑位轻仓试错",
+      "hold_advice": "当前走势稳健，持仓者可结合5日均线滚动操作",
+      "is_holding": false,
+      "announcements": [
+        {
+          "date": "2026-12-17",
+          "title": "长虹美菱:股票交易异常波动公告",
+          "category": "股票交易异常波动",
+          "age_days": "12"
+        },
+        {
+          "date": "2026-12-08",
+          "title": "长虹美菱:股票交易异常波动公告",
+          "category": "股票交易异常波动",
+          "age_days": "21"
+        }
+      ],
+      "news": [
+        {
+          "date": "2026-12-26 21:23",
+          "title": "长虹美菱绵阳洗衣机基地投产 总投资超5亿元、规划产能200万台",
+          "media": "证券时报网",
+          "age_days": "3"
+        },
+        {
+          "date": "2026-12-26 20:02",
+          "title": "长虹美菱绵阳洗衣机生产基地投产 规划年产能200万台",
+          "media": "人民财讯",
+          "age_days": "3"
+        },
+        {
+          "date": "2026-12-16 18:05",
+          "title": "长虹美菱连续3个交易日收盘价格跌幅累计偏离值超过20%",
+          "media": "财中社",
+          "age_days": "13"
+        }
+      ],
+      "sector_telegraphs": [],
+      "source_mode": "gemini_api",
+      "search_grounded": false,
+      "model": "gemini-3.5-flash-lite",
+      "analyzed_at": "2026-12-29 11:12"
+    },
+    "603069": {
+      "code": "603069",
+      "name": "海汽集团",
+      "verdict": "YELLOW_CAUTION",
+      "badge": "🟡重组异动警惕",
+      "theme_core": "杂毛",
+      "catalyst_stage": "持续发酵",
+      "summary": "海汽集团近期多次披露股票交易异常波动及重大资产重组进展，年内股价波动较大需防范追高回调风险。",
+      "risks": [
+        "2026-12-29发布股票交易异常波动公告",
+        "重大资产重组事项面临一定不确定性障碍"
+      ],
+      "catalysts": [
+        "重大资产重组事项持续推进中"
+      ],
+      "weekend_or_sector_catalyst": "重组预期博弈加剧，盘面波动较大",
+      "action_hint": "处于异动监管期与重组博弈阶段，建议谨慎观望",
+      "hold_advice": "若已持仓遇冲高注意及时逢高兑现规避震荡风险",
+      "is_holding": false,
+      "announcements": [
+        {
+          "date": "2026-12-29",
+          "title": "海汽集团:海汽集团股票交易异常波动公告",
+          "category": "股票交易异常波动",
+          "age_days": "0"
+        },
+        {
+          "date": "2026-12-23",
+          "title": "海汽集团:海汽集团股票交易异常波动公告",
+          "category": "股票交易异常波动",
+          "age_days": "6"
+        },
+        {
+          "date": "2026-12-19",
+          "title": "海汽集团:海汽集团关于重大资产重组事项的进展公告",
+          "category": "重组进展公告",
+          "age_days": "10"
+        }
+      ],
+      "news": [
+        {
+          "date": "2026-12-28 16:56",
+          "title": "海汽集团(603069)龙虎榜数据(12-28)",
+          "media": "东方财富Choice数据",
+          "age_days": "1"
+        },
+        {
+          "date": "2026-12-25 16:57",
+          "title": "海汽集团(603069)龙虎榜数据(12-25)",
+          "media": "东方财富Choice数据",
+          "age_days": "4"
+        },
+        {
+          "date": "2026-12-22 20:26",
+          "title": "再提重组存重大障碍！海汽集团“3天2板”，盘后提示风险，股价年内已“腰斩”",
+          "media": "每日经济新闻",
+          "age_days": "7"
+        }
+      ],
+      "sector_telegraphs": [],
+      "source_mode": "gemini_api",
+      "search_grounded": false,
+      "model": "gemini-3.5-flash-lite",
+      "analyzed_at": "2026-12-29 11:12"
+    },
+    "600467": {
+      "code": "600467",
+      "name": "好当家",
+      "verdict": "YELLOW_CAUTION",
+      "badge": "🟡龙虎榜净卖警惕",
+      "theme_core": "杂毛",
+      "catalyst_stage": "无",
+      "summary": "好当家控股股东近期完成1000万股解质押，但前期龙虎榜出现净卖排雷且此前公告异动，需防范短期回调。",
+      "risks": [
+        "2026-12-28龙虎榜显示净卖出198万元",
+        "控股股东累计质押股份比例仍达58.59%"
+      ],
+      "catalysts": [
+        "2026-12-28控股股东办理解质押1000万股"
+      ],
+      "weekend_or_sector_catalyst": "海洋水产板块近期缺乏强持续性主线驱动",
+      "action_hint": "龙虎榜呈净卖流出态势，建议暂缓买入多看少动",
+      "hold_advice": "持仓者注意盯紧5日均线支撑，跌破即择机减仓避险",
+      "is_holding": false,
+      "announcements": [
+        {
+          "date": "2026-12-29",
+          "title": "好当家:山东好当家海洋发展股份有限公司关于控股股东部分股份解质押的公告",
+          "category": "股份质押、冻结",
+          "age_days": "0"
+        },
+        {
+          "date": "2026-12-25",
+          "title": "好当家:山东好当家海洋发展股份有限公司关于预计公司2027年度日常关联交易额度的公告",
+          "category": "关联交易",
+          "age_days": "4"
+        },
+        {
+          "date": "2026-12-25",
+          "title": "好当家:山东好当家海洋发展股份有限公司第十二届董事会第五次会议决议公告",
+          "category": "董事会决议公告",
+          "age_days": "4"
+        },
+        {
+          "date": "2026-12-10",
+          "title": "好当家:好当家关于股票交易异常波动的公告",
+          "category": "股票交易异常波动",
+          "age_days": "19"
+        },
+        {
+          "date": "2026-12-08",
+          "title": "好当家:好当家关于股票交易异常波动的公告",
+          "category": "股票交易异常波动",
+          "age_days": "21"
+        }
+      ],
+      "news": [
+        {
+          "date": "2026-12-28 21:54",
+          "title": "好当家龙虎榜数据（12月28日）",
+          "media": "证券时报网",
+          "age_days": "1"
+        },
+        {
+          "date": "2026-12-28 17:09",
+          "title": "好当家：控股股东解质押1000万股，累计质押占其所持股份58.59%",
+          "media": "深圳商报·读创",
+          "age_days": "1"
+        },
+        {
+          "date": "2026-12-28 16:57",
+          "title": "好当家(600467)龙虎榜数据(12-28)",
+          "media": "东方财富Choice数据",
+          "age_days": "1"
+        }
+      ],
+      "sector_telegraphs": [],
+      "source_mode": "gemini_api",
+      "search_grounded": false,
+      "model": "gemini-3.5-flash-lite",
+      "analyzed_at": "2026-12-29 11:12"
     }
   },
   "search_grounded": false,
@@ -1221,33 +1419,33 @@
   "version": "V56.8",
   "search_grounded_cnt": 0,
   "market_context": {
-    "trade_date": "2026-12-28",
-    "up_ratio": 40.0,
-    "zt_cnt": 41,
-    "dt_cnt": 46,
+    "trade_date": "2026-12-29",
+    "up_ratio": 54.6,
+    "zt_cnt": 37,
+    "dt_cnt": 14,
     "hot_sectors": [
       {
-        "industry": "机械行业",
-        "zt_cnt": 6
-      },
-      {
         "industry": "电子信息",
-        "zt_cnt": 4
+        "zt_cnt": 7
       },
       {
-        "industry": "物资外贸",
+        "industry": "机械行业",
+        "zt_cnt": 3
+      },
+      {
+        "industry": "汽车制造",
+        "zt_cnt": 3
+      },
+      {
+        "industry": "其他软件服务",
         "zt_cnt": 2
       },
       {
-        "industry": "电子化学品Ⅱ",
+        "industry": "汽车零部件",
         "zt_cnt": 2
       },
       {
-        "industry": "电子器件",
-        "zt_cnt": 2
-      },
-      {
-        "industry": "钢铁行业",
+        "industry": "航天装备",
         "zt_cnt": 2
       }
     ]
