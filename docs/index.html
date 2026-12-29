@@ -12397,11 +12397,20 @@ function refreshRightCabinLiveHeaderAndOb5V49() {
         <div style="margin-top:3px;color:var(--txt-1);">${_whyList.length ? _whyList.slice(0, 4).map((w, i) => `${i + 1}. ${esc(w)}`).join("<br/>") : esc(uv.verdictSummary || "未满足买点条件，点击查看完整检查项")}</div>
       </div>`
     : "";
-  // V53.5 一眼看懂：五维场景加权得分拆解条（为什么打 XX 分）
+  // V53.5 一眼看懂：五维场景加权得分拆解条（V58.7 透明算账：基础分 -> 风控封顶 -> 最终分）
+  const _rawDimSum = (Array.isArray(sc.dims5) && sc.dims5.length)
+    ? sc.dims5.reduce((acc, dm) => acc + (Number(dm && dm.val) || 0), 0)
+    : sc.score;
+  const _scoreCapGap = _rawDimSum - Number(sc.score || 0);
+  const _scoreMathBadge = _scoreCapGap > 1
+    ? `<span style="margin-left:6px;padding:1px 7px;border-radius:99px;font-size:10px;font-weight:800;background:rgba(255,77,90,0.16);border:1px solid rgba(255,77,90,0.38);color:#ff9aa2;">基础 ${_rawDimSum} → 风控封顶 ${sc.score}</span>`
+    : (_scoreCapGap < -1
+      ? `<span style="margin-left:6px;padding:1px 7px;border-radius:99px;font-size:10px;font-weight:800;background:rgba(34,229,139,0.14);border:1px solid rgba(34,229,139,0.35);color:#6ee7b7;">基础 ${_rawDimSum} → 共振加分 ${sc.score}</span>`
+      : "");
   const _dims5BarHtml = (Array.isArray(sc.dims5) && sc.dims5.length)
     ? `<div style="margin-bottom:7px;padding:7px 9px;border-radius:8px;background:rgba(15,23,42,0.58);border:1px solid var(--border-sub);">
-        <div style="display:flex;justify-content:space-between;align-items:center;font-size:10.8px;margin-bottom:5px;">
-          <span style="font-weight:900;color:var(--gold);">🔬 为什么给 ${sc.score} 分（${esc(sc.scoreModeLabel || "五维权重")}）</span>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px;font-size:10.8px;margin-bottom:5px;">
+          <span style="font-weight:900;color:var(--gold);">🔬 为什么给 ${sc.score} 分（${esc(sc.scoreModeLabel || "五维权重")}）${_scoreMathBadge}</span>
           <span style="color:var(--txt-3);">满100 · S≥85 / A≥74 / B≥60</span>
         </div>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:6px;">
