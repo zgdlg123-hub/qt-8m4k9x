@@ -1,7 +1,7 @@
 {
-  "updated_at": "2026-12-29 13:55",
+  "updated_at": "2026-12-29 14:03",
   "model": "gemini-helium",
-  "mode": "gemini_api",
+  "mode": "rule_fallback",
   "items": {
     "000890": {
       "code": "000890",
@@ -1089,15 +1089,15 @@
       "code": "600714",
       "name": "金瑞矿业",
       "verdict": "NEUTRAL",
-      "badge": "⚪近期无硬雷",
+      "badge": "⚪近期无重大雷",
       "theme_core": "杂毛",
       "catalyst_stage": "无",
-      "summary": "近期仅12月22日披露常规临时股东会会议资料，无实质性利好催化或黑天鹅利空消息。",
+      "summary": "已核查近端1条公告/0条新鲜资讯，未见实质硬黑天鹅",
       "risks": [],
       "catalysts": [],
       "weekend_or_sector_catalyst": "无",
-      "action_hint": "无消息驱动且非当日主线，仅按竞价低吸纪律小仓博弈。",
-      "hold_advice": "无硬催化支撑，冲高+4%卖半落袋，余半以保本线防守。",
+      "action_hint": "纯技术/筹码博弈，严格按 V56.3 量化买带与防守规则执行",
+      "hold_advice": "消息面平稳无硬雷，持仓严格按V55.6止损/卖半/5日线纪律执行",
       "is_holding": false,
       "announcements": [
         {
@@ -1108,11 +1108,10 @@
         }
       ],
       "news": [],
-      "sector_telegraphs": [],
-      "source_mode": "gemini_api",
+      "source_mode": "rule_fallback",
       "search_grounded": false,
-      "model": "gemini-helium",
-      "analyzed_at": "2026-12-29 13:55"
+      "model": "local_rule",
+      "analyzed_at": "2026-12-29 14:03"
     },
     "000608": {
       "code": "000608",
@@ -1217,18 +1216,19 @@
     "000521": {
       "code": "000521",
       "name": "长虹美菱",
-      "verdict": "GOLD_CATALYST",
-      "badge": "🔥新基地投产",
-      "theme_core": "分支",
-      "catalyst_stage": "新催化",
-      "summary": "12月26日绵阳洗衣机生产基地投产，总投资超5亿元、规划年产能200万台，构成实质基本面催化。",
-      "risks": [],
-      "catalysts": [
-        "12月26日绵阳洗衣机生产基地投产，总投资超5亿元、规划产能200万台"
+      "verdict": "YELLOW_CAUTION",
+      "badge": "🟡异动/事件警惕",
+      "theme_core": "杂毛",
+      "catalyst_stage": "见光死预警",
+      "summary": "需留意：2026-12-17 长虹美菱:股票交易异常波动公告",
+      "risks": [
+        "2026-12-17 长虹美菱:股票交易异常波动公告",
+        "2026-12-08 长虹美菱:股票交易异常波动公告"
       ],
-      "weekend_or_sector_catalyst": "12月26日绵阳洗衣机基地投产，总投资超5亿元",
-      "action_hint": "有明确新产能投产催化，可在+1%~+5%买带内择机低吸。",
-      "hold_advice": "有新催化支撑可格局，冲高+4%卖半抬保本，余半看承接。",
+      "catalysts": [],
+      "weekend_or_sector_catalyst": "无",
+      "action_hint": "不删票；09:25 需强势入带且无核按钮才考虑轻仓",
+      "hold_advice": "持仓提高警惕，不涨破压力逢高先减半，破均价线/止损果断走",
       "is_holding": false,
       "announcements": [
         {
@@ -1264,28 +1264,27 @@
           "age_days": "13"
         }
       ],
-      "sector_telegraphs": [],
-      "source_mode": "gemini_api",
+      "source_mode": "rule_fallback",
       "search_grounded": false,
-      "model": "gemini-helium",
-      "analyzed_at": "2026-12-29 13:55"
+      "model": "local_rule",
+      "analyzed_at": "2026-12-29 14:03"
     },
     "603069": {
       "code": "603069",
       "name": "海汽集团",
       "verdict": "YELLOW_CAUTION",
-      "badge": "🟡异动重组承压",
-      "theme_core": "分支",
+      "badge": "🟡异动/事件警惕",
+      "theme_core": "杂毛",
       "catalyst_stage": "见光死预警",
-      "summary": "12月23日及29日连续发布异动公告，且12月22日媒体提示重组存重大障碍风险，短期谨防退潮。",
+      "summary": "需留意：2026-12-29 海汽集团:海汽集团股票交易异常波动公告",
       "risks": [
-        "12月23日及29日连续发布股票交易异常波动公告",
-        "12月22日媒体报道再提重组存重大障碍，股价年内已腰斩"
+        "2026-12-29 海汽集团:海汽集团股票交易异常波动公告",
+        "2026-12-23 海汽集团:海汽集团股票交易异常波动公告"
       ],
       "catalysts": [],
       "weekend_or_sector_catalyst": "无",
-      "action_hint": "连续异动叠重组障碍风险，严禁追高，警惕高位见光死。",
-      "hold_advice": "趁反抽或冲高+4%果断减仓卖半，余半破5日线即离场。",
+      "action_hint": "不删票；09:25 需强势入带且无核按钮才考虑轻仓",
+      "hold_advice": "持仓提高警惕，不涨破压力逢高先减半，破均价线/止损果断走",
       "is_holding": false,
       "announcements": [
         {
@@ -1327,28 +1326,27 @@
           "age_days": "7"
         }
       ],
-      "sector_telegraphs": [],
-      "source_mode": "gemini_api",
+      "source_mode": "rule_fallback",
       "search_grounded": false,
-      "model": "gemini-helium",
-      "analyzed_at": "2026-12-29 13:55"
+      "model": "local_rule",
+      "analyzed_at": "2026-12-29 14:03"
     },
     "600467": {
       "code": "600467",
       "name": "好当家",
       "verdict": "YELLOW_CAUTION",
-      "badge": "🟡龙虎榜净卖",
+      "badge": "🟡异动/事件警惕",
       "theme_core": "杂毛",
-      "catalyst_stage": "无",
-      "summary": "12月28日龙虎榜净卖198万元，且控股股东累计质押率高达58.59%，短期资金偏谨慎。",
+      "catalyst_stage": "见光死预警",
+      "summary": "需留意：2026-12-28 ⚠️龙虎榜净卖排雷(-198万)",
       "risks": [
-        "12月28日龙虎榜净卖出198万元",
-        "12月29日公告控股股东累计质押占所持股份58.59%(占总股本21.45%)"
+        "2026-12-28 ⚠️龙虎榜净卖排雷(-198万)",
+        "2026-12-10 好当家:好当家关于股票交易异常波动的公告"
       ],
       "catalysts": [],
       "weekend_or_sector_catalyst": "无",
-      "action_hint": "龙虎榜净卖叠高质押风险，建议谨慎观望防短期回调。",
-      "hold_advice": "逢冲高+4%先卖半减仓避险，余半严守5日线防守。",
+      "action_hint": "不删票；09:25 需强势入带且无核按钮才考虑轻仓",
+      "hold_advice": "持仓提高警惕，不涨破压力逢高先减半，破均价线/止损果断走",
       "is_holding": false,
       "announcements": [
         {
@@ -1402,25 +1400,26 @@
           "age_days": "1"
         }
       ],
-      "sector_telegraphs": [],
-      "source_mode": "gemini_api",
+      "source_mode": "rule_fallback",
       "search_grounded": false,
-      "model": "gemini-helium",
-      "analyzed_at": "2026-12-29 13:55"
+      "model": "local_rule",
+      "analyzed_at": "2026-12-29 14:03"
     },
     "001259": {
       "code": "001259",
       "name": "利仁科技",
-      "verdict": "NEUTRAL",
-      "badge": "⚪近期无硬雷",
+      "verdict": "YELLOW_CAUTION",
+      "badge": "🟡异动/事件警惕",
       "theme_core": "杂毛",
-      "catalyst_stage": "无",
-      "summary": "12月16日异动公告及股权转让获深交所确认书均已超13天，近端无新增实质利好或黑天鹅。",
-      "risks": [],
+      "catalyst_stage": "见光死预警",
+      "summary": "需留意：2026-12-16 利仁科技:股票交易异常波动公告",
+      "risks": [
+        "2026-12-16 利仁科技:股票交易异常波动公告"
+      ],
       "catalysts": [],
       "weekend_or_sector_catalyst": "无",
-      "action_hint": "缺乏近期硬催化与主线共振，建议多看少动观望为主。",
-      "hold_advice": "若已持仓则紧盯5日线防守，冲高+4%先卖半锁利，破位离场。",
+      "action_hint": "不删票；09:25 需强势入带且无核按钮才考虑轻仓",
+      "hold_advice": "持仓提高警惕，不涨破压力逢高先减半，破均价线/止损果断走",
       "is_holding": false,
       "announcements": [
         {
@@ -1444,22 +1443,21 @@
           "age_days": "14"
         }
       ],
-      "sector_telegraphs": [],
-      "source_mode": "gemini_api",
+      "source_mode": "rule_fallback",
       "search_grounded": false,
-      "model": "gemini-helium",
-      "analyzed_at": "2026-12-29 13:55"
+      "model": "local_rule",
+      "analyzed_at": "2026-12-29 14:03"
     }
   },
   "search_grounded": false,
-  "degrade_reason": "",
+  "degrade_reason": "HTTP_429:gemini-helium(search=False):{\"error\":{\"message\":\"Rate limit exceeded for model gemini-helium (limit: 20 requ; HTTP_503:gemini-3.5-flash-lite(search=False):{\"error\":{\"message\":\"gemini-3.5-flash-lite is currently experiencing high demand; TimeoutError:g",
   "version": "V56.8",
   "search_grounded_cnt": 0,
   "market_context": {
     "trade_date": "2026-12-29",
-    "up_ratio": 53.1,
-    "zt_cnt": 61,
-    "dt_cnt": 0,
+    "up_ratio": 50.5,
+    "zt_cnt": 58,
+    "dt_cnt": 36,
     "hot_sectors": [
       {
         "industry": "电子信息",
