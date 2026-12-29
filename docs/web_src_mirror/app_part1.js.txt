@@ -1933,9 +1933,10 @@ function computeCYQAtIndex(bars, targetIdx, optPreBase = null) {
   const distToResPct = curPx > 0 ? ((firstResPx - curPx) / curPx) * 100 : 6.8;
 
   const dBreak = dBreakCalc;
-  const dBreakGrade = dBreak < 0.6 ? "🟢易破" : (dBreak <= 1.2 ? "🟡中压" : (dBreak <= 1.8 ? "🟠偏重" : "🔴贴身铁板"));
-  const dBreakPlain = dBreak < 0.6 ? "🟢轻松好拉" : (dBreak <= 1.2 ? "🟡中等阻力" : (dBreak <= 1.8 ? "🟠上方偏重" : "🔴头顶铁板·极难涨"));
-  const dBreakIsIron = dBreak > Number(upC.iron_hard_min ?? 1.8);
+  // V57.5 6年可成交证真：废除被低换手除爆的老版Db>1.8铁板，改由纯贴身套牢ov05 + 距首压判定
+  const dBreakIsIron = Boolean(ov05Pct >= 24.0 && distToResPct < 3.5);
+  const dBreakGrade = dBreakIsIron ? "🔴巨量贴身墙" : (ov05Pct <= 5.0 ? "🟢轻套好拉" : (ov05Pct <= 12.0 ? "🟡中度套牢" : "🟠套牢偏重"));
+  const dBreakPlain = dBreakIsIron ? "🔴贴身巨量套牢墙" : (ov05Pct <= 5.0 ? "🟢轻套好拉" : (ov05Pct <= 12.0 ? "🟡中度阻力" : "🟠上方套牢偏重"));
   const hasRealSup = (supACalc || b1Calc) && !falseStopCalc;
   const qTag = dBreak <= 1.2 ? (hasRealSup ? "Q1" : "Q3") : (hasRealSup ? "Q2" : "Q4");
   const qCn = qTag === "Q1" ? "Ⅰ黄金主升" : (qTag === "Q2" ? "Ⅱ蓄势磨底" : (qTag === "Q3" ? "Ⅲ悬空反抽" : "Ⅳ贴身绞肉"));
