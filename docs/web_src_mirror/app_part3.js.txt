@@ -262,13 +262,13 @@ function renderRadarCardHtmlV570(it, kind) {
   else if (it.radarResonance === "POOL") badges.push(`<span class="radar-badge" style="background:rgba(168,85,247,0.25);color:#e9d5ff;border:1px solid rgba(192,132,252,0.65);">⭐池内共振</span>`);
   else if (it.radarResonance === "STAR") badges.push(`<span class="radar-badge" style="background:rgba(59,130,246,0.22);color:#bfdbfe;border:1px solid rgba(96,165,250,0.55);">★自选</span>`);
   const _prioBadgeMapV579 = {
-    0: `<span class="radar-badge" style="background:linear-gradient(90deg,rgba(250,204,21,0.34),rgba(34,197,94,0.28));color:#fef08a;border:1px solid rgba(250,204,21,0.9);font-weight:900;">👑P0王炸共振</span>`,
-    1: `<span class="radar-badge" style="background:rgba(239,68,68,0.3);color:#fef08a;border:1px solid rgba(250,204,21,0.85);font-weight:900;">🔥P1早盘抢板</span>`,
-    2: `<span class="radar-badge" style="background:rgba(14,165,233,0.28);color:#bae6fd;border:1px solid rgba(56,189,248,0.8);font-weight:900;">🌊P2水下抢跑</span>`,
-    3: `<span class="radar-badge" style="background:rgba(16,185,129,0.24);color:#86efac;border:1px solid rgba(52,211,153,0.7);font-weight:900;">🟢P3真起爆</span>`,
+    0: `<span class="radar-badge" style="background:linear-gradient(90deg,rgba(250,204,21,0.34),rgba(34,197,94,0.28));color:#fef08a;border:1px solid rgba(250,204,21,0.9);font-weight:900;">🎯P0王炸共振</span>`,
+    1: `<span class="radar-badge" style="background:rgba(16,185,129,0.28);color:#86efac;border:1px solid rgba(52,211,153,0.85);font-weight:900;">🚀P1马前炮·点火</span>`,
+    2: `<span class="radar-badge" style="background:rgba(249,115,22,0.28);color:#fed7aa;border:1px solid rgba(251,146,60,0.8);font-weight:900;">⚡P2主升加速</span>`,
   };
   if (it.radarPrio != null && _prioBadgeMapV579[it.radarPrio]) badges.unshift(_prioBadgeMapV579[it.radarPrio]);
-  if (it.radarMonsterWatch) badges.push(`<span class="radar-badge" style="background:rgba(168,85,247,0.26);color:#e9d5ff;border:1px solid rgba(192,132,252,0.75);font-weight:900;">🟣P4妖王哨·仅观察</span>`);
+  if (it.radarMonsterWatch) badges.unshift(`<span class="radar-badge" style="background:rgba(168,85,247,0.28);color:#e9d5ff;border:1px solid rgba(192,132,252,0.85);font-weight:900;">🟣P3妖王撬板哨</span>`);
+  if (it.radarDOuterR != null) badges.push(`<span class="radar-badge" style="background:rgba(56,189,248,0.14);color:#7dd3fc;border:1px solid rgba(56,189,248,0.4);">10s主动买${Number(it.radarDOuterR).toFixed(0)}%</span>`);
   const _wTimeStr = (it.radarWallEatSec != null && Number.isFinite(Number(it.radarWallEatSec)))
     ? `·${Number(it.radarWallEatSec) >= 120 ? Math.round(Number(it.radarWallEatSec) / 60) + "分" : Math.round(Number(it.radarWallEatSec)) + "s"}`
     : "";
@@ -396,8 +396,8 @@ function renderLiveSurgeRadarPageV570(preserveScroll = false) {
   const actionZoneHtml = actionTop.length
     ? `<div style="margin-bottom:10px;padding:10px 10px 8px;border-radius:12px;background:linear-gradient(135deg,rgba(16,185,129,0.12),rgba(250,204,21,0.08));border:1px solid rgba(52,211,153,0.65);">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
-          <span style="font-size:12.5px;font-weight:900;color:#fef08a;">👑 第一屏·立即出手战区 (${actionTop.length}只) · 按 P0王炸 &gt; P1抢板 &gt; P2水下 &gt; P3起爆 &gt; P4妖王哨 置顶</span>
-          <span style="font-size:10.3px;color:#6ee7b7;font-weight:700;">同级按实时吃墙速度 + 大资金净流入排第1格</span>
+          <span style="font-size:12.5px;font-weight:900;color:#fef08a;">👑 第一屏·立即出手战区 (${actionTop.length}只) · P0王炸 &gt; P1马前炮点火 &gt; P2主升加速 &gt; P3妖王撬板哨</span>
+          <span style="font-size:10.3px;color:#6ee7b7;font-weight:700;">全天候无10:15锁死 · 10秒Δ外盘+吃墙速度排第1格 · 四级全响铃</span>
         </div>
         <div class="radar-grid">${actionTop.map((it) => renderRadarCardHtmlV570(it, it.radarTrack === "DT_REV" ? "unseal" : (it.chg < 0 ? "pull" : "surge"))).join("")}</div>
       </div>`
@@ -411,9 +411,11 @@ function renderLiveSurgeRadarPageV570(preserveScroll = false) {
     const sCnt = baseArr.filter(x => x.radarTier === "SEALED").length;
     const fCnt = baseArr.filter(x => x.radarTier === "FAKE").length;
     const statPill = `<span style="display:inline-flex;align-items:center;gap:4px;margin-left:6px;vertical-align:middle;">${mkTierPill("TRUE", "🟢", tCnt)}${mkTierPill("WATCH", "🟡", wCnt)}${mkTierPill("SEALED", "🔒", sCnt)}${mkTierPill("FAKE", "🔴", fCnt)}${curTier !== "ALL" ? `<button type="button" onclick="toggleRadarTierFilterV571('ALL')" style="padding:1px 6px;border-radius:999px;font-size:10px;font-weight:800;cursor:pointer;border:1px solid rgba(148,163,184,0.35);background:transparent;color:var(--txt-3);">全部</button>` : ""}</span>`;
-    // V57.9 默认清场减噪：ALL 视图只展开 TRUE + 妖王哨 + 前8只高分 WATCH，自动折叠封板与骗炮（点上方 🔒/🔴 随时展开）
+    // V58.5 ALL 视图默认展开 TRUE + 妖王哨 + 前8只高分 WATCH；第3栏「水下开板/撬板」额外保留前6只活跃撬板票不再隐藏真大肉
     let filtered = curTier === "ALL"
-      ? [...baseArr.filter(x => x.radarTier === "TRUE" || x.radarMonsterWatch), ...baseArr.filter(x => (x.radarTier === "WATCH" || !x.radarTier) && !x.radarMonsterWatch).slice(0, 8)]
+      ? (kind === "unseal"
+          ? [...baseArr.filter(x => x.radarMonsterWatch || x.radarTier === "TRUE"), ...baseArr.filter(x => !x.radarMonsterWatch && x.radarTier !== "SEALED").slice(0, 6)]
+          : [...baseArr.filter(x => x.radarTier === "TRUE" || x.radarMonsterWatch), ...baseArr.filter(x => (x.radarTier === "WATCH" || !x.radarTier) && !x.radarMonsterWatch).slice(0, 8)])
       : baseArr.filter(x => (x.radarTier || "WATCH") === curTier);
     const hiddenNoiseCnt = curTier === "ALL" ? Math.max(0, baseArr.length - filtered.length) : 0;
     const foldHintHtml = hiddenNoiseCnt > 0 ? `<div style="margin-top:6px;font-size:10.5px;color:var(--txt-3);text-align:center;">已自动折叠 ${hiddenNoiseCnt} 只封板/骗炮/低分票（点上方 <b>🟡 / 🔒 / 🔴</b> 随时展开）</div>` : "";
@@ -462,24 +464,29 @@ function toggleRadarStrongAlertMuteV572() {
 
 function triggerRadarTrueStrongAlertV572(trueList) {
   if (!Array.isArray(trueList) || !trueList.length || V49.radarStrongAlertMutedV572) return;
-  const hasS = trueList.some((x) => x.radarIsSTier);
+  // V58.5 选项 B 四级全响铃区分音效：P0急促3连 / P1清脆双音 / P2高音单鸣 / P3低沉警示
+  const topPrio = Math.min(...trueList.map((x) => Number(x.radarPrio ?? 3)));
+  const hasP0 = topPrio === 0;
+  const hasP1 = topPrio === 1;
+  const hasP3 = topPrio === 3;
   try {
     if (navigator && typeof navigator.vibrate === "function") {
-      navigator.vibrate(hasS ? [200, 100, 200, 100, 300] : [180, 90, 180]);
+      navigator.vibrate(hasP0 ? [220, 80, 220, 80, 260] : (hasP1 ? [180, 90, 180] : [160]));
     }
   } catch (_) {}
   try {
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     if (AudioCtx) {
       const ctx = new AudioCtx();
-      const freqs = hasS ? [1047, 1319, 1568, 2093] : [880, 1175, 1568];
+      const freqs = hasP0 ? [1047, 1319, 1568] : (hasP1 ? [988, 1319] : (hasP3 ? [392, 330] : [1175]));
+      const wave = hasP0 ? "sawtooth" : (hasP3 ? "square" : "triangle");
       freqs.forEach((freq, idx) => {
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
-        osc.type = hasS ? "sawtooth" : "triangle";
+        osc.type = wave;
         osc.frequency.value = freq;
         gain.gain.setValueAtTime(0.001, ctx.currentTime + idx * 0.13);
-        gain.gain.exponentialRampToValueAtTime(hasS ? 0.30 : 0.25, ctx.currentTime + idx * 0.13 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(hasP0 ? 0.30 : 0.22, ctx.currentTime + idx * 0.13 + 0.02);
         gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.13 + 0.12);
         osc.connect(gain);
         gain.connect(ctx.destination);
@@ -488,7 +495,7 @@ function triggerRadarTrueStrongAlertV572(trueList) {
       });
     }
   } catch (_) {}
-  const tag = hasS ? "🔥S级爆量直通" : "🚨真起爆";
+  const tag = hasP0 ? "🎯P0王炸点火" : (hasP1 ? "🚀P1马前炮点火" : (hasP3 ? "🟣P3妖王撬板哨" : "⚡P2主升加速"));
   const msg = `${tag}(${trueList.length}只)：${trueList.slice(0, 3).map((x) => `${x.name} ${x.chg >= 0 ? "+" : ""}${Number(x.chg || 0).toFixed(1)}%`).join(" · ")}`;
   if (typeof showToast === "function") showToast(msg, "ok", 7000);
   try {
@@ -512,7 +519,7 @@ function renderLiveSurgeStripV569() {
     el.innerHTML = `${lbl}<span style="font-size:11.2px;color:var(--txt-3);">全自动直扫沪深主板中…</span><span class="arc-chip" style="border-color:rgba(249,115,22,0.55);color:#fdba74;cursor:pointer;font-weight:900;" onclick="openLiveSurgeRadarPageV570('ALL')">进主战场 ${cnt.total} ›</span>`;
     return;
   }
-  const pTagMap = { 0: "👑P0", 1: "🔥P1", 2: "🌊P2", 3: "🟢P3", 4: "🟣P4" };
+  const pTagMap = { 0: "🎯P0", 1: "🚀P1", 2: "⚡P2", 3: "🟣P3" };
   const chips = showArr.map((it) => {
     const isAct = Number(it.radarPrio ?? 9) <= 4;
     const pTag = isAct ? `<span style="font-weight:900;color:${it.radarPrio === 4 ? "#e9d5ff" : "#fef08a"};">${pTagMap[it.radarPrio] || ""}</span>` : "";
