@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-29 13:41",
+  "updated_at": "2026-12-29 13:47",
   "model": "gemini-3.5-flash-lite",
   "mode": "gemini_api",
   "items": {
@@ -1089,15 +1089,15 @@
       "code": "600714",
       "name": "金瑞矿业",
       "verdict": "NEUTRAL",
-      "badge": "⚪常规股东会议",
+      "badge": "⚪近期无硬雷",
       "theme_core": "杂毛",
       "catalyst_stage": "无",
-      "summary": "金瑞矿业近期仅披露第四次临时股东会会议资料，无其他重大正负面消息干扰。",
+      "summary": "金瑞矿业近期仅披露临时股东会会议资料，无重大立案、减持或突发利空利好，整体维持中性平稳状态。",
       "risks": [],
       "catalysts": [],
-      "weekend_or_sector_catalyst": "无",
-      "action_hint": "盘面无明显主线共振，建议多看少动。",
-      "hold_advice": "无持仓无需关注，若盘中异动以逢高减磅为主。",
+      "weekend_or_sector_catalyst": "煤炭行业交投平稳",
+      "action_hint": "按技术面低吸高抛策略对待，暂无大级别催化",
+      "hold_advice": "若已持有，可根据均线支撑平稳持股，无须过分惊慌",
       "is_holding": false,
       "announcements": [
         {
@@ -1112,7 +1112,7 @@
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-3.5-flash-lite",
-      "analyzed_at": "2026-12-29 13:41"
+      "analyzed_at": "2026-12-29 13:47"
     },
     "000608": {
       "code": "000608",
@@ -1218,17 +1218,19 @@
       "code": "000521",
       "name": "长虹美菱",
       "verdict": "GOLD_CATALYST",
-      "badge": "🔥新基地投产催化",
-      "theme_core": "真主线",
+      "badge": "🔥绵阳基地投产催化",
+      "theme_core": "分支",
       "catalyst_stage": "新催化",
-      "summary": "长虹美菱绵阳洗衣机生产基地于2026年12月26日正式投产，总投资超5亿元，规划年产能200万台。",
-      "risks": [],
-      "catalysts": [
-        "2026-12-26绵阳洗衣机基地投产，规划年产能200万台"
+      "summary": "长虹美菱绵阳洗衣机生产基地于2026年12月底正式投产，总投资超5亿元且规划年产能达200万台，迎来硬核基本面催化。",
+      "risks": [
+        "2026-12-17曾披露股票交易异常波动及阶段性偏离风险"
       ],
-      "weekend_or_sector_catalyst": "家电板块受新产能投产与以旧换新政策持续刺激",
-      "action_hint": "回调至+1.0%~+5.0%区间可适当低吸。",
-      "hold_advice": "持仓者可结合新基地投产利好拿住格局，冲高+4%择机卖半锁定利润。",
+      "catalysts": [
+        "2026-12-26绵阳洗衣机基地正式投产，规划年产能200万台"
+      ],
+      "weekend_or_sector_catalyst": "家电板块受智能制造与扩产落地利好支持",
+      "action_hint": "可在买入区间内逢低吸纳，顺势跟踪基本面大单催化",
+      "hold_advice": "若已持有，建议依托5日均线拿住格局，冲高适度止盈",
       "is_holding": false,
       "announcements": [
         {
@@ -1268,24 +1270,26 @@
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-3.5-flash-lite",
-      "analyzed_at": "2026-12-29 13:41"
+      "analyzed_at": "2026-12-29 13:47"
     },
     "603069": {
       "code": "603069",
       "name": "海汽集团",
       "verdict": "YELLOW_CAUTION",
-      "badge": "🟡重组震荡与异动",
+      "badge": "🟡重组存重大障碍",
       "theme_core": "杂毛",
       "catalyst_stage": "见光死预警",
-      "summary": "海汽集团面临股票交易异常波动及重大资产重组进展披露，此前提示重组存重大障碍风险。",
+      "summary": "海汽集团近期频繁发布股票交易异常波动公告及重大资产重组进展，市场提示重组存重大障碍，年内股价跌幅较深。",
       "risks": [
         "2026-12-29再次发布股票交易异常波动公告",
-        "重大资产重组事项存在重大不确定性障碍"
+        "前期提示重大资产重组存重大障碍且股价波动剧烈"
       ],
-      "catalysts": [],
+      "catalysts": [
+        "2026-12-19披露重大资产重组事项的最新进展公告"
+      ],
       "weekend_or_sector_catalyst": "无",
-      "action_hint": "重组预期博弈剧烈，短线不宜盲目追涨。",
-      "hold_advice": "持仓者注意逢反抽及时避险，警惕重组不及预期的回撤风险。",
+      "action_hint": "重组不确定性较大，短线不宜盲目参与接盘",
+      "hold_advice": "若已持有，建议趁盘中反抽果断减仓避险",
       "is_holding": false,
       "announcements": [
         {
@@ -1331,26 +1335,26 @@
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-3.5-flash-lite",
-      "analyzed_at": "2026-12-29 13:41"
+      "analyzed_at": "2026-12-29 13:47"
     },
     "600467": {
       "code": "600467",
       "name": "好当家",
       "verdict": "YELLOW_CAUTION",
       "badge": "🟡龙虎榜净卖警惕",
-      "theme_core": "分支",
-      "catalyst_stage": "持续发酵",
-      "summary": "好当家控股股东近期解质押1000万股，累计质押占其所持股份58.59%，且12月28日龙虎榜出现净卖(-198万)。",
+      "theme_core": "杂毛",
+      "catalyst_stage": "无",
+      "summary": "好当家控股股东近期办理了解质押1000万股，累计质押占其所持股份58.59%，且12月28日龙虎榜呈现净卖出事实。",
       "risks": [
         "2026-12-28龙虎榜显示净卖出198万元",
-        "控股股东股份累计质押比例达58.59%"
+        "控股股东累计质押股份占其所持股份比例达58.59%"
       ],
       "catalysts": [
-        "2026-12-29公告控股股东办理解质押1000万股"
+        "2026-12-29公告控股股东部分股份解质押1000万股"
       ],
       "weekend_or_sector_catalyst": "无",
-      "action_hint": "龙虎榜净卖叠加高质押，短线谨慎追高。",
-      "hold_advice": "若已持仓遇冲高注意减仓避险，严守5日线防守纪律。",
+      "action_hint": "短线谨慎参与，关注龙虎榜资金流向与支撑位",
+      "hold_advice": "若已持有，注意控制仓位，防范板块资金分化风险",
       "is_holding": false,
       "announcements": [
         {
@@ -1408,21 +1412,26 @@
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-3.5-flash-lite",
-      "analyzed_at": "2026-12-29 13:41"
+      "analyzed_at": "2026-12-29 13:47"
     },
     "001259": {
       "code": "001259",
       "name": "利仁科技",
-      "verdict": "NEUTRAL",
-      "badge": "⚪近期无硬雷",
-      "theme_core": "杂毛",
-      "catalyst_stage": "无",
-      "summary": "利仁科技实控人股权转让协议已获深交所确认书，前期异动已过10天，目前无新风险与催化。",
-      "risks": [],
-      "catalysts": [],
+      "verdict": "YELLOW_CAUTION",
+      "badge": "🟡近期异动警惕",
+      "theme_core": "分支",
+      "catalyst_stage": "见光死预警",
+      "summary": "利仁科技近期披露股票交易异常波动，实控人股权转让协议已获深交所确认书，短线需防范冲高回落风险。",
+      "risks": [
+        "2026-12-16公告显示近期经历股票交易异常波动",
+        "两连板后高位收跌7.28%显现见光死迹象"
+      ],
+      "catalysts": [
+        "2026-12-16实控人股权转让协议已获深交所确认书"
+      ],
       "weekend_or_sector_catalyst": "无",
-      "action_hint": "短线缺乏强催化，建议保持观望为主。",
-      "hold_advice": "当前无持仓无需操作，若盘中无量拉升注意逢高减仓防震。",
+      "action_hint": "暂不盲目追高，等待盘中回调企稳再做观察",
+      "hold_advice": "若已持有，注意逢高减仓兑现，防范冲高回落",
       "is_holding": false,
       "announcements": [
         {
@@ -1450,7 +1459,7 @@
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-3.5-flash-lite",
-      "analyzed_at": "2026-12-29 13:41"
+      "analyzed_at": "2026-12-29 13:47"
     }
   },
   "search_grounded": false,
