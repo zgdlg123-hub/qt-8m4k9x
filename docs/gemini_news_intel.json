@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-29 15:59",
-  "model": "gemini-3.5-flash-lite",
+  "updated_at": "2026-12-29 19:07",
+  "model": "gemini-helium",
   "mode": "gemini_api",
   "items": {
     "000890": {
@@ -1089,15 +1089,15 @@
       "code": "600714",
       "name": "金瑞矿业",
       "verdict": "NEUTRAL",
-      "badge": "⚪日常股东会公告",
+      "badge": "⚪近期无硬雷",
       "theme_core": "杂毛",
       "catalyst_stage": "无",
-      "summary": "近期仅披露临时股东大会会议资料等常规公告，无重大基本面利好或利空。",
+      "summary": "近14天仅12-22常规股东大会资料公告，无新鲜新闻与电报，煤炭板块当日无涨停梯队配合。",
       "risks": [],
       "catalysts": [],
       "weekend_or_sector_catalyst": "无",
-      "action_hint": "缺乏独立强势催化，建议保持观望。",
-      "hold_advice": "无持仓无需操作，持仓者注意跟随大盘板块节奏。",
+      "action_hint": "无消息无板块梯队，-7%~-3%低吸需等企稳",
+      "hold_advice": "无持仓；若已持仓严格盯5日线防守，冲高+4%卖半",
       "is_holding": false,
       "announcements": [
         {
@@ -1111,8 +1111,8 @@
       "sector_telegraphs": [],
       "source_mode": "gemini_api",
       "search_grounded": false,
-      "model": "gemini-3.5-flash-lite",
-      "analyzed_at": "2026-12-29 15:59"
+      "model": "gemini-helium",
+      "analyzed_at": "2026-12-29 19:07"
     },
     "000608": {
       "code": "000608",
@@ -1218,17 +1218,17 @@
       "code": "000521",
       "name": "长虹美菱",
       "verdict": "GOLD_CATALYST",
-      "badge": "🔥产能大单催化",
+      "badge": "🔥基地投产催化",
       "theme_core": "分支",
       "catalyst_stage": "新催化",
-      "summary": "12月26日公告绵阳洗衣机基地投产，总投资超5亿元且规划年产能200万台。",
+      "summary": "12-26绵阳洗衣机基地投产，总投资超5亿元、规划年产能200万台，为近3天明确实质性基本面催化。",
       "risks": [],
       "catalysts": [
-        "2026-12-26绵阳洗衣机生产基地正式投产，规划年产能200万台"
+        "12-26绵阳洗衣机生产基地投产，总投资超5亿元、规划产能200万台"
       ],
-      "weekend_or_sector_catalyst": "绵阳洗衣机生产基地投产，总投资超5亿元规划产能200万台",
-      "action_hint": "顺势逢低吸纳，突破前高可轻仓跟随。",
-      "hold_advice": "持仓者可依托5日线持有，冲高遇阻及时锁定部分利润。",
+      "weekend_or_sector_catalyst": "12-26绵阳洗衣机基地正式投产，规划产能200万台",
+      "action_hint": "有明确投产催化，在+1%~+5%区间低吸跟踪",
+      "hold_advice": "无持仓；若已持仓按冲高+4%卖半抬保本，余半格局持有",
       "is_holding": false,
       "announcements": [
         {
@@ -1267,27 +1267,25 @@
       "sector_telegraphs": [],
       "source_mode": "gemini_api",
       "search_grounded": false,
-      "model": "gemini-3.5-flash-lite",
-      "analyzed_at": "2026-12-29 15:59"
+      "model": "gemini-helium",
+      "analyzed_at": "2026-12-29 19:07"
     },
     "603069": {
       "code": "603069",
       "name": "海汽集团",
       "verdict": "YELLOW_CAUTION",
-      "badge": "🟡重组存障碍预警",
+      "badge": "🟡异动重组警惕",
       "theme_core": "分支",
       "catalyst_stage": "见光死预警",
-      "summary": "海汽集团近期频繁发布股票交易异常波动公告，重大资产重组提示存在重大障碍风险。",
+      "summary": "12-29和12-23连发股票交易异常波动公告，12-22媒体提示重组存重大障碍且股价年内腰斩，短期情绪偏高。",
       "risks": [
-        "重大资产重组事项提示存在重大障碍(2026-12-22)",
-        "多次触及股票交易异常波动公告"
+        "12-29及12-23连续发布股票交易异常波动公告",
+        "12-22媒体报道再提重组存重大障碍，盘后提示风险"
       ],
-      "catalysts": [
-        "重大资产重组事项持续推进中(2026-12-19)"
-      ],
+      "catalysts": [],
       "weekend_or_sector_catalyst": "无",
-      "action_hint": "重组不确定性较大，短线建议回避。",
-      "hold_advice": "持仓者注意防范见光死及重组停滞风险，择机离场。",
+      "action_hint": "异动叠加重组障碍提示，+1%~+5%慎追防回落",
+      "hold_advice": "无持仓；若已持仓趁冲高+4%先卖半或逢反抽避险",
       "is_holding": false,
       "announcements": [
         {
@@ -1332,26 +1330,26 @@
       "sector_telegraphs": [],
       "source_mode": "gemini_api",
       "search_grounded": false,
-      "model": "gemini-3.5-flash-lite",
-      "analyzed_at": "2026-12-29 15:25"
+      "model": "gemini-helium",
+      "analyzed_at": "2026-12-29 19:07"
     },
     "600467": {
       "code": "600467",
       "name": "好当家",
-      "verdict": "YELLOW_CAUTION",
-      "badge": "🟡控股股东解质押",
-      "theme_core": "分支",
+      "verdict": "NEUTRAL",
+      "badge": "⚪近期无硬雷",
+      "theme_core": "杂毛",
       "catalyst_stage": "无",
-      "summary": "2026年12月29日公告控股股东办理部分股份解质押，但前期伴随龙虎榜净卖出。",
+      "summary": "12-28至29公告控股股东解质押1000万股(累计质押仍占58.59%)，12-25日常关联交易属常规。",
       "risks": [
-        "2026-12-28龙虎榜显示资金净卖出198万元"
+        "控股股东累计质押占其所持股份比例达58.59%(12-28)"
       ],
       "catalysts": [
-        "2026-12-29控股股东办理解质押，累计质押比例降至58.59%"
+        "12-28控股股东解质押1000万股"
       ],
-      "weekend_or_sector_catalyst": "控股股东解质押1000万股，质押占其所持股份58.59%",
-      "action_hint": "近期盘面承压，短线切勿盲目追涨。",
-      "hold_advice": "若已持仓遇反抽注意减仓避险，防范短线震荡回调风险。",
+      "weekend_or_sector_catalyst": "无",
+      "action_hint": "缺乏主线共振，买点+1%~+5%谨慎观望为主",
+      "hold_advice": "无持仓；若已持仓逢冲高+4%卖半，余半守5日线离场",
       "is_holding": false,
       "announcements": [
         {
@@ -1408,8 +1406,8 @@
       "sector_telegraphs": [],
       "source_mode": "gemini_api",
       "search_grounded": false,
-      "model": "gemini-3.5-flash-lite",
-      "analyzed_at": "2026-12-29 15:59"
+      "model": "gemini-helium",
+      "analyzed_at": "2026-12-29 19:07"
     },
     "001259": {
       "code": "001259",
@@ -1460,14 +1458,16 @@
       "name": "山东玻纤",
       "verdict": "NEUTRAL",
       "badge": "⚪近期无硬雷",
-      "theme_core": "杂毛",
-      "catalyst_stage": "无",
-      "summary": "近期公告主要为董事会完成换届选举及聘任高管，无重大违规或黑天鹅事件。",
+      "theme_core": "分支",
+      "catalyst_stage": "持续发酵",
+      "summary": "12-24完成董事会换届及高管聘任，无实质利空；12-29玻纤概念走强封板，连续两天上龙虎榜。",
       "risks": [],
-      "catalysts": [],
-      "weekend_or_sector_catalyst": "无",
-      "action_hint": "日常换届变动，观望为主，等待主线机会。",
-      "hold_advice": "未持仓者建议暂不关注，已持仓者按技术均线正常对待。",
+      "catalysts": [
+        "12-29玻纤概念股盘中走强，山东玻纤封上涨停"
+      ],
+      "weekend_or_sector_catalyst": "12-29玻纤概念走强带动封板，无其他行业突发快讯",
+      "action_hint": "分支轮动封板，不追高，等分歧低吸确认",
+      "hold_advice": "无持仓；若已持仓冲高+4%卖半抬保本，盯5日线格局",
       "is_holding": false,
       "announcements": [
         {
@@ -1503,6 +1503,12 @@
       ],
       "news": [
         {
+          "date": "2026-12-29 18:51",
+          "title": "玻纤概念股盘中走强 山东玻纤封上涨停",
+          "media": "中国经营报",
+          "age_days": "0"
+        },
+        {
           "date": "2026-12-28 21:54",
           "title": "山东玻纤12月28日龙虎榜数据",
           "media": "证券时报网",
@@ -1518,8 +1524,8 @@
       "sector_telegraphs": [],
       "source_mode": "gemini_api",
       "search_grounded": false,
-      "model": "gemini-3.5-flash-lite",
-      "analyzed_at": "2026-12-29 15:59"
+      "model": "gemini-helium",
+      "analyzed_at": "2026-12-29 19:07"
     }
   },
   "search_grounded": false,

@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-29 15:25:38",
+  "updated_at": "2026-12-29 19:07:27",
   "trade_date": "2026-12-29",
   "open": [
     {
@@ -17,6 +17,21 @@
       "v525_tier": "S",
       "v525_is_s": true,
       "peak_px": 33.52
+    },
+    {
+      "code": "605006",
+      "name": "山东玻纤",
+      "group": "MAIN",
+      "cond_key": "P2_GAP_K3",
+      "entry_date": "2026-12-29",
+      "last_date": "2026-12-29",
+      "entry_px": 11.08,
+      "last_px": 11.08,
+      "hold_days": 0,
+      "half_sold": false,
+      "cur_ret_pct": 0.0,
+      "v525_tier": "DEFENSE",
+      "v525_is_s": false
     }
   ],
   "closed": [
