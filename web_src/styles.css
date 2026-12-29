@@ -291,6 +291,25 @@
       border-color: rgba(148,163,184,0.38) !important;
       background: linear-gradient(145deg, rgba(15,23,42,0.82) 0%, rgba(30,41,59,0.48) 100%);
     }
+    /* V58.7 三档分色：🟡软灰(琥珀暖色·仅缺板块·轻仓候补) vs ⛔硬灰(深冷暗灰·结构硬伤沉底) */
+    .stk-card2.v587-soft-gray {
+      opacity: 0.88; filter: none; border-style: dashed !important;
+      border-color: rgba(245,158,11,0.58) !important;
+      border-left: 3.5px solid #f59e0b !important;
+      background: linear-gradient(145deg, rgba(245,158,11,0.09) 0%, rgba(15,23,42,0.92) 100%) !important;
+    }
+    .stk-card2.v587-soft-gray:hover {
+      opacity: 0.98; border-color: rgba(251,191,36,0.86) !important;
+    }
+    .stk-card2.v587-hard-gray {
+      opacity: 0.46; filter: grayscale(0.76); border-style: dashed !important;
+      border-color: rgba(100,116,139,0.34) !important;
+      border-left: 3.5px solid #64748b !important;
+      background: #070b12 !important;
+    }
+    .stk-card2.v587-hard-gray:hover {
+      opacity: 0.72; filter: grayscale(0.38);
+    }
     .v569-def-ref-details {
       margin-top: 6px;
       text-align: left;

@@ -321,7 +321,7 @@ def main():
 
     check(core_v98.DEFAULT_STRATEGY_RULES == sr, "后端 core_v98.DEFAULT_STRATEGY_RULES 与 strategy_rules.json 100% 一致")
     check(str(getattr(core_v98, "SYSTEM_VERSION", "")) == "V51.2", f"core_v98.SYSTEM_VERSION 同步为 V51.2 (actual={getattr(core_v98, 'SYSTEM_VERSION', '')})")
-    check(f'const EMBEDDED_TPL_VER_SHORT = "V58.6";' in html_txt and ">V58.6</span>" in html_txt, "dashboard_template.html 模板版本号与顶栏标已同步(V58.6)")
+    check(f'const EMBEDDED_TPL_VER_SHORT = "V58.7";' in html_txt and ">V58.7</span>" in html_txt, "dashboard_template.html 模板版本号与顶栏标已同步(V58.7)")
 
     # =========================================================================
     # [3/22] 后端实时加载 + 四池基准价/价格标尺/持仓尺/退出档案全链路一致性断言
@@ -1095,17 +1095,20 @@ def main():
         and ("function evalLivePoolDefenseV568(" in html_txt)
         and ("function buildLive0925VerifyBadgeV568(" in html_txt)
         and ("const isProtectedActive = Boolean(h || hRec || isSpecialActivePool);" in html_txt)
+        and ("function classifyGrayTierV587(" in html_txt)
+        and ("v587-soft-gray" in html_txt)
+        and ("v587-hard-gray" in html_txt)
         and ("_journal_reset_at" in hold_txt)
         and ("_active_set = set(hold_codes)" in hold_txt),
         "全A股实时广度/动态09:25解冻验真/猎手复活/ALL净池隔离/双端持仓强校验全部正向就位",
     )
     if FAILS:
-        print(f"❌ Gate-V58.6 门禁拦截！共发现 {len(FAILS)} 项不一致/违规，禁止上线！")
+        print(f"❌ Gate-V58.7 门禁拦截！共发现 {len(FAILS)} 项不一致/违规，禁止上线！")
         for idx, item in enumerate(FAILS, 1):
             print(f"  {idx}. {item}")
         sys.exit(1)
 
-    print(f"✅ Gate-V58.6 全栈单一真源(SSOT)正向门禁全部通过！({len(AUDIT_LOG_LINES)}/{len(AUDIT_LOG_LINES)})")
+    print(f"✅ Gate-V58.7 全栈单一真源(SSOT)正向门禁全部通过！({len(AUDIT_LOG_LINES)}/{len(AUDIT_LOG_LINES)})")
     sys.exit(0)
 
 
