@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
-  <title>双核驾驶舱 V58.16 · 🔥竞价冲板预测(首板/连板×高低开实证) × 3秒监控总控台</title>
+  <title>双核驾驶舱 V58.17 · 板块资金全景雷达 × 成分股钻取 × Fold8U左图右评适配</title>
   <meta name="theme-color" content="#131A29" id="v457ThemeColorMeta">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -44,7 +44,7 @@
       <div class="brand-chip" onclick="showVersionToastV49()" title="qt-8m4k9x × FlowRadar × StockDoctor × ForwardLedger 四页合一大一统主站">
         <img id="v457TopBrandImg" alt="" style="width:18px;height:18px;border-radius:4px;display:none;">
         <span>⚡ 双核驾驶舱</span>
-        <span class="brand-ver">V58.16</span>
+        <span class="brand-ver">V58.17</span>
       </div>
 
       <div class="status-pill ok num" id="clockStatusPill" onclick="pollWatchPoolNow(true)" title="点击立即手动刷新盘口">
@@ -464,6 +464,20 @@
   <span id="aiDiagFabBadge" style="background:rgba(248,207,92,0.22);color:#fef08a;border:1px solid rgba(248,207,92,0.55);border-radius:99px;padding:0 6px;font-size:10.2px;font-weight:900;">0</span>
 </button>
 <div id="v49Toast"></div>
+
+<!-- V58.17 板块成分股涨跌钻取弹窗 -->
+<div class="modal-bg" id="sectorConstituentsModalV5817" onclick="if(event.target===this) closeSectorConstituentsModalV5817()">
+  <div class="modal-card" style="max-width:780px;width:95%;max-height:86vh;overflow:auto;" onclick="event.stopPropagation()">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--border-sub);padding-bottom:8px;margin-bottom:10px;">
+      <div>
+        <span id="scModalTitleV5817" style="font-size:16px;font-weight:900;color:var(--txt-1);">板块成分股</span>
+        <span id="scModalMetaV5817" style="font-size:11.5px;color:var(--txt-3);margin-left:8px;"></span>
+      </div>
+      <button type="button" class="pill-btn" onclick="closeSectorConstituentsModalV5817()">✕ 关闭</button>
+    </div>
+    <div id="scModalBodyV5817" style="font-size:12px;color:var(--txt-2);">正在拉取成分股涨跌明细…</div>
+  </div>
+</div>
 
 <!-- V49.5 全站图表高清全屏放大镜弹窗 -->
 <div class="modal-bg" id="chartZoomModal" onclick="if(event.target===this) closeChartZoomModalV49()">
