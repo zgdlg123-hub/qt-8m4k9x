@@ -1131,12 +1131,21 @@
     .v5817-fa-pill.abs { background: rgba(245,158,11,0.18); color: #fde047; border: 1px solid rgba(245,158,11,0.45); }
     .v5817-fa-pill.big { background: rgba(99,102,241,0.2); color: #c7d2fe; border: 1px solid rgba(99,102,241,0.45); }
     .v5817-fa-pill.run { background: rgba(34,229,139,0.14); color: #6ee7b7; border: 1px solid rgba(34,229,139,0.4); }
-    @media (max-width: 1023px) {
-      .v5817-top8-grid, .v5817-fa-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .v5817-rank3-grid { grid-template-columns: 1fr; }
+    /* V58.18 手机与电脑严格保持同一 4列/3列/4列 比例（窄屏可平滑横向滑动） */
+    .v5817-scroll-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 2px;
     }
-    @media (max-width: 480px) {
-      .v5817-top8-grid, .v5817-fa-grid { grid-template-columns: 1fr; }
+    .v5817-scroll-inner {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      min-width: 920px;
+    }
+    @media (min-width: 960px) {
+      .v5817-scroll-inner { min-width: 0; }
     }
     .v50-cyq-ob5-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 10px; align-items: stretch; }
     .v50-cyq-ob5-grid #rightOb5Wrap { display: flex !important; height: auto; min-height: 368px; border-left: 1px dashed var(--border-sub); padding-left: 10px; }
