@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-30 16:07",
-  "model": "gemini-3.5-flash-lite",
+  "updated_at": "2026-12-30 16:36",
+  "model": "gemini-helium",
   "mode": "gemini_api",
   "items": {
     "000890": {
@@ -1440,16 +1440,14 @@
       "badge": "⚪近期无硬雷",
       "theme_core": "分支",
       "catalyst_stage": "无",
-      "summary": "山东玻纤近期完成董事会换届及高管聘任，盘面虽有玻纤概念异动但大盘退潮，当前无重大实质性利空或硬催化。",
-      "risks": [
-        "大盘处于RETREAT退潮期，需防范跟风标的冲高回落风险"
-      ],
+      "summary": "12月24日完成董事会换届及聘任高管，属常规人事变动无实质利空；29日因玻纤概念走强封板，但30日大盘跌停62家情绪冰点，需防分歧。",
+      "risks": [],
       "catalysts": [
-        "12月29日玻纤概念股盘中走强"
+        "12月29日玻纤概念股盘中走强，山东玻纤封上涨停"
       ],
-      "weekend_or_sector_catalyst": "玻纤板块偶有资金回流，缺乏持续性主线支撑",
-      "action_hint": "大盘退潮期不宜盲目追高，建议场外观望等待企稳",
-      "hold_advice": "当前未持仓，建议保持谨慎，无先手切勿轻易参与",
+      "weekend_or_sector_catalyst": "无",
+      "action_hint": "冰点环境不追高，仅观察换手承接",
+      "hold_advice": "冲高+4%卖半抬保本，余半盯5日线不破则格局",
       "is_holding": false,
       "announcements": [
         {
@@ -1506,8 +1504,8 @@
       "sector_telegraphs": [],
       "source_mode": "gemini_api",
       "search_grounded": false,
-      "model": "gemini-3.5-flash-lite",
-      "analyzed_at": "2026-12-30 16:07"
+      "model": "gemini-helium",
+      "analyzed_at": "2026-12-30 16:36"
     },
     "603138": {
       "code": "603138",
@@ -3281,6 +3279,57 @@
       "search_grounded": false,
       "model": "gemini-3.5-flash-lite",
       "analyzed_at": "2026-12-30 16:07"
+    },
+    "603486": {
+      "code": "603486",
+      "name": "科沃斯",
+      "verdict": "NEUTRAL",
+      "badge": "⚪近期无硬雷",
+      "theme_core": "杂毛",
+      "catalyst_stage": "无",
+      "summary": "12月28日公告股权激励限制性股票回购注销，属常规治理动作无实质利空；大盘情绪冰点下尾盘蓄势防守为主，暂无硬催化。",
+      "risks": [],
+      "catalysts": [],
+      "weekend_or_sector_catalyst": "无",
+      "action_hint": "冰点弱势观望为主，严控仓位",
+      "hold_advice": "反弹+4%卖半抬保本，破5日线及时止损离场",
+      "is_holding": false,
+      "announcements": [
+        {
+          "date": "2026-12-28",
+          "title": "科沃斯:科沃斯股权激励限制性股票回购注销实施公告",
+          "category": "回购进展情况",
+          "age_days": "2"
+        }
+      ],
+      "news": [],
+      "sector_telegraphs": [],
+      "source_mode": "gemini_api",
+      "search_grounded": false,
+      "model": "gemini-helium",
+      "analyzed_at": "2026-12-30 16:36"
+    },
+    "000788": {
+      "code": "000788",
+      "name": "北大医药",
+      "verdict": "NEUTRAL",
+      "badge": "⚪近期无硬雷",
+      "theme_core": "杂毛",
+      "catalyst_stage": "无",
+      "summary": "近期无新增公告、新闻及电报消息，无实质利空雷区；当前市场跌停62家处于冰点预警，尾盘蓄势以防御为主，缺乏主线催化。",
+      "risks": [],
+      "catalysts": [],
+      "weekend_or_sector_catalyst": "无",
+      "action_hint": "缺乏主线催化，多看少动谨慎参与",
+      "hold_advice": "冲高+4%卖半抬保本，若跌破5日线果断离场",
+      "is_holding": false,
+      "announcements": [],
+      "news": [],
+      "sector_telegraphs": [],
+      "source_mode": "gemini_api",
+      "search_grounded": false,
+      "model": "gemini-helium",
+      "analyzed_at": "2026-12-30 16:36"
     }
   },
   "search_grounded": false,
@@ -3290,8 +3339,8 @@
   "market_context": {
     "trade_date": "2026-12-30",
     "up_ratio": 25.1,
-    "zt_cnt": 0,
-    "dt_cnt": 0,
+    "zt_cnt": 52,
+    "dt_cnt": 62,
     "hot_sectors": [
       {
         "industry": "电子信息",
