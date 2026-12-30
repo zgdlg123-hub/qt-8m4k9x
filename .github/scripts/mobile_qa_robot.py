@@ -201,8 +201,8 @@ def run_qa() -> int:
                     const scEl = document.getElementById('v50StrategyCardsGrid');
                     const sc = !!scEl;
                     const cardCnt = scEl ? scEl.querySelectorAll('.v50-scard').length : 0;
-                    const gridText = scEl ? (scEl.innerText || '') : '';
-                    const hasAll10 = gridText.includes('关键词共振') && gridText.includes('极品跳空双盾') && gridText.includes('极品微盘双盾') && gridText.includes('竞价双核') && gridText.includes('水下暗吸') && gridText.includes('急跌反核') && gridText.includes('低吸大长腿') && gridText.includes('盘中严苛追击') && gridText.includes('尾盘蓄势') && gridText.includes('我手里的股票');
+                    const gridText = scEl ? (scEl.innerText || scEl.textContent || '') : '';
+                    const hasAll10 = gridText.includes('关键词共振') && gridText.includes('极品跳空双盾') && gridText.includes('极品微盘双盾') && gridText.includes('竞价双核') && gridText.includes('暗吸双轨') && gridText.includes('急跌反核') && gridText.includes('低吸大长腿') && gridText.includes('盘中严苛追击') && gridText.includes('尾盘蓄势') && gridText.includes('我手里的股票');
                     const r1El = document.getElementById('filterRow1Master');
                     const r1Text = r1El ? (r1El.innerText || '') : '';
                     const r1Synced = r1Text.includes('关键词共振') && r1Text.includes('P2跳空') && r1Text.includes('P3微盘') && r1Text.includes('竞价双核') && r1Text.includes('水下暗吸') && r1Text.includes('严苛追击') && r1Text.includes('急跌反核') && r1Text.includes('低吸大长腿') && r1Text.includes('尾盘蓄势') && r1Text.includes('持仓') && !r1Text.includes('P2+P3双核') && !r1Text.includes('昨日回顾');
