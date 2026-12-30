@@ -1654,8 +1654,9 @@ function getZtCatchListV5823(allItems) {
   arr.forEach((it) => {
     if (!it || !it.code || uniq.has(it.code)) return;
     if (it.chg >= 9.4 || it.radarTier === "SEALED" || it.radarTier === "FAKE") return;
-    // V58.23 抓涨停纯净铁律：墙前静默隐藏 / 放量滞涨踢出 / 方案A甜点(ov05<=18% & g60<35% & 换手<=15%锁仓)
-    if (it.radarWallState === "BLOCKED" || it.radarStallWall || it.radarWallTag === "HEAVY") return;
+    // V58.23/V58.25 抓涨停纯净铁律：墙前隐藏 / 滞涨与资金背离踢出 / 方案A甜点 / 2帧防钓鱼确认
+    if (it.radarWallState === "BLOCKED" || it.radarStallWall || it.radarWallTag === "HEAVY" || it.radarFundDiverge) return;
+    if (Number(it.mainNetWan || 0) <= -500) return;
     const ov05 = Number(it.radarOv05 ?? 12);
     const g60 = Number(it.radarG60 ?? 15);
     const tr = Number(it.tr ?? 0);
@@ -1893,7 +1894,15 @@ function renderRadarCardHtmlV570(it, kind) {
   else if (it.radarWallTag === "EAT") badges.push(`<span class="radar-badge" style="background:rgba(249,115,22,0.22);color:#fed7aa;border:1px solid rgba(251,146,60,0.6);">⚡吃墙破局 ${Number(it.radarAskBidR || 0).toFixed(1)}x${_wTimeStr}</span>`);
   else if (it.radarWallTag === "MID") badges.push(`<span class="radar-badge" style="background:rgba(245,158,11,0.16);color:#fde68a;border:1px solid rgba(251,191,36,0.45);">⚠️卖压偏厚 ${Number(it.radarAskBidR || 0).toFixed(1)}x${_wTimeStr}</span>`);
   else if (it.radarWallTag === "LIGHT") badges.push(`<span class="radar-badge" style="background:rgba(16,185,129,0.16);color:#6ee7b7;border:1px solid rgba(52,211,153,0.45);">🟢盘口轻 ${Number(it.radarAskBidR || 0).toFixed(1)}x${_wTimeStr}</span>`);
-  // V58.23 筹码上下体检 + 动态防撞墙状态 + 锁仓防炸板 + 曾提前提醒持久留痕
+  // V58.23/V58.25 筹码上下体检 + 动态防撞墙 + 2帧防钓鱼确认 + 良性洗盘分离 + 锁仓防炸板 + 曾提前提醒持久留痕
+  if (!isSealedCard && it.radarConfirmPending) {
+    badges.unshift(`<span class="radar-badge" style="background:rgba(250,204,21,0.22);color:#fef08a;border:1px solid rgba(250,204,21,0.7);font-weight:900;">👀点火确认中(${Number(it.radarConfirmCnt || 1)}/${Number(it.radarConfirmNeed || 2)}·防钓鱼)</span>`);
+  } else if (!isSealedCard && it.radarTier === "TRUE" && Number(it.radarConfirmCnt || 0) >= 2) {
+    badges.unshift(`<span class="radar-badge" style="background:rgba(16,185,129,0.28);color:#86efac;border:1px solid rgba(52,211,153,0.9);font-weight:900;">✅${it.radarConfirmCnt}帧续力确认</span>`);
+  }
+  if (!isSealedCard && it.radarBenignWash) {
+    badges.push(`<span class="radar-badge" style="background:rgba(56,189,248,0.18);color:#7dd3fc;border:1px solid rgba(56,189,248,0.55);font-weight:800;">🔄强势洗盘·均线有撑</span>`);
+  }
   if (!isSealedCard && it.radarWallState === "BROKEN") {
     badges.unshift(`<span class="radar-badge" style="background:rgba(16,185,129,0.26);color:#86efac;border:1px solid rgba(52,211,153,0.85);font-weight:900;">🚀强资金真破墙·压变撑</span>`);
   } else if (!isSealedCard && it.radarWallState === "BLOCKED") {
@@ -2061,7 +2070,7 @@ function renderLiveSurgeRadarPageV570(preserveScroll = false) {
     const active = curTier === tier;
     return `<button type="button" onclick="toggleRadarTierFilterV571('${tier}')" title="点击只看${m.lbl}（再次点击显示全部）" style="display:inline-flex;align-items:center;gap:2px;padding:1px 6px;border-radius:999px;font-size:10.5px;font-weight:800;cursor:pointer;line-height:1.35;border:1px solid ${active ? m.bd : "rgba(148,163,184,0.28)"};background:${active ? m.bg : "rgba(15,23,42,0.45)"};color:${active ? m.fg : "var(--txt-2)"};">${icon}${n}</button>`;
   };
-  const _isWallBlocked5824 = (x) => Boolean(x && x.radarTier !== "SEALED" && (x.radarWallState === "BLOCKED" || x.radarStallWall || x.radarWallTag === "HEAVY"));
+  const _isWallBlocked5824 = (x) => Boolean(x && x.radarTier !== "SEALED" && (x.radarWallState === "BLOCKED" || x.radarStallWall || x.radarWallTag === "HEAVY" || x.radarFundDiverge));
   const actionTop = (Array.isArray(V49.radarActionTopListV579) ? V49.radarActionTopListV579 : []).filter((x) => !_isWallBlocked5824(x));
   const actionZoneHtml = actionTop.length
     ? `<div style="margin-bottom:10px;padding:10px 10px 8px;border-radius:12px;background:linear-gradient(135deg,rgba(16,185,129,0.12),rgba(250,204,21,0.08));border:1px solid rgba(52,211,153,0.65);">
