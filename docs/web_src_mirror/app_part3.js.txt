@@ -1218,14 +1218,22 @@ function toggleSecPanoFoldV5817() {
   if (V49.activePage === "radar") renderLiveSurgeRadarPageV570(true);
 }
 
+function _unwrapEmDiffV5821(res) {
+  const d = res && res.data && res.data.diff;
+  if (!d) return [];
+  return Array.isArray(d) ? d : Object.values(d);
+}
+
 function closeSectorConstituentsModalV5817() {
   const m = document.getElementById("sectorConstituentsModalV5817");
-  if (m) m.style.display = "none";
+  if (!m) return;
+  m.classList.remove("show");
+  m.style.display = "none";
 }
 
 function _buildSecPanoFallbackFromRadarV5817() {
   const hot = (V49.radarMetaV572 && Array.isArray(V49.radarMetaV572.hotSectors)) ? V49.radarMetaV572.hotSectors : [];
-  const surgeAll = [...(V49.liveSurgeListV569 || []), ...(V49.livePullbackListV570 || [])];
+  const surgeAll = [...(V49.liveSurgeListV569 || []), ...(V49.livePullbackListV570 || []), ...(V49.liveUnsealListV570 || [])];
   const map = new Map();
   hot.forEach((h) => {
     const nm = String(h.ind || "").trim();
@@ -1239,10 +1247,28 @@ function _buildSecPanoFallbackFromRadarV5817() {
     const it = map.get(nm);
     it.netWan += Number(x.mingWan || x.mainNetWan || 0);
     it.chg = Math.max(it.chg, Number(x.chg || 0));
+    it.surgeCnt = (it.surgeCnt || 0) + 1;
     if (!it.leadName && x.name) it.leadName = x.name;
   });
+  // V58.21 兜底再加一层：如果东财与雷达都暂空，用 ANCHOR_MAP(3200主板)按行业聚合前12热门行业，保证永不白屏
+  if (map.size < 4 && typeof ANCHOR_MAP !== "undefined" && ANCHOR_MAP) {
+    const cntMap = {};
+    Object.values(ANCHOR_MAP).forEach((a) => {
+      const ind = String((a && a.ind) || "").trim();
+      if (!ind || ind === "主板" || ind === "细分行业") return;
+      cntMap[ind] = (cntMap[ind] || 0) + 1;
+    });
+    Object.entries(cntMap)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 12)
+      .forEach(([ind, cnt]) => {
+        if (!map.has(ind)) {
+          map.set(ind, { code: "", name: ind, type: "IND", chg: 0, netWan: 0, netPct: 0, ztCnt: 0, surgeCnt: 0, spd: 0, vr: 1.0, leadName: `${cnt}只成分股`, isFallback: true });
+        }
+      });
+  }
   return Array.from(map.values()).map((it) => {
-    const sc = Math.max(40, Math.min(95, 50 + it.ztCnt * 5 + it.surgeCnt * 4 + (it.netWan > 0 ? 12 : 0)));
+    const sc = Math.max(40, Math.min(95, 48 + (it.ztCnt || 0) * 5 + (it.surgeCnt || 0) * 3 + (it.netWan > 0 ? 12 : 0)));
     return { ...it, accScore: Number(sc.toFixed(1)) };
   }).sort((a, b) => b.accScore - a.accScore);
 }
@@ -1275,7 +1301,7 @@ async function refreshSectorPanoramaV5817(force = false) {
     });
 
     const parseSec = (res, type) => {
-      const diff = res && res.data && Array.isArray(res.data.diff) ? res.data.diff : [];
+      const diff = _unwrapEmDiffV5821(res);
       return diff.map((d) => {
         const nm = String(d.f14 || "").trim();
         if (!nm || /昨日|连板|百元|含B|含H|MSCI|富时|标普|标准普尔|融资融券|融券|转融|深股通|沪股通|HS300|沪深300|深成500|上证50|上证180|上证380|中证|创业板|科创板|北证|基金重仓|基金减仓|机构重仓|社保重仓|QFII|券商重仓|疑似减持|减持|增持|回购计划|股份回购|小盘股|中盘股|大盘股|微盘股|大盘价值|大盘成长|小盘价值|小盘成长|低价股|高价股|破净|ST板块|退市|新股|次新股|预盈|预增|预亏|预减|股权激励|质押|定增|解禁|送转|高送转|分红|含可转债|可转债|AB股|AH股|PPP|宁组合|茅指数|中特估/.test(nm)) return null;
@@ -1335,63 +1361,106 @@ async function openSectorConstituentsModalV5817(secCode, secName, secType) {
   const metaEl = document.getElementById("scModalMetaV5817");
   const bodyEl = document.getElementById("scModalBodyV5817");
   if (!modal || !bodyEl) return;
+  modal.style.zIndex = "500";
+  modal.classList.add("show");
   modal.style.display = "flex";
   if (titleEl) titleEl.innerHTML = `${esc(secName)} <span class="v5817-type ${secType === "IND" ? "ind" : ""}">${secType === "IND" ? "行业" : "概念"}</span>`;
   if (metaEl) metaEl.textContent = "正在拉取该板块领涨/领跌成分股…";
   bodyEl.innerHTML = `<div style="padding:18px;text-align:center;color:var(--txt-3);">📡 实时加载 ${esc(secName)} 成分股中…</div>`;
 
   let ups = [], dns = [], srcTxt = "";
-  if (secCode && typeof fetchEastmoneyJsonWithJsonpV51 === "function") {
-    const _rTo = (p, ms) => Promise.race([Promise.resolve(p).catch(() => null), new Promise((r) => setTimeout(() => r(null), ms))]);
-    const fs = `b:${secCode}`;
-    const fields = "f12,f14,f2,f3,f6,f62";
-    const ts = Date.now();
-    const uUp = `https://push2.eastmoney.com/api/qt/clist/get?pn=1&pz=10&po=1&np=1&fltt=2&invt=2&fid=f3&fs=${encodeURIComponent(fs)}&fields=${fields}&_=${ts}`;
-    const uDn = `https://push2.eastmoney.com/api/qt/clist/get?pn=1&pz=10&po=0&np=1&fltt=2&invt=2&fid=f3&fs=${encodeURIComponent(fs)}&fields=${fields}&_=${ts + 1}`;
-    const [rUp, rDn] = await Promise.all([_rTo(fetchEastmoneyJsonWithJsonpV51(uUp, 2600), 2700), _rTo(fetchEastmoneyJsonWithJsonpV51(uDn, 2600), 2700)]);
-    const mapSt = (res) => ((res && res.data && Array.isArray(res.data.diff)) ? res.data.diff : []).map((d) => ({
-      code: normalizeCode6(d.f12), name: String(d.f14 || "").trim(),
-      px: Number(d.f2 || 0), chg: Number(d.f3 || 0),
-      netWan: Number(d.f62 || 0) / 10000
-    })).filter((x) => x.code && x.px > 0);
-    ups = mapSt(rUp).slice(0, 8);
-    dns = mapSt(rDn).slice(0, 8);
-    srcTxt = (ups.length || dns.length) ? "东财板块实时成分股" : "";
-  }
-  // 代理拦截或无板块代码时，用本地雷达+备战池同行业股兜底
-  if (!ups.length && !dns.length) {
-    const localPool = [...(V49.liveSurgeListV569 || []), ...(V49.livePullbackListV570 || []), ...(V49.liveUnsealListV570 || [])]
-      .filter((x) => x && x.ind && (x.ind.includes(secName) || secName.includes(x.ind)));
-    const uniq = new Map();
-    localPool.forEach((x) => { if (!uniq.has(x.code)) uniq.set(x.code, { code: x.code, name: x.name, px: Number(x.px || 0), chg: Number(x.chg || 0), netWan: Number(x.mingWan || x.mainNetWan || 0) }); });
-    const sorted = Array.from(uniq.values()).sort((a, b) => b.chg - a.chg);
-    ups = sorted.filter((x) => x.chg >= 0).slice(0, 8);
-    dns = sorted.filter((x) => x.chg < 0).reverse().slice(0, 8);
-    srcTxt = "本地雷达/行业池匹配兜底";
+  const _rTo = (p, ms) => Promise.race([Promise.resolve(p).catch(() => null), new Promise((r) => setTimeout(() => r(null), ms))]);
+  try {
+    if (secCode && typeof fetchEastmoneyJsonWithJsonpV51 === "function") {
+      const fs = `b:${secCode}`;
+      const fields = "f12,f14,f2,f3,f6,f62";
+      const ts = Date.now();
+      const uUp = `https://push2.eastmoney.com/api/qt/clist/get?pn=1&pz=12&po=1&np=1&fltt=2&invt=2&fid=f3&fs=${encodeURIComponent(fs)}&fields=${fields}&_=${ts}`;
+      const uDn = `https://push2.eastmoney.com/api/qt/clist/get?pn=1&pz=12&po=0&np=1&fltt=2&invt=2&fid=f3&fs=${encodeURIComponent(fs)}&fields=${fields}&_=${ts + 1}`;
+      const [rUp, rDn] = await Promise.all([_rTo(fetchEastmoneyJsonWithJsonpV51(uUp, 1900), 2100), _rTo(fetchEastmoneyJsonWithJsonpV51(uDn, 1900), 2100)]);
+      const mapSt = (res) => _unwrapEmDiffV5821(res).map((d) => ({
+        code: normalizeCode6(d.f12), name: String(d.f14 || "").trim(),
+        px: Number(d.f2 || 0), chg: Number(d.f3 || 0),
+        netWan: Number(d.f62 || 0) / 10000
+      })).filter((x) => x.code && x.px > 0);
+      ups = mapSt(rUp).slice(0, 8);
+      dns = mapSt(rDn).slice(0, 8);
+      srcTxt = (ups.length || dns.length) ? "东财板块实时成分股" : "";
+    }
+    // V58.21 手机/代理防卡死双保险：东财超时或为空时，自动从本地雷达 + STATE.rows + ANCHOR_MAP(3200主板)匹配同行业股并直拉腾讯L1实时行情！
+    if (!ups.length && !dns.length) {
+      const uniq = new Map();
+      const matchInd = (ind) => {
+        const s = String(ind || "").trim();
+        return s && secName && (s.includes(secName) || secName.includes(s));
+      };
+      [...(V49.liveSurgeListV569 || []), ...(V49.livePullbackListV570 || []), ...(V49.liveUnsealListV570 || [])]
+        .filter((x) => x && matchInd(x.ind))
+        .forEach((x) => {
+          const c = normalizeCode6(x.code);
+          if (c && !uniq.has(c)) uniq.set(c, { code: c, name: x.name || c, px: Number(x.px || 0), chg: Number(x.chg || 0), netWan: Number(x.mingWan || x.mainNetWan || 0) });
+        });
+      ((STATE && Array.isArray(STATE.rows)) ? STATE.rows : [])
+        .filter((r) => r && matchInd(r.ind || r.industry))
+        .forEach((r) => {
+          const c = normalizeCode6(r.code);
+          if (c && !uniq.has(c)) uniq.set(c, { code: c, name: r.name || c, px: Number(r.price || 0), chg: Number(r.pct || r.chg || 0), netWan: Number(r.lw_ming_wan || 0) });
+        });
+      if (uniq.size < 16 && typeof ANCHOR_MAP !== "undefined" && ANCHOR_MAP) {
+        const ancHits = Object.entries(ANCHOR_MAP)
+          .filter(([c, a]) => a && matchInd(a.ind) && !uniq.has(c))
+          .sort((a, b) => Number(b[1].amt20 || 0) - Number(a[1].amt20 || 0))
+          .slice(0, 16 - uniq.size);
+        ancHits.forEach(([c, a]) => {
+          uniq.set(c, { code: c, name: String(a.name || (typeof getStockDisplayNameV51 === "function" ? getStockDisplayNameV51(c) : c) || c), px: Number(a.c || 0), chg: 0, netWan: 0 });
+        });
+      }
+      const cands = Array.from(uniq.values()).slice(0, 16);
+      if (cands.length && typeof fetchTencentL1Batch === "function") {
+        const l1 = await _rTo(fetchTencentL1Batch(cands.map((x) => x.code)), 2100) || {};
+        cands.forEach((it) => {
+          const q = l1[it.code];
+          if (q && Number(q.price || 0) > 0) {
+            it.px = Number(q.price);
+            if (q.chg != null && isFinite(Number(q.chg))) it.chg = Number(q.chg);
+            if (q.name) it.name = String(q.name);
+            if (q.mingWan != null) it.netWan = Number(q.mingWan);
+          }
+        });
+        srcTxt = "腾讯L1实时成分股兜底";
+      } else {
+        srcTxt = "本地行业池匹配兜底";
+      }
+      const sorted = cands.sort((a, b) => b.chg - a.chg);
+      ups = sorted.filter((x) => x.chg >= 0).slice(0, 8);
+      dns = sorted.filter((x) => x.chg < 0).reverse().slice(0, 8);
+    }
+  } catch (e) {
+    srcTxt = "加载异常，已自动保护";
   }
 
   if (metaEl) metaEl.textContent = srcTxt ? `${srcTxt} · 涨${ups.length} / 跌${dns.length}` : "暂无实时成分股数据";
-  const mkRow = (s, isUp) => `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 7px;border-radius:7px;background:rgba(255,255,255,0.03);margin-bottom:5px;cursor:pointer;" onclick="closeSectorConstituentsModalV5817();openStockFromRadarV570('${s.code}')">
+  const mkRow = (s, isUp) => `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 8px;border-radius:7px;background:rgba(255,255,255,0.04);margin-bottom:5px;cursor:pointer;" onclick="closeSectorConstituentsModalV5817();openStockFromRadarV570('${esc(s.code)}')">
     <div style="min-width:0;">
-      <div><b style="color:var(--txt-1);font-size:12.5px;">${esc(s.name)}</b> <span style="font-size:10.3px;color:var(--txt-3);">${s.code}</span></div>
-      <div style="font-size:10.3px;color:var(--txt-3);">现价 ${s.px > 0 ? s.px.toFixed(2) : "--"} · 主力 ${_fmtYiV5817(s.netWan, true)}</div>
-      <div style="display:flex;gap:4px;margin-top:3px;">
-        <button type="button" class="radar-act-btn" onclick="openBrokerAppWithCodeV50(event,'${s.code}','ths')" style="padding:1px 5px;font-size:9.8px;color:#fda4af;">同花顺</button>
-        <button type="button" class="radar-act-btn" onclick="openBrokerAppWithCodeV50(event,'${s.code}','tdx')" style="padding:1px 5px;font-size:9.8px;color:#86efac;">通达信</button>
-        <button type="button" class="radar-act-btn" onclick="pinCodeToOpenFundMonitorV586(event,'${s.code}','📡${esc(secName.slice(0,4))}')" style="padding:1px 5px;font-size:9.8px;color:#7dd3fc;">＋盯资金</button>
+      <div><b style="color:var(--txt-1);font-size:12.8px;">${esc(s.name)}</b> <span style="font-size:10.3px;color:var(--txt-3);">${esc(s.code)}</span></div>
+      <div style="font-size:10.4px;color:var(--txt-3);">现价 ${s.px > 0 ? s.px.toFixed(2) : "--"}${s.netWan ? ` · 主力 ${_fmtYiV5817(s.netWan, true)}` : ""}</div>
+      <div style="display:flex;gap:5px;margin-top:4px;flex-wrap:wrap;">
+        <button type="button" class="radar-act-btn" onclick="openBrokerAppWithCodeV50(event,'${esc(s.code)}','ths')" style="padding:2px 6px;font-size:10px;color:#fda4af;">同花顺</button>
+        <button type="button" class="radar-act-btn" onclick="openBrokerAppWithCodeV50(event,'${esc(s.code)}','tdx')" style="padding:2px 6px;font-size:10px;color:#86efac;">通达信</button>
+        <button type="button" class="radar-act-btn" onclick="pinCodeToOpenFundMonitorV586(event,'${esc(s.code)}','📡${esc(secName.slice(0,4))}')" style="padding:2px 6px;font-size:10px;color:#7dd3fc;">＋盯资金</button>
       </div>
     </div>
     <div style="font-size:14.5px;font-weight:900;color:${isUp ? "#ff4d5a" : "#22e58b"};white-space:nowrap;">${s.chg >= 0 ? "+" : ""}${s.chg.toFixed(2)}%</div>
   </div>`;
 
-  bodyEl.innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;">
+  bodyEl.innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;">
     <div style="background:#0a101b;border:1px solid rgba(148,163,184,0.16);border-radius:10px;padding:9px;">
-      <div style="font-size:11.8px;font-weight:900;color:#ff4d5a;margin-bottom:6px;padding-bottom:4px;border-bottom:1px dashed rgba(148,163,184,0.18);">📈 领涨 / 强势成分股</div>
-      ${ups.length ? ups.map((s) => mkRow(s, true)).join("") : `<div style="padding:12px;text-align:center;color:var(--txt-3);font-size:11px;">暂未拉到领涨股（点右上方「＋盯资金」可手动关注）</div>`}
+      <div style="font-size:11.8px;font-weight:900;color:#ff4d5a;margin-bottom:6px;padding-bottom:4px;border-bottom:1px dashed rgba(148,163,184,0.18);">📈 领涨 / 强势成分股 (${ups.length})</div>
+      ${ups.length ? ups.map((s) => mkRow(s, true)).join("") : `<div style="padding:12px;text-align:center;color:var(--txt-3);font-size:11px;">该板块当前暂无领涨主板股（或属于概念板块需等东财恢复）</div>`}
     </div>
     <div style="background:#0a101b;border:1px solid rgba(148,163,184,0.16);border-radius:10px;padding:9px;">
-      <div style="font-size:11.8px;font-weight:900;color:#22e58b;margin-bottom:6px;padding-bottom:4px;border-bottom:1px dashed rgba(148,163,184,0.18);">📉 领跌 / 回调避雷股</div>
-      ${dns.length ? dns.map((s) => mkRow(s, false)).join("") : `<div style="padding:12px;text-align:center;color:var(--txt-3);font-size:11px;">暂未拉到领跌股</div>`}
+      <div style="font-size:11.8px;font-weight:900;color:#22e58b;margin-bottom:6px;padding-bottom:4px;border-bottom:1px dashed rgba(148,163,184,0.18);">📉 领跌 / 回调避雷股 (${dns.length})</div>
+      ${dns.length ? dns.map((s) => mkRow(s, false)).join("") : `<div style="padding:12px;text-align:center;color:var(--txt-3);font-size:11px;">该板块当前暂无领跌主板股</div>`}
     </div>
   </div>`;
 }
@@ -1683,7 +1752,12 @@ function renderRadarCardHtmlV570(it, kind) {
 }
 
 function renderLiveSurgeRadarPageV570(preserveScroll = false) {
+  const _scModalOpen = document.getElementById("sectorConstituentsModalV5817");
+  // V58.21 手机端防吞点击/防卡死：弹窗打开期间暂停后台重绘 DOM，避免手指点成分股时节点被刷新掉！
+  if (preserveScroll && _scModalOpen && _scModalOpen.style.display === "flex") return;
   const savedScrollY = preserveScroll ? (window.scrollY || 0) : null;
+  const _oldSw = document.querySelector("#radarContentV570 .v5817-scroll-wrap");
+  const _savedHScroll = (preserveScroll && _oldSw) ? _oldSw.scrollLeft : 0;
   const tabsEl = document.getElementById("radarTabsV570");
   const contentEl = document.getElementById("radarContentV570");
   const statusEl = document.getElementById("radarStatusBadgeV570");
@@ -1822,6 +1896,10 @@ function renderLiveSurgeRadarPageV570(preserveScroll = false) {
   }
   const secPanoHtml5817 = (typeof renderSectorPanoramaHtmlV5817 === "function") ? renderSectorPanoramaHtmlV5817() : "";
   contentEl.innerHTML = actionZoneHtml + moodBarHtml + secs.join("") + secPanoHtml5817;
+  if (_savedHScroll > 0) {
+    const _newSw = contentEl.querySelector(".v5817-scroll-wrap");
+    if (_newSw) _newSw.scrollLeft = _savedHScroll;
+  }
   if (savedScrollY !== null && savedScrollY > 0) {
     window.scrollTo({ top: savedScrollY, behavior: "instant" });
   }
