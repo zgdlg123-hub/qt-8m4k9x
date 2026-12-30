@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-30 14:04",
+  "updated_at": "2026-12-30 14:11",
   "model": "gemini-3.5-flash-lite",
   "mode": "gemini_api",
   "items": {
@@ -1437,17 +1437,17 @@
       "code": "605006",
       "name": "山东玻纤",
       "verdict": "NEUTRAL",
-      "badge": "⚪近期无硬雷",
+      "badge": "⚪无重大雷区",
       "theme_core": "分支",
       "catalyst_stage": "持续发酵",
-      "summary": "山东玻纤近期完成董事会换届与高管聘任，12月29日盘中受玻纤概念带动封上涨停，无实质性利空。",
+      "summary": "山东玻纤近期完成董事会换届及高管聘任，12月29日盘中受玻纤概念带动封上涨停，无近端重大实质利空或黑天鹅。",
       "risks": [],
       "catalysts": [
-        "2026-12-29 玻纤概念股盘中走强，个股封上涨停"
+        "2026-12-29 玻纤概念股盘中走强封上涨停"
       ],
-      "weekend_or_sector_catalyst": "玻纤板块近期偶有资金回流，属于行业超跌反弹或分支轮动。",
-      "action_hint": "处于板块轮动阶段，逢分歧低吸，不宜盲目追高。",
-      "hold_advice": "持仓者若涨幅受阻可择机高抛，注意板块持续性。",
+      "weekend_or_sector_catalyst": "玻纤板块近期偶有活跃，属于行业常规震荡行情。",
+      "action_hint": "非主线分支跟风标的，盘中谨慎追高，宜观望。",
+      "hold_advice": "无持仓者建议保持观望，若已参与注意设好移动止盈。",
       "is_holding": false,
       "announcements": [
         {
@@ -1505,7 +1505,7 @@
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-3.5-flash-lite",
-      "analyzed_at": "2026-12-30 14:04"
+      "analyzed_at": "2026-12-30 14:11"
     },
     "603138": {
       "code": "603138",
@@ -3233,6 +3233,50 @@
       "search_grounded": false,
       "model": "gemini-3.5-flash-lite",
       "analyzed_at": "2026-12-30 14:04"
+    },
+    "600769": {
+      "code": "600769",
+      "name": "祥龙电业",
+      "verdict": "NEUTRAL",
+      "badge": "⚪水务项目投资",
+      "theme_core": "杂毛",
+      "catalyst_stage": "新催化",
+      "summary": "祥龙电业公告控股股东拟投资23.19亿元建设水务项目并披露避免同业竞争安排，属于例行投资公告，无重大违规或黑天鹅风险。",
+      "risks": [],
+      "catalysts": [
+        "2026-12-30 披露控股股东约23.19亿元投建水务项目及避免同业竞争公告"
+      ],
+      "weekend_or_sector_catalyst": "控股股东大额投资水务项目，对上市公司自身业绩无直接重大影响。",
+      "action_hint": "题材偏向杂毛水务，缺乏核心主线持续爆发力，建议多看少动。",
+      "hold_advice": "无持仓者建议不予关注，持仓者注意逢反抽兑现。",
+      "is_holding": false,
+      "announcements": [
+        {
+          "date": "2026-12-30",
+          "title": "祥龙电业:武汉祥龙电业股份有限公司关于控股股东投资建设水务项目及避免同业竞争相关事项的公告",
+          "category": "对外项目投资",
+          "age_days": "0"
+        }
+      ],
+      "news": [
+        {
+          "date": "2026-12-29 19:00",
+          "title": "祥龙电业：控股股东约23.19亿元投建水务项目 说明避免同业竞争安排",
+          "media": "中国证券报·中证网",
+          "age_days": "1"
+        },
+        {
+          "date": "2026-12-29 15:34",
+          "title": "祥龙电业：控股股东投建23.19亿元水务项目 承诺避免同业竞争",
+          "media": "财联社",
+          "age_days": "1"
+        }
+      ],
+      "sector_telegraphs": [],
+      "source_mode": "gemini_api",
+      "search_grounded": false,
+      "model": "gemini-3.5-flash-lite",
+      "analyzed_at": "2026-12-30 14:11"
     }
   },
   "search_grounded": false,
