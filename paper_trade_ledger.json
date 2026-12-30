@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-30 14:23:44",
+  "updated_at": "2026-12-30 15:07:09",
   "trade_date": "2026-12-30",
   "open": [
     {
@@ -26,10 +26,10 @@
       "entry_date": "2026-12-30",
       "last_date": "2026-12-30",
       "entry_px": 10.64,
-      "last_px": 10.74,
+      "last_px": 10.79,
       "hold_days": 0,
       "half_sold": false,
-      "cur_ret_pct": 0.94,
+      "cur_ret_pct": 1.41,
       "v525_tier": "DEFENSE",
       "v525_is_s": false,
       "peak_px": 11.29

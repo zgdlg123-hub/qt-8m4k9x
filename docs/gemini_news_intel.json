@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-30 14:23",
+  "updated_at": "2026-12-30 15:07",
   "model": "gemini-3.5-flash-lite",
   "mode": "gemini_api",
   "items": {
@@ -1437,17 +1437,17 @@
       "code": "605006",
       "name": "山东玻纤",
       "verdict": "NEUTRAL",
-      "badge": "⚪无重大雷区",
-      "theme_core": "分支",
+      "badge": "⚪近期无硬雷",
+      "theme_core": "杂毛",
       "catalyst_stage": "持续发酵",
-      "summary": "山东玻纤近期完成董事会换届及高管聘任，12月29日盘中受玻纤板块带动封上涨停，无近端重大实质利空。",
+      "summary": "山东玻纤近期完成董事会与高管换届选举及聘任董事会秘书，盘面随玻纤概念股走强封板，无重大隐患。",
       "risks": [],
       "catalysts": [
-        "2026-12-29 玻纤概念股盘中走强封上涨停"
+        "2026-12-29玻纤概念股盘中走强封上涨停"
       ],
-      "weekend_or_sector_catalyst": "玻纤行业近期偶有异动，板块情绪有所回暖",
-      "action_hint": "非主线分支跟风，短线谨慎追高，观望为主",
-      "hold_advice": "若未持仓保持观望，已持仓者注意盘中冲高动能，设好移动止盈",
+      "weekend_or_sector_catalyst": "无",
+      "action_hint": "非主线品种，建议保持谨慎观望，切勿盲目追高。",
+      "hold_advice": "若未持仓请勿轻易介入，当前市场冰点期注意防范回落风险。",
       "is_holding": false,
       "announcements": [
         {
@@ -1505,7 +1505,7 @@
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-3.5-flash-lite",
-      "analyzed_at": "2026-12-30 14:23"
+      "analyzed_at": "2026-12-30 15:07"
     },
     "603138": {
       "code": "603138",
@@ -3238,17 +3238,17 @@
       "code": "600769",
       "name": "祥龙电业",
       "verdict": "NEUTRAL",
-      "badge": "⚪无重大雷区",
+      "badge": "⚪无重大消息",
       "theme_core": "杂毛",
       "catalyst_stage": "新催化",
-      "summary": "祥龙电业披露控股股东拟投资约23.19亿元建设水务项目并说明避免同业竞争安排，属常规重大事项公告。",
+      "summary": "祥龙电业披露控股股东约23.19亿元投建水务项目并说明避免同业竞争安排，属于常规项目公告。",
       "risks": [],
       "catalysts": [
-        "2026-12-30 控股股东约23.19亿元投建水务项目"
+        "2026-12-30公告控股股东约23.19亿元投资建设水务项目"
       ],
-      "weekend_or_sector_catalyst": "电力及公用事业板块表现平稳，无系统性强风口",
-      "action_hint": "水务投资项目对短期业绩提振有限，建议轻仓观望",
-      "hold_advice": "若未持仓暂不急于介入，已持仓者依托均线支撑逢高择机减仓",
+      "weekend_or_sector_catalyst": "无",
+      "action_hint": "电力水务板块偏防守，盘中缺乏持续主线爆发力，观望为主。",
+      "hold_advice": "该股暂无强力爆发题材，逢高适当减仓规避弱势震荡。",
       "is_holding": false,
       "announcements": [
         {
@@ -3276,7 +3276,7 @@
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-3.5-flash-lite",
-      "analyzed_at": "2026-12-30 14:23"
+      "analyzed_at": "2026-12-30 15:07"
     }
   },
   "search_grounded": false,
