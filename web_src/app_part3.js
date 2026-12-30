@@ -1220,7 +1220,7 @@ async function refreshSectorPanoramaV5817(force = false) {
       const diff = res && res.data && Array.isArray(res.data.diff) ? res.data.diff : [];
       return diff.map((d) => {
         const nm = String(d.f14 || "").trim();
-        if (!nm || /昨日|连板|百元|含B|含H|MSCI|富时|标普|融资融券|转融券|深股通|沪股通|HS300|中证/.test(nm)) return null;
+        if (!nm || /昨日|连板|百元|含B|含H|MSCI|富时|标普|标准普尔|融资融券|融券|转融|深股通|沪股通|HS300|沪深300|深成500|上证50|上证180|上证380|中证|创业板|科创板|北证|基金重仓|基金减仓|机构重仓|社保重仓|QFII|券商重仓|疑似减持|减持|增持|回购计划|股份回购|小盘股|中盘股|大盘股|微盘股|大盘价值|大盘成长|小盘价值|小盘成长|低价股|高价股|破净|ST板块|退市|新股|次新股|预盈|预增|预亏|预减|股权激励|质押|定增|解禁|送转|高送转|分红|含可转债|可转债|AB股|AH股|PPP|宁组合|茅指数|中特估/.test(nm)) return null;
         const netWan = Number(d.f62 || 0) / 10000;
         const chg = Number(d.f3 || 0);
         const netPct = Number(d.f184 || 0);
@@ -1339,8 +1339,8 @@ async function openSectorConstituentsModalV5817(secCode, secName, secType) {
 }
 
 function renderSectorPanoramaHtmlV5817() {
-  if (V49.secPanoShowRank3V5817 === undefined) V49.secPanoShowRank3V5817 = (window.innerWidth >= 700);
-  if (V49.secPanoFoldedV5817 === undefined) V49.secPanoFoldedV5817 = (window.innerWidth < 700);
+  if (V49.secPanoShowRank3V5817 === undefined) V49.secPanoShowRank3V5817 = true;
+  if (V49.secPanoFoldedV5817 === undefined) V49.secPanoFoldedV5817 = false;
   const scope = V49.secPanoScopeV5817 || "ALL";
   const allList = (Array.isArray(V49.secPanoListV5817) && V49.secPanoListV5817.length)
     ? V49.secPanoListV5817
@@ -1448,7 +1448,7 @@ function renderSectorPanoramaHtmlV5817() {
         <button type="button" class="pill-btn" onclick="refreshSectorPanoramaV5817(true)" style="padding:2px 7px;font-size:10.2px;border-color:rgba(52,211,153,0.45);color:#6ee7b7;">🔄刷新</button>
       </div>
     </div>
-    ${folded ? "" : `
+    ${folded ? "" : `<div class="v5817-scroll-wrap"><div class="v5817-scroll-inner">
       <div class="v5817-top8-grid">${top8Html || `<div style="padding:10px;color:#8090aa;font-size:11px;">正在同步全市场板块加速榜…</div>`}</div>
       ${showRank3 ? `<div class="v5817-rank3-grid">
         <div class="v5817-rank-col"><div class="v5817-rc-hd"><span>📈 板块涨幅排行榜</span><span class="v5817-badge">TOP 6</span></div>${mkRankRows(gain6, "GAIN")}</div>
@@ -1459,7 +1459,7 @@ function renderSectorPanoramaHtmlV5817() {
         <div style="font-size:11.2px;font-weight:900;color:#e2e8f0;margin-bottom:6px;">⚡ 板块资金异动 · 主力抢筹 vs 拉高出货（点击看成分股涨跌）</div>
         <div class="v5817-fa-grid">${faHtml}</div>
       </div>` : ""}
-    `}
+    </div></div>`}
   </div>`;
 }
 
@@ -1763,7 +1763,7 @@ function renderLiveSurgeRadarPageV570(preserveScroll = false) {
     pushSec(curTab === "UNSEAL", "🛟 水下开板 / 撬板", "🟣妖王撬板哨置顶观察 · 普通开板6年大面高自动折叠", u, "unseal", "暂未扫到撬板/开板标的，盘中每10秒自动刷新…");
   }
   const secPanoHtml5817 = (typeof renderSectorPanoramaHtmlV5817 === "function") ? renderSectorPanoramaHtmlV5817() : "";
-  contentEl.innerHTML = actionZoneHtml + moodBarHtml + secPanoHtml5817 + secs.join("");
+  contentEl.innerHTML = actionZoneHtml + moodBarHtml + secs.join("") + secPanoHtml5817;
   if (savedScrollY !== null && savedScrollY > 0) {
     window.scrollTo({ top: savedScrollY, behavior: "instant" });
   }

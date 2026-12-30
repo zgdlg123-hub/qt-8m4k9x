@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
-  <title>双核驾驶舱 V58.17 · 板块资金全景雷达 × 成分股钻取 × Fold8U左图右评适配</title>
+  <title>双核驾驶舱 V58.18 · 板块资金全景置底×手机同比例布局×去噪概念净化</title>
   <meta name="theme-color" content="#131A29" id="v457ThemeColorMeta">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1167,12 +1167,21 @@
     .v5817-fa-pill.abs { background: rgba(245,158,11,0.18); color: #fde047; border: 1px solid rgba(245,158,11,0.45); }
     .v5817-fa-pill.big { background: rgba(99,102,241,0.2); color: #c7d2fe; border: 1px solid rgba(99,102,241,0.45); }
     .v5817-fa-pill.run { background: rgba(34,229,139,0.14); color: #6ee7b7; border: 1px solid rgba(34,229,139,0.4); }
-    @media (max-width: 1023px) {
-      .v5817-top8-grid, .v5817-fa-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .v5817-rank3-grid { grid-template-columns: 1fr; }
+    /* V58.18 手机与电脑严格保持同一 4列/3列/4列 比例（窄屏可平滑横向滑动） */
+    .v5817-scroll-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 2px;
     }
-    @media (max-width: 480px) {
-      .v5817-top8-grid, .v5817-fa-grid { grid-template-columns: 1fr; }
+    .v5817-scroll-inner {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      min-width: 920px;
+    }
+    @media (min-width: 960px) {
+      .v5817-scroll-inner { min-width: 0; }
     }
     .v50-cyq-ob5-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 10px; align-items: stretch; }
     .v50-cyq-ob5-grid #rightOb5Wrap { display: flex !important; height: auto; min-height: 368px; border-left: 1px dashed var(--border-sub); padding-left: 10px; }
@@ -1438,7 +1447,7 @@
       <div class="brand-chip" onclick="showVersionToastV49()" title="qt-8m4k9x × FlowRadar × StockDoctor × ForwardLedger 四页合一大一统主站">
         <img id="v457TopBrandImg" alt="" style="width:18px;height:18px;border-radius:4px;display:none;">
         <span>⚡ 双核驾驶舱</span>
-        <span class="brand-ver">V58.17</span>
+        <span class="brand-ver">V58.18</span>
       </div>
 
       <div class="status-pill ok num" id="clockStatusPill" onclick="pollWatchPoolNow(true)" title="点击立即手动刷新盘口">
@@ -2323,7 +2332,7 @@ const REPO = (() => {
     : "zgdlg123-hub/qt-8m4k9x";
 })();
 const INITIAL_DATA = __INITIAL_DATA_JSON__;
-const EMBEDDED_TPL_VER_SHORT = "V58.17";
+const EMBEDDED_TPL_VER_SHORT = "V58.18";
 const DWL_RELEASE_BUNDLE_V1 = "V49.0_FOUR_IN_ONE_SUPER_COCKPIT";
 
 let UPGRADE_BUSY = false;
@@ -9919,7 +9928,7 @@ async function refreshSectorPanoramaV5817(force = false) {
       const diff = res && res.data && Array.isArray(res.data.diff) ? res.data.diff : [];
       return diff.map((d) => {
         const nm = String(d.f14 || "").trim();
-        if (!nm || /昨日|连板|百元|含B|含H|MSCI|富时|标普|融资融券|转融券|深股通|沪股通|HS300|中证/.test(nm)) return null;
+        if (!nm || /昨日|连板|百元|含B|含H|MSCI|富时|标普|标准普尔|融资融券|融券|转融|深股通|沪股通|HS300|沪深300|深成500|上证50|上证180|上证380|中证|创业板|科创板|北证|基金重仓|基金减仓|机构重仓|社保重仓|QFII|券商重仓|疑似减持|减持|增持|回购计划|股份回购|小盘股|中盘股|大盘股|微盘股|大盘价值|大盘成长|小盘价值|小盘成长|低价股|高价股|破净|ST板块|退市|新股|次新股|预盈|预增|预亏|预减|股权激励|质押|定增|解禁|送转|高送转|分红|含可转债|可转债|AB股|AH股|PPP|宁组合|茅指数|中特估/.test(nm)) return null;
         const netWan = Number(d.f62 || 0) / 10000;
         const chg = Number(d.f3 || 0);
         const netPct = Number(d.f184 || 0);
@@ -10038,8 +10047,8 @@ async function openSectorConstituentsModalV5817(secCode, secName, secType) {
 }
 
 function renderSectorPanoramaHtmlV5817() {
-  if (V49.secPanoShowRank3V5817 === undefined) V49.secPanoShowRank3V5817 = (window.innerWidth >= 700);
-  if (V49.secPanoFoldedV5817 === undefined) V49.secPanoFoldedV5817 = (window.innerWidth < 700);
+  if (V49.secPanoShowRank3V5817 === undefined) V49.secPanoShowRank3V5817 = true;
+  if (V49.secPanoFoldedV5817 === undefined) V49.secPanoFoldedV5817 = false;
   const scope = V49.secPanoScopeV5817 || "ALL";
   const allList = (Array.isArray(V49.secPanoListV5817) && V49.secPanoListV5817.length)
     ? V49.secPanoListV5817
@@ -10147,7 +10156,7 @@ function renderSectorPanoramaHtmlV5817() {
         <button type="button" class="pill-btn" onclick="refreshSectorPanoramaV5817(true)" style="padding:2px 7px;font-size:10.2px;border-color:rgba(52,211,153,0.45);color:#6ee7b7;">🔄刷新</button>
       </div>
     </div>
-    ${folded ? "" : `
+    ${folded ? "" : `<div class="v5817-scroll-wrap"><div class="v5817-scroll-inner">
       <div class="v5817-top8-grid">${top8Html || `<div style="padding:10px;color:#8090aa;font-size:11px;">正在同步全市场板块加速榜…</div>`}</div>
       ${showRank3 ? `<div class="v5817-rank3-grid">
         <div class="v5817-rank-col"><div class="v5817-rc-hd"><span>📈 板块涨幅排行榜</span><span class="v5817-badge">TOP 6</span></div>${mkRankRows(gain6, "GAIN")}</div>
@@ -10158,7 +10167,7 @@ function renderSectorPanoramaHtmlV5817() {
         <div style="font-size:11.2px;font-weight:900;color:#e2e8f0;margin-bottom:6px;">⚡ 板块资金异动 · 主力抢筹 vs 拉高出货（点击看成分股涨跌）</div>
         <div class="v5817-fa-grid">${faHtml}</div>
       </div>` : ""}
-    `}
+    </div></div>`}
   </div>`;
 }
 
@@ -10462,7 +10471,7 @@ function renderLiveSurgeRadarPageV570(preserveScroll = false) {
     pushSec(curTab === "UNSEAL", "🛟 水下开板 / 撬板", "🟣妖王撬板哨置顶观察 · 普通开板6年大面高自动折叠", u, "unseal", "暂未扫到撬板/开板标的，盘中每10秒自动刷新…");
   }
   const secPanoHtml5817 = (typeof renderSectorPanoramaHtmlV5817 === "function") ? renderSectorPanoramaHtmlV5817() : "";
-  contentEl.innerHTML = actionZoneHtml + moodBarHtml + secPanoHtml5817 + secs.join("");
+  contentEl.innerHTML = actionZoneHtml + moodBarHtml + secs.join("") + secPanoHtml5817;
   if (savedScrollY !== null && savedScrollY > 0) {
     window.scrollTo({ top: savedScrollY, behavior: "instant" });
   }
@@ -15504,7 +15513,7 @@ function updateTopClockAndMacroPillsV49() {
       : (_schBan.isAfterCloseOrOffDay
         ? ` ｜ 🌙收盘全A红盘 ${upR525.toFixed(1)}% · 明早09:25实时红盘≥55%自动解冻`
         : " ｜ 📡正在拉取全A股实时红盘率(≥55%自动解冻昨晚防守)");
-    const rawBanner575 = String(v525Sum.defense_banner || "🛡️ V58.17 气象已就绪").replace(/V58\.\d+/g, "V58.17");
+    const rawBanner575 = String(v525Sum.defense_banner || "🛡️ V58.18 气象已就绪").replace(/V58\.\d+/g, "V58.18");
     v525Txt.textContent = rawBanner575 + ouSuffix;
     if (ouObj.valid && ouObj.ratio >= 55.0) {
       v525Bar.style.borderColor = "rgba(52,211,153,0.72)";
@@ -16437,7 +16446,7 @@ async function bootV49SuperCockpit() {
 }
 
 /* ==================== V51.14 永久防旧缓存四重引擎（交易日自动清临时缓存 + 实时优先判定 + 顶部新鲜度状态灯 + 新版网页自动热检） ==================== */
-const DWL_APP_BUILD_VER_V5114 = "V58.17";
+const DWL_APP_BUILD_VER_V5114 = "V58.18";
 const DWL_LAST_TRADING_YMD_KEY_V5114 = "DWL_V5114_LAST_TRADING_YMD";
 let _lastVerCheckTsV5114 = 0;
 
