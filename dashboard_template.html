@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
-  <title>双核驾驶舱 V58.30 · 板块主线软加权 × Top3精选傻瓜执行单(零删票/保独立牛)</title>
+  <title>双核驾驶舱 V58.31 · 板块主线软加权 × Top3精选傻瓜执行单(零删票/保独立牛)</title>
   <meta name="theme-color" content="#131A29" id="v457ThemeColorMeta">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -2559,6 +2559,243 @@ html[data-theme="apple_ios"] #v525DefenseBannerTxt { color: #1c1c1e !important; 
 html[data-theme="apple_ios"] #v525HotSectorsTxt { color: #007aff !important; }
 html[data-theme="smartisan_os"] #v525DefenseBannerTxt { color: #231f1a !important; }
 html[data-theme="smartisan_os"] #v525HotSectorsTxt { color: #b93a2a !important; }
+
+/* ==================== V58.31 全量修复：浅色高对比度 + 图二圆润10池与圆形角标 + 盲盒风可爱噜噜 + 留痕验证台 + 虚拟模拟盘 ==================== */
+
+/* 1. 盲盒风 3D 可爱水豚噜噜（照片级素材，Q弹呼吸 + 点击跳动） */
+#luluMascotStageV5830 .lulu-photo-img {
+  width: 60px;
+  height: 60px;
+  object-fit: cover;
+  border-radius: 20px;
+  border: 2.5px solid #fbbf24;
+  box-shadow: 0 6px 14px rgba(180, 83, 9, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  display: block;
+  background: #fff8ea;
+}
+html[data-theme="capybara_lulu"] .v50-scard.v5827-scard::before {
+  width: 24px !important;
+  height: 24px !important;
+  top: -12px !important;
+  right: 36px !important;
+  border-radius: 50% !important;
+  border: 2px solid #ffffff !important;
+  background-image: url("data:image/jpeg;base64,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") !important;
+  background-size: cover !important;
+  background-position: center !important;
+  box-shadow: 0 3px 8px rgba(180, 83, 9, 0.28) !important;
+  z-index: 3 !important;
+}
+html[data-theme="capybara_lulu"] .stk-card2::before {
+  width: 32px !important;
+  height: 32px !important;
+  top: -14px !important;
+  left: 14px !important;
+  border-radius: 50% !important;
+  border: 2px solid #ffffff !important;
+  background-image: url("data:image/jpeg;base64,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") !important;
+  background-size: cover !important;
+  background-position: center !important;
+  box-shadow: 0 3px 9px rgba(180, 83, 9, 0.26) !important;
+}
+
+/* 2. 全站 4 套主题统一图二风格：圆润 18px 紧凑 10 池卡 + 干净圆形角标 */
+.v50-scard.v5827-scard {
+  border-radius: 18px !important;
+  padding: 10px 12px !important;
+  min-height: 66px !important;
+}
+.v5827-sc-cnt {
+  min-width: 24px !important;
+  height: 22px !important;
+  padding: 0 7px !important;
+  border-radius: 999px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-size: 11px !important;
+  font-weight: 900 !important;
+  line-height: 1 !important;
+}
+html[data-theme="smartisan_os"] .v50-scard.v5827-scard { border-radius: 18px !important; }
+html[data-theme="apple_ios"] .v50-scard.v5827-scard { border-radius: 18px !important; }
+html[data-theme="capybara_lulu"] .v50-scard.v5827-scard { border-radius: 20px !important; }
+
+/* 3. 彻底修复浅色/羊皮纸主题字体发淡看不清（高对比深色油墨） */
+html[data-theme="smartisan_os"] .v50-scard.v5827-scard.v5827-is-empty,
+html[data-theme="apple_ios"] .v50-scard.v5827-scard.v5827-is-empty,
+html[data-theme="capybara_lulu"] .v50-scard.v5827-scard.v5827-is-empty {
+  opacity: 0.90 !important;
+}
+/* 锤子拟物：深色墨字 + 高饱和标签 */
+html[data-theme="smartisan_os"] .v5827-sc-nm { color: #1f1b16 !important; font-weight: 900 !important; }
+html[data-theme="smartisan_os"] .v5827-sc-cnt { background: #d5cbb8 !important; color: #3a3126 !important; }
+html[data-theme="smartisan_os"] .v5827-when.lane-am { color: #a14d0c !important; font-weight: 900 !important; }
+html[data-theme="smartisan_os"] .v5827-when.lane-pm { color: #1e5b47 !important; font-weight: 900 !important; }
+html[data-theme="smartisan_os"] .v5827-when.lane-lv { color: #5b3a70 !important; font-weight: 900 !important; }
+html[data-theme="smartisan_os"] .v5827-when.lane-hd { color: #1a5c45 !important; font-weight: 900 !important; }
+html[data-theme="smartisan_os"] .v5827-link { color: #574a3a !important; font-weight: 800 !important; }
+html[data-theme="smartisan_os"] .arc-lbl,
+html[data-theme="smartisan_os"] .arc-lbl.stream,
+html[data-theme="smartisan_os"] .arc-lbl.hold,
+html[data-theme="smartisan_os"] .arc-lbl.buy { color: #1f1b16 !important; background: #ded5c3 !important; border-color: #9e8e74 !important; }
+html[data-theme="smartisan_os"] .arc-chip,
+html[data-theme="smartisan_os"] .arc-chip * { color: #2b241c !important; }
+html[data-theme="smartisan_os"] .arc-row { color: #3a3126 !important; }
+html[data-theme="smartisan_os"] .arc-row [style*="color:#fdba74"],
+html[data-theme="smartisan_os"] .arc-row [style*="color:#fde68a"],
+html[data-theme="smartisan_os"] .arc-row [style*="color:#6ee7b7"],
+html[data-theme="smartisan_os"] .arc-row [style*="color:#7dd3fc"],
+html[data-theme="smartisan_os"] .arc-row [style*="color:#f8fafc"] { color: #2b241c !important; }
+html[data-theme="smartisan_os"] .radar-card-nm,
+html[data-theme="smartisan_os"] .sc2-nm { color: #1f1b16 !important; }
+html[data-theme="smartisan_os"] .radar-card-bot,
+html[data-theme="smartisan_os"] .sc2-cd,
+html[data-theme="smartisan_os"] .sc2-ind { color: #524739 !important; }
+html[data-theme="smartisan_os"] .v5828-b-pool { background: #e8dfd0 !important; color: #7c2d12 !important; border: 1px solid #c2a988; }
+html[data-theme="smartisan_os"] .v5828-b-when { background: #ded5c3 !important; color: #2f281f !important; }
+html[data-theme="smartisan_os"] .v5828-b-dyn.wait { background: #e2dac9 !important; color: #3f362a !important; }
+html[data-theme="smartisan_os"] .v5828-qg-k { color: #635542 !important; }
+html[data-theme="smartisan_os"] .v5828-qg-v { color: #1f1b16 !important; }
+html[data-theme="smartisan_os"] .v5828-qg-s { color: #473c2e !important; }
+html[data-theme="smartisan_os"] .radar-hero span,
+html[data-theme="smartisan_os"] .radar-hero-acts .pill-btn { color: #2b241c !important; }
+
+/* 苹果 iOS：高对比深炭灰 + 饱满蓝绿红 */
+html[data-theme="apple_ios"] .v5827-sc-nm { color: #1c1c1e !important; font-weight: 900 !important; }
+html[data-theme="apple_ios"] .v5827-sc-cnt { background: rgba(118, 118, 128, 0.16) !important; color: #3a3a3c !important; }
+html[data-theme="apple_ios"] .v50-scard.v5827-scard.v5827-has-hit .v5827-sc-cnt { background: #007aff !important; color: #ffffff !important; }
+html[data-theme="apple_ios"] .v5827-when.lane-am { color: #b45309 !important; font-weight: 800 !important; }
+html[data-theme="apple_ios"] .v5827-when.lane-pm { color: #0284c7 !important; font-weight: 800 !important; }
+html[data-theme="apple_ios"] .v5827-when.lane-lv { color: #7e22ce !important; font-weight: 800 !important; }
+html[data-theme="apple_ios"] .v5827-when.lane-hd { color: #15803d !important; font-weight: 800 !important; }
+html[data-theme="apple_ios"] .v5827-link { color: #636366 !important; font-weight: 700 !important; }
+html[data-theme="apple_ios"] .arc-lbl,
+html[data-theme="apple_ios"] .arc-lbl.stream,
+html[data-theme="apple_ios"] .arc-lbl.hold,
+html[data-theme="apple_ios"] .arc-lbl.buy { color: #1c1c1e !important; background: #e5e5ea !important; border-color: rgba(60,60,67,0.16) !important; }
+html[data-theme="apple_ios"] .arc-chip,
+html[data-theme="apple_ios"] .arc-chip * { color: #1c1c1e !important; }
+html[data-theme="apple_ios"] .radar-card-nm,
+html[data-theme="apple_ios"] .sc2-nm { color: #1c1c1e !important; }
+html[data-theme="apple_ios"] .radar-card-bot,
+html[data-theme="apple_ios"] .sc2-cd,
+html[data-theme="apple_ios"] .sc2-ind { color: #636366 !important; }
+html[data-theme="apple_ios"] .v5828-b-pool { background: #e5f1ff !important; color: #005ecb !important; }
+html[data-theme="apple_ios"] .v5828-b-when { background: #f2f2f7 !important; color: #1c1c1e !important; }
+html[data-theme="apple_ios"] .v5828-b-dyn.wait { background: #eceef3 !important; color: #3a3a3c !important; }
+html[data-theme="apple_ios"] .v5828-qg-k { color: #6c6c70 !important; }
+html[data-theme="apple_ios"] .v5828-qg-v { color: #1c1c1e !important; }
+html[data-theme="apple_ios"] .v5828-qg-s { color: #3a3a3c !important; }
+
+/* 水豚噜噜：高对比深焙咖啡字 + 鲜亮橘/青标签 */
+html[data-theme="capybara_lulu"] .v5827-sc-nm { color: #3b2410 !important; font-weight: 900 !important; }
+html[data-theme="capybara_lulu"] .v5827-sc-cnt { background: #f4d9a3 !important; color: #5c320d !important; }
+html[data-theme="capybara_lulu"] .v50-scard.v5827-scard.v5827-has-hit .v5827-sc-cnt { background: #ea580c !important; color: #ffffff !important; }
+html[data-theme="capybara_lulu"] .v5827-when.lane-am { color: #b45309 !important; font-weight: 900 !important; }
+html[data-theme="capybara_lulu"] .v5827-when.lane-pm { color: #0f766e !important; font-weight: 900 !important; }
+html[data-theme="capybara_lulu"] .v5827-when.lane-lv { color: #7e22ce !important; font-weight: 900 !important; }
+html[data-theme="capybara_lulu"] .v5827-when.lane-hd { color: #047857 !important; font-weight: 900 !important; }
+html[data-theme="capybara_lulu"] .v5827-link { color: #78481c !important; font-weight: 800 !important; }
+html[data-theme="capybara_lulu"] .arc-lbl,
+html[data-theme="capybara_lulu"] .arc-lbl.stream,
+html[data-theme="capybara_lulu"] .arc-lbl.hold,
+html[data-theme="capybara_lulu"] .arc-lbl.buy { color: #4a2304 !important; background: #fde68a !important; border-color: rgba(217,119,6,0.4) !important; }
+html[data-theme="capybara_lulu"] .arc-chip,
+html[data-theme="capybara_lulu"] .arc-chip * { color: #3b2410 !important; }
+html[data-theme="capybara_lulu"] .radar-card-nm,
+html[data-theme="capybara_lulu"] .sc2-nm { color: #3b2410 !important; }
+html[data-theme="capybara_lulu"] .radar-card-bot,
+html[data-theme="capybara_lulu"] .sc2-cd,
+html[data-theme="capybara_lulu"] .sc2-ind { color: #6e4520 !important; }
+html[data-theme="capybara_lulu"] .v5828-qg-k { color: #8a5c32 !important; }
+html[data-theme="capybara_lulu"] .v5828-qg-v { color: #3b2410 !important; }
+html[data-theme="capybara_lulu"] .v5828-qg-s { color: #5c320d !important; }
+
+/* 4. 浅色主题下通用深色内联文字保护（含动态雷达/静态卡/图表弹窗） */
+html[data-theme="smartisan_os"] .radar-hero [style*="color:#fed7aa"],
+html[data-theme="apple_ios"] .radar-hero [style*="color:#fed7aa"],
+html[data-theme="capybara_lulu"] .radar-hero [style*="color:#fed7aa"] { color: var(--txt-1) !important; }
+html[data-theme="smartisan_os"] .up, html[data-theme="capybara_lulu"] .up, html[data-theme="apple_ios"] .up { color: var(--up) !important; font-weight: 800; }
+html[data-theme="smartisan_os"] .dn, html[data-theme="capybara_lulu"] .dn, html[data-theme="apple_ios"] .dn { color: var(--dn) !important; font-weight: 800; }
+
+/* 5. V58.31 动态捕捉留痕条 + 模拟交易按钮 + 弹窗样式 */
+.v5827-mini-btn.sim-btn {
+  border-color: rgba(245, 158, 11, 0.62) !important;
+  background: rgba(245, 158, 11, 0.16) !important;
+  color: var(--gold) !important;
+  font-weight: 900 !important;
+  padding: 2px 7px !important;
+}
+.v5831-sticky-strip {
+  margin: 10px 0 6px;
+  padding: 10px 12px;
+  border-radius: 18px;
+  background: var(--card);
+  border: 1.5px solid var(--border);
+  box-shadow: var(--shadow);
+}
+.v5831-sticky-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  gap: 7px;
+  margin-top: 8px;
+}
+.v5831-sticky-card {
+  padding: 8px 10px;
+  border-radius: 14px;
+  background: var(--inset);
+  border: 1px solid var(--border-sub);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--txt-2);
+  cursor: pointer;
+}
+.v5831-sticky-card.live { border-color: rgba(16, 185, 129, 0.55); }
+.v5831-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 7px;
+}
+.v5831-kpi {
+  padding: 9px 10px;
+  border-radius: 14px;
+  background: var(--inset);
+  border: 1px solid var(--border-sub);
+}
+.v5831-kpi-k { font-size: 10.2px; color: var(--txt-3); font-weight: 700; }
+.v5831-kpi-v { font-size: 16px; color: var(--txt-1); font-weight: 900; margin-top: 2px; }
+.v5831-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: var(--inset);
+  border: 1px solid var(--border-sub);
+  margin-bottom: 6px;
+  font-size: 11.4px;
+  color: var(--txt-1);
+}
+.v5831-tab {
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--inset);
+  color: var(--txt-2);
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.v5831-tab.on {
+  background: var(--gold-grad);
+  color: var(--gold-on);
+  border-color: transparent;
+}
 </style>
 </head>
 <body class="v50-page-radar">
@@ -2569,7 +2806,7 @@ html[data-theme="smartisan_os"] #v525HotSectorsTxt { color: #b93a2a !important; 
       <div class="brand-chip" onclick="showVersionToastV49()" title="qt-8m4k9x × FlowRadar × StockDoctor × ForwardLedger 四页合一大一统主站">
         <img id="v457TopBrandImg" alt="" style="width:18px;height:18px;border-radius:4px;display:none;">
         <span>⚡ 双核驾驶舱</span>
-        <span class="brand-ver">V58.30</span>
+        <span class="brand-ver">V58.31</span>
       </div>
 
       <div class="status-pill ok num" id="clockStatusPill" onclick="pollWatchPoolNow(true)" title="点击立即手动刷新盘口">
@@ -2605,52 +2842,8 @@ html[data-theme="smartisan_os"] #v525HotSectorsTxt { color: #b93a2a !important; 
 
   <!-- 1a. V58.30 水豚噜噜主题专属：灵动可点击 Q 弹噜噜舞台（其他主题自动隐藏） -->
   <div id="luluMascotStageV5830">
-    <button type="button" class="lulu-svg-btn" id="luluMascotBtnV5830" onclick="pokeCapybaraLuluV5830(this)" title="点一下水豚噜噜！">
-      <svg width="58" height="64" viewBox="0 0 100 112" aria-label="水豚噜噜">
-        <!-- 头顶小橘子 + 绿梗 -->
-        <g class="lulu-orange-top">
-          <ellipse cx="50" cy="22" rx="11.5" ry="8.5" fill="#fb923c" stroke="#c2410c" stroke-width="1.5"/>
-          <path d="M44 16 C45 22, 45 27, 46 30 M56 16 C55 22, 55 27, 54 30" stroke="#ea580c" stroke-width="1.1" fill="none" opacity="0.55"/>
-          <path d="M50 14 C50 9, 53 7, 55 8" stroke="#16a34a" stroke-width="2.6" stroke-linecap="round" fill="none"/>
-        </g>
-        <!-- 小耳朵 -->
-        <ellipse cx="26" cy="39" rx="5.5" ry="7" transform="rotate(-24 26 39)" fill="#fde047" stroke="#eab308" stroke-width="1.4"/>
-        <ellipse cx="74" cy="39" rx="5.5" ry="7" transform="rotate(24 74 39)" fill="#fde047" stroke="#eab308" stroke-width="1.4"/>
-        <!-- 腿和手 -->
-        <path d="M24 68 C16 74, 14 82, 18 85 C22 87, 26 81, 28 76 Z" fill="#fde047" stroke="#eab308" stroke-width="1.3"/>
-        <path d="M76 68 C84 74, 86 82, 82 85 C78 87, 74 81, 72 76 Z" fill="#fde047" stroke="#eab308" stroke-width="1.3"/>
-        <rect x="29" y="94" width="13" height="14" rx="6" fill="#fde047" stroke="#eab308" stroke-width="1.3"/>
-        <rect x="58" y="94" width="13" height="14" rx="6" fill="#fde047" stroke="#eab308" stroke-width="1.3"/>
-        <!-- 身体 -->
-        <path d="M27 62 C25 78, 25 90, 29 94 L71 94 C75 90, 75 78, 73 62 Z" fill="#fef08a" stroke="#eab308" stroke-width="1.4"/>
-        <!-- 橘色短裤 -->
-        <path d="M25 81 L75 81 C76 92, 74 98, 69 98 L56 98 L50 93 L44 98 L31 98 C26 98, 24 92, 25 81 Z" fill="#ea8a3c" stroke="#c2410c" stroke-width="1.4"/>
-        <!-- 斜挎背带 + 小白鸟斜挎包 -->
-        <path d="M72 64 L32 86" stroke="#a1622a" stroke-width="3.2" stroke-linecap="round"/>
-        <g transform="translate(29,85)">
-          <ellipse cx="0" cy="0" rx="11" ry="8.5" fill="#ffffff" stroke="#d6d3d1" stroke-width="1.2"/>
-          <ellipse cx="-10" cy="1" rx="3.2" ry="2" fill="#86efac"/>
-          <ellipse cx="10" cy="1" rx="3.2" ry="2" fill="#86efac"/>
-          <circle cx="-3.5" cy="-1.8" r="1.4" fill="#1e293b"/>
-          <circle cx="3.5" cy="-1.8" r="1.4" fill="#1e293b"/>
-          <ellipse cx="0" cy="1.2" rx="2.6" ry="1.6" fill="#fb7185"/>
-          <path d="M-5 -6 Q0 -10 5 -6" fill="#fde047"/>
-        </g>
-        <!-- 圆胖大脑袋 -->
-        <path d="M22 46 C22 29, 36 25, 50 25 C64 25, 78 29, 78 46 C82 60, 74 68, 50 68 C26 68, 18 60, 22 46 Z" fill="#fde047" stroke="#eab308" stroke-width="1.6"/>
-        <!-- 橘子大圆嘴 -->
-        <ellipse cx="50" cy="54" rx="23.5" ry="14" fill="#fb923c" opacity="0.96"/>
-        <path d="M56 59 Q58 60 60 58.8" stroke="#9a3412" stroke-width="1.4" stroke-linecap="round" fill="none"/>
-        <!-- 水汪汪眨眼大眼睛 -->
-        <g class="lulu-eye-blink">
-          <circle cx="35" cy="39" r="5.2" fill="#3b82f6"/>
-          <circle cx="35" cy="39" r="3.6" fill="#0f172a"/>
-          <circle cx="36.5" cy="37.4" r="1.4" fill="#ffffff"/>
-          <circle cx="65" cy="39" r="5.2" fill="#3b82f6"/>
-          <circle cx="65" cy="39" r="3.6" fill="#0f172a"/>
-          <circle cx="66.5" cy="37.4" r="1.4" fill="#ffffff"/>
-        </g>
-      </svg>
+    <button type="button" class="lulu-svg-btn" id="luluMascotBtnV5830" onclick="pokeCapybaraLuluV5830(this)" title="点一下可爱的噜噜！">
+      <img src="data:image/jpeg;base64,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" alt="水豚噜噜" class="lulu-photo-img" width="60" height="60">
     </button>
     <div class="lulu-bubble" id="luluMascotBubbleV5830">🍊 噜噜陪你稳稳盯盘！别追高，等买点再出手~</div>
     <span class="lulu-tap-hint" onclick="pokeCapybaraLuluV5830(document.getElementById('luluMascotBtnV5830'))" style="cursor:pointer;">点我互动</span>
@@ -2815,6 +3008,8 @@ html[data-theme="smartisan_os"] #v525HotSectorsTxt { color: #b93a2a !important; 
             <span id="radarStatusBadgeV570" style="font-size:10.4px;font-weight:800;padding:2px 8px;border-radius:99px;background:rgba(249,115,22,0.16);color:#fdba74;border:1px solid rgba(249,115,22,0.4);">自动实时扫盘中</span>
           </div>
           <div class="radar-hero-acts">
+            <button type="button" class="pill-btn" onclick="openDynPickLogModalV5831()" style="border-color:rgba(245,158,11,0.68);background:rgba(245,158,11,0.16);color:#fde68a;font-weight:900;" title="查看每日动态选股自动捕捉留痕与盈亏验证台">📒捕捉记录</button>
+            <button type="button" class="pill-btn" onclick="openPaperTradeModalV5831(event)" style="border-color:rgba(52,211,153,0.65);background:rgba(16,185,129,0.16);color:#6ee7b7;font-weight:900;" title="打开独立虚拟模拟交易账户（与实盘100%隔离）">🎮模拟盘</button>
             <button type="button" class="pill-btn" onclick="copyRadarPoolForGeminiV570()" style="border-color:rgba(99,102,241,0.68);background:rgba(99,102,241,0.16);color:#c7d2fe;font-weight:900;" title="打包当前雷达页前15只异动标的，一键复制发给手机Gemini排雷与分析">🤖全池问Gemini</button>
             <button type="button" class="pill-btn" onclick="triggerGeminiNewsIntelRefreshV56()" style="border-color:rgba(52,211,153,0.62);background:rgba(16,185,129,0.14);color:#6ee7b7;font-weight:900;" title="刷新AI催化与黑天鹅公告扫盘">⚡AI扫新闻</button>
             <button type="button" class="pill-btn gold-act" onclick="openAiDiagDeskFromFabV526()" title="前往AI盯盘诊股台">🩺诊股台</button>
@@ -3075,6 +3270,38 @@ html[data-theme="smartisan_os"] #v525HotSectorsTxt { color: #b93a2a !important; 
     </div>
     <input type="text" id="v5826QuickSearchInput" class="v5826-sm-inp" autocomplete="off" placeholder="输入6位代码或简称（如 605378 / 龙蟠）…" oninput="renderQuickSearchResultsV5826(this.value)" onkeydown="if(event.key==='Enter'){const first=document.querySelector('#v5826QuickSearchRes .v5826-sr-row');if(first)first.click();}">
     <div id="v5826QuickSearchRes" style="max-height:52vh;overflow:auto;"></div>
+  </div>
+</div>
+
+<!-- V58.31 📒 动态选股每日捕捉记录与收益验证台 -->
+<div class="modal-bg" id="dynPickLogModalV5831" onclick="if(event.target===this) closeDynPickLogModalV5831()">
+  <div class="modal-card v5831-modal" style="max-width:860px;width:96%;max-height:88vh;overflow:auto;" onclick="event.stopPropagation()">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--border-sub);padding-bottom:8px;margin-bottom:10px;">
+      <div style="font-size:15px;font-weight:900;color:var(--txt-1);">📒 动态选股每日捕捉记录 &amp; 收益验证台</div>
+      <div style="display:flex;gap:5px;flex-wrap:wrap;">
+        <button type="button" class="pill-btn gold-act" onclick="refreshDynPickLogPricesV5831()">🔄刷新现价验证</button>
+        <button type="button" class="pill-btn" onclick="exportDynPickLogJsonV5831()">📤导出JSON</button>
+        <button type="button" class="pill-btn" onclick="clearOldDynPickLogV5831()">🧹清空旧记录</button>
+        <button type="button" class="pill-btn" onclick="closeDynPickLogModalV5831()">✕</button>
+      </div>
+    </div>
+    <div id="dynPickLogStatsV5831" class="v5831-kpi-grid"></div>
+    <div id="dynPickLogBodyV5831" style="margin-top:10px;"></div>
+  </div>
+</div>
+
+<!-- V58.31 🎮 独立虚拟模拟交易终端（与实盘100%物理隔离） -->
+<div class="modal-bg" id="paperTradeModalV5831" onclick="if(event.target===this) closePaperTradeModalV5831()">
+  <div class="modal-card v5831-modal" style="max-width:740px;width:96%;max-height:88vh;overflow:auto;" onclick="event.stopPropagation()">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--border-sub);padding-bottom:8px;margin-bottom:10px;">
+      <div>
+        <span style="font-size:15px;font-weight:900;color:var(--txt-1);">🎮 虚拟模拟交易终端</span>
+        <span style="font-size:10.5px;color:var(--txt-3);margin-left:6px;">本地独立账本 · 绝不改动实盘持仓</span>
+      </div>
+      <button type="button" class="pill-btn" onclick="closePaperTradeModalV5831()">✕ 关闭</button>
+    </div>
+    <div id="paperTradeTabsV5831" style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;"></div>
+    <div id="paperTradeBodyV5831"></div>
   </div>
 </div>
 
@@ -3539,7 +3766,7 @@ const REPO = (() => {
     : "zgdlg123-hub/qt-8m4k9x";
 })();
 const INITIAL_DATA = __INITIAL_DATA_JSON__;
-const EMBEDDED_TPL_VER_SHORT = "V58.30";
+const EMBEDDED_TPL_VER_SHORT = "V58.31";
 const DWL_RELEASE_BUNDLE_V1 = "V49.0_FOUR_IN_ONE_SUPER_COCKPIT";
 
 let UPGRADE_BUSY = false;
@@ -12074,6 +12301,7 @@ function renderRadarCardHtmlV570(it, kind) {
     <div class="radar-card-acts" style="flex-wrap:wrap;gap:4px;">
       <button type="button" class="radar-act-btn" onclick="openBrokerAppWithCodeV50(event,'${it.code}','ths')" style="color:#fda4af;border-color:rgba(244,63,94,0.45);" title="复制代码并直达同花顺">📈同花顺</button>
       <button type="button" class="radar-act-btn" onclick="openBrokerAppWithCodeV50(event,'${it.code}','tdx')" style="color:#86efac;border-color:rgba(34,197,94,0.45);" title="复制代码并直达通达信">💹通达信</button>
+      <button type="button" class="radar-act-btn" onclick="openPaperTradeModalV5831(event,'${it.code}','${esc(it.name)}',${Number(it.px || 0)},'⚡动态雷达')" style="color:#fde68a;border-color:rgba(245,158,11,0.58);background:rgba(245,158,11,0.16);font-weight:900;" title="一键虚拟模拟买入/卖出（独立账本，不动实盘）">🎮模拟</button>
       <button type="button" class="radar-act-btn" onclick="pinCodeToOpenFundMonitorV586(event,'${it.code}','⚡雷达')" style="color:#6ee7b7;border-color:rgba(52,211,153,0.55);font-weight:900;" title="一键加入顶部3秒VIP开盘资金监控舱，实时跟踪买点">➕盯资金</button>
       <button type="button" class="radar-act-btn" onclick="copyStockForGeminiV56(event,'${it.code}')" title="复制该股全部量化数据+公告发给手机Gemini诊断">🤖问Gemini</button>
       <button type="button" class="radar-act-btn" onclick="event.stopPropagation();quickAddHunterToStarV49('${it.code}')" title="一键加入自选">⭐自选</button>
@@ -12237,9 +12465,14 @@ function renderLiveSurgeRadarPageV570(preserveScroll = false) {
     pushSec(curTab === "PULL", "🌊 水下拉升", "水下未翻红(-5%~-0.3%)优先置顶 · 已涨停自动折叠", p, "pull", "暂未扫到符合条件的水下拉升标的，盘中每10秒自动刷新…");
     pushSec(curTab === "UNSEAL", "🪝 水下开板 / 撬板", "🟣妖王撬板哨置顶观察 · 普通开板6年大面高自动折叠", u, "unseal", "暂未扫到撬板/开板标的，盘中每10秒自动刷新…");
   }
-  const _top3Html5822 = renderRadarTop3PickZoneV5822([...actionTop, ...s, ...p, ...u], meta);
+  const _allRadarNow5831 = [...actionTop, ...s, ...p, ...u];
+  if (typeof recordDynamicPicksV5831 === "function") {
+    try { recordDynamicPicksV5831(_allRadarNow5831); } catch (_) {}
+  }
+  const _stickyStrip5831 = (typeof renderStickyDynLogStripV5831 === "function") ? renderStickyDynLogStripV5831(_allRadarNow5831) : "";
+  const _top3Html5822 = renderRadarTop3PickZoneV5822(_allRadarNow5831, meta);
   const secPanoHtml5817 = (typeof renderSectorPanoramaHtmlV5817 === "function") ? renderSectorPanoramaHtmlV5817() : "";
-  contentEl.innerHTML = _top3Html5822 + actionZoneHtml + moodBarHtml + secs.join("") + secPanoHtml5817;
+  contentEl.innerHTML = _top3Html5822 + actionZoneHtml + moodBarHtml + secs.join("") + _stickyStrip5831 + secPanoHtml5817;
   if (_savedHScroll > 0) {
     const _newSw = contentEl.querySelector(".v5817-scroll-wrap");
     if (_newSw) _newSw.scrollLeft = _savedHScroll;
@@ -12991,7 +13224,7 @@ function renderFilterCabinCountsV49() {
       const whenLbl = isHoldPool ? "💼安全护航" : (isLivePool ? "⚡盘中联动" : (isPmPool ? "🌇今日14:50" : "🌅明早09:25"));
       const linkLbl = isHoldPool ? "最高优先" : (isLivePool ? "双向共振" : (isPmPool ? "尾盘潜伏" : (cd.m === "KW_RESONANCE" || cd.m === "AUCTION_DUAL" ? "→P0王炸" : "→3秒VIP")));
       const hitCls = Number(cd.cnt || 0) > 0 ? "v5827-has-hit" : "v5827-is-empty";
-      const refBtnHtml = (isHoldPool ? `<button type="button" onclick="openAddHoldingModalV564(event)" title="直接录入一笔实盘持仓" class="v5827-mini-btn add">➕</button>` : "") + `<button type="button" onclick="event.stopPropagation();refreshSinglePoolV534('${cd.rKey}')" title="独立刷新【${cd.ttl}】" class="v5827-mini-btn">${isThisRef ? "⏳" : "🔄"}</button>`;
+      const refBtnHtml = isHoldPool ? `<button type="button" onclick="openAddHoldingModalV564(event)" title="直接录入一笔实盘持仓" class="v5827-mini-btn add">➕</button>` : "";
       return `
       <div class="v50-scard v5827-scard ${laneCls} ${hitCls} ${cd.act ? "active" : ""}" title="${esc(cd.rule)} | ${esc(cd.stat)}" onclick="${cd.s !== "NONE" ? `setSubCondFilterV49('${cd.m}','${cd.s}')` : `setMasterFilterV49('${cd.m}')`}">
         <div class="v5827-sc-top">
@@ -14313,6 +14546,7 @@ function renderLeftPoolCardsV49(autoSelectFirst = false) {
         <span class="v5828-b-pool ${_isPmBuy5828 ? "pm" : ""}">${_srcPoolLbl5828}</span>
         <span class="v5828-b-when">${esc(_whenBuyLbl5828)}</span>
         ${_dynPill5828}
+        <button type="button" class="v5827-mini-btn sim-btn" onclick="openPaperTradeModalV5831(event,'${it.code}','${esc(it.name)}',${Number(it.px || (it.qt && it.qt.price) || 0)},'${esc(_srcPoolLbl5828)}')" title="一键虚拟模拟买入/卖出（独立账本，不动实盘）">🎮模拟</button>
         <button type="button" class="v5827-mini-btn" onclick="captureCardSnapshotV5826(event,this,'${esc(it.name)}')" title="截取该股高清卡片图">📷</button>
       </div>
       <div class="v50-card-center">
@@ -17421,7 +17655,7 @@ function updateTopClockAndMacroPillsV49() {
       : (_schBan.isAfterCloseOrOffDay
         ? ` ｜ 🌙收盘全A红盘 ${upR525.toFixed(1)}% · 明早09:25实时红盘≥55%自动解冻`
         : " ｜ 📡正在拉取全A股实时红盘率(≥55%自动解冻昨晚防守)");
-    const rawBanner575 = String(v525Sum.defense_banner || "🛡️ V58.30 气象已就绪").replace(/V58\.\d+/g, "V58.30");
+    const rawBanner575 = String(v525Sum.defense_banner || "🛡️ V58.31 气象已就绪").replace(/V58\.\d+/g, "V58.31");
     v525Txt.textContent = rawBanner575 + ouSuffix;
     if (ouObj.valid && ouObj.ratio >= 55.0) {
       v525Bar.style.borderColor = "rgba(52,211,153,0.72)";
@@ -18354,7 +18588,7 @@ async function bootV49SuperCockpit() {
 }
 
 /* ==================== V51.14 永久防旧缓存四重引擎（交易日自动清临时缓存 + 实时优先判定 + 顶部新鲜度状态灯 + 新版网页自动热检） ==================== */
-const DWL_APP_BUILD_VER_V5114 = "V58.30";
+const DWL_APP_BUILD_VER_V5114 = "V58.31";
 const DWL_LAST_TRADING_YMD_KEY_V5114 = "DWL_V5114_LAST_TRADING_YMD";
 let _lastVerCheckTsV5114 = 0;
 
@@ -25094,6 +25328,446 @@ renderClosedLedgerTabV565 = function () {
 };
 
 setTimeout(enforceLedgerFreshStartEpochV566, 30);
+
+/* ==================== V58.31 动态选股每日捕捉留痕 + 收益验证台 + 独立虚拟模拟交易终端 ==================== */
+const DYN_PICK_LOG_KEY_V5831 = "DWL_V5831_DYN_PICK_LOG";
+const PAPER_STATE_KEY_V5831 = "DWL_V5831_PAPER_STATE";
+let _paperActiveTabV5831 = "order";
+let _paperPrefillV5831 = { code: "", name: "", px: 0, pool: "" };
+
+function _v5831BjParts() {
+  try {
+    const bj = (typeof getBjNow === "function") ? getBjNow() : null;
+    if (bj && bj.ymd && bj.hms) return { ymd: bj.ymd, hms: bj.hms };
+  } catch (_) {}
+  const d = new Date(Date.now() + 8 * 3600 * 1000);
+  const iso = d.toISOString();
+  return { ymd: iso.slice(0, 10), hms: iso.slice(11, 19) };
+}
+
+function _v5831LoadDynLog() {
+  try {
+    const raw = localStorage.getItem(DYN_PICK_LOG_KEY_V5831);
+    const arr = raw ? JSON.parse(raw) : [];
+    return Array.isArray(arr) ? arr : [];
+  } catch (_) { return []; }
+}
+
+function _v5831SaveDynLog(arr) {
+  try { localStorage.setItem(DYN_PICK_LOG_KEY_V5831, JSON.stringify((arr || []).slice(0, 600))); } catch (_) {}
+}
+
+function recordDynamicPicksV5831(list) {
+  if (!Array.isArray(list) || !list.length) return;
+  const { ymd, hms } = _v5831BjParts();
+  const log = _v5831LoadDynLog();
+  let changed = false;
+  list.forEach((it) => {
+    if (!it || !it.code) return;
+    const code = String(it.code);
+    const px = Number(it.px || it.price || 0);
+    if (!(px > 0)) return;
+    const chg = Number(it.chg || 0);
+    const tier = String(it.radarTier || "WATCH");
+    if (tier === "FAKE") return; // 骗炮隔离票不污染正选留痕榜
+    const pool = it.radarIsSTier ? "🔥09:25早盘抢板" : (it.radarTrack === "DT_REV" ? "🪝撬板观察" : (chg < 0 ? "🌊水下拉升" : "⚡急涨异动"));
+    const idx = log.findIndex((r) => r.date === ymd && r.code === code);
+    if (idx === -1) {
+      log.unshift({
+        date: ymd,
+        firstTime: hms.slice(0, 5),
+        lastTime: hms.slice(0, 5),
+        code,
+        name: String(it.name || code),
+        ind: String(it.ind || "主板"),
+        pool,
+        tier,
+        score: Number(it.radarEvScore || 0),
+        firstPx: px,
+        peakPx: px,
+        lastPx: px,
+        firstChg: chg,
+        lastChg: chg,
+        hits: 1
+      });
+      changed = true;
+    } else {
+      const r = log[idx];
+      if (r.lastPx !== px || r.lastChg !== chg || r.lastTime !== hms.slice(0, 5)) {
+        r.lastPx = px;
+        r.lastChg = chg;
+        r.lastTime = hms.slice(0, 5);
+        if (px > Number(r.peakPx || 0)) r.peakPx = px;
+        if (Number(it.radarEvScore || 0) > Number(r.score || 0)) r.score = Number(it.radarEvScore || 0);
+        if (tier === "TRUE") r.tier = "TRUE";
+        r.hits = Number(r.hits || 1) + 1;
+        changed = true;
+      }
+    }
+  });
+  if (changed) _v5831SaveDynLog(log);
+}
+
+function renderStickyDynLogStripV5831(liveList) {
+  const { ymd } = _v5831BjParts();
+  const liveSet = new Set((liveList || []).filter((x) => x && x.code).map((x) => String(x.code)));
+  const todayRows = _v5831LoadDynLog().filter((r) => r.date === ymd);
+  if (!todayRows.length) return "";
+  const cards = todayRows.slice(0, 12).map((r) => {
+    const inLive = liveSet.has(String(r.code));
+    const ret = r.firstPx > 0 ? ((Number(r.lastPx || r.firstPx) - r.firstPx) / r.firstPx) * 100 : 0;
+    const peakRet = r.firstPx > 0 ? ((Number(r.peakPx || r.firstPx) - r.firstPx) / r.firstPx) * 100 : 0;
+    const rCls = ret >= 0 ? "up" : "dn";
+    return `<div class="v5831-sticky-card ${inLive ? "live" : ""}" onclick="openStockFromRadarV570('${esc(r.code)}')">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
+        <b style="color:var(--txt-1);font-size:12px;">${esc(r.name)}</b>
+        <span style="font-size:9.8px;font-weight:800;padding:1px 6px;border-radius:99px;background:${inLive ? "rgba(16,185,129,0.20)" : "rgba(148,163,184,0.18)"};color:${inLive ? "var(--dn)" : "var(--txt-3)"};">${inLive ? "🔥在榜" : "📌留痕"}</span>
+      </div>
+      <div style="font-size:10px;color:var(--txt-3);">${esc(r.firstTime)}首捕 · ${esc(r.pool)}</div>
+      <div style="display:flex;justify-content:space-between;font-size:10.6px;font-weight:800;">
+        <span>捕${Number(r.firstPx).toFixed(2)}→现${Number(r.lastPx).toFixed(2)}</span>
+        <span class="${rCls}">${ret >= 0 ? "+" : ""}${ret.toFixed(2)}%</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:2px;">
+        <span style="font-size:9.8px;color:var(--txt-3);">最高 +${peakRet.toFixed(1)}%</span>
+        <button type="button" class="v5827-mini-btn sim-btn" onclick="openPaperTradeModalV5831(event,'${esc(r.code)}','${esc(r.name)}',${Number(r.lastPx || r.firstPx)},'📌动态留痕')">🎮模拟</button>
+      </div>
+    </div>`;
+  }).join("");
+  return `<div class="v5831-sticky-strip">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;">
+      <span style="font-size:12.4px;font-weight:900;color:var(--txt-1);">📌 今日动态捕捉留痕 (${todayRows.length}只 · 不会10秒跳没)</span>
+      <button type="button" class="pill-btn gold-act" onclick="openDynPickLogModalV5831()">📒 打开全部记录 &amp; 盈亏验证 ›</button>
+    </div>
+    <div class="v5831-sticky-grid">${cards}</div>
+  </div>`;
+}
+
+function openDynPickLogModalV5831() {
+  const m = document.getElementById("dynPickLogModalV5831");
+  if (m) m.style.display = "flex";
+  renderDynPickLogModalV5831();
+}
+function closeDynPickLogModalV5831() {
+  const m = document.getElementById("dynPickLogModalV5831");
+  if (m) m.style.display = "none";
+}
+
+function renderDynPickLogModalV5831() {
+  const statsEl = document.getElementById("dynPickLogStatsV5831");
+  const bodyEl = document.getElementById("dynPickLogBodyV5831");
+  if (!statsEl || !bodyEl) return;
+  const { ymd } = _v5831BjParts();
+  const log = _v5831LoadDynLog();
+  const todayCnt = log.filter((r) => r.date === ymd).length;
+  const rets = log.map((r) => (r.firstPx > 0 ? ((Number(r.lastPx || r.firstPx) - r.firstPx) / r.firstPx) * 100 : 0));
+  const avgRet = rets.length ? (rets.reduce((a, b) => a + b, 0) / rets.length) : 0;
+  const winCnt = rets.filter((x) => x > 0).length;
+  const winRate = rets.length ? (winCnt / rets.length) * 100 : 0;
+  const bestRet = rets.length ? Math.max(...rets) : 0;
+  statsEl.innerHTML = `
+    <div class="v5831-kpi"><div class="v5831-kpi-k">累计捕捉只数</div><div class="v5831-kpi-v">${log.length}</div></div>
+    <div class="v5831-kpi"><div class="v5831-kpi-k">今日捕捉 (${ymd.slice(5)})</div><div class="v5831-kpi-v">${todayCnt}</div></div>
+    <div class="v5831-kpi"><div class="v5831-kpi-k">验证胜率 (&gt;0%)</div><div class="v5831-kpi-v ${winRate >= 50 ? "up" : ""}">${winRate.toFixed(1)}%</div></div>
+    <div class="v5831-kpi"><div class="v5831-kpi-k">平均捕捉后盈亏</div><div class="v5831-kpi-v ${avgRet >= 0 ? "up" : "dn"}">${avgRet >= 0 ? "+" : ""}${avgRet.toFixed(2)}%</div></div>
+    <div class="v5831-kpi"><div class="v5831-kpi-k">最高单票收益</div><div class="v5831-kpi-v up">+${bestRet.toFixed(2)}%</div></div>
+  `;
+  if (!log.length) {
+    bodyEl.innerHTML = `<div style="padding:20px;text-align:center;color:var(--txt-3);font-size:12px;">暂无动态捕捉记录。开盘打开「⚡ 动态选股」页扫盘时，系统会自动把每天抓到的票永久记录在这里（不会消失），方便你随时回来验证准不准、能不能赚钱！</div>`;
+    return;
+  }
+  bodyEl.innerHTML = log.slice(0, 120).map((r) => {
+    const ret = r.firstPx > 0 ? ((Number(r.lastPx || r.firstPx) - r.firstPx) / r.firstPx) * 100 : 0;
+    const peakRet = r.firstPx > 0 ? ((Number(r.peakPx || r.firstPx) - r.firstPx) / r.firstPx) * 100 : 0;
+    return `<div class="v5831-row">
+      <div style="min-width:155px;">
+        <b style="font-size:13px;">${esc(r.name)}</b> <span style="color:var(--txt-3);font-size:10.5px;">${esc(r.code)}</span>
+        <div style="font-size:10px;color:var(--txt-3);">${esc(r.date)} ${esc(r.firstTime)} · ${esc(r.pool)} · 命中${r.hits || 1}次</div>
+      </div>
+      <div style="font-size:11.2px;">
+        首捕 <b>${Number(r.firstPx).toFixed(2)}</b> → 现价 <b>${Number(r.lastPx).toFixed(2)}</b>
+        <span style="color:var(--txt-3);font-size:10px;">(最高+${peakRet.toFixed(1)}%)</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <b class="${ret >= 0 ? "up" : "dn"}" style="font-size:13px;">${ret >= 0 ? "+" : ""}${ret.toFixed(2)}%</b>
+        <button type="button" class="v5827-mini-btn sim-btn" onclick="openPaperTradeModalV5831(event,'${esc(r.code)}','${esc(r.name)}',${Number(r.lastPx || r.firstPx)},'📒捕捉验证')">🎮模拟</button>
+        <button type="button" class="v5827-mini-btn" onclick="closeDynPickLogModalV5831();openStockFromRadarV570('${esc(r.code)}')">详情</button>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+async function refreshDynPickLogPricesV5831() {
+  const log = _v5831LoadDynLog();
+  if (!log.length) return;
+  const codes = [...new Set(log.map((r) => String(r.code)).filter(Boolean))].slice(0, 80);
+  if (typeof showToast === "function") showToast(`🔄 正在刷新 ${codes.length} 只历史捕捉票现价…`, "info", 2200);
+  try {
+    const qMap = (V49.liveQt && typeof V49.liveQt === "object") ? V49.liveQt : {};
+    if (typeof fetchBatchLiveQuotes === "function") {
+      try { await fetchBatchLiveQuotes(codes); } catch (_) {}
+    }
+    let updated = 0;
+    log.forEach((r) => {
+      const q = qMap[r.code] || (V49.liveQt && V49.liveQt[r.code]);
+      const px = Number((q && (q.price || q.px)) || 0);
+      if (px > 0) {
+        r.lastPx = px;
+        if (px > Number(r.peakPx || 0)) r.peakPx = px;
+        updated++;
+      }
+    });
+    _v5831SaveDynLog(log);
+    renderDynPickLogModalV5831();
+    if (typeof showToast === "function") showToast(`✅ 已同步 ${updated} 只捕捉票最新价格`, "info", 2200);
+  } catch (e) {
+    renderDynPickLogModalV5831();
+  }
+}
+
+function exportDynPickLogJsonV5831() {
+  const data = JSON.stringify(_v5831LoadDynLog(), null, 2);
+  const blob = new Blob([data], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `dyn_pick_log_${_v5831BjParts().ymd}.json`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+function clearOldDynPickLogV5831() {
+  const { ymd } = _v5831BjParts();
+  if (!confirm("只保留今日捕捉记录，清除更早的历史记录？")) return;
+  _v5831SaveDynLog(_v5831LoadDynLog().filter((r) => r.date === ymd));
+  renderDynPickLogModalV5831();
+}
+
+/* --- 独立虚拟模拟交易终端（初始 ¥200,000，与实盘 100% 物理隔离） --- */
+function _v5831LoadPaper() {
+  const def = { initCash: 200000, cash: 200000, positions: {}, trades: [] };
+  try {
+    const raw = localStorage.getItem(PAPER_STATE_KEY_V5831);
+    if (!raw) return def;
+    const obj = JSON.parse(raw);
+    if (!obj || typeof obj !== "object") return def;
+    return {
+      initCash: Number(obj.initCash || 200000),
+      cash: Number(obj.cash != null ? obj.cash : 200000),
+      positions: obj.positions && typeof obj.positions === "object" ? obj.positions : {},
+      trades: Array.isArray(obj.trades) ? obj.trades : []
+    };
+  } catch (_) { return def; }
+}
+
+function _v5831SavePaper(st) {
+  try { localStorage.setItem(PAPER_STATE_KEY_V5831, JSON.stringify(st)); } catch (_) {}
+}
+
+function openPaperTradeModalV5831(ev, code, name, px, pool) {
+  if (ev && ev.stopPropagation) ev.stopPropagation();
+  if (code) {
+    const q = (V49.liveQt && V49.liveQt[code]) || null;
+    const bestPx = Number(px || (q && (q.price || q.px)) || 0);
+    _paperPrefillV5831 = {
+      code: String(code),
+      name: String(name || code),
+      px: bestPx > 0 ? bestPx : 10.0,
+      pool: String(pool || "手动")
+    };
+    _paperActiveTabV5831 = "order";
+  } else if (!_paperPrefillV5831.code) {
+    _paperActiveTabV5831 = "pos";
+  }
+  const m = document.getElementById("paperTradeModalV5831");
+  if (m) m.style.display = "flex";
+  renderPaperTradeModalV5831();
+}
+
+function closePaperTradeModalV5831() {
+  const m = document.getElementById("paperTradeModalV5831");
+  if (m) m.style.display = "none";
+}
+
+function setPaperTabV5831(tab) {
+  _paperActiveTabV5831 = tab;
+  renderPaperTradeModalV5831();
+}
+
+function setPaperQuickAmtV5831(amt) {
+  const pxInp = document.getElementById("ptPxInpV5831");
+  const shInp = document.getElementById("ptSharesInpV5831");
+  const px = Number(pxInp ? pxInp.value : 0);
+  if (px > 0 && shInp) {
+    const lots = Math.max(1, Math.floor(amt / (px * 100)));
+    shInp.value = lots * 100;
+  }
+}
+
+function submitPaperOrderV5831(side) {
+  const st = _v5831LoadPaper();
+  const code = String((document.getElementById("ptCodeInpV5831") || {}).value || "").trim();
+  const name = String((document.getElementById("ptNameInpV5831") || {}).value || code).trim();
+  const px = Number((document.getElementById("ptPxInpV5831") || {}).value || 0);
+  const shares = Math.floor(Number((document.getElementById("ptSharesInpV5831") || {}).value || 0) / 100) * 100;
+  const note = String((document.getElementById("ptNoteInpV5831") || {}).value || _paperPrefillV5831.pool || "模拟").trim();
+  if (!code || !(px > 0) || !(shares >= 100)) {
+    if (typeof showToast === "function") showToast("⚠️ 请填写正确的代码、价格与股数（100股整数倍）", "warn");
+    return;
+  }
+  const { ymd, hms } = _v5831BjParts();
+  const amt = px * shares;
+  if (side === "BUY") {
+    if (amt > st.cash + 0.01) {
+      if (typeof showToast === "function") showToast(`⚠️ 模拟可用资金不足（当前 ¥${st.cash.toFixed(0)}）`, "warn");
+      return;
+    }
+    st.cash -= amt;
+    const pos = st.positions[code] || { code, name, shares: 0, avgCost: 0, buyDate: ymd, source: note };
+    const totalCost = pos.avgCost * pos.shares + amt;
+    pos.shares += shares;
+    pos.avgCost = totalCost / pos.shares;
+    pos.name = name;
+    st.positions[code] = pos;
+    st.trades.unshift({ ts: `${ymd} ${hms.slice(0, 5)}`, side: "BUY", code, name, px, shares, amt, pnl: 0, pnlPct: 0, note });
+    if (typeof showToast === "function") showToast(`✅ 模拟买入 ${name}(${code}) ${shares}股 @ ${px.toFixed(2)}`, "info", 2600);
+  } else {
+    const pos = st.positions[code];
+    if (!pos || pos.shares < shares) {
+      if (typeof showToast === "function") showToast("⚠️ 模拟持仓股数不足", "warn");
+      return;
+    }
+    const pnl = (px - pos.avgCost) * shares;
+    const pnlPct = pos.avgCost > 0 ? ((px - pos.avgCost) / pos.avgCost) * 100 : 0;
+    st.cash += amt;
+    pos.shares -= shares;
+    if (pos.shares <= 0) delete st.positions[code];
+    st.trades.unshift({ ts: `${ymd} ${hms.slice(0, 5)}`, side: "SELL", code, name: pos.name || name, px, shares, amt, pnl, pnlPct, note });
+    if (typeof showToast === "function") showToast(`✅ 模拟卖出 ${name} ${shares}股，盈亏 ${pnl >= 0 ? "+" : ""}${pnl.toFixed(0)}元 (${pnlPct >= 0 ? "+" : ""}${pnlPct.toFixed(2)}%)`, "info", 3000);
+  }
+  _v5831SavePaper(st);
+  _paperActiveTabV5831 = "pos";
+  renderPaperTradeModalV5831();
+}
+
+function quickClosePaperPosV5831(code) {
+  const st = _v5831LoadPaper();
+  const pos = st.positions[code];
+  if (!pos) return;
+  const q = (V49.liveQt && V49.liveQt[code]) || null;
+  const px = Number((q && (q.price || q.px)) || pos.avgCost || 0);
+  const { ymd, hms } = _v5831BjParts();
+  const amt = px * pos.shares;
+  const pnl = (px - pos.avgCost) * pos.shares;
+  const pnlPct = pos.avgCost > 0 ? ((px - pos.avgCost) / pos.avgCost) * 100 : 0;
+  st.cash += amt;
+  st.trades.unshift({ ts: `${ymd} ${hms.slice(0, 5)}`, side: "SELL", code, name: pos.name, px, shares: pos.shares, amt, pnl, pnlPct, note: "一键平仓" });
+  delete st.positions[code];
+  _v5831SavePaper(st);
+  renderPaperTradeModalV5831();
+}
+
+function resetPaperAccountV5831() {
+  if (!confirm("确认重置虚拟模拟盘为 ¥200,000（不影响实盘账本）？")) return;
+  _v5831SavePaper({ initCash: 200000, cash: 200000, positions: {}, trades: [] });
+  renderPaperTradeModalV5831();
+}
+
+function exportPaperTradesV5831() {
+  const blob = new Blob([JSON.stringify(_v5831LoadPaper(), null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `paper_trades_${_v5831BjParts().ymd}.json`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+function renderPaperTradeModalV5831() {
+  const tabsEl = document.getElementById("paperTradeTabsV5831");
+  const bodyEl = document.getElementById("paperTradeBodyV5831");
+  if (!tabsEl || !bodyEl) return;
+  const st = _v5831LoadPaper();
+  const posList = Object.values(st.positions || {});
+  const sells = st.trades.filter((t) => t.side === "SELL");
+  let mv = 0;
+  posList.forEach((p) => {
+    const q = (V49.liveQt && V49.liveQt[p.code]) || null;
+    const lp = Number((q && (q.price || q.px)) || p.avgCost || 0);
+    mv += lp * p.shares;
+  });
+  const totalEq = st.cash + mv;
+  const totalPnl = totalEq - st.initCash;
+  const totalPct = st.initCash > 0 ? (totalPnl / st.initCash) * 100 : 0;
+  tabsEl.innerHTML = `
+    <button type="button" class="v5831-tab ${_paperActiveTabV5831 === "order" ? "on" : ""}" onclick="setPaperTabV5831('order')">📝 模拟下单</button>
+    <button type="button" class="v5831-tab ${_paperActiveTabV5831 === "pos" ? "on" : ""}" onclick="setPaperTabV5831('pos')">💼 模拟持仓 (${posList.length})</button>
+    <button type="button" class="v5831-tab ${_paperActiveTabV5831 === "log" ? "on" : ""}" onclick="setPaperTabV5831('log')">📊 流水 &amp; 统计 (${st.trades.length})</button>
+  `;
+  const summaryHtml = `<div class="v5831-kpi-grid" style="margin-bottom:10px;">
+    <div class="v5831-kpi"><div class="v5831-kpi-k">模拟总资产</div><div class="v5831-kpi-v">¥${Math.round(totalEq).toLocaleString()}</div></div>
+    <div class="v5831-kpi"><div class="v5831-kpi-k">可用现金</div><div class="v5831-kpi-v">¥${Math.round(st.cash).toLocaleString()}</div></div>
+    <div class="v5831-kpi"><div class="v5831-kpi-k">总盈亏</div><div class="v5831-kpi-v ${totalPnl >= 0 ? "up" : "dn"}">${totalPnl >= 0 ? "+" : ""}${Math.round(totalPnl).toLocaleString()} (${totalPct >= 0 ? "+" : ""}${totalPct.toFixed(2)}%)</div></div>
+  </div>`;
+  if (_paperActiveTabV5831 === "order") {
+    const pf = _paperPrefillV5831;
+    bodyEl.innerHTML = `${summaryHtml}
+      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;">
+        <label style="font-size:11px;color:var(--txt-2);">股票代码<input id="ptCodeInpV5831" class="f-inp" value="${esc(pf.code)}" placeholder="如 600519"></label>
+        <label style="font-size:11px;color:var(--txt-2);">股票简称<input id="ptNameInpV5831" class="f-inp" value="${esc(pf.name)}" placeholder="如 贵州茅台"></label>
+        <label style="font-size:11px;color:var(--txt-2);">模拟成交价<input id="ptPxInpV5831" type="number" step="0.01" class="f-inp" value="${pf.px ? Number(pf.px).toFixed(2) : ""}"></label>
+        <label style="font-size:11px;color:var(--txt-2);">股数（100整数倍）<input id="ptSharesInpV5831" type="number" step="100" min="100" class="f-inp" value="1000"></label>
+      </div>
+      <div style="display:flex;gap:5px;flex-wrap:wrap;margin:8px 0;">
+        <span style="font-size:11px;color:var(--txt-3);align-self:center;">快捷仓位：</span>
+        <button type="button" class="pill-btn" onclick="setPaperQuickAmtV5831(10000)">1万</button>
+        <button type="button" class="pill-btn" onclick="setPaperQuickAmtV5831(20000)">2万</button>
+        <button type="button" class="pill-btn" onclick="setPaperQuickAmtV5831(50000)">5万</button>
+        <button type="button" class="pill-btn" onclick="setPaperQuickAmtV5831(100000)">10万</button>
+      </div>
+      <label style="display:block;font-size:11px;color:var(--txt-2);margin-bottom:10px;">来源/备注<input id="ptNoteInpV5831" class="f-inp" value="${esc(pf.pool || "")}" placeholder="如：⚡动态雷达 2帧确认"></label>
+      <div style="display:flex;gap:8px;">
+        <button type="button" class="btn btn-gold" style="flex:1;" onclick="submitPaperOrderV5831('BUY')">📈 模拟买入</button>
+        <button type="button" class="btn btn-gray" style="flex:1;" onclick="submitPaperOrderV5831('SELL')">📉 模拟卖出</button>
+      </div>`;
+  } else if (_paperActiveTabV5831 === "pos") {
+    bodyEl.innerHTML = summaryHtml + (posList.length ? posList.map((p) => {
+      const q = (V49.liveQt && V49.liveQt[p.code]) || null;
+      const lp = Number((q && (q.price || q.px)) || p.avgCost || 0);
+      const uPnl = (lp - p.avgCost) * p.shares;
+      const uPct = p.avgCost > 0 ? ((lp - p.avgCost) / p.avgCost) * 100 : 0;
+      return `<div class="v5831-row">
+        <div>
+          <b>${esc(p.name)}</b> <span style="font-size:10.5px;color:var(--txt-3);">${esc(p.code)}</span>
+          <div style="font-size:10px;color:var(--txt-3);">${p.shares}股 · 成本${p.avgCost.toFixed(2)} · 现价${lp.toFixed(2)} · ${esc(p.source || "")}</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <b class="${uPnl >= 0 ? "up" : "dn"}">${uPnl >= 0 ? "+" : ""}${Math.round(uPnl)}元 (${uPct >= 0 ? "+" : ""}${uPct.toFixed(2)}%)</b>
+          <button type="button" class="pill-btn" onclick="quickClosePaperPosV5831('${esc(p.code)}')">平仓</button>
+        </div>
+      </div>`;
+    }).join("") : `<div style="padding:18px;text-align:center;color:var(--txt-3);font-size:12px;">当前模拟空仓。在任意股票卡点「🎮模拟」即可一键模拟买入！</div>`);
+  } else {
+    const winSells = sells.filter((t) => Number(t.pnl || 0) > 0).length;
+    const wr = sells.length ? (winSells / sells.length) * 100 : 0;
+    bodyEl.innerHTML = `${summaryHtml}
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
+        <span style="font-size:11.4px;color:var(--txt-2);">已平仓 <b>${sells.length}</b> 笔 · 胜率 <b>${wr.toFixed(1)}%</b></span>
+        <div style="display:flex;gap:5px;">
+          <button type="button" class="pill-btn" onclick="exportPaperTradesV5831()">📤导出记录</button>
+          <button type="button" class="pill-btn" onclick="resetPaperAccountV5831()">↺重置20万</button>
+        </div>
+      </div>` + (st.trades.length ? st.trades.slice(0, 80).map((t) => `<div class="v5831-row">
+        <div>
+          <span style="font-size:10px;font-weight:900;padding:1px 6px;border-radius:99px;background:${t.side === "BUY" ? "rgba(239,68,68,0.18)" : "rgba(16,185,129,0.18)"};color:${t.side === "BUY" ? "var(--up)" : "var(--dn)"};">${t.side === "BUY" ? "买" : "卖"}</span>
+          <b>${esc(t.name)}</b> <span style="font-size:10px;color:var(--txt-3);">${esc(t.ts)} · ${esc(t.note || "")}</span>
+        </div>
+        <div style="font-size:11.2px;">
+          ${t.shares}股 @ ${Number(t.px).toFixed(2)}
+          ${t.side === "SELL" ? `<b class="${t.pnl >= 0 ? "up" : "dn"}" style="margin-left:6px;">${t.pnl >= 0 ? "+" : ""}${Math.round(t.pnl)}元</b>` : ""}
+        </div>
+      </div>`).join("") : `<div style="padding:18px;text-align:center;color:var(--txt-3);font-size:12px;">暂无模拟成交流水</div>`);
+  }
+}
+
 </script>
 </body>
 </html>

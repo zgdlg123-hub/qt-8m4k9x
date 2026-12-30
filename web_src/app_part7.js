@@ -891,3 +891,443 @@ renderClosedLedgerTabV565 = function () {
 };
 
 setTimeout(enforceLedgerFreshStartEpochV566, 30);
+
+/* ==================== V58.31 动态选股每日捕捉留痕 + 收益验证台 + 独立虚拟模拟交易终端 ==================== */
+const DYN_PICK_LOG_KEY_V5831 = "DWL_V5831_DYN_PICK_LOG";
+const PAPER_STATE_KEY_V5831 = "DWL_V5831_PAPER_STATE";
+let _paperActiveTabV5831 = "order";
+let _paperPrefillV5831 = { code: "", name: "", px: 0, pool: "" };
+
+function _v5831BjParts() {
+  try {
+    const bj = (typeof getBjNow === "function") ? getBjNow() : null;
+    if (bj && bj.ymd && bj.hms) return { ymd: bj.ymd, hms: bj.hms };
+  } catch (_) {}
+  const d = new Date(Date.now() + 8 * 3600 * 1000);
+  const iso = d.toISOString();
+  return { ymd: iso.slice(0, 10), hms: iso.slice(11, 19) };
+}
+
+function _v5831LoadDynLog() {
+  try {
+    const raw = localStorage.getItem(DYN_PICK_LOG_KEY_V5831);
+    const arr = raw ? JSON.parse(raw) : [];
+    return Array.isArray(arr) ? arr : [];
+  } catch (_) { return []; }
+}
+
+function _v5831SaveDynLog(arr) {
+  try { localStorage.setItem(DYN_PICK_LOG_KEY_V5831, JSON.stringify((arr || []).slice(0, 600))); } catch (_) {}
+}
+
+function recordDynamicPicksV5831(list) {
+  if (!Array.isArray(list) || !list.length) return;
+  const { ymd, hms } = _v5831BjParts();
+  const log = _v5831LoadDynLog();
+  let changed = false;
+  list.forEach((it) => {
+    if (!it || !it.code) return;
+    const code = String(it.code);
+    const px = Number(it.px || it.price || 0);
+    if (!(px > 0)) return;
+    const chg = Number(it.chg || 0);
+    const tier = String(it.radarTier || "WATCH");
+    if (tier === "FAKE") return; // 骗炮隔离票不污染正选留痕榜
+    const pool = it.radarIsSTier ? "🔥09:25早盘抢板" : (it.radarTrack === "DT_REV" ? "🪝撬板观察" : (chg < 0 ? "🌊水下拉升" : "⚡急涨异动"));
+    const idx = log.findIndex((r) => r.date === ymd && r.code === code);
+    if (idx === -1) {
+      log.unshift({
+        date: ymd,
+        firstTime: hms.slice(0, 5),
+        lastTime: hms.slice(0, 5),
+        code,
+        name: String(it.name || code),
+        ind: String(it.ind || "主板"),
+        pool,
+        tier,
+        score: Number(it.radarEvScore || 0),
+        firstPx: px,
+        peakPx: px,
+        lastPx: px,
+        firstChg: chg,
+        lastChg: chg,
+        hits: 1
+      });
+      changed = true;
+    } else {
+      const r = log[idx];
+      if (r.lastPx !== px || r.lastChg !== chg || r.lastTime !== hms.slice(0, 5)) {
+        r.lastPx = px;
+        r.lastChg = chg;
+        r.lastTime = hms.slice(0, 5);
+        if (px > Number(r.peakPx || 0)) r.peakPx = px;
+        if (Number(it.radarEvScore || 0) > Number(r.score || 0)) r.score = Number(it.radarEvScore || 0);
+        if (tier === "TRUE") r.tier = "TRUE";
+        r.hits = Number(r.hits || 1) + 1;
+        changed = true;
+      }
+    }
+  });
+  if (changed) _v5831SaveDynLog(log);
+}
+
+function renderStickyDynLogStripV5831(liveList) {
+  const { ymd } = _v5831BjParts();
+  const liveSet = new Set((liveList || []).filter((x) => x && x.code).map((x) => String(x.code)));
+  const todayRows = _v5831LoadDynLog().filter((r) => r.date === ymd);
+  if (!todayRows.length) return "";
+  const cards = todayRows.slice(0, 12).map((r) => {
+    const inLive = liveSet.has(String(r.code));
+    const ret = r.firstPx > 0 ? ((Number(r.lastPx || r.firstPx) - r.firstPx) / r.firstPx) * 100 : 0;
+    const peakRet = r.firstPx > 0 ? ((Number(r.peakPx || r.firstPx) - r.firstPx) / r.firstPx) * 100 : 0;
+    const rCls = ret >= 0 ? "up" : "dn";
+    return `<div class="v5831-sticky-card ${inLive ? "live" : ""}" onclick="openStockFromRadarV570('${esc(r.code)}')">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
+        <b style="color:var(--txt-1);font-size:12px;">${esc(r.name)}</b>
+        <span style="font-size:9.8px;font-weight:800;padding:1px 6px;border-radius:99px;background:${inLive ? "rgba(16,185,129,0.20)" : "rgba(148,163,184,0.18)"};color:${inLive ? "var(--dn)" : "var(--txt-3)"};">${inLive ? "🔥在榜" : "📌留痕"}</span>
+      </div>
+      <div style="font-size:10px;color:var(--txt-3);">${esc(r.firstTime)}首捕 · ${esc(r.pool)}</div>
+      <div style="display:flex;justify-content:space-between;font-size:10.6px;font-weight:800;">
+        <span>捕${Number(r.firstPx).toFixed(2)}→现${Number(r.lastPx).toFixed(2)}</span>
+        <span class="${rCls}">${ret >= 0 ? "+" : ""}${ret.toFixed(2)}%</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:2px;">
+        <span style="font-size:9.8px;color:var(--txt-3);">最高 +${peakRet.toFixed(1)}%</span>
+        <button type="button" class="v5827-mini-btn sim-btn" onclick="openPaperTradeModalV5831(event,'${esc(r.code)}','${esc(r.name)}',${Number(r.lastPx || r.firstPx)},'📌动态留痕')">🎮模拟</button>
+      </div>
+    </div>`;
+  }).join("");
+  return `<div class="v5831-sticky-strip">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;">
+      <span style="font-size:12.4px;font-weight:900;color:var(--txt-1);">📌 今日动态捕捉留痕 (${todayRows.length}只 · 不会10秒跳没)</span>
+      <button type="button" class="pill-btn gold-act" onclick="openDynPickLogModalV5831()">📒 打开全部记录 &amp; 盈亏验证 ›</button>
+    </div>
+    <div class="v5831-sticky-grid">${cards}</div>
+  </div>`;
+}
+
+function openDynPickLogModalV5831() {
+  const m = document.getElementById("dynPickLogModalV5831");
+  if (m) m.style.display = "flex";
+  renderDynPickLogModalV5831();
+}
+function closeDynPickLogModalV5831() {
+  const m = document.getElementById("dynPickLogModalV5831");
+  if (m) m.style.display = "none";
+}
+
+function renderDynPickLogModalV5831() {
+  const statsEl = document.getElementById("dynPickLogStatsV5831");
+  const bodyEl = document.getElementById("dynPickLogBodyV5831");
+  if (!statsEl || !bodyEl) return;
+  const { ymd } = _v5831BjParts();
+  const log = _v5831LoadDynLog();
+  const todayCnt = log.filter((r) => r.date === ymd).length;
+  const rets = log.map((r) => (r.firstPx > 0 ? ((Number(r.lastPx || r.firstPx) - r.firstPx) / r.firstPx) * 100 : 0));
+  const avgRet = rets.length ? (rets.reduce((a, b) => a + b, 0) / rets.length) : 0;
+  const winCnt = rets.filter((x) => x > 0).length;
+  const winRate = rets.length ? (winCnt / rets.length) * 100 : 0;
+  const bestRet = rets.length ? Math.max(...rets) : 0;
+  statsEl.innerHTML = `
+    <div class="v5831-kpi"><div class="v5831-kpi-k">累计捕捉只数</div><div class="v5831-kpi-v">${log.length}</div></div>
+    <div class="v5831-kpi"><div class="v5831-kpi-k">今日捕捉 (${ymd.slice(5)})</div><div class="v5831-kpi-v">${todayCnt}</div></div>
+    <div class="v5831-kpi"><div class="v5831-kpi-k">验证胜率 (&gt;0%)</div><div class="v5831-kpi-v ${winRate >= 50 ? "up" : ""}">${winRate.toFixed(1)}%</div></div>
+    <div class="v5831-kpi"><div class="v5831-kpi-k">平均捕捉后盈亏</div><div class="v5831-kpi-v ${avgRet >= 0 ? "up" : "dn"}">${avgRet >= 0 ? "+" : ""}${avgRet.toFixed(2)}%</div></div>
+    <div class="v5831-kpi"><div class="v5831-kpi-k">最高单票收益</div><div class="v5831-kpi-v up">+${bestRet.toFixed(2)}%</div></div>
+  `;
+  if (!log.length) {
+    bodyEl.innerHTML = `<div style="padding:20px;text-align:center;color:var(--txt-3);font-size:12px;">暂无动态捕捉记录。开盘打开「⚡ 动态选股」页扫盘时，系统会自动把每天抓到的票永久记录在这里（不会消失），方便你随时回来验证准不准、能不能赚钱！</div>`;
+    return;
+  }
+  bodyEl.innerHTML = log.slice(0, 120).map((r) => {
+    const ret = r.firstPx > 0 ? ((Number(r.lastPx || r.firstPx) - r.firstPx) / r.firstPx) * 100 : 0;
+    const peakRet = r.firstPx > 0 ? ((Number(r.peakPx || r.firstPx) - r.firstPx) / r.firstPx) * 100 : 0;
+    return `<div class="v5831-row">
+      <div style="min-width:155px;">
+        <b style="font-size:13px;">${esc(r.name)}</b> <span style="color:var(--txt-3);font-size:10.5px;">${esc(r.code)}</span>
+        <div style="font-size:10px;color:var(--txt-3);">${esc(r.date)} ${esc(r.firstTime)} · ${esc(r.pool)} · 命中${r.hits || 1}次</div>
+      </div>
+      <div style="font-size:11.2px;">
+        首捕 <b>${Number(r.firstPx).toFixed(2)}</b> → 现价 <b>${Number(r.lastPx).toFixed(2)}</b>
+        <span style="color:var(--txt-3);font-size:10px;">(最高+${peakRet.toFixed(1)}%)</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <b class="${ret >= 0 ? "up" : "dn"}" style="font-size:13px;">${ret >= 0 ? "+" : ""}${ret.toFixed(2)}%</b>
+        <button type="button" class="v5827-mini-btn sim-btn" onclick="openPaperTradeModalV5831(event,'${esc(r.code)}','${esc(r.name)}',${Number(r.lastPx || r.firstPx)},'📒捕捉验证')">🎮模拟</button>
+        <button type="button" class="v5827-mini-btn" onclick="closeDynPickLogModalV5831();openStockFromRadarV570('${esc(r.code)}')">详情</button>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+async function refreshDynPickLogPricesV5831() {
+  const log = _v5831LoadDynLog();
+  if (!log.length) return;
+  const codes = [...new Set(log.map((r) => String(r.code)).filter(Boolean))].slice(0, 80);
+  if (typeof showToast === "function") showToast(`🔄 正在刷新 ${codes.length} 只历史捕捉票现价…`, "info", 2200);
+  try {
+    const qMap = (V49.liveQt && typeof V49.liveQt === "object") ? V49.liveQt : {};
+    if (typeof fetchBatchLiveQuotes === "function") {
+      try { await fetchBatchLiveQuotes(codes); } catch (_) {}
+    }
+    let updated = 0;
+    log.forEach((r) => {
+      const q = qMap[r.code] || (V49.liveQt && V49.liveQt[r.code]);
+      const px = Number((q && (q.price || q.px)) || 0);
+      if (px > 0) {
+        r.lastPx = px;
+        if (px > Number(r.peakPx || 0)) r.peakPx = px;
+        updated++;
+      }
+    });
+    _v5831SaveDynLog(log);
+    renderDynPickLogModalV5831();
+    if (typeof showToast === "function") showToast(`✅ 已同步 ${updated} 只捕捉票最新价格`, "info", 2200);
+  } catch (e) {
+    renderDynPickLogModalV5831();
+  }
+}
+
+function exportDynPickLogJsonV5831() {
+  const data = JSON.stringify(_v5831LoadDynLog(), null, 2);
+  const blob = new Blob([data], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `dyn_pick_log_${_v5831BjParts().ymd}.json`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+function clearOldDynPickLogV5831() {
+  const { ymd } = _v5831BjParts();
+  if (!confirm("只保留今日捕捉记录，清除更早的历史记录？")) return;
+  _v5831SaveDynLog(_v5831LoadDynLog().filter((r) => r.date === ymd));
+  renderDynPickLogModalV5831();
+}
+
+/* --- 独立虚拟模拟交易终端（初始 ¥200,000，与实盘 100% 物理隔离） --- */
+function _v5831LoadPaper() {
+  const def = { initCash: 200000, cash: 200000, positions: {}, trades: [] };
+  try {
+    const raw = localStorage.getItem(PAPER_STATE_KEY_V5831);
+    if (!raw) return def;
+    const obj = JSON.parse(raw);
+    if (!obj || typeof obj !== "object") return def;
+    return {
+      initCash: Number(obj.initCash || 200000),
+      cash: Number(obj.cash != null ? obj.cash : 200000),
+      positions: obj.positions && typeof obj.positions === "object" ? obj.positions : {},
+      trades: Array.isArray(obj.trades) ? obj.trades : []
+    };
+  } catch (_) { return def; }
+}
+
+function _v5831SavePaper(st) {
+  try { localStorage.setItem(PAPER_STATE_KEY_V5831, JSON.stringify(st)); } catch (_) {}
+}
+
+function openPaperTradeModalV5831(ev, code, name, px, pool) {
+  if (ev && ev.stopPropagation) ev.stopPropagation();
+  if (code) {
+    const q = (V49.liveQt && V49.liveQt[code]) || null;
+    const bestPx = Number(px || (q && (q.price || q.px)) || 0);
+    _paperPrefillV5831 = {
+      code: String(code),
+      name: String(name || code),
+      px: bestPx > 0 ? bestPx : 10.0,
+      pool: String(pool || "手动")
+    };
+    _paperActiveTabV5831 = "order";
+  } else if (!_paperPrefillV5831.code) {
+    _paperActiveTabV5831 = "pos";
+  }
+  const m = document.getElementById("paperTradeModalV5831");
+  if (m) m.style.display = "flex";
+  renderPaperTradeModalV5831();
+}
+
+function closePaperTradeModalV5831() {
+  const m = document.getElementById("paperTradeModalV5831");
+  if (m) m.style.display = "none";
+}
+
+function setPaperTabV5831(tab) {
+  _paperActiveTabV5831 = tab;
+  renderPaperTradeModalV5831();
+}
+
+function setPaperQuickAmtV5831(amt) {
+  const pxInp = document.getElementById("ptPxInpV5831");
+  const shInp = document.getElementById("ptSharesInpV5831");
+  const px = Number(pxInp ? pxInp.value : 0);
+  if (px > 0 && shInp) {
+    const lots = Math.max(1, Math.floor(amt / (px * 100)));
+    shInp.value = lots * 100;
+  }
+}
+
+function submitPaperOrderV5831(side) {
+  const st = _v5831LoadPaper();
+  const code = String((document.getElementById("ptCodeInpV5831") || {}).value || "").trim();
+  const name = String((document.getElementById("ptNameInpV5831") || {}).value || code).trim();
+  const px = Number((document.getElementById("ptPxInpV5831") || {}).value || 0);
+  const shares = Math.floor(Number((document.getElementById("ptSharesInpV5831") || {}).value || 0) / 100) * 100;
+  const note = String((document.getElementById("ptNoteInpV5831") || {}).value || _paperPrefillV5831.pool || "模拟").trim();
+  if (!code || !(px > 0) || !(shares >= 100)) {
+    if (typeof showToast === "function") showToast("⚠️ 请填写正确的代码、价格与股数（100股整数倍）", "warn");
+    return;
+  }
+  const { ymd, hms } = _v5831BjParts();
+  const amt = px * shares;
+  if (side === "BUY") {
+    if (amt > st.cash + 0.01) {
+      if (typeof showToast === "function") showToast(`⚠️ 模拟可用资金不足（当前 ¥${st.cash.toFixed(0)}）`, "warn");
+      return;
+    }
+    st.cash -= amt;
+    const pos = st.positions[code] || { code, name, shares: 0, avgCost: 0, buyDate: ymd, source: note };
+    const totalCost = pos.avgCost * pos.shares + amt;
+    pos.shares += shares;
+    pos.avgCost = totalCost / pos.shares;
+    pos.name = name;
+    st.positions[code] = pos;
+    st.trades.unshift({ ts: `${ymd} ${hms.slice(0, 5)}`, side: "BUY", code, name, px, shares, amt, pnl: 0, pnlPct: 0, note });
+    if (typeof showToast === "function") showToast(`✅ 模拟买入 ${name}(${code}) ${shares}股 @ ${px.toFixed(2)}`, "info", 2600);
+  } else {
+    const pos = st.positions[code];
+    if (!pos || pos.shares < shares) {
+      if (typeof showToast === "function") showToast("⚠️ 模拟持仓股数不足", "warn");
+      return;
+    }
+    const pnl = (px - pos.avgCost) * shares;
+    const pnlPct = pos.avgCost > 0 ? ((px - pos.avgCost) / pos.avgCost) * 100 : 0;
+    st.cash += amt;
+    pos.shares -= shares;
+    if (pos.shares <= 0) delete st.positions[code];
+    st.trades.unshift({ ts: `${ymd} ${hms.slice(0, 5)}`, side: "SELL", code, name: pos.name || name, px, shares, amt, pnl, pnlPct, note });
+    if (typeof showToast === "function") showToast(`✅ 模拟卖出 ${name} ${shares}股，盈亏 ${pnl >= 0 ? "+" : ""}${pnl.toFixed(0)}元 (${pnlPct >= 0 ? "+" : ""}${pnlPct.toFixed(2)}%)`, "info", 3000);
+  }
+  _v5831SavePaper(st);
+  _paperActiveTabV5831 = "pos";
+  renderPaperTradeModalV5831();
+}
+
+function quickClosePaperPosV5831(code) {
+  const st = _v5831LoadPaper();
+  const pos = st.positions[code];
+  if (!pos) return;
+  const q = (V49.liveQt && V49.liveQt[code]) || null;
+  const px = Number((q && (q.price || q.px)) || pos.avgCost || 0);
+  const { ymd, hms } = _v5831BjParts();
+  const amt = px * pos.shares;
+  const pnl = (px - pos.avgCost) * pos.shares;
+  const pnlPct = pos.avgCost > 0 ? ((px - pos.avgCost) / pos.avgCost) * 100 : 0;
+  st.cash += amt;
+  st.trades.unshift({ ts: `${ymd} ${hms.slice(0, 5)}`, side: "SELL", code, name: pos.name, px, shares: pos.shares, amt, pnl, pnlPct, note: "一键平仓" });
+  delete st.positions[code];
+  _v5831SavePaper(st);
+  renderPaperTradeModalV5831();
+}
+
+function resetPaperAccountV5831() {
+  if (!confirm("确认重置虚拟模拟盘为 ¥200,000（不影响实盘账本）？")) return;
+  _v5831SavePaper({ initCash: 200000, cash: 200000, positions: {}, trades: [] });
+  renderPaperTradeModalV5831();
+}
+
+function exportPaperTradesV5831() {
+  const blob = new Blob([JSON.stringify(_v5831LoadPaper(), null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `paper_trades_${_v5831BjParts().ymd}.json`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+function renderPaperTradeModalV5831() {
+  const tabsEl = document.getElementById("paperTradeTabsV5831");
+  const bodyEl = document.getElementById("paperTradeBodyV5831");
+  if (!tabsEl || !bodyEl) return;
+  const st = _v5831LoadPaper();
+  const posList = Object.values(st.positions || {});
+  const sells = st.trades.filter((t) => t.side === "SELL");
+  let mv = 0;
+  posList.forEach((p) => {
+    const q = (V49.liveQt && V49.liveQt[p.code]) || null;
+    const lp = Number((q && (q.price || q.px)) || p.avgCost || 0);
+    mv += lp * p.shares;
+  });
+  const totalEq = st.cash + mv;
+  const totalPnl = totalEq - st.initCash;
+  const totalPct = st.initCash > 0 ? (totalPnl / st.initCash) * 100 : 0;
+  tabsEl.innerHTML = `
+    <button type="button" class="v5831-tab ${_paperActiveTabV5831 === "order" ? "on" : ""}" onclick="setPaperTabV5831('order')">📝 模拟下单</button>
+    <button type="button" class="v5831-tab ${_paperActiveTabV5831 === "pos" ? "on" : ""}" onclick="setPaperTabV5831('pos')">💼 模拟持仓 (${posList.length})</button>
+    <button type="button" class="v5831-tab ${_paperActiveTabV5831 === "log" ? "on" : ""}" onclick="setPaperTabV5831('log')">📊 流水 &amp; 统计 (${st.trades.length})</button>
+  `;
+  const summaryHtml = `<div class="v5831-kpi-grid" style="margin-bottom:10px;">
+    <div class="v5831-kpi"><div class="v5831-kpi-k">模拟总资产</div><div class="v5831-kpi-v">¥${Math.round(totalEq).toLocaleString()}</div></div>
+    <div class="v5831-kpi"><div class="v5831-kpi-k">可用现金</div><div class="v5831-kpi-v">¥${Math.round(st.cash).toLocaleString()}</div></div>
+    <div class="v5831-kpi"><div class="v5831-kpi-k">总盈亏</div><div class="v5831-kpi-v ${totalPnl >= 0 ? "up" : "dn"}">${totalPnl >= 0 ? "+" : ""}${Math.round(totalPnl).toLocaleString()} (${totalPct >= 0 ? "+" : ""}${totalPct.toFixed(2)}%)</div></div>
+  </div>`;
+  if (_paperActiveTabV5831 === "order") {
+    const pf = _paperPrefillV5831;
+    bodyEl.innerHTML = `${summaryHtml}
+      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;">
+        <label style="font-size:11px;color:var(--txt-2);">股票代码<input id="ptCodeInpV5831" class="f-inp" value="${esc(pf.code)}" placeholder="如 600519"></label>
+        <label style="font-size:11px;color:var(--txt-2);">股票简称<input id="ptNameInpV5831" class="f-inp" value="${esc(pf.name)}" placeholder="如 贵州茅台"></label>
+        <label style="font-size:11px;color:var(--txt-2);">模拟成交价<input id="ptPxInpV5831" type="number" step="0.01" class="f-inp" value="${pf.px ? Number(pf.px).toFixed(2) : ""}"></label>
+        <label style="font-size:11px;color:var(--txt-2);">股数（100整数倍）<input id="ptSharesInpV5831" type="number" step="100" min="100" class="f-inp" value="1000"></label>
+      </div>
+      <div style="display:flex;gap:5px;flex-wrap:wrap;margin:8px 0;">
+        <span style="font-size:11px;color:var(--txt-3);align-self:center;">快捷仓位：</span>
+        <button type="button" class="pill-btn" onclick="setPaperQuickAmtV5831(10000)">1万</button>
+        <button type="button" class="pill-btn" onclick="setPaperQuickAmtV5831(20000)">2万</button>
+        <button type="button" class="pill-btn" onclick="setPaperQuickAmtV5831(50000)">5万</button>
+        <button type="button" class="pill-btn" onclick="setPaperQuickAmtV5831(100000)">10万</button>
+      </div>
+      <label style="display:block;font-size:11px;color:var(--txt-2);margin-bottom:10px;">来源/备注<input id="ptNoteInpV5831" class="f-inp" value="${esc(pf.pool || "")}" placeholder="如：⚡动态雷达 2帧确认"></label>
+      <div style="display:flex;gap:8px;">
+        <button type="button" class="btn btn-gold" style="flex:1;" onclick="submitPaperOrderV5831('BUY')">📈 模拟买入</button>
+        <button type="button" class="btn btn-gray" style="flex:1;" onclick="submitPaperOrderV5831('SELL')">📉 模拟卖出</button>
+      </div>`;
+  } else if (_paperActiveTabV5831 === "pos") {
+    bodyEl.innerHTML = summaryHtml + (posList.length ? posList.map((p) => {
+      const q = (V49.liveQt && V49.liveQt[p.code]) || null;
+      const lp = Number((q && (q.price || q.px)) || p.avgCost || 0);
+      const uPnl = (lp - p.avgCost) * p.shares;
+      const uPct = p.avgCost > 0 ? ((lp - p.avgCost) / p.avgCost) * 100 : 0;
+      return `<div class="v5831-row">
+        <div>
+          <b>${esc(p.name)}</b> <span style="font-size:10.5px;color:var(--txt-3);">${esc(p.code)}</span>
+          <div style="font-size:10px;color:var(--txt-3);">${p.shares}股 · 成本${p.avgCost.toFixed(2)} · 现价${lp.toFixed(2)} · ${esc(p.source || "")}</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <b class="${uPnl >= 0 ? "up" : "dn"}">${uPnl >= 0 ? "+" : ""}${Math.round(uPnl)}元 (${uPct >= 0 ? "+" : ""}${uPct.toFixed(2)}%)</b>
+          <button type="button" class="pill-btn" onclick="quickClosePaperPosV5831('${esc(p.code)}')">平仓</button>
+        </div>
+      </div>`;
+    }).join("") : `<div style="padding:18px;text-align:center;color:var(--txt-3);font-size:12px;">当前模拟空仓。在任意股票卡点「🎮模拟」即可一键模拟买入！</div>`);
+  } else {
+    const winSells = sells.filter((t) => Number(t.pnl || 0) > 0).length;
+    const wr = sells.length ? (winSells / sells.length) * 100 : 0;
+    bodyEl.innerHTML = `${summaryHtml}
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
+        <span style="font-size:11.4px;color:var(--txt-2);">已平仓 <b>${sells.length}</b> 笔 · 胜率 <b>${wr.toFixed(1)}%</b></span>
+        <div style="display:flex;gap:5px;">
+          <button type="button" class="pill-btn" onclick="exportPaperTradesV5831()">📤导出记录</button>
+          <button type="button" class="pill-btn" onclick="resetPaperAccountV5831()">↺重置20万</button>
+        </div>
+      </div>` + (st.trades.length ? st.trades.slice(0, 80).map((t) => `<div class="v5831-row">
+        <div>
+          <span style="font-size:10px;font-weight:900;padding:1px 6px;border-radius:99px;background:${t.side === "BUY" ? "rgba(239,68,68,0.18)" : "rgba(16,185,129,0.18)"};color:${t.side === "BUY" ? "var(--up)" : "var(--dn)"};">${t.side === "BUY" ? "买" : "卖"}</span>
+          <b>${esc(t.name)}</b> <span style="font-size:10px;color:var(--txt-3);">${esc(t.ts)} · ${esc(t.note || "")}</span>
+        </div>
+        <div style="font-size:11.2px;">
+          ${t.shares}股 @ ${Number(t.px).toFixed(2)}
+          ${t.side === "SELL" ? `<b class="${t.pnl >= 0 ? "up" : "dn"}" style="margin-left:6px;">${t.pnl >= 0 ? "+" : ""}${Math.round(t.pnl)}元</b>` : ""}
+        </div>
+      </div>`).join("") : `<div style="padding:18px;text-align:center;color:var(--txt-3);font-size:12px;">暂无模拟成交流水</div>`);
+  }
+}
+

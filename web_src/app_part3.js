@@ -2080,6 +2080,7 @@ function renderRadarCardHtmlV570(it, kind) {
     <div class="radar-card-acts" style="flex-wrap:wrap;gap:4px;">
       <button type="button" class="radar-act-btn" onclick="openBrokerAppWithCodeV50(event,'${it.code}','ths')" style="color:#fda4af;border-color:rgba(244,63,94,0.45);" title="复制代码并直达同花顺">📈同花顺</button>
       <button type="button" class="radar-act-btn" onclick="openBrokerAppWithCodeV50(event,'${it.code}','tdx')" style="color:#86efac;border-color:rgba(34,197,94,0.45);" title="复制代码并直达通达信">💹通达信</button>
+      <button type="button" class="radar-act-btn" onclick="openPaperTradeModalV5831(event,'${it.code}','${esc(it.name)}',${Number(it.px || 0)},'⚡动态雷达')" style="color:#fde68a;border-color:rgba(245,158,11,0.58);background:rgba(245,158,11,0.16);font-weight:900;" title="一键虚拟模拟买入/卖出（独立账本，不动实盘）">🎮模拟</button>
       <button type="button" class="radar-act-btn" onclick="pinCodeToOpenFundMonitorV586(event,'${it.code}','⚡雷达')" style="color:#6ee7b7;border-color:rgba(52,211,153,0.55);font-weight:900;" title="一键加入顶部3秒VIP开盘资金监控舱，实时跟踪买点">➕盯资金</button>
       <button type="button" class="radar-act-btn" onclick="copyStockForGeminiV56(event,'${it.code}')" title="复制该股全部量化数据+公告发给手机Gemini诊断">🤖问Gemini</button>
       <button type="button" class="radar-act-btn" onclick="event.stopPropagation();quickAddHunterToStarV49('${it.code}')" title="一键加入自选">⭐自选</button>
@@ -2243,9 +2244,14 @@ function renderLiveSurgeRadarPageV570(preserveScroll = false) {
     pushSec(curTab === "PULL", "🌊 水下拉升", "水下未翻红(-5%~-0.3%)优先置顶 · 已涨停自动折叠", p, "pull", "暂未扫到符合条件的水下拉升标的，盘中每10秒自动刷新…");
     pushSec(curTab === "UNSEAL", "🪝 水下开板 / 撬板", "🟣妖王撬板哨置顶观察 · 普通开板6年大面高自动折叠", u, "unseal", "暂未扫到撬板/开板标的，盘中每10秒自动刷新…");
   }
-  const _top3Html5822 = renderRadarTop3PickZoneV5822([...actionTop, ...s, ...p, ...u], meta);
+  const _allRadarNow5831 = [...actionTop, ...s, ...p, ...u];
+  if (typeof recordDynamicPicksV5831 === "function") {
+    try { recordDynamicPicksV5831(_allRadarNow5831); } catch (_) {}
+  }
+  const _stickyStrip5831 = (typeof renderStickyDynLogStripV5831 === "function") ? renderStickyDynLogStripV5831(_allRadarNow5831) : "";
+  const _top3Html5822 = renderRadarTop3PickZoneV5822(_allRadarNow5831, meta);
   const secPanoHtml5817 = (typeof renderSectorPanoramaHtmlV5817 === "function") ? renderSectorPanoramaHtmlV5817() : "";
-  contentEl.innerHTML = _top3Html5822 + actionZoneHtml + moodBarHtml + secs.join("") + secPanoHtml5817;
+  contentEl.innerHTML = _top3Html5822 + actionZoneHtml + moodBarHtml + secs.join("") + _stickyStrip5831 + secPanoHtml5817;
   if (_savedHScroll > 0) {
     const _newSw = contentEl.querySelector(".v5817-scroll-wrap");
     if (_newSw) _newSw.scrollLeft = _savedHScroll;
@@ -2997,7 +3003,7 @@ function renderFilterCabinCountsV49() {
       const whenLbl = isHoldPool ? "💼安全护航" : (isLivePool ? "⚡盘中联动" : (isPmPool ? "🌇今日14:50" : "🌅明早09:25"));
       const linkLbl = isHoldPool ? "最高优先" : (isLivePool ? "双向共振" : (isPmPool ? "尾盘潜伏" : (cd.m === "KW_RESONANCE" || cd.m === "AUCTION_DUAL" ? "→P0王炸" : "→3秒VIP")));
       const hitCls = Number(cd.cnt || 0) > 0 ? "v5827-has-hit" : "v5827-is-empty";
-      const refBtnHtml = (isHoldPool ? `<button type="button" onclick="openAddHoldingModalV564(event)" title="直接录入一笔实盘持仓" class="v5827-mini-btn add">➕</button>` : "") + `<button type="button" onclick="event.stopPropagation();refreshSinglePoolV534('${cd.rKey}')" title="独立刷新【${cd.ttl}】" class="v5827-mini-btn">${isThisRef ? "⏳" : "🔄"}</button>`;
+      const refBtnHtml = isHoldPool ? `<button type="button" onclick="openAddHoldingModalV564(event)" title="直接录入一笔实盘持仓" class="v5827-mini-btn add">➕</button>` : "";
       return `
       <div class="v50-scard v5827-scard ${laneCls} ${hitCls} ${cd.act ? "active" : ""}" title="${esc(cd.rule)} | ${esc(cd.stat)}" onclick="${cd.s !== "NONE" ? `setSubCondFilterV49('${cd.m}','${cd.s}')` : `setMasterFilterV49('${cd.m}')`}">
         <div class="v5827-sc-top">
@@ -4319,6 +4325,7 @@ function renderLeftPoolCardsV49(autoSelectFirst = false) {
         <span class="v5828-b-pool ${_isPmBuy5828 ? "pm" : ""}">${_srcPoolLbl5828}</span>
         <span class="v5828-b-when">${esc(_whenBuyLbl5828)}</span>
         ${_dynPill5828}
+        <button type="button" class="v5827-mini-btn sim-btn" onclick="openPaperTradeModalV5831(event,'${it.code}','${esc(it.name)}',${Number(it.px || (it.qt && it.qt.price) || 0)},'${esc(_srcPoolLbl5828)}')" title="一键虚拟模拟买入/卖出（独立账本，不动实盘）">🎮模拟</button>
         <button type="button" class="v5827-mini-btn" onclick="captureCardSnapshotV5826(event,this,'${esc(it.name)}')" title="截取该股高清卡片图">📷</button>
       </div>
       <div class="v50-card-center">
