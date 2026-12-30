@@ -4660,11 +4660,11 @@ def attach_v525_s_tier_defense_py(state_obj: dict) -> None:
         hot_secs = sorted([(k, int(v)) for k, v in sec_zt_map.items() if int(v) >= 4], key=lambda x: -x[1])[:8]
         tot_s = s_up_cnt + s_un_cnt
         if up_ratio < 40.0:
-            banner = f"🛡️ V58.25防守日：全市场上涨{up_ratio:.1f}%<40%，非S级标的已灰显，建议空仓观望"
+            banner = f"🛡️ V58.26防守日：全市场上涨{up_ratio:.1f}%<40%，非S级标的已灰显，建议空仓观望"
         elif tot_s > 0:
-            banner = f"🔥 V58.25主攻日：广度{up_ratio:.1f}% · 命中S级主攻 {tot_s} 只（追强{s_up_cnt} / 水下{s_un_cnt}）"
+            banner = f"🔥 V58.26主攻日：广度{up_ratio:.1f}% · 命中S级主攻 {tot_s} 只（追强{s_up_cnt} / 水下{s_un_cnt}）"
         else:
-            banner = f"⚪ V58.25观望日：广度{up_ratio:.1f}%达标但暂无满足S级主攻标的，非S级已灰显"
+            banner = f"⚪ V58.26观望日：广度{up_ratio:.1f}%达标但暂无满足S级主攻标的，非S级已灰显"
 
         state_obj["v525_s_tier_summary"] = {
             "enabled": True,
@@ -4718,7 +4718,7 @@ def build_v53_kw_resonance_pool_py(state_obj: dict) -> None:
         state_obj["sector_zt_map"] = sec_zt_map
 
         kw_items = list(globals().get("_V53_KW_SCAN_CACHE") or [])
-        # V58.25 防盘中保鲜清空护盾：watch_only/push 模式未跑全市场扫描时，若 state_obj 为空，先从现存 docs/data.json 承接昨日/同日备战池，绝不误清空！
+        # V58.26 防盘中保鲜清空护盾：watch_only/push 模式未跑全市场扫描时，若 state_obj 为空，先从现存 docs/data.json 承接昨日/同日备战池，绝不误清空！
         _disk_prev_state_v5823 = None
         if (not kw_items) and (not state_obj.get("kw_resonance_pool") or not state_obj.get("anti_nuke_longleg_pool")):
             try:
@@ -4820,7 +4820,7 @@ def build_v53_kw_resonance_pool_py(state_obj: dict) -> None:
         }
         print(f"🔑 [V53.3 关键词共振] 构建完成: 共 {len(kw_items[:30])} 只 (高亮主攻 {clean_cnt} / 灰显观望 {max(0, len(kw_items[:30]) - clean_cnt)})", flush=True)
 
-        # V53.3/V58.25 第8独立策略卡「🦵 09:25 反核大长腿」持久化组装（--watch/push保鲜时从内存或现存docs/data.json承接，绝不误清空！）
+        # V53.3/V58.26 第8独立策略卡「🦵 09:25 反核大长腿」持久化组装（--watch/push保鲜时从内存或现存docs/data.json承接，绝不误清空！）
         anll_items = list(globals().get("_V53_ANLL_SCAN_CACHE") or [])
         _an_src_prev = state_obj.get("anti_nuke_longleg_pool") if (isinstance(state_obj.get("anti_nuke_longleg_pool"), list) and len(state_obj.get("anti_nuke_longleg_pool")) > 0) else (
             (_disk_prev_state_v5823.get("anti_nuke_longleg_pool") if isinstance(_disk_prev_state_v5823, dict) else []) or []

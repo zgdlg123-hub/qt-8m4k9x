@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
-  <title>双核驾驶舱 V58.25 · 板块主线软加权 × Top3精选傻瓜执行单(零删票/保独立牛)</title>
+  <title>双核驾驶舱 V58.26 · 板块主线软加权 × Top3精选傻瓜执行单(零删票/保独立牛)</title>
   <meta name="theme-color" content="#131A29" id="v457ThemeColorMeta">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -44,7 +44,7 @@
       <div class="brand-chip" onclick="showVersionToastV49()" title="qt-8m4k9x × FlowRadar × StockDoctor × ForwardLedger 四页合一大一统主站">
         <img id="v457TopBrandImg" alt="" style="width:18px;height:18px;border-radius:4px;display:none;">
         <span>⚡ 双核驾驶舱</span>
-        <span class="brand-ver">V58.25</span>
+        <span class="brand-ver">V58.26</span>
       </div>
 
       <div class="status-pill ok num" id="clockStatusPill" onclick="pollWatchPoolNow(true)" title="点击立即手动刷新盘口">
@@ -69,6 +69,7 @@
       </div>
 
       <div class="ctrl-cluster">
+        <button type="button" class="t-btn" id="btnSnapFullV5826" onclick="captureFullPageSnapshotV5826()" style="border-color:rgba(250,204,21,0.52);color:#fef08a;font-weight:900;" title="一键截取当前页面高清快照">📸截全屏</button>
         <button type="button" class="t-btn" id="btnOpenHistoryVerifyV534" onclick="openHistoryVerifyPageV534('ALL')" style="border-color:rgba(52,211,153,0.58);color:#6ee7b7;font-weight:900;" title="回看近60日全部策略选股、T+1~T+5真实走势、6维吃肉vs吃面归因与防守拦截对照账">📊历史验真</button>
         <button type="button" class="t-btn" id="btnOpenLedger" onclick="openLedgerDrawer('journal')" title="你的个人实盘持仓与交割账本（系统策略准度请点左侧「📊历史验真」）">📒实盘账本</button>
         <button type="button" class="t-btn" id="btnWechatPushQuick" onclick="openWechatPushQuickModalV49()" title="PushPlus 微信推送控制台（实时买点直推 + 次日选股池推送）">📲微信推送</button>
@@ -465,6 +466,32 @@
   <span id="aiDiagFabBadge" style="background:rgba(248,207,92,0.22);color:#fef08a;border:1px solid rgba(248,207,92,0.55);border-radius:99px;padding:0 6px;font-size:10.2px;font-weight:900;">0</span>
 </button>
 <div id="v49Toast"></div>
+
+<!-- V58.26 底部悬浮拇指胶囊 Dock（解决返回按钮太高 + 主页零评价入口 + 一键搜股！） -->
+<nav class="v5826-bottom-dock" id="v5826DockMain">
+  <button type="button" class="v5826-dk-btn on" id="v5826DockBtnDyn" onclick="openLiveSurgeRadarPageV570()">⚡ 动态选股</button>
+  <button type="button" class="v5826-dk-btn" id="v5826DockBtnSta" onclick="openHomePageV50()">📊 静态(10)</button>
+  <button type="button" class="v5826-dk-btn" onclick="openQuickSearchModalV5826()">🔍 搜股</button>
+  <button type="button" class="v5826-dk-btn" onclick="openLedgerDrawer('journal')">💰 持仓</button>
+</nav>
+<nav class="v5826-bottom-dock" id="v5826DockDetail" style="display:none;">
+  <button type="button" class="v5826-dk-btn back" onclick="openHomePageV50()">← 返回</button>
+  <button type="button" class="v5826-dk-btn act" onclick="openBrokerAppWithCodeV50(event, V49.focusCode, 'ths')">📈 同花顺</button>
+  <button type="button" class="v5826-dk-btn act" onclick="pinCodeToOpenFundMonitorV586(event, V49.focusCode, '📈详情')">➕ 盯资金</button>
+  <button type="button" class="v5826-dk-btn" onclick="captureFullPageSnapshotV5826()">📷 截图</button>
+</nav>
+
+<!-- V58.26 全市场极速搜股弹窗 -->
+<div class="v5826-search-modal" id="v5826QuickSearchModal" onclick="if(event.target===this) closeQuickSearchModalV5826()">
+  <div class="v5826-sm-box" onclick="event.stopPropagation()">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <span style="font-weight:900;font-size:13.5px;color:#fde047;">🔍 全市场搜股直达量化详情</span>
+      <button type="button" class="pill-btn" onclick="closeQuickSearchModalV5826()">✕</button>
+    </div>
+    <input type="text" id="v5826QuickSearchInput" class="v5826-sm-inp" autocomplete="off" placeholder="输入6位代码或简称（如 605378 / 龙蟠）…" oninput="renderQuickSearchResultsV5826(this.value)" onkeydown="if(event.key==='Enter'){const first=document.querySelector('#v5826QuickSearchRes .v5826-sr-row');if(first)first.click();}">
+    <div id="v5826QuickSearchRes" style="max-height:52vh;overflow:auto;"></div>
+  </div>
+</div>
 
 <!-- V58.17 板块成分股涨跌钻取弹窗 -->
 <div class="modal-bg" id="sectorConstituentsModalV5817" onclick="if(event.target===this) closeSectorConstituentsModalV5817()">
