@@ -10,4 +10,4 @@
 - app_part7.js -> app_part7.js.txt (53,715 B / 52.5 KB)
 - manifest.json -> manifest.json.txt (357 B / 0.3 KB)
 - shell.html -> shell.html.txt (75,848 B / 74.1 KB)
-- styles.css -> styles.css.txt (86,674 B / 84.6 KB)
+- styles.css -> styles.css.txt (101,330 B / 99.0 KB)

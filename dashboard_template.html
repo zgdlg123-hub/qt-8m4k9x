@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
-  <title>双核驾驶舱 V58.28 · 板块主线软加权 × Top3精选傻瓜执行单(零删票/保独立牛)</title>
+  <title>双核驾驶舱 V58.29 · 板块主线软加权 × Top3精选傻瓜执行单(零删票/保独立牛)</title>
   <meta name="theme-color" content="#131A29" id="v457ThemeColorMeta">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -37,31 +37,31 @@
   <style>
     /* ==================== 7 套高定镜面鎏金与现代旗舰主题体系 ==================== */
     :root, html[data-theme="obsidian_gold"] {
-      --bg: #05060a;
-      --bg-glow: radial-gradient(ellipse at 16% -6%, rgba(248, 207, 92, 0.14) 0%, transparent 50%), radial-gradient(ellipse at 86% 8%, rgba(34, 229, 139, 0.06) 0%, transparent 46%);
-      --card: #0c0f17;
-      --card-2: #121725;
-      --inset: #080b12;
-      --border: rgba(248, 207, 92, 0.28);
-      --border-hi: rgba(255, 224, 130, 0.74);
-      --border-sub: rgba(255, 255, 255, 0.08);
-      --txt-1: #fbf8f0;
-      --txt-2: #d8d0be;
-      --txt-3: #8c95a6;
-      --gold: #f8cf5c;
-      --gold-2: #ffe8a3;
-      --gold-grad: linear-gradient(135deg, #fff4c8 0%, #f8cf5c 48%, #c98a14 100%);
-      --gold-on: #150f03;
-      --up: #ff4d5a;
-      --dn: #22e58b;
+      --bg: #0a0f1a;
+      --bg-glow: radial-gradient(ellipse at 14% -6%, rgba(45, 212, 191, 0.12) 0%, transparent 48%), radial-gradient(ellipse at 86% 4%, rgba(245, 158, 11, 0.10) 0%, transparent 46%), radial-gradient(ellipse at 50% 100%, rgba(56, 189, 248, 0.06) 0%, transparent 50%);
+      --card: rgba(16, 22, 35, 0.88);
+      --card-2: #172033;
+      --inset: rgba(8, 12, 22, 0.80);
+      --border: rgba(148, 163, 184, 0.20);
+      --border-hi: rgba(251, 191, 36, 0.82);
+      --border-sub: rgba(148, 163, 184, 0.12);
+      --txt-1: #f8fafc;
+      --txt-2: #cbd5e1;
+      --txt-3: #8fa0b8;
+      --gold: #fbbf24;
+      --gold-2: #fde68a;
+      --gold-grad: linear-gradient(135deg, #fbbf24 0%, #f59e0b 55%, #ea580c 100%);
+      --gold-on: #120b02;
+      --up: #ff5c6c;
+      --dn: #2dd4bf;
       --warn: #fbbf24;
       --blue: #38bdf8;
       --purple: #c084fc;
-      --shadow: 0 10px 28px rgba(0, 0, 0, 0.56);
-      --chart-bg: #080b12;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.52);
+      --chart-bg: #0a0f1a;
       --chart-axis: #94a3b8;
       --chart-split: rgba(148, 163, 184, 0.11);
-      --topbar-bg: rgba(10, 13, 20, 0.94);
+      --topbar-bg: rgba(13, 19, 32, 0.88);
     }
     html[data-theme="crimson_black"] {
       --bg: #070507;
@@ -1632,6 +1632,342 @@ body { padding-bottom: 84px !important; }
   background: rgba(15, 23, 42, 0.84) !important;
   border-color: rgba(148, 163, 184, 0.18) !important;
 }
+
+/* ==================== V58.29 1:1 还原目标主题：深海蓝黑毛玻璃 + 琥珀金/翠绿/珊瑚红/青绿发光描边 + 全胶囊交互 ==================== */
+html[data-theme="obsidian_gold"] body {
+  background-color: #0a0f1a !important;
+  background-image:
+    radial-gradient(ellipse 68% 42% at 14% -4%, rgba(45, 212, 191, 0.13) 0%, transparent 56%),
+    radial-gradient(ellipse 60% 38% at 88% 2%, rgba(245, 158, 11, 0.11) 0%, transparent 52%),
+    radial-gradient(ellipse 70% 45% at 50% 102%, rgba(56, 189, 248, 0.08) 0%, transparent 55%) !important;
+  background-attachment: fixed;
+}
+
+/* 1. 顶部双核驾驶舱大胶囊条 */
+html[data-theme="obsidian_gold"] .v49-topbar {
+  border-radius: 999px !important;
+  padding: 7px 14px !important;
+  background: linear-gradient(180deg, rgba(19, 26, 42, 0.90) 0%, rgba(12, 17, 29, 0.92) 100%) !important;
+  border: 1px solid rgba(148, 163, 184, 0.24) !important;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+}
+@media (max-width: 760px) {
+  html[data-theme="obsidian_gold"] .v49-topbar {
+    border-radius: 22px !important;
+    padding: 8px 11px !important;
+  }
+}
+html[data-theme="obsidian_gold"] .brand-chip {
+  color: #f8fafc !important;
+  font-size: 13.5px !important;
+  letter-spacing: 0.2px;
+}
+html[data-theme="obsidian_gold"] .brand-ver {
+  border-radius: 999px !important;
+  padding: 2px 8px !important;
+  background: linear-gradient(135deg, #fde68a 0%, #fbbf24 45%, #f59e0b 100%) !important;
+  color: #1c1204 !important;
+  box-shadow: 0 2px 10px rgba(245, 158, 11, 0.28);
+}
+html[data-theme="obsidian_gold"] .status-pill {
+  background: rgba(15, 23, 42, 0.72) !important;
+  border: 1px solid rgba(148, 163, 184, 0.22) !important;
+  border-radius: 999px !important;
+  padding: 3.5px 9px !important;
+}
+html[data-theme="obsidian_gold"] .status-pill.ok {
+  border-color: rgba(45, 212, 191, 0.46) !important;
+  background: rgba(16, 185, 129, 0.12) !important;
+  color: #6ee7b7 !important;
+}
+html[data-theme="obsidian_gold"] .status-pill.bad {
+  border-color: rgba(248, 113, 113, 0.48) !important;
+  background: rgba(127, 29, 29, 0.28) !important;
+  color: #fca5a5 !important;
+}
+html[data-theme="obsidian_gold"] .status-pill.warn {
+  border-color: rgba(251, 191, 36, 0.56) !important;
+  background: rgba(245, 158, 11, 0.15) !important;
+  color: #fde68a !important;
+}
+html[data-theme="obsidian_gold"] .t-btn {
+  border-radius: 999px !important;
+  padding: 4.5px 10px !important;
+  background: rgba(30, 41, 59, 0.68) !important;
+  border: 1px solid rgba(148, 163, 184, 0.24) !important;
+  color: #e2e8f0 !important;
+  transition: border-color 0.16s ease, background 0.16s ease, transform 0.12s ease;
+}
+html[data-theme="obsidian_gold"] .t-btn:hover {
+  border-color: rgba(251, 191, 36, 0.60) !important;
+  background: rgba(39, 51, 74, 0.85) !important;
+}
+
+/* 2. 实时预警提醒框（翠绿/青色发光细框 + 胶囊条） */
+html[data-theme="obsidian_gold"] .alert-risk-cabin.v5828-alert-panel {
+  border-radius: 20px !important;
+  padding: 10px 13px !important;
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.13) 0%, rgba(12, 19, 32, 0.90) 58%, rgba(20, 184, 166, 0.10) 100%) !important;
+  border: 1.5px solid rgba(45, 212, 191, 0.58) !important;
+  box-shadow: 0 0 24px rgba(16, 185, 129, 0.16), 0 10px 26px rgba(0, 0, 0, 0.40), inset 0 1px 0 rgba(167, 243, 208, 0.10) !important;
+}
+html[data-theme="obsidian_gold"] .v5828-arc-prominent {
+  border-radius: 14px !important;
+  background: rgba(7, 12, 22, 0.48) !important;
+  border: 1px solid rgba(52, 211, 153, 0.24) !important;
+  padding: 6px 9px !important;
+}
+html[data-theme="obsidian_gold"] .arc-lbl {
+  border-radius: 999px !important;
+  padding: 2.5px 8px !important;
+}
+html[data-theme="obsidian_gold"] .arc-lbl.stream {
+  background: rgba(16, 185, 129, 0.16) !important;
+  border: 1px solid rgba(52, 211, 153, 0.52) !important;
+  color: #6ee7b7 !important;
+}
+html[data-theme="obsidian_gold"] .arc-chip {
+  border-radius: 999px !important;
+  padding: 4px 10px !important;
+  background: rgba(11, 17, 29, 0.84) !important;
+  border: 1px solid rgba(148, 163, 184, 0.24) !important;
+}
+html[data-theme="obsidian_gold"] .arc-chip.whistle {
+  border-color: rgba(251, 191, 36, 0.62) !important;
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.14), rgba(11, 17, 29, 0.88)) !important;
+  box-shadow: 0 0 12px rgba(245, 158, 11, 0.14);
+}
+html[data-theme="obsidian_gold"] .arc-chip.buy {
+  border-color: rgba(52, 211, 153, 0.64) !important;
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.15), rgba(11, 17, 29, 0.88)) !important;
+  box-shadow: 0 0 12px rgba(16, 185, 129, 0.16);
+}
+html[data-theme="obsidian_gold"] .arc-chip.urgent {
+  border-color: rgba(255, 92, 108, 0.66) !important;
+  background: linear-gradient(135deg, rgba(244, 63, 94, 0.16), rgba(11, 17, 29, 0.88)) !important;
+  box-shadow: 0 0 12px rgba(244, 63, 94, 0.16);
+}
+
+/* 3. 筛选舱外框 & 三色时段筛选条（实心琥珀橙选中态） */
+html[data-theme="obsidian_gold"] .filter-cabin {
+  background: rgba(12, 17, 29, 0.72) !important;
+  border: 1px solid rgba(148, 163, 184, 0.16) !important;
+  border-radius: 22px !important;
+  padding: 10px 12px !important;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.34);
+}
+html[data-theme="obsidian_gold"] .v5828-lp {
+  padding: 5.5px 13px !important;
+  border-radius: 999px !important;
+  background: rgba(15, 22, 36, 0.84) !important;
+  border: 1px solid rgba(148, 163, 184, 0.24) !important;
+  color: #cbd5e1 !important;
+  transition: all 0.16s ease;
+}
+html[data-theme="obsidian_gold"] .v5828-lp.on {
+  background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 58%, #ea580c 100%) !important;
+  border-color: transparent !important;
+  color: #140c02 !important;
+  font-weight: 900 !important;
+  box-shadow: 0 4px 14px rgba(245, 158, 11, 0.34) !important;
+}
+html[data-theme="obsidian_gold"] .v5828-lp.pm.on {
+  background: linear-gradient(135deg, #22d3ee 0%, #06b6d4 100%) !important;
+  border-color: transparent !important;
+  color: #06202b !important;
+  box-shadow: 0 4px 14px rgba(6, 182, 212, 0.32) !important;
+}
+html[data-theme="obsidian_gold"] .v5828-lp.lv.on {
+  background: linear-gradient(135deg, #c084fc 0%, #9333ea 100%) !important;
+  border-color: transparent !important;
+  color: #fff !important;
+  box-shadow: 0 4px 14px rgba(168, 85, 247, 0.32) !important;
+}
+html[data-theme="obsidian_gold"] .f-pill {
+  border-radius: 999px !important;
+  background: rgba(15, 22, 36, 0.82) !important;
+  border: 1px solid rgba(148, 163, 184, 0.20) !important;
+}
+html[data-theme="obsidian_gold"] .f-pill.active {
+  background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 58%, #ea580c 100%) !important;
+  color: #140c02 !important;
+  border-color: transparent !important;
+  box-shadow: 0 3px 12px rgba(245, 158, 11, 0.30) !important;
+}
+
+/* 4. 10 池矩阵：选中金黄发光 / 有股翠绿发光 / 0只暗灰淡化 */
+html[data-theme="obsidian_gold"] .v50-scard.v5827-scard {
+  border-radius: 18px !important;
+  background: rgba(16, 22, 35, 0.78) !important;
+  border: 1px solid rgba(148, 163, 184, 0.16) !important;
+  box-shadow: none !important;
+}
+html[data-theme="obsidian_gold"] .v50-scard.v5827-scard.v5827-is-empty {
+  opacity: 0.46 !important;
+  background: rgba(13, 18, 30, 0.65) !important;
+}
+html[data-theme="obsidian_gold"] .v50-scard.v5827-scard.v5827-has-hit {
+  opacity: 1 !important;
+  background: linear-gradient(145deg, rgba(16, 185, 129, 0.16) 0%, rgba(13, 21, 34, 0.92) 72%) !important;
+  border: 1.5px solid rgba(45, 212, 191, 0.62) !important;
+  box-shadow: 0 0 18px rgba(16, 185, 129, 0.18), inset 0 1px 0 rgba(167, 243, 208, 0.10) !important;
+}
+html[data-theme="obsidian_gold"] .v50-scard.v5827-scard.lane-am.v5827-has-hit {
+  background: linear-gradient(145deg, rgba(245, 158, 11, 0.17) 0%, rgba(16, 22, 35, 0.92) 72%) !important;
+  border: 1.5px solid rgba(251, 191, 36, 0.72) !important;
+  box-shadow: 0 0 18px rgba(245, 158, 11, 0.20), inset 0 1px 0 rgba(254, 243, 199, 0.12) !important;
+}
+html[data-theme="obsidian_gold"] .v50-scard.v5827-scard.active,
+html[data-theme="obsidian_gold"] .v50-scard.v5827-scard:hover {
+  opacity: 1 !important;
+  border: 1.5px solid rgba(251, 191, 36, 0.92) !important;
+  box-shadow: 0 0 22px rgba(245, 158, 11, 0.26), inset 0 1px 0 rgba(254, 243, 199, 0.14) !important;
+}
+
+/* 5. 选股池外框 & 静态单股作战卡 */
+html[data-theme="obsidian_gold"] .left-pool-pane {
+  background: rgba(12, 17, 29, 0.68) !important;
+  border: 1px solid rgba(148, 163, 184, 0.16) !important;
+  border-radius: 22px !important;
+  padding: 11px !important;
+}
+html[data-theme="obsidian_gold"] .lp-item,
+html[data-theme="obsidian_gold"] .v50-card,
+html[data-theme="obsidian_gold"] .stock-card,
+html[data-theme="obsidian_gold"] .stk-card2 {
+  border-radius: 20px !important;
+  background: linear-gradient(160deg, rgba(20, 27, 42, 0.90) 0%, rgba(12, 17, 29, 0.94) 100%) !important;
+  border: 1px solid rgba(148, 163, 184, 0.18) !important;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.04) !important;
+}
+html[data-theme="obsidian_gold"] .stk-card2.active {
+  border: 1.5px solid rgba(251, 191, 36, 0.85) !important;
+  box-shadow: 0 0 22px rgba(245, 158, 11, 0.20) !important;
+}
+html[data-theme="obsidian_gold"] .v5828-battle-bar {
+  border-radius: 999px !important;
+  background: rgba(9, 14, 25, 0.64) !important;
+  border: 1px solid rgba(148, 163, 184, 0.16) !important;
+}
+html[data-theme="obsidian_gold"] .v5828-b-dyn.hot {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.24), rgba(13, 148, 136, 0.16)) !important;
+  border: 1px solid rgba(52, 211, 153, 0.68) !important;
+  box-shadow: 0 0 10px rgba(16, 185, 129, 0.20);
+  color: #6ee7b7 !important;
+}
+
+/* 6. 板块风口舱：圆润玻璃底 + 琥珀橙胶囊Tab + 红/青绿全框发光资金卡 */
+html[data-theme="obsidian_gold"] .v5817-sec-panel {
+  border-radius: 22px !important;
+  background: linear-gradient(180deg, rgba(16, 22, 36, 0.90) 0%, rgba(10, 15, 26, 0.94) 100%) !important;
+  border: 1px solid rgba(148, 163, 184, 0.20) !important;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.36) !important;
+}
+html[data-theme="obsidian_gold"] .v5817-seg {
+  border-radius: 999px !important;
+  padding: 3px !important;
+  background: rgba(8, 12, 22, 0.85) !important;
+  border: 1px solid rgba(148, 163, 184, 0.22) !important;
+}
+html[data-theme="obsidian_gold"] .v5817-seg button {
+  border-radius: 999px !important;
+  padding: 3.5px 10px !important;
+  transition: all 0.15s ease;
+}
+html[data-theme="obsidian_gold"] .v5817-seg button.active {
+  background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 58%, #ea580c 100%) !important;
+  color: #140c02 !important;
+  box-shadow: 0 2px 10px rgba(245, 158, 11, 0.30);
+}
+html[data-theme="obsidian_gold"] .v5817-acc-card {
+  border-radius: 18px !important;
+  background: rgba(16, 22, 36, 0.84) !important;
+  border: 1px solid rgba(148, 163, 184, 0.20) !important;
+}
+html[data-theme="obsidian_gold"] .v5817-fa-card {
+  border-radius: 18px !important;
+  background: rgba(15, 21, 34, 0.88) !important;
+  border: 1px solid rgba(148, 163, 184, 0.22) !important;
+}
+html[data-theme="obsidian_gold"] .v5817-fa-card.inflow {
+  background: linear-gradient(145deg, rgba(255, 77, 90, 0.13) 0%, rgba(15, 21, 34, 0.92) 70%) !important;
+  border: 1px solid rgba(255, 92, 108, 0.56) !important;
+  box-shadow: 0 0 18px rgba(255, 77, 90, 0.14) !important;
+}
+html[data-theme="obsidian_gold"] .v5817-fa-card.outflow {
+  background: linear-gradient(145deg, rgba(45, 212, 191, 0.12) 0%, rgba(15, 21, 34, 0.92) 70%) !important;
+  border: 1px solid rgba(45, 212, 191, 0.54) !important;
+  box-shadow: 0 0 18px rgba(45, 212, 191, 0.13) !important;
+}
+
+/* 7. 底部悬浮拇指胶囊 Dock（毛玻璃 + 实心琥珀橙选中态） */
+html[data-theme="obsidian_gold"] .v5826-bottom-dock {
+  background: rgba(10, 15, 26, 0.90) !important;
+  border: 1px solid rgba(148, 163, 184, 0.28) !important;
+  backdrop-filter: blur(20px) !important;
+  -webkit-backdrop-filter: blur(20px) !important;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+}
+html[data-theme="obsidian_gold"] .v5826-dk-btn.on {
+  background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 58%, #ea580c 100%) !important;
+  color: #140c02 !important;
+  box-shadow: 0 4px 16px rgba(245, 158, 11, 0.36) !important;
+}
+
+/* 8. 动态选股页头 & 详情页 & 搜诊框圆润对齐 */
+html[data-theme="obsidian_gold"] .radar-hero,
+html[data-theme="obsidian_gold"] .ai-desk-hero,
+html[data-theme="obsidian_gold"] .hv-hero {
+  border-radius: 22px !important;
+  background: linear-gradient(135deg, rgba(20, 27, 42, 0.90) 0%, rgba(12, 17, 29, 0.94) 100%) !important;
+  border: 1px solid rgba(148, 163, 184, 0.22) !important;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.40) !important;
+}
+html[data-theme="obsidian_gold"] .radar-tab.active {
+  background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 58%, #ea580c 100%) !important;
+  border-color: transparent !important;
+  color: #140c02 !important;
+  box-shadow: 0 3px 12px rgba(245, 158, 11, 0.30);
+}
+html[data-theme="obsidian_gold"] .omni-box {
+  border-radius: 999px !important;
+  background: rgba(8, 12, 22, 0.80) !important;
+  border: 1px solid rgba(148, 163, 184, 0.22) !important;
+}
+html[data-theme="obsidian_gold"] .omni-btn {
+  border-radius: 999px !important;
+}
+html[data-theme="obsidian_gold"] .omni-btn.primary {
+  background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 58%, #ea580c 100%) !important;
+  color: #140c02 !important;
+}
+html[data-theme="obsidian_gold"] .v5828-qg-box {
+  border-radius: 16px !important;
+  background: rgba(9, 14, 25, 0.72) !important;
+  border: 1px solid rgba(148, 163, 184, 0.18) !important;
+}
+html[data-theme="obsidian_gold"] #v525DefenseBannerBar {
+  border-radius: 18px !important;
+  background: linear-gradient(135deg, rgba(19, 26, 42, 0.88) 0%, rgba(12, 17, 29, 0.92) 100%) !important;
+  border: 1px solid rgba(148, 163, 184, 0.22) !important;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.34) !important;
+  padding: 8px 12px !important;
+}
+html[data-theme="obsidian_gold"] .v5828-lane-bar {
+  flex-wrap: wrap !important;
+  overflow-x: visible !important;
+  scrollbar-width: none;
+  gap: 6px !important;
+}
+html[data-theme="obsidian_gold"] .v5828-lane-bar::-webkit-scrollbar {
+  display: none !important;
+}
+html[data-theme="obsidian_gold"] .alert-risk-cabin.v5828-alert-panel .arc-row {
+  flex-wrap: wrap !important;
+  white-space: normal !important;
+  overflow-x: visible !important;
+  row-gap: 5px;
+}
 </style>
 </head>
 <body class="v50-page-radar">
@@ -1642,7 +1978,7 @@ body { padding-bottom: 84px !important; }
       <div class="brand-chip" onclick="showVersionToastV49()" title="qt-8m4k9x × FlowRadar × StockDoctor × ForwardLedger 四页合一大一统主站">
         <img id="v457TopBrandImg" alt="" style="width:18px;height:18px;border-radius:4px;display:none;">
         <span>⚡ 双核驾驶舱</span>
-        <span class="brand-ver">V58.28</span>
+        <span class="brand-ver">V58.29</span>
       </div>
 
       <div class="status-pill ok num" id="clockStatusPill" onclick="pollWatchPoolNow(true)" title="点击立即手动刷新盘口">
@@ -2562,7 +2898,7 @@ const REPO = (() => {
     : "zgdlg123-hub/qt-8m4k9x";
 })();
 const INITIAL_DATA = __INITIAL_DATA_JSON__;
-const EMBEDDED_TPL_VER_SHORT = "V58.28";
+const EMBEDDED_TPL_VER_SHORT = "V58.29";
 const DWL_RELEASE_BUNDLE_V1 = "V49.0_FOUR_IN_ONE_SUPER_COCKPIT";
 
 let UPGRADE_BUSY = false;
@@ -16397,7 +16733,7 @@ function updateTopClockAndMacroPillsV49() {
       : (_schBan.isAfterCloseOrOffDay
         ? ` ｜ 🌙收盘全A红盘 ${upR525.toFixed(1)}% · 明早09:25实时红盘≥55%自动解冻`
         : " ｜ 📡正在拉取全A股实时红盘率(≥55%自动解冻昨晚防守)");
-    const rawBanner575 = String(v525Sum.defense_banner || "🛡️ V58.28 气象已就绪").replace(/V58\.\d+/g, "V58.28");
+    const rawBanner575 = String(v525Sum.defense_banner || "🛡️ V58.29 气象已就绪").replace(/V58\.\d+/g, "V58.29");
     v525Txt.textContent = rawBanner575 + ouSuffix;
     if (ouObj.valid && ouObj.ratio >= 55.0) {
       v525Bar.style.borderColor = "rgba(52,211,153,0.72)";
@@ -17330,7 +17666,7 @@ async function bootV49SuperCockpit() {
 }
 
 /* ==================== V51.14 永久防旧缓存四重引擎（交易日自动清临时缓存 + 实时优先判定 + 顶部新鲜度状态灯 + 新版网页自动热检） ==================== */
-const DWL_APP_BUILD_VER_V5114 = "V58.28";
+const DWL_APP_BUILD_VER_V5114 = "V58.29";
 const DWL_LAST_TRADING_YMD_KEY_V5114 = "DWL_V5114_LAST_TRADING_YMD";
 let _lastVerCheckTsV5114 = 0;
 
