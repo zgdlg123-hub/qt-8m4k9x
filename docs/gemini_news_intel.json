@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-30 20:21",
+  "updated_at": "2026-12-30 23:16",
   "model": "gemini-helium",
   "mode": "gemini_api",
   "items": {
@@ -1440,14 +1440,14 @@
       "badge": "⚪近期无硬雷",
       "theme_core": "分支",
       "catalyst_stage": "无",
-      "summary": "近期无实质性利空公告，12-28上榜龙虎榜、12-29玻纤概念走强涨停，属情绪驱动无硬业绩催化。",
+      "summary": "12月29日受玻纤概念带动封涨停，12月28日上龙虎榜，无最新公告及实质黑天鹅风险。",
       "risks": [],
       "catalysts": [
-        "2026-12-29玻纤概念股盘中走强，山东玻纤封上涨停"
+        "12月29日玻纤概念股盘中走强并封上涨停"
       ],
-      "weekend_or_sector_catalyst": "近72小时玻纤概念异动涨停，但今日大盘跌停50家处于冰点预警。",
-      "action_hint": "冰点期不追高，等分歧低吸或观察承接再定。",
-      "hold_advice": "未持仓观望为主；若有持仓冲高+4%卖半抬保本，余仓盯5日线。",
+      "weekend_or_sector_catalyst": "无",
+      "action_hint": "冰点预警谨慎追高，待分歧低吸观察",
+      "hold_advice": "冲高+4%卖半抬保本，余半盯5日线不破格局",
       "is_holding": false,
       "announcements": [],
       "news": [
@@ -1474,7 +1474,7 @@
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-helium",
-      "analyzed_at": "2026-12-30 20:21"
+      "analyzed_at": "2026-12-30 23:16"
     },
     "603138": {
       "code": "603138",
@@ -3251,15 +3251,15 @@
       "code": "603486",
       "name": "科沃斯",
       "verdict": "NEUTRAL",
-      "badge": "⚪无重大消息",
+      "badge": "⚪常规回购无雷",
       "theme_core": "杂毛",
       "catalyst_stage": "无",
-      "summary": "12-28公告股权激励限制性股票回购注销实施，属常规股本变动，无硬利空亦无新增重磅催化。",
+      "summary": "12月28日发布股权激励限制性股票回购注销实施公告，属常规操作，无近端硬利空或强催化。",
       "risks": [],
       "catalysts": [],
       "weekend_or_sector_catalyst": "无",
-      "action_hint": "14:50尾盘蓄势防守轨，现价±0.3%小仓试错。",
-      "hold_advice": "未持仓按纪律低吸；若有持仓按+4%卖半抬保本、余仓不封顶执行。",
+      "action_hint": "防御轨道尾盘低吸，不追高严控仓位",
+      "hold_advice": "冲高+4%卖半抬保本，余半依均线纪律操作",
       "is_holding": false,
       "announcements": [
         {
@@ -3274,21 +3274,21 @@
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-helium",
-      "analyzed_at": "2026-12-30 20:21"
+      "analyzed_at": "2026-12-30 23:16"
     },
     "000788": {
       "code": "000788",
       "name": "北大医药",
       "verdict": "NEUTRAL",
-      "badge": "⚪无重大消息",
+      "badge": "⚪近期无硬雷",
       "theme_core": "杂毛",
       "catalyst_stage": "无",
-      "summary": "近期无新公告、新闻及电报催化，无实质性黑天鹅风险，处于纯防守轨尾盘蓄势观察状态。",
+      "summary": "近期无新公告、新闻及电报催化，亦无硬黑天鹅风险，属防御轨道尾盘蓄势标的。",
       "risks": [],
       "catalysts": [],
       "weekend_or_sector_catalyst": "无",
-      "action_hint": "冰点期控仓防守，现价±0.3%轻仓参与尾盘蓄势。",
-      "hold_advice": "未持仓按买点低吸；若有持仓严守5日线，冲高+4%先卖半锁利。",
+      "action_hint": "大盘冰点期轻仓试错，破位果断离场",
+      "hold_advice": "冲高+4%卖半抬保本，余半防补跌守纪律",
       "is_holding": false,
       "announcements": [],
       "news": [],
@@ -3296,7 +3296,7 @@
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-helium",
-      "analyzed_at": "2026-12-30 20:21"
+      "analyzed_at": "2026-12-30 23:16"
     }
   },
   "search_grounded": false,

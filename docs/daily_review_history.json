@@ -1,6 +1,25 @@
 {
   "records": [
     {
+      "review_date": "2026-12-30",
+      "signal_date": "2026-12-29",
+      "strategy_line": "P2跳空强势",
+      "code": "605006",
+      "name": "山东玻纤",
+      "prev_close": 11.08,
+      "open_px": 11.07,
+      "open_pct": -0.09,
+      "low_px": 10.6,
+      "hit_label": "✅纯竞价命中",
+      "high_px": 11.29,
+      "high_pct": 1.9,
+      "close_px": 10.79,
+      "est_pnl_pct": -2.53,
+      "review_note": "纯竞价震荡持有(-2.53%)",
+      "v525_tier": "DEFENSE",
+      "v525_is_s": false
+    },
+    {
       "review_date": "2026-12-25",
       "signal_date": "2026-12-24",
       "strategy_line": "P1首板回踩",
@@ -243,5 +262,5 @@
       "review_note": "开盘-0.46%未落入10.71~10.87"
     }
   ],
-  "updated_at": "2026-12-29 23:50:44 CST"
+  "updated_at": "2026-12-30 23:16:28 CST"
 }

@@ -1,17 +1,37 @@
 {
   "version": "V48.0_PURE_0925_M1_PLUS",
-  "review_date": "2026-12-29",
-  "generated_at": "2026-12-29 23:50:44 CST",
-  "e3_regime": "RETREAT",
+  "review_date": "2026-12-30",
+  "generated_at": "2026-12-30 23:16:28 CST",
+  "e3_regime": "ICE_WARN30",
   "summary": {
-    "total_tracked": 0,
-    "hit_count": 0,
+    "total_tracked": 1,
+    "hit_count": 1,
     "win_count": 0,
     "win_rate_pct": 0.0,
-    "avg_pnl_pct": 0.0,
-    "sum_pnl_pct": 0.0
+    "avg_pnl_pct": -2.53,
+    "sum_pnl_pct": -2.53
   },
-  "rows": [],
+  "rows": [
+    {
+      "review_date": "2026-12-30",
+      "signal_date": "2026-12-29",
+      "strategy_line": "P2跳空强势",
+      "code": "605006",
+      "name": "山东玻纤",
+      "prev_close": 11.08,
+      "open_px": 11.07,
+      "open_pct": -0.09,
+      "low_px": 10.6,
+      "hit_label": "✅纯竞价命中",
+      "high_px": 11.29,
+      "high_pct": 1.9,
+      "close_px": 10.79,
+      "est_pnl_pct": -2.53,
+      "review_note": "纯竞价震荡持有(-2.53%)",
+      "v525_tier": "DEFENSE",
+      "v525_is_s": false
+    }
+  ],
   "v525_split_tracking": {
     "s_tier": {
       "count": 0,
@@ -19,9 +39,9 @@
       "avg_pnl_pct": 0.0
     },
     "defense_tier": {
-      "count": 0,
+      "count": 1,
       "win_rate_pct": 0.0,
-      "avg_pnl_pct": 0.0
+      "avg_pnl_pct": -2.53
     }
   },
   "phase2_tracking": {
@@ -57,16 +77,16 @@
         "avg_pnl_pct": 0.0
       },
       "defense_tier": {
-        "count": 0,
+        "count": 1,
         "win_rate_pct": 0.0,
-        "avg_pnl_pct": 0.0
+        "avg_pnl_pct": -2.53
       }
     }
   },
   "ai_evening_brief": {
-    "brief_text": "①今天大盘虽然有58.5%的个股飘红，涨停53家、跌停17家，但整体情绪依然是退潮期（RETREAT），资金主要抱团电子信息（8家涨停），机械、汽车、酒店旅游各有3家涨停打辅助。②实盘目前空仓、今日无跟踪标的，正好安心避开退潮坑；明日观察池里，长虹美菱有5亿洗衣机基地投产的实锤催化可重点高看，山东玻纤、云南旅游、南京商旅和好当家近期无硬雷但多属分支或杂毛轮动，而深华发Ａ因为子公司业务停工停产存在基本面扰动，务必拉黑排雷。③明天09:25竞价重点盯长虹美菱能不能超预期高开承接，电子信息主线是否继续发力，大环境未确认回暖前严控仓位、宁可错过不瞎追杂毛。",
-    "tomorrow_mantra": "09:25盯紧长虹美菱溢价，躲开停工杂毛，退潮期控仓。",
+    "brief_text": "今天市场惨淡跌多涨少，上涨家数仅三成多，涨停缩水到38家，跌停却高达50家，冰点预警下赚钱效应极差。我们实盘表现吃面，亏损2.53个点，短线容错率降到冰点，主线电子信息也只有4板，毫无承接。明天盯盘重点看山东玻纤等分支能不能弱转强，科沃斯和北大医药这种杂毛直接防守。明天09:25集合竞价千万管住手，不放量坚决不看，开盘先看竞价抢筹力度，主打一个字：防！",
+    "tomorrow_mantra": "情绪冰点只守不攻，弱势竞价坚决管住手！",
     "source": "gemini_api",
-    "model": "gemini-helium"
+    "model": "gemini-3.5-flash-lite"
   }
 }
