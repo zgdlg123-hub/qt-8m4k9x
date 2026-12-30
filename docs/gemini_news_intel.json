@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-30 13:02",
+  "updated_at": "2026-12-30 13:13",
   "model": "gemini-3.5-flash-lite",
   "mode": "gemini_api",
   "items": {
@@ -1437,17 +1437,17 @@
       "code": "605006",
       "name": "山东玻纤",
       "verdict": "NEUTRAL",
-      "badge": "⚪近期无硬雷",
+      "badge": "⚪无重大消息",
       "theme_core": "分支",
-      "catalyst_stage": "新催化",
-      "summary": "山东玻纤近期完成董事会换届，12月29日盘中受玻纤板块走强影响封上涨停，基本面平稳。",
+      "catalyst_stage": "持续发酵",
+      "summary": "山东玻纤近期完成董事会换届及高管聘任，12月29日盘中受玻纤概念带动封上涨停，基本面无重大硬空或硬催化。",
       "risks": [],
       "catalysts": [
-        "2026-12-29 玻纤概念股盘中走强封上涨停"
+        "2026-12-29 玻纤概念股盘中走强，公司封上涨停"
       ],
-      "weekend_or_sector_catalyst": "玻纤板块盘中异动，个股跟随行业情绪走强。",
-      "action_hint": "板块异动跟风，谨慎追涨。",
-      "hold_advice": "无持仓者建议观望，已持仓者逢冲高注意分批止盈。",
+      "weekend_or_sector_catalyst": "玻纤板块盘中局部异动，短线情绪有所回暖",
+      "action_hint": "短线谨慎追高，等待板块回调缩量企稳再关注",
+      "hold_advice": "当前无持仓，若盘中冲高可择机落袋为安或按5日线防守",
       "is_holding": false,
       "announcements": [
         {
@@ -1505,7 +1505,7 @@
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-3.5-flash-lite",
-      "analyzed_at": "2026-12-30 13:02"
+      "analyzed_at": "2026-12-30 13:13"
     },
     "603138": {
       "code": "603138",
