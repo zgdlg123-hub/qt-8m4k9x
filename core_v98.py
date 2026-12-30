@@ -194,11 +194,21 @@ _RES1_TYPE_CN_V521 = {
 
 
 def should_hard_kick_cyq_v527(row: dict, track: str = "STRONG") -> tuple:
-    """V58.1 统一筹码硬踢：仅踢 6 年证真的贴身巨量套牢墙 (ov05>=24% 且 距首压<3.5%)。"""
+    """V58.23 统一筹码净身硬踢：剔除贴身巨套(ov05≥24%且距压<3.5%)、顶墙重套(ov05>18%且距压<2.5%)、底垫悬空+上压(sup08<5%且ov05>15%)。"""
     if not isinstance(row, dict):
         return False, ""
     if bool(row.get("d_break_is_iron", False)):
         return True, "贴身巨量套牢墙(ov05≥24%)"
+    try:
+        ov05 = float(row.get("ov05_v2", row.get("ov05", row.get("overhead_0_5_pct", 0.0))) or 0.0)
+        d_res1 = float(row.get("dist_res1_pct", row.get("d_res1", 99.0)) or 99.0)
+        sup08 = row.get("sup08_v2", row.get("sup08", row.get("support_0_8_pct", None)))
+        if ov05 > 18.0 and d_res1 < 2.5:
+            return True, f"顶墙贴身重套(ov05={ov05:.1f}%·距压{d_res1:.1f}%)"
+        if sup08 is not None and float(sup08) < 5.0 and ov05 > 15.0:
+            return True, f"底垫悬空+上压(底垫{float(sup08):.1f}%·ov05={ov05:.1f}%)"
+    except Exception:
+        pass
     return False, ""
 
 
