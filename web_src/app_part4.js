@@ -2540,7 +2540,7 @@ function updateTopClockAndMacroPillsV49() {
       : (_schBan.isAfterCloseOrOffDay
         ? ` ｜ 🌙收盘全A红盘 ${upR525.toFixed(1)}% · 明早09:25实时红盘≥55%自动解冻`
         : " ｜ 📡正在拉取全A股实时红盘率(≥55%自动解冻昨晚防守)");
-    const rawBanner575 = String(v525Sum.defense_banner || "🛡️ V58.15 气象已就绪").replace(/V58\.\d+/g, "V58.15");
+    const rawBanner575 = String(v525Sum.defense_banner || "🛡️ V58.16 气象已就绪").replace(/V58\.\d+/g, "V58.16");
     v525Txt.textContent = rawBanner575 + ouSuffix;
     if (ouObj.valid && ouObj.ratio >= 55.0) {
       v525Bar.style.borderColor = "rgba(52,211,153,0.72)";
@@ -2610,6 +2610,7 @@ const TradingClockSchedulerV49 = {
   lastAuditMs: 0,
   lastBreadthMs: 0,
   lastOpenFundMs: 0,
+  lastAucZtMs: 0,
   start() {
     if (this.timerId !== null) clearInterval(this.timerId);
     this.timerId = setInterval(() => this.tick(), 1000);
@@ -2622,6 +2623,9 @@ const TradingClockSchedulerV49 = {
     setTimeout(() => {
       if (typeof pollOpenFundMonitor3sV586 === "function") pollOpenFundMonitor3sV586(true);
     }, 2000);
+    setTimeout(() => {
+      if (typeof pollAuctionZtPredictV5816 === "function") pollAuctionZtPredictV5816(false);
+    }, 2400);
     setTimeout(() => {
       if (isTradingActiveSessionV49() && !V49.hunterScanning && Object.keys(V49.hunterArchive || {}).length === 0 && typeof scanHunterTodayRetroV49 === "function") {
         scanHunterTodayRetroV49(false);
@@ -2640,6 +2644,13 @@ const TradingClockSchedulerV49 = {
     if (now - this.lastOpenFundMs >= _ofmInterval && typeof pollOpenFundMonitor3sV586 === "function") {
       this.lastOpenFundMs = now;
       pollOpenFundMonitor3sV586(false);
+    }
+    // V58.16 🔥竞价冲板预测引擎（09:15~09:30每4秒高频扫盘锁09:20底稿与09:25定格名单；盘中看该页每10秒更新现价追踪）
+    const _isAucZtHot = (_bjOfm.hm >= "09:15" && _bjOfm.hm <= "09:30");
+    const _aucZtInterval = _isAucZtHot ? 4000 : ((V49.activePage === "radar" && V49.radarTabV570 === "AUCTION_ZT") ? 10000 : 45000);
+    if (now - this.lastAucZtMs >= _aucZtInterval && typeof pollAuctionZtPredictV5816 === "function") {
+      this.lastAucZtMs = now;
+      pollAuctionZtPredictV5816(false);
     }
     // V56.8 每30秒刷新全A股实时广度与板块涨停梯队（彻底告别周五静态缓存锁死）
     if (now - this.lastBreadthMs >= 30000) {
