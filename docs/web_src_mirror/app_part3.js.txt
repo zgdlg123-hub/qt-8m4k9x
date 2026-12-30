@@ -142,12 +142,16 @@ function openLiveSurgeRadarPageV570(tab = null, fromDetailBack = false, fromPopS
   const targetY = fromDetailBack ? Number(window.__RADAR_SCROLL_Y || 0) : 0;
   window.scrollTo({ top: targetY > 0 ? targetY : 0, behavior: "instant" });
   if (typeof pollOpenFundMonitor3sV586 === "function") pollOpenFundMonitor3sV586(true);
+  if (typeof pollAuctionZtPredictV5816 === "function") pollAuctionZtPredictV5816(false);
   if (typeof runHunterPulse6s === "function") runHunterPulse6s(true);
 }
 
 function switchRadarTabV570(tab) {
   V49.radarTabV570 = tab || "ALL";
   renderLiveSurgeRadarPageV570(false);
+  if (V49.radarTabV570 === "AUCTION_ZT" && typeof pollAuctionZtPredictV5816 === "function") {
+    pollAuctionZtPredictV5816(true);
+  }
 }
 
 function openStockFromRadarV570(code) {
@@ -675,6 +679,461 @@ function renderOpenFundMonitorCabinV586() {
   </div>`;
 }
 
+// ==================== V58.16 🔥竞价冲板预测引擎（单池双小标签：🔥首板冲板 / 👑连板弱转强 × 🚀高开抢筹 / 🪝低开反核） ====================
+const KEY_AUC_ZT_LOCK_V5816 = "DWL_V5816_AUC_ZT_LOCKED";
+let _aucZtPollBusyV5816 = false;
+
+function _getTodayYmdV5816() {
+  const bj = (typeof getBjNow === "function") ? getBjNow() : { ymd: "" };
+  return String(bj.ymd || new Date().toISOString().slice(0, 10)).slice(0, 10);
+}
+
+function _loadLockedAucZtV5816() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(KEY_AUC_ZT_LOCK_V5816) || "null");
+    if (raw && raw.ymd === _getTodayYmdV5816() && Array.isArray(raw.items)) return raw;
+  } catch (_) {}
+  return null;
+}
+
+function _saveLockedAucZtV5816(items, meta) {
+  try {
+    localStorage.setItem(KEY_AUC_ZT_LOCK_V5816, JSON.stringify({
+      ymd: _getTodayYmdV5816(),
+      lockedAt: (typeof getBjNow === "function") ? getBjNow().hms : "",
+      meta: meta || {},
+      items: Array.isArray(items) ? items : []
+    }));
+  } catch (_) {}
+}
+
+function _collectYestZtGeneSetV5816() {
+  const ztSet = new Set();
+  const strongSet = new Set();
+  try {
+    ((STATE && Array.isArray(STATE.rows)) ? STATE.rows : []).forEach((r) => {
+      const c = normalizeCode6(r && r.code);
+      if (!c) return;
+      strongSet.add(c);
+      const lk = (typeof detectThreeLineKeyV49 === "function") ? detectThreeLineKeyV49(r) : "";
+      if (lk === "P1_ZT_LOW" || r.is_zt || Number(r.pct || r.chg || 0) >= 9.4) ztSet.add(c);
+    });
+    const yzArr = (STATE && (STATE.yesterday_zt_codes || STATE.yest_zt_codes)) || [];
+    if (Array.isArray(yzArr)) yzArr.forEach((x) => { const c = normalizeCode6(x); if (c) { ztSet.add(c); strongSet.add(c); } });
+    Object.keys(V49.kwResonanceMap || {}).forEach((c) => strongSet.add(c));
+    Object.keys(V49.auctionDualMap || {}).forEach((c) => strongSet.add(c));
+    Object.keys(V49.antiNukeLongLegMap || {}).forEach((c) => { ztSet.add(c); strongSet.add(c); });
+    Object.keys(V49.xushiTailMap || {}).forEach((c) => strongSet.add(c));
+    Object.keys(V49.darkInflowMap || {}).forEach((c) => strongSet.add(c));
+  } catch (_) {}
+  return { ztSet, strongSet };
+}
+
+function setAuctionZtSubFilterV5816(sub) {
+  V49.aucZtSubFilterV5816 = sub || "ALL";
+  renderLiveSurgeRadarPageV570(false);
+}
+
+function pinAllAucZtTopToVipV5816() {
+  const list = Array.isArray(V49.aucZtPredictListV5816) ? V49.aucZtPredictListV5816 : [];
+  const top = list.slice(0, 5);
+  if (!top.length) {
+    if (typeof showToast === "function") showToast("当前暂无可加钉的竞价冲板标的", "warn", 2000);
+    return;
+  }
+  top.forEach((it) => {
+    if (typeof pinCodeToOpenFundMonitorV586 === "function") {
+      pinCodeToOpenFundMonitorV586(null, it.code, it.geneKey === "CONSEC" ? "👑连板弱转强" : "🔥首板冲板");
+    }
+  });
+  if (typeof showToast === "function") showToast(`🎯 已将前 ${top.length} 只竞价冲板预测票送入 3秒VIP监控舱（09:30防核盯盘）`, "ok", 2800);
+}
+
+async function pollAuctionZtPredictV5816(force = false) {
+  if (_aucZtPollBusyV5816 && !force) return;
+  _aucZtPollBusyV5816 = true;
+  const _wd = setTimeout(() => { _aucZtPollBusyV5816 = false; }, 6500);
+  try {
+    const bj = (typeof getBjNow === "function") ? getBjNow() : { ymd: "", hm: "15:00", hms: "15:00:00" };
+    const sch = (typeof getPickAndPrepScheduleV51 === "function") ? getPickAndPrepScheduleV51(bj) : { isTodayTrade: false };
+    const isTrade = Boolean(sch.isTodayTrade);
+    const hm = String(bj.hm || "15:00");
+    const phase = (!isTrade || hm < "09:15" || hm >= "15:00")
+      ? "PREVIEW"
+      : (hm < "09:20" ? "FAKE_WATCH" : (hm < "09:25" ? "REAL_BID" : (hm < "09:30" ? "LOCK_ORDER" : "POST_TRACK")));
+
+    if (!V49.auc0915HighV5816) V49.auc0915HighV5816 = {};
+    if (!V49.auc0920SnapV5816) V49.auc0920SnapV5816 = {};
+    if (!V49.auc0924SnapV5816) V49.auc0924SnapV5816 = {};
+
+    const lockedStore = _loadLockedAucZtV5816();
+    // 09:30 之后若已有今早 09:25 锁定名单，则仅刷新锁定标的实时追踪价，不篡改早盘预测名单
+    const _rTo = (p, ms) => Promise.race([Promise.resolve(p).catch(() => null), new Promise((r) => setTimeout(() => r(null), ms))]);
+    if (phase === "POST_TRACK" && lockedStore && lockedStore.items && lockedStore.items.length > 0) {
+      const codes = lockedStore.items.map((x) => x.code);
+      const l1Map = (typeof fetchTencentL1Batch === "function") ? (await _rTo(fetchTencentL1Batch(codes), 2200) || {}) : {};
+      const updated = lockedStore.items.map((it) => {
+        const q = l1Map[it.code] || (V49.liveQt && V49.liveQt[it.code]) || {};
+        const livePx = Number(q.price || it.px || 0);
+        const liveChg = (q.chg != null && isFinite(Number(q.chg))) ? Number(q.chg) : it.chg;
+        const liveVwap = Number(q.vwap || livePx || 0);
+        const hitZt = liveChg >= 9.5;
+        const dumpFromOpen = (livePx > 0 && it.px > 0) ? ((livePx - it.px) / it.px * 100) : 0;
+        return {
+          ...it,
+          livePx, liveChg, liveVwap, hitZt,
+          aboveVwap: liveVwap > 0 && livePx >= liveVwap * 0.998,
+          dumpWarn: dumpFromOpen <= -1.5,
+          dumpFromOpen: Number(dumpFromOpen.toFixed(1))
+        };
+      });
+      V49.aucZtPredictListV5816 = updated;
+      V49.aucZtMetaV5816 = { phase, locked: true, lockedAt: lockedStore.lockedAt || "09:25", hms: bj.hms, srcNote: "09:25已锁定 · 盘中实盘追踪" };
+      if (V49.activePage === "radar" && V49.radarTabV570 === "AUCTION_ZT") renderLiveSurgeRadarPageV570(true);
+      return;
+    }
+
+    // 1) 双源采集种子：东财全市场竞价/活跃榜 (f6成交额 + f3涨幅 + f10量比) + 本地高活性/昨板/备战池兜底
+    const fs = "m:0+t:6,m:0+t:13,m:1+t:2";
+    const fields = "f12,f14,f2,f3,f5,f6,f8,f10,f15,f16,f17,f18,f62,f100";
+    const ts = Date.now();
+    const uAmt = `https://push2.eastmoney.com/api/qt/clist/get?pn=1&pz=100&po=1&np=1&fltt=2&invt=2&fid=f6&fs=${encodeURIComponent(fs)}&fields=${fields}&_=${ts}`;
+    const uChg = `https://push2.eastmoney.com/api/qt/clist/get?pn=1&pz=80&po=1&np=1&fltt=2&invt=2&fid=f3&fs=${encodeURIComponent(fs)}&fields=${fields}&_=${ts + 1}`;
+    const uVr = `https://push2.eastmoney.com/api/qt/clist/get?pn=1&pz=60&po=1&np=1&fltt=2&invt=2&fid=f10&fs=${encodeURIComponent(fs)}&fields=${fields}&_=${ts + 2}`;
+
+    const [rAmt, rChg, rVr] = (typeof fetchEastmoneyJsonWithJsonpV51 === "function")
+      ? await Promise.all([
+          _rTo(fetchEastmoneyJsonWithJsonpV51(uAmt, 2200), 2300),
+          _rTo(fetchEastmoneyJsonWithJsonpV51(uChg, 2200), 2300),
+          _rTo(fetchEastmoneyJsonWithJsonpV51(uVr, 2200), 2300)
+        ])
+      : [null, null, null];
+
+    const seedMap = new Map();
+    const ingestEm = (res) => {
+      const diff = res && res.data && Array.isArray(res.data.diff) ? res.data.diff : [];
+      diff.forEach((d) => {
+        const c = normalizeCode6(d.f12);
+        const nm = String(d.f14 || "").trim();
+        if (!c || !classifyStockBoardV49(c, nm).isMainboardNonSt) return;
+        const px = Number(d.f2 || d.f17 || 0);
+        const prevC = Number(d.f18 || (ANCHOR_MAP[c] && ANCHOR_MAP[c].c) || 0);
+        const chg = (d.f3 != null && isFinite(Number(d.f3))) ? Number(d.f3) : (px > 0 && prevC > 0 ? (px - prevC) / prevC * 100 : 0);
+        const amtWan = Number(d.f6 || 0) / 10000;
+        const vr = Number(d.f10 || 1.0);
+        const ind = String(d.f100 || (ANCHOR_MAP[c] && ANCHOR_MAP[c].ind) || "").trim();
+        if (!seedMap.has(c)) {
+          seedMap.set(c, { code: c, name: nm, px, prevC, chg, amtWan, vr, ind, fromEm: true });
+        }
+      });
+    };
+    ingestEm(rAmt);
+    ingestEm(rChg);
+    ingestEm(rVr);
+
+    const { ztSet, strongSet } = _collectYestZtGeneSetV5816();
+    // 兜底装入备战池 + 昨板/活跃池 + 全市场小中盘高活性锚点，确保东财被代理拦截时腾讯五档仍可独立出池
+    strongSet.forEach((c) => {
+      if (seedMap.has(c)) return;
+      const anc = ANCHOR_MAP[c] || {};
+      const nm = String(anc.name || (typeof getStockDisplayNameV51 === "function" ? getStockDisplayNameV51(c) : c) || c).trim();
+      if (!classifyStockBoardV49(c, nm).isMainboardNonSt) return;
+      seedMap.set(c, { code: c, name: nm, px: Number(anc.c || 0), prevC: Number(anc.c || 0), chg: 0, amtWan: 0, vr: 1, ind: String(anc.ind || "").trim(), fromEm: false });
+    });
+    if (seedMap.size < 40 && ANCHOR_MAP) {
+      const ancCands = Object.keys(ANCHOR_MAP)
+        .filter((c) => !seedMap.has(c) && classifyStockBoardV49(c, ANCHOR_MAP[c].name || "").isMainboardNonSt && Number(ANCHOR_MAP[c].amt20 || 0) >= 12000 && Number(ANCHOR_MAP[c].mv || 999) <= 220)
+        .sort((a, b) => Number(ANCHOR_MAP[b].amt20 || 0) - Number(ANCHOR_MAP[a].amt20 || 0))
+        .slice(0, 45);
+      ancCands.forEach((c) => {
+        const anc = ANCHOR_MAP[c];
+        seedMap.set(c, { code: c, name: String(anc.name || c), px: Number(anc.c || 0), prevC: Number(anc.c || 0), chg: 0, amtWan: 0, vr: 1, ind: String(anc.ind || "").trim(), fromEm: false });
+      });
+    }
+
+    // 精选前 55 只候选送腾讯 L1 批量五档精验（实时价 + 五档委比 + 吃墙速度 + 竞价真实额）
+    const preList = Array.from(seedMap.values())
+      .filter((x) => x.prevC >= 3.0 || !x.fromEm)
+      .sort((a, b) => {
+        const pa = (a.chg >= -5.5 && a.chg <= 6.8 ? 1000 : 0) + (ztSet.has(a.code) ? 300 : 0) + Math.min(500, a.amtWan / 20);
+        const pb = (b.chg >= -5.5 && b.chg <= 6.8 ? 1000 : 0) + (ztSet.has(b.code) ? 300 : 0) + Math.min(500, b.amtWan / 20);
+        return pb - pa;
+      })
+      .slice(0, 55);
+
+    const txCodes = preList.map((x) => x.code);
+    const l1Map = (txCodes.length && typeof fetchTencentL1Batch === "function") ? (await _rTo(fetchTencentL1Batch(txCodes), 2300) || {}) : {};
+
+    // 统计板块竞价活跃共振数
+    const secActiveCnt = {};
+    const merged = preList.map((sd) => {
+      const c = sd.code;
+      const q = l1Map[c] || {};
+      const anc = ANCHOR_MAP[c] || {};
+      const prevC = Number(q.prevClose || sd.prevC || anc.c || 0);
+      const px = Number(q.price || q.open || sd.px || 0);
+      const openPx = Number(q.open || px || 0);
+      const chg = (px > 0 && prevC > 0) ? ((px - prevC) / prevC * 100) : sd.chg;
+      const amtWan = Math.max(Number(q.amtWan || 0), Number(sd.amtWan || 0));
+      const amt20Wan = Math.max(3000, Number(anc.amt20 || 12000));
+      const burstPct = (amtWan / amt20Wan) * 100; // 竞价/当前成交额占近20日均额%
+      const ind = String(sd.ind || anc.ind || "主板").trim();
+      const nm = String(q.name || sd.name || anc.name || c).trim();
+      if (chg >= 1.5 && chg <= 9.6 && burstPct >= 3.0 && ind && ind !== "主板") {
+        secActiveCnt[ind] = (secActiveCnt[ind] || 0) + 1;
+      }
+      return { c, nm, ind, px, openPx, prevC, chg, amtWan, amt20Wan, burstPct, vr: Number(q.vr || sd.vr || 1), q, anc };
+    });
+
+    // 2) 维护 09:15~09:20 假拉峰值 & 09:20→09:25 不可撤单抢筹轨迹
+    const scored = [];
+    merged.forEach((m) => {
+      if (!m.px || m.px < 3.0 || !m.prevC) return;
+      if (m.chg > 6.6 || m.chg < -5.8) return; // 实证硬红线：严禁追 >+6.5% 伪一字(大面36.6%) 与 <-5.8% 深水核按钮
+      const c = m.c;
+      if (phase === "FAKE_WATCH") {
+        V49.auc0915HighV5816[c] = Math.max(Number(V49.auc0915HighV5816[c] || -99), m.chg);
+      }
+      if (phase === "REAL_BID" && !V49.auc0920SnapV5816[c]) {
+        V49.auc0920SnapV5816[c] = { chg: m.chg, px: m.px, amtWan: m.amtWan, hm };
+      }
+      if (hm >= "09:24" && hm < "09:25" && !V49.auc0924SnapV5816[c]) {
+        V49.auc0924SnapV5816[c] = { chg: m.chg, px: m.px };
+      }
+
+      const hi0915 = V49.auc0915HighV5816[c];
+      const is0919CancelTrap = (hi0915 != null && hi0915 >= 7.5 && (hi0915 - m.chg) >= 3.0);
+      const snap0920 = V49.auc0920SnapV5816[c];
+      const delta0920 = snap0920 ? Number((m.chg - snap0920.chg).toFixed(2)) : null;
+      const snap0924 = V49.auc0924SnapV5816[c];
+      const tailDump = snap0924 ? ((m.chg - snap0924.chg) <= -1.2) : false;
+
+      // 五档盘口承接与卖墙
+      const wb = (typeof computeOrderBookWallV575 === "function")
+        ? computeOrderBookWallV575(m.q, m.amtWan, m.vr, m.chg >= 9.5)
+        : { hasBook5: false, wallTag: "", labelPlain: "待五档" };
+      const ask3W = Array.isArray(m.q.asks) ? m.q.asks.slice(0, 3).reduce((s, a) => s + (Number(a.px || 0) * Number(a.vol || 0) * 100 / 10000), 0) : 0;
+      const bid3W = Array.isArray(m.q.bids) ? m.q.bids.slice(0, 3).reduce((s, b) => s + (Number(b.px || 0) * Number(b.vol || 0) * 100 / 10000), 0) : 0;
+      const weibi5 = m.q.bidAskRatio5 != null ? Number(m.q.bidAskRatio5) : ((bid3W + ask3W) > 0 ? Number(((bid3W - ask3W) / (bid3W + ask3W) * 100).toFixed(1)) : null);
+
+      // 硬过滤（直接毙掉 57.8% 高开骗炮与 47.1% 低开砸盘！）
+      if (is0919CancelTrap || tailDump) return;
+      if (wb.wallTag === "HEAVY") return; // 五档死卖墙一票否决
+      const mv = Number(m.anc.mv || 60);
+      const minAmtWan = (phase === "LOCK_ORDER" || phase === "REAL_BID" || phase === "FAKE_WATCH")
+        ? (mv <= 40 ? 600 : (mv <= 100 ? 1200 : 2000))
+        : (mv <= 40 ? 2500 : 4500);
+      const minBurst = (phase === "LOCK_ORDER" || phase === "REAL_BID" || phase === "FAKE_WATCH") ? 3.5 : 8.0;
+      if (m.amtWan < minAmtWan && m.burstPct < minBurst) return;
+
+      const isHighOpen = m.chg >= 1.5;
+      const isYestZt = ztSet.has(c);
+      const hasStrongGene = isYestZt || strongSet.has(c);
+      // 低开反核必须有承接（防无量阴跌飞刀）：要么有09:20勾头>=+0.6%，要么委比>=+15%且爆量/强基因
+      if (!isHighOpen) {
+        const hookOk = (delta0920 != null && delta0920 >= 0.6);
+        const bidOk = (weibi5 != null && weibi5 >= 12);
+        if (!hookOk && !bidOk && !hasStrongGene) return;
+        if (delta0920 != null && delta0920 <= -0.8) return; // 低开继续砸盘直接毙掉(47.1%大面)
+      } else {
+        if (delta0920 != null && delta0920 <= -0.9) return; // 高开09:20后回落砸盘直接毙掉(57.8%大面)
+      }
+
+      // 100分科学冲板预测分（严格按2026实证权重）
+      // ① 爆量占昨比 (30分)
+      const normBurst = (phase === "LOCK_ORDER" || phase === "REAL_BID" || phase === "FAKE_WATCH") ? m.burstPct : (m.burstPct * 0.25);
+      const scBurst = Math.min(30, Math.round(normBurst >= 10 ? 30 : (normBurst >= 6 ? 24 : (normBurst >= 4 ? 18 : normBurst * 4))));
+      // ② 09:20→09:25 不可撤单抢筹斜率 + 黄金区间 (25分)
+      let scSlope = 14;
+      if (delta0920 != null) {
+        scSlope = delta0920 >= 1.5 ? 25 : (delta0920 >= 0.6 ? 21 : (delta0920 >= 0 ? 16 : 6));
+      } else if (isHighOpen && m.chg >= 2.5 && m.chg <= 5.8) {
+        scSlope = 19;
+      } else if (!isHighOpen && weibi5 != null && weibi5 >= 20) {
+        scSlope = 20;
+      }
+      // ③ 五档委比与卖墙轻重 (20分)
+      let scBook = 10;
+      if (weibi5 != null) scBook = weibi5 >= 35 ? 20 : (weibi5 >= 18 ? 16 : (weibi5 >= 0 ? 11 : 4));
+      if (wb.wallTag === "LIGHT" || wb.wallTag === "EAT") scBook = Math.min(20, scBook + 3);
+      // ④ 板块竞价共振 + CYQ_V2 筹码真空 (25分)
+      const secCnt = secActiveCnt[m.ind] || 0;
+      const scSec = secCnt >= 3 ? 13 : (secCnt >= 2 ? 9 : 3);
+      const ov05 = Number(m.anc.ov05 ?? 12);
+      const isVac = Number(m.anc.vac || 0) === 1;
+      const isRwall = Number(m.anc.rwall || 0) === 1;
+      const g60 = Number(m.anc.g60 ?? 15);
+      let scChip = isVac ? 12 : (ov05 <= 6 ? 10 : (ov05 <= 12 ? 7 : 3));
+      if (isRwall) scChip = Math.max(0, scChip - 10);
+      if (g60 >= 45) scChip = Math.max(0, scChip - 5);
+
+      const totalScore = Math.max(30, Math.min(99, scBurst + scSlope + scBook + scSec + scChip));
+      const geneKey = isYestZt ? "CONSEC" : "FIRST";
+      const geneBadge = isYestZt ? "👑连板弱转强" : "🔥首板冲板";
+      const shapeKey = isHighOpen ? "HIGH" : "LOW";
+      const shapeBadge = isHighOpen ? "🚀高开抢筹" : "🪝低开反核";
+      const ask2Px = Number(m.q.ask2Px || 0);
+      const limitOrderPx = isHighOpen
+        ? Number((Math.min(ask2Px > 0 ? ask2Px : m.px * 1.006, m.px * 1.006)).toFixed(2))
+        : Number((ask2Px > 0 && ask2Px >= m.px ? ask2Px : m.px * 1.005).toFixed(2));
+      const orderTip = isHighOpen
+        ? `09:25~30 挂≤${limitOrderPx.toFixed(2)}元（建议先半仓，09:35站稳VWAP补满，防高开核按钮）`
+        : `09:25~30 挂≤${limitOrderPx.toFixed(2)}元（实证低开反核次开均+2.82%，性价比最高）`;
+
+      scored.push({
+        code: c, name: m.nm, ind: m.ind, px: m.px, prevC: m.prevC, chg: Number(m.chg.toFixed(2)),
+        amtWan: Math.round(m.amtWan), burstPct: Number(m.burstPct.toFixed(1)),
+        weibi5, wbLabel: wb.labelPlain || "待五档", wbTag: wb.wallTag || "",
+        delta0920, snap0920Chg: snap0920 ? Number(snap0920.chg.toFixed(1)) : null,
+        secCnt, ov05: Number(ov05.toFixed(1)), isVac, isRwall, g60: Number(g60.toFixed(1)),
+        geneKey, geneBadge, shapeKey, shapeBadge, score: totalScore,
+        limitOrderPx, orderTip
+      });
+    });
+
+    scored.sort((a, b) => b.score - a.score || b.burstPct - a.burstPct);
+    const finalTop = scored.slice(0, 8);
+    V49.aucZtPredictListV5816 = finalTop;
+    const srcUsed = seedMap.size > 0 && Array.from(seedMap.values()).some((x) => x.fromEm) ? "东财全市场+腾讯五档" : "腾讯五档兜底精扫";
+    V49.aucZtMetaV5816 = { phase, locked: phase === "LOCK_ORDER", lockedAt: phase === "LOCK_ORDER" ? bj.hms : "", hms: bj.hms, srcNote: srcUsed };
+
+    // 09:25:00~09:29:59 首次定格锁定并持久化 + 专属提醒响铃！
+    if (phase === "LOCK_ORDER" && finalTop.length > 0 && !lockedStore) {
+      _saveLockedAucZtV5816(finalTop, V49.aucZtMetaV5816);
+      if (!V49.radarStrongAlertMutedV572) {
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) {
+            const ctx = new AudioCtx();
+            [1046, 1318, 1568, 2093].forEach((freq, idx) => {
+              const osc = ctx.createOscillator();
+              const gain = ctx.createGain();
+              osc.type = "triangle"; osc.frequency.value = freq;
+              gain.gain.setValueAtTime(0.001, ctx.currentTime + idx * 0.09);
+              gain.gain.exponentialRampToValueAtTime(0.28, ctx.currentTime + idx * 0.09 + 0.02);
+              gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.09 + 0.085);
+              osc.connect(gain); gain.connect(ctx.destination);
+              osc.start(ctx.currentTime + idx * 0.09); osc.stop(ctx.currentTime + idx * 0.09 + 0.10);
+            });
+          }
+        } catch (_) {}
+        if (typeof showToast === "function") {
+          showToast(`🔥 09:25竞价冲板预测已定格 (${finalTop.length}只)：${finalTop.slice(0, 3).map((x) => `${x.name}(${x.score}分)`).join(" / ")} · 请在09:25~30挂单`, "ok", 9000);
+        }
+      }
+    }
+    if (V49.activePage === "radar") renderLiveSurgeRadarPageV570(true);
+  } finally {
+    clearTimeout(_wd);
+    _aucZtPollBusyV5816 = false;
+  }
+}
+
+function renderAuctionZtPredictTabV5816() {
+  const list = Array.isArray(V49.aucZtPredictListV5816) ? V49.aucZtPredictListV5816 : [];
+  const meta = V49.aucZtMetaV5816 || { phase: "PREVIEW", hms: "", srcNote: "准备扫描" };
+  const sub = V49.aucZtSubFilterV5816 || "ALL";
+  const phaseBanner = {
+    FAKE_WATCH: { txt: "⚠️ 09:15~09:20 撤单监测期（只抓假拉撤单黑名单，09:20后真资金进场，09:25准点定格挂单）", clr: "#fde047", bd: "rgba(234,179,8,0.5)", bg: "rgba(234,179,8,0.12)" },
+    REAL_BID: { txt: "⚡ 09:20~09:25 不可撤单真金白银期（实时追踪抢筹斜率与低开勾头，09:25:05自动定格响铃！）", clr: "#7dd3fc", bd: "rgba(56,189,248,0.55)", bg: "rgba(14,165,233,0.14)" },
+    LOCK_ORDER: { txt: "🔥 09:25~09:30 黄金挂单5分钟！名单已锁定（单池双标：🔥首板冲板 / 👑连板弱转强 · 实证卡死≤+6.5%防大面）", clr: "#86efac", bd: "rgba(52,211,153,0.7)", bg: "rgba(16,185,129,0.18)" },
+    POST_TRACK: { txt: `📡 今早 ${meta.lockedAt || "09:25"} 竞价预测已锁定 · 盘中实时追踪封板与防核状态`, clr: "#a5f3fc", bd: "rgba(34,211,238,0.5)", bg: "rgba(6,182,212,0.12)" },
+    PREVIEW: { txt: "🌙 非竞价时段预演（实时按实证模型扫描全市场强承接标的 · 交易日 09:20 锁底稿，09:25:05 准点定格响铃出单）", clr: "#cbd5e1", bd: "rgba(148,163,184,0.38)", bg: "rgba(15,23,42,0.55)" }
+  }[meta.phase] || { txt: "🔥 竞价冲板预测引擎就绪", clr: "#cbd5e1", bd: "rgba(148,163,184,0.35)", bg: "rgba(15,23,42,0.5)" };
+
+  const cntFirst = list.filter((x) => x.geneKey === "FIRST").length;
+  const cntConsec = list.filter((x) => x.geneKey === "CONSEC").length;
+  const cntHigh = list.filter((x) => x.shapeKey === "HIGH").length;
+  const cntLow = list.filter((x) => x.shapeKey === "LOW").length;
+
+  const filtered = list.filter((x) => {
+    if (sub === "FIRST") return x.geneKey === "FIRST";
+    if (sub === "CONSEC") return x.geneKey === "CONSEC";
+    if (sub === "HIGH") return x.shapeKey === "HIGH";
+    if (sub === "LOW") return x.shapeKey === "LOW";
+    return true;
+  });
+
+  const subBtns = [
+    ["ALL", `全部 (${list.length})`],
+    ["FIRST", `🔥首板冲板 (${cntFirst})`],
+    ["CONSEC", `👑连板弱转强 (${cntConsec})`],
+    ["HIGH", `🚀高开抢筹 (${cntHigh})`],
+    ["LOW", `🪝低开反核 (${cntLow})`]
+  ].map(([k, lbl]) => {
+    const act = sub === k;
+    return `<button type="button" onclick="setAuctionZtSubFilterV5816('${k}')" style="padding:3px 9px;border-radius:999px;font-size:10.8px;font-weight:800;cursor:pointer;border:1px solid ${act ? "#f97316" : "rgba(148,163,184,0.32)"};background:${act ? "rgba(249,115,22,0.22)" : "rgba(15,23,42,0.5)"};color:${act ? "#ffedd5" : "var(--txt-2)"};">${lbl}</button>`;
+  }).join("");
+
+  const cardsHtml = filtered.length ? filtered.map((it) => {
+    const dispChg = (it.liveChg != null) ? it.liveChg : it.chg;
+    const dispPx = (it.livePx != null && it.livePx > 0) ? it.livePx : it.px;
+    const chgCls = dispChg > 0 ? "up" : (dispChg < 0 ? "dn" : "");
+    const geneStyle = it.geneKey === "CONSEC"
+      ? "background:rgba(245,158,11,0.2);color:#fde047;border:1px solid rgba(250,204,21,0.55);"
+      : "background:rgba(239,68,68,0.18);color:#fca5a5;border:1px solid rgba(248,113,113,0.55);";
+    const shapeStyle = it.shapeKey === "LOW"
+      ? "background:rgba(16,185,129,0.2);color:#6ee7b7;border:1px solid rgba(52,211,153,0.55);"
+      : "background:rgba(56,189,248,0.18);color:#7dd3fc;border:1px solid rgba(56,189,248,0.5);";
+    const slopeTxt = it.delta0920 != null
+      ? `09:20→25 <b class="${it.delta0920 >= 0 ? "up" : "dn"}">${it.snap0920Chg >= 0 ? "+" : ""}${it.snap0920Chg}%→${it.chg >= 0 ? "+" : ""}${it.chg}% (${it.delta0920 >= 0 ? "+" : ""}${it.delta0920}%)</b>`
+      : `开盘/现涨 <b class="${it.chg >= 0 ? "up" : "dn"}">${it.chg >= 0 ? "+" : ""}${it.chg}%</b>`;
+    const postBadge = it.hitZt
+      ? `<span class="radar-badge" style="background:rgba(239,68,68,0.26);color:#fecaca;border:1px solid #ef4444;">🎯 已封涨停!</span>`
+      : (it.dumpWarn ? `<span class="radar-badge" style="background:rgba(239,68,68,0.24);color:#fca5a5;border:1px solid #f87171;">🚨 较开盘砸${it.dumpFromOpen}%·防核撤单</span>` : "");
+    return `<div class="radar-card" style="border-color:${it.shapeKey === "LOW" ? "rgba(52,211,153,0.58)" : "rgba(249,115,22,0.55)"};" onclick="openStockFromRadarV570('${it.code}')">
+      <div class="radar-card-top">
+        <div style="min-width:0;display:flex;align-items:baseline;gap:5px;flex-wrap:wrap;">
+          <span class="radar-card-nm">${esc(it.name)}</span>
+          <span class="radar-card-code">${it.code}</span>
+          <span style="font-size:10px;color:var(--txt-3);">${esc(it.ind)}</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <span style="padding:1px 6px;border-radius:6px;font-size:10.5px;font-weight:900;background:rgba(248,207,92,0.18);color:#fde68a;border:1px solid rgba(248,207,92,0.5);">冲板 ${it.score}分</span>
+          <span style="font-size:11.2px;font-weight:800;color:var(--txt-2);">${dispPx > 0 ? dispPx.toFixed(2) : "--"}</span>
+          <span class="radar-card-chg ${chgCls}">${dispChg >= 0 ? "+" : ""}${dispChg.toFixed(2)}%</span>
+        </div>
+      </div>
+      <div class="radar-card-mid">
+        <span class="radar-badge" style="${geneStyle}">${it.geneBadge}</span>
+        <span class="radar-badge" style="${shapeStyle}">${it.shapeBadge}</span>
+        <span class="radar-badge" style="background:rgba(148,163,184,0.15);color:#e2e8f0;border:1px solid rgba(148,163,184,0.3);">爆量占昨 ${it.burstPct}% (${it.amtWan >= 10000 ? (it.amtWan / 10000).toFixed(2) + "亿" : it.amtWan + "万"})</span>
+        ${it.secCnt >= 2 ? `<span class="radar-badge" style="background:rgba(249,115,22,0.18);color:#fdba74;border:1px solid rgba(249,115,22,0.45);">🔥板块共振(${it.secCnt}只)</span>` : ""}
+        ${it.isVac ? `<span class="radar-badge" style="background:rgba(16,185,129,0.18);color:#6ee7b7;border:1px solid rgba(52,211,153,0.45);">👑真真空无墙</span>` : ""}
+        ${postBadge}
+      </div>
+      <div class="radar-card-bot">
+        <span>${slopeTxt} · 贴身套牢 <b>${it.ov05}%</b></span>
+        <span>${it.weibi5 != null ? `委比 <b>${it.weibi5 >= 0 ? "+" : ""}${it.weibi5.toFixed(0)}%</b> · ` : ""}${esc(it.wbLabel)}</span>
+      </div>
+      <div style="margin-top:4px;padding:4px 8px;border-radius:6px;background:rgba(16,185,129,0.14);border:1px solid rgba(52,211,153,0.45);color:#a7f3d0;font-size:10.6px;font-weight:800;">
+        📌 ${esc(it.orderTip)}
+      </div>
+      <div class="radar-card-acts" style="flex-wrap:wrap;gap:4px;">
+        <button type="button" class="radar-act-btn" onclick="openBrokerAppWithCodeV50(event,'${it.code}','ths')" style="color:#fda4af;border-color:rgba(244,63,94,0.45);">📈同花顺</button>
+        <button type="button" class="radar-act-btn" onclick="openBrokerAppWithCodeV50(event,'${it.code}','tdx')" style="color:#86efac;border-color:rgba(34,197,94,0.45);">💹通达信</button>
+        <button type="button" class="radar-act-btn" onclick="pinCodeToOpenFundMonitorV586(event,'${it.code}','${it.geneBadge}')" style="color:#7dd3fc;border-color:rgba(56,189,248,0.45);">➕盯资金</button>
+        <span style="font-size:10px;color:var(--txt-3);font-weight:700;margin-left:auto;">看筹码详情 ›</span>
+      </div>
+    </div>`;
+  }).join("") : `<div style="padding:18px;text-align:center;font-size:11.6px;color:var(--txt-3);background:rgba(15,23,42,0.45);border-radius:10px;border:1px dashed rgba(148,163,184,0.28);">当前暂无同时满足「爆量占昨比 + 无死卖墙 + ≤+6.5%防大面」的竞价冲板票（宁缺毋滥，点右上「🔄立即扫盘」刷新）</div>`;
+
+  return `<div style="width:100%;display:flex;flex-direction:column;gap:8px;">
+    <div style="padding:9px 12px;border-radius:10px;background:${phaseBanner.bg};border:1px solid ${phaseBanner.bd};color:${phaseBanner.clr};font-size:11.4px;font-weight:800;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+      <span>${phaseBanner.txt}</span>
+      <span style="font-size:10.2px;opacity:0.9;">数据源：${esc(meta.srcNote || "")} ${meta.hms ? "· " + meta.hms : ""}</span>
+    </div>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
+      <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">${subBtns}</div>
+      <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+        <button type="button" class="pill-btn" onclick="pinAllAucZtTopToVipV5816()" style="padding:3px 9px;font-size:10.5px;border-color:rgba(56,189,248,0.55);color:#7dd3fc;">🎯前5全送3秒监控(防核)</button>
+        <button type="button" class="pill-btn gold-act" onclick="pollAuctionZtPredictV5816(true)" style="padding:3px 9px;font-size:10.5px;">🔄立即扫盘</button>
+      </div>
+    </div>
+    <div class="radar-grid">${cardsHtml}</div>
+  </div>`;
+}
+
 function copyRadarPoolForGeminiV570() {
   const curTab = V49.radarTabV570 || "ALL";
   const s = Array.isArray(V49.liveSurgeListV569) ? V49.liveSurgeListV569 : [];
@@ -682,7 +1141,10 @@ function copyRadarPoolForGeminiV570() {
   const u = Array.isArray(V49.liveUnsealListV570) ? V49.liveUnsealListV570 : [];
   let arr = [];
   let label = "全部异动";
-  if (curTab === "SURGE") { arr = s; label = "⚡全市场急涨"; }
+  if (curTab === "AUCTION_ZT") {
+    arr = Array.isArray(V49.aucZtPredictListV5816) ? V49.aucZtPredictListV5816 : [];
+    label = "🔥竞价冲板预测";
+  } else if (curTab === "SURGE") { arr = s; label = "⚡全市场急涨"; }
   else if (curTab === "PULL") { arr = p; label = "🌊水下拉升"; }
   else if (curTab === "UNSEAL") { arr = u; label = "🛟水下开板"; }
   else {
@@ -850,8 +1312,10 @@ function renderLiveSurgeRadarPageV570(preserveScroll = false) {
   const vipCnt = (V49.openFundMonitorItemsV586 && Array.isArray(V49.openFundMonitorItemsV586))
     ? V49.openFundMonitorItemsV586.length
     : (vipCabinEl ? vipCabinEl.querySelectorAll(".ofm-card, .radar-card").length : 0);
+  const aucZtList = Array.isArray(V49.aucZtPredictListV5816) ? V49.aucZtPredictListV5816 : [];
   const tabDefs = [
     ["ALL", "全部异动", cnt.total],
+    ["AUCTION_ZT", "🔥竞价冲板预测", aucZtList.length || "·"],
     ["SURGE", "⚡全市场急涨", cnt.surge],
     ["PULL", "🌊水下拉升", cnt.pull],
     ["UNSEAL", "🛟水下开板", cnt.unseal],
@@ -865,6 +1329,11 @@ function renderLiveSurgeRadarPageV570(preserveScroll = false) {
   }
   contentEl.style.display = (curTab === "VIP") ? "none" : "flex";
   if (curTab === "VIP") {
+    if (savedScrollY !== null && savedScrollY > 0) window.scrollTo({ top: savedScrollY, behavior: "instant" });
+    return;
+  }
+  if (curTab === "AUCTION_ZT") {
+    contentEl.innerHTML = renderAuctionZtPredictTabV5816();
     if (savedScrollY !== null && savedScrollY > 0) window.scrollTo({ top: savedScrollY, behavior: "instant" });
     return;
   }
