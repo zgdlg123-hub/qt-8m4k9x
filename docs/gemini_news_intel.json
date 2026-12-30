@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-30 19:01",
+  "updated_at": "2026-12-30 19:09",
   "model": "gemini-helium",
   "mode": "gemini_api",
   "items": {
@@ -1437,17 +1437,19 @@
       "code": "605006",
       "name": "山东玻纤",
       "verdict": "NEUTRAL",
-      "badge": "⚪近期无硬雷",
+      "badge": "⚪常规换届无硬雷",
       "theme_core": "分支",
       "catalyst_stage": "持续发酵",
-      "summary": "12月24日完成董事会换届及高管聘任，无实质利空；12月29日玻纤概念走强涨停，12月28日曾上龙虎榜。",
-      "risks": [],
-      "catalysts": [
-        "12月29日玻纤概念股盘中走强，山东玻纤封上涨停"
+      "summary": "12月24日完成董事会换届及高管聘任，属常规治理变动无硬雷。29日受玻纤概念带动涨停，当前大盘冰点预警需留意分歧。",
+      "risks": [
+        "12月30日全市场跌停50家处于ICE_WARN30冰点预警，高位连板或跟风易受情绪拖累"
       ],
-      "weekend_or_sector_catalyst": "玻纤概念股盘中异动走强，资金关注度提升。",
-      "action_hint": "冰点期不盲目追高，等分歧低吸确认承接。",
-      "hold_advice": "冲高+4%先卖半抬保本，余仓盯5日线不破格局。",
+      "catalysts": [
+        "2026-12-29玻纤概念股盘中走强，该股封上涨停"
+      ],
+      "weekend_or_sector_catalyst": "2026-12-29玻纤概念股盘中走强带动涨停，12-28有龙虎榜数据",
+      "action_hint": "冰点环境不追高，等分歧企稳或低吸",
+      "hold_advice": "冲高+4%卖半抬保本，余半盯5日线不破格局，跌破纪律离场",
       "is_holding": false,
       "announcements": [
         {
@@ -1505,7 +1507,7 @@
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-helium",
-      "analyzed_at": "2026-12-30 19:01"
+      "analyzed_at": "2026-12-30 19:09"
     },
     "603138": {
       "code": "603138",
@@ -3282,15 +3284,15 @@
       "code": "603486",
       "name": "科沃斯",
       "verdict": "NEUTRAL",
-      "badge": "⚪常规无硬雷",
+      "badge": "⚪近期无重大消息",
       "theme_core": "杂毛",
       "catalyst_stage": "无",
-      "summary": "12月28日发布股权激励限制性股票回购注销实施公告，属常规股本变动，近期无实质利好利空催化。",
+      "summary": "12月28日公告股权激励限制性股票回购注销实施，属常规股本变动非重大利好利空，近期无新增核心催化或硬雷。",
       "risks": [],
       "catalysts": [],
       "weekend_or_sector_catalyst": "无",
-      "action_hint": "尾盘蓄势M3防御轨，小仓位低吸试错快进快出。",
-      "hold_advice": "防守标的快进快出，冲高+4%卖半，破位果断止损。",
+      "action_hint": "尾盘蓄势M3防御标的，按现价±0.3%轻仓试错",
+      "hold_advice": "按V55.6纪律冲高+4%卖半抬保本，余半不封顶，无催化走弱即走",
       "is_holding": false,
       "announcements": [
         {
@@ -3301,33 +3303,45 @@
         }
       ],
       "news": [],
-      "sector_telegraphs": [],
+      "sector_telegraphs": [
+        {
+          "src": "新浪7x24",
+          "date": "2026-12-30 19:01",
+          "title": "众泰汽车：股价低于1元，存在可能被终止上市风险"
+        }
+      ],
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-helium",
-      "analyzed_at": "2026-12-30 19:01"
+      "analyzed_at": "2026-12-30 19:09"
     },
     "000788": {
       "code": "000788",
       "name": "北大医药",
       "verdict": "NEUTRAL",
-      "badge": "⚪近期无消息",
+      "badge": "⚪近期无硬雷催化",
       "theme_core": "杂毛",
       "catalyst_stage": "无",
-      "summary": "近期无新公告、无新闻及电报催化，亦无明显利空排雷事项，纯技术面防御轨蓄势波动。",
+      "summary": "近期无新公告、无新鲜新闻及个股电报催化，亦无硬黑天鹅利空，属纯资金面尾盘蓄势M3防御标的。",
       "risks": [],
       "catalysts": [],
       "weekend_or_sector_catalyst": "无",
-      "action_hint": "无消息驱动，冰点期控制仓位逢低轻仓博弈。",
-      "hold_advice": "弱市防御快进快出，反弹+4%先减半锁定利润。",
+      "action_hint": "无消息驱动，仅按量化买点±0.3%严控仓位",
+      "hold_advice": "冲高+4%卖半抬保本，余半盯5日线，若破位或情绪恶化果断离场",
       "is_holding": false,
       "announcements": [],
       "news": [],
-      "sector_telegraphs": [],
+      "sector_telegraphs": [
+        {
+          "src": "新浪7x24",
+          "date": "2026-12-30 19:01",
+          "title": "众泰汽车：股价低于1元，存在可能被终止上市风险"
+        }
+      ],
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-helium",
-      "analyzed_at": "2026-12-30 19:01"
+      "analyzed_at": "2026-12-30 19:09"
     }
   },
   "search_grounded": false,
