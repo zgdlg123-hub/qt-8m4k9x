@@ -134,6 +134,7 @@ function openLiveSurgeRadarPageV570(tab = null, fromDetailBack = false, fromPopS
   V49.activePage = "radar";
   document.body.classList.remove("v50-page-home", "v50-page-detail", "v50-page-aidesk", "v50-page-history");
   document.body.classList.add("v50-page-radar");
+  if (typeof syncBottomDockV5826 === "function") syncBottomDockV5826();
   if (!fromPopState && window.history && window.history.pushState) {
     try { window.history.pushState({ page: "radar" }, "", "#radar"); } catch (_) {}
   }
@@ -163,6 +164,7 @@ function openStockFromRadarV570(code) {
   window.__RETURN_TO_AI_DESK = false;
   window.__RETURN_TO_HISTORY_V534 = false;
   selectFocusStockV49(c, true);
+  if (typeof syncBottomDockV5826 === "function") syncBottomDockV5826();
 }
 
 function _fmtWanSignedV570(val) {
@@ -1564,38 +1566,154 @@ function renderSectorPanoramaHtmlV5817() {
     </div>`;
   }).join("");
 
-  return `<div class="v5817-sec-panel">
+  const secTab = V49.secPanoTabV5826 || "FLOW";
+  const tabBodyHtml = secTab === "ACC"
+    ? `<div class="v5817-top8-grid">${top8Html || `<div style="padding:10px;color:#8090aa;font-size:11px;">正在同步全市场板块加速榜…</div>`}</div>`
+    : (secTab === "RANK"
+      ? `<div class="v5817-rank3-grid">
+          <div class="v5817-rank-col"><div class="v5817-rc-hd"><span>📈 板块涨幅排行榜</span><span class="v5817-badge">TOP 6</span></div>${mkRankRows(gain6, "GAIN")}</div>
+          <div class="v5817-rank-col"><div class="v5817-rc-hd"><span>🔥 涨停数量排名榜</span><span class="v5817-badge hot">TOP 6</span></div>${mkRankRows(zt6, "ZT")}</div>
+          <div class="v5817-rank-col"><div class="v5817-rc-hd"><span>💰 资金净入排行榜</span><span class="v5817-badge gold">TOP 6</span></div>${mkRankRows(flow6, "FLOW")}</div>
+        </div>`
+      : `<div class="v5817-fa-grid">${faHtml || `<div style="padding:10px;color:#8090aa;font-size:11px;">正在同步板块主力抢筹与出逃…</div>`}</div>`);
+
+  return `<div class="v5817-sec-panel" style="border-radius:20px;">
     <div class="v5817-sec-hd">
       <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-        <span class="v5817-sec-title">📡 板块题材加速榜 & 资金异动</span>
+        <span class="v5817-sec-title">📡 板块风口舱</span>
         <span class="v5817-badge live">● LIVE</span>
-        <span class="v5817-badge gold">TOP 8 · ${allList.length}个</span>
-        <span style="font-size:10px;color:#8090aa;">${esc(srcNote)}${hms ? " · " + hms : ""} · 点卡片看具体涨跌成分股</span>
+        <span style="font-size:10px;color:#8090aa;">${hms ? hms + " · " : ""}点卡片看成分股</span>
       </div>
       <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+        <div class="v5817-seg">
+          <button type="button" class="${secTab === "FLOW" ? "active" : ""}" onclick="switchSecPanoTabV5826('FLOW')">💰抢筹vs出逃</button>
+          <button type="button" class="${secTab === "ACC" ? "active" : ""}" onclick="switchSecPanoTabV5826('ACC')">🔥加速TOP8</button>
+          <button type="button" class="${secTab === "RANK" ? "active" : ""}" onclick="switchSecPanoTabV5826('RANK')">📈涨幅/涨停</button>
+        </div>
         <div class="v5817-seg">
           <button type="button" class="${scope === "ALL" ? "active" : ""}" onclick="setSecPanoScopeV5817('ALL')">全部</button>
           <button type="button" class="${scope === "IND" ? "active" : ""}" onclick="setSecPanoScopeV5817('IND')">行业</button>
           <button type="button" class="${scope === "CON" ? "active" : ""}" onclick="setSecPanoScopeV5817('CON')">概念</button>
         </div>
-        <button type="button" class="pill-btn" onclick="toggleSecPanoRank3V5817()" style="padding:2px 7px;font-size:10.2px;">${showRank3 ? "▴收起三榜" : "▾展开三榜"}</button>
-        <button type="button" class="pill-btn" onclick="toggleSecPanoFoldV5817()" style="padding:2px 7px;font-size:10.2px;">${folded ? "▾展开板块" : "▴折叠"}</button>
-        <button type="button" class="pill-btn" onclick="refreshSectorPanoramaV5817(true)" style="padding:2px 7px;font-size:10.2px;border-color:rgba(52,211,153,0.45);color:#6ee7b7;">🔄刷新</button>
+        <button type="button" class="pill-btn" onclick="toggleSecPanoFoldV5817()" style="padding:2px 7px;font-size:10.2px;">${folded ? "▾展开" : "▴收起"}</button>
+        <button type="button" class="pill-btn" onclick="refreshSectorPanoramaV5817(true)" style="padding:2px 7px;font-size:10.2px;border-color:rgba(52,211,153,0.45);color:#6ee7b7;">🔄</button>
       </div>
     </div>
-    ${folded ? "" : `<div class="v5817-scroll-wrap"><div class="v5817-scroll-inner">
-      <div class="v5817-top8-grid">${top8Html || `<div style="padding:10px;color:#8090aa;font-size:11px;">正在同步全市场板块加速榜…</div>`}</div>
-      ${showRank3 ? `<div class="v5817-rank3-grid">
-        <div class="v5817-rank-col"><div class="v5817-rc-hd"><span>📈 板块涨幅排行榜</span><span class="v5817-badge">TOP 6</span></div>${mkRankRows(gain6, "GAIN")}</div>
-        <div class="v5817-rank-col"><div class="v5817-rc-hd"><span>🔥 涨停数量排名榜</span><span class="v5817-badge hot">TOP 6</span></div>${mkRankRows(zt6, "ZT")}</div>
-        <div class="v5817-rank-col"><div class="v5817-rc-hd"><span>💰 资金净入排行榜</span><span class="v5817-badge gold">TOP 6</span></div>${mkRankRows(flow6, "FLOW")}</div>
-      </div>` : ""}
-      ${faList.length ? `<div style="padding-top:4px;border-top:1px dashed rgba(148,163,184,0.16);">
-        <div style="font-size:11.2px;font-weight:900;color:#e2e8f0;margin-bottom:6px;">⚡ 板块资金异动 · 主力抢筹 vs 拉高出货（点击看成分股涨跌）</div>
-        <div class="v5817-fa-grid">${faHtml}</div>
-      </div>` : ""}
-    </div></div>`}
+    ${folded ? "" : `<div class="v5817-scroll-wrap"><div class="v5817-scroll-inner">${tabBodyHtml}</div></div>`}
   </div>`;
+}
+
+function switchSecPanoTabV5826(tab) {
+  V49.secPanoTabV5826 = tab || "FLOW";
+  if (typeof renderLiveSurgeRadarPageV570 === "function") renderLiveSurgeRadarPageV570(true);
+}
+
+// ==================== V58.26 底部拇指Dock同步 + 全市场极速搜股 + 纯前端一键截图 ====================
+function syncBottomDockV5826() {
+  const dockMain = document.getElementById("v5826DockMain");
+  const dockDetail = document.getElementById("v5826DockDetail");
+  if (!dockMain || !dockDetail) return;
+  const page = V49.activePage || "radar";
+  const isDetail = page === "detail";
+  dockMain.style.display = isDetail ? "none" : "flex";
+  dockDetail.style.display = isDetail ? "flex" : "none";
+  const bDyn = document.getElementById("v5826DockBtnDyn");
+  const bSta = document.getElementById("v5826DockBtnSta");
+  if (bDyn) bDyn.classList.toggle("on", page === "radar");
+  if (bSta) bSta.classList.toggle("on", page === "home");
+}
+
+function openQuickSearchModalV5826() {
+  const m = document.getElementById("v5826QuickSearchModal");
+  if (!m) return;
+  m.classList.add("open");
+  const inp = document.getElementById("v5826QuickSearchInput");
+  if (inp) { inp.value = ""; setTimeout(() => inp.focus(), 60); }
+  renderQuickSearchResultsV5826("");
+}
+
+function closeQuickSearchModalV5826() {
+  const m = document.getElementById("v5826QuickSearchModal");
+  if (m) m.classList.remove("open");
+}
+
+function renderQuickSearchResultsV5826(q) {
+  const box = document.getElementById("v5826QuickSearchRes");
+  if (!box) return;
+  const kw = String(q || "").trim().toUpperCase();
+  const hits = [];
+  const seen = new Set();
+  const add = (code, name, ind, chg) => {
+    const c = String(code || "").padStart(6, "0");
+    if (!c || seen.has(c)) return;
+    if (kw && !c.includes(kw) && !String(name || "").toUpperCase().includes(kw)) return;
+    seen.add(c);
+    hits.push({ c, name: name || c, ind: ind || "主板", chg });
+  };
+  (V49.liveSurgeListV569 || []).forEach((x) => add(x.code, x.name, x.ind, x.chg));
+  ((typeof DATA !== "undefined" && DATA && Array.isArray(DATA.rows)) ? DATA.rows : []).forEach((x) => add(x.code, x.name, x.real_industry || x.hy_name, x.pct));
+  if (typeof ANCHOR_MAP === "object" && ANCHOR_MAP) {
+    for (const c of Object.keys(ANCHOR_MAP)) {
+      if (hits.length >= 24) break;
+      const a = ANCHOR_MAP[c] || {};
+      add(c, a.name || c, a.ind || "主板", null);
+    }
+  }
+  const exact6 = /^\d{6}$/.test(kw);
+  const directHtml = (exact6 && !seen.has(kw))
+    ? `<div class="v5826-sr-row" onclick="closeQuickSearchModalV5826();openStockFromRadarV570('${kw}')"><span><b>直达代码 ${kw}</b> <span style="color:#94a3b8;">拉取实时行情与300日筹码</span></span><span style="color:#fde047;font-weight:900;">进详情 ›</span></div>`
+    : "";
+  box.innerHTML = directHtml + (hits.slice(0, 15).map((h) => `<div class="v5826-sr-row" onclick="closeQuickSearchModalV5826();openStockFromRadarV570('${h.c}')"><span><b>${esc(h.name)}</b> <span style="color:#64748b;">${h.c} · ${esc(h.ind)}</span></span><span style="color:${h.chg != null ? (h.chg >= 0 ? "#fb7185" : "#34d399") : "#6ee7b7"};font-weight:900;">${h.chg != null ? `${h.chg >= 0 ? "+" : ""}${Number(h.chg).toFixed(2)}%` : "进详情"} ›</span></div>`).join("") || `<div style="padding:14px;text-align:center;color:#64748b;font-size:12px;">输入 6 位代码或股票简称即可直达详情</div>`);
+}
+
+function captureElementSnapshotV5826(el, titleName) {
+  try {
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const w = Math.max(320, Math.min(1400, Math.round(rect.width)));
+    const h = Math.max(180, Math.min(2400, Math.round(rect.height)));
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const canvas = document.createElement("canvas");
+    canvas.width = w * dpr;
+    canvas.height = h * dpr;
+    const ctx = canvas.getContext("2d");
+    ctx.scale(dpr, dpr);
+    ctx.fillStyle = "#080d1a";
+    ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = "rgba(250,204,21,0.45)";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(4, 4, w - 8, h - 8);
+    ctx.fillStyle = "#fde047";
+    ctx.font = "bold 15px sans-serif";
+    ctx.fillText(`⚡ 双核驾驶舱 V58.26 · ${titleName || "实盘快照"} · ${new Date().toLocaleTimeString("zh-CN")}`, 16, 28);
+    const lines = String(el.innerText || "").split(/\n+/).map((s) => s.trim()).filter(Boolean).slice(0, 32);
+    ctx.fillStyle = "#e2e8f0";
+    ctx.font = "13px sans-serif";
+    let y = 56;
+    for (const ln of lines) {
+      if (y > h - 18) break;
+      ctx.fillText(ln.slice(0, Math.floor((w - 32) / 11)), 16, y);
+      y += 22;
+    }
+    const a = document.createElement("a");
+    a.download = `qt8_${String(titleName || "snap").replace(/[^\w\u4e00-\u9fa5]/g, "")}_${Date.now().toString().slice(-4)}.png`;
+    a.href = canvas.toDataURL("image/png");
+    a.click();
+    if (typeof showToast === "function") showToast(`📷 已保存【${titleName || "快照"}】高清截图`, "ok", 2200);
+  } catch (e) {
+    if (typeof showToast === "function") showToast("截图失败: " + String(e.message || e), "warn", 2200);
+  }
+}
+
+function captureCardSnapshotV5826(ev, btn, name) {
+  if (ev) ev.stopPropagation();
+  const card = btn ? btn.closest(".radar-card, .stock-card, .v50-card, .s-card") : null;
+  captureElementSnapshotV5826(card || document.body, name || "个股卡片");
+}
+
+function captureFullPageSnapshotV5826() {
+  const target = document.getElementById(V49.activePage === "detail" ? "rightDetailCabin" : (V49.activePage === "home" ? "homeScreenV50" : "liveSurgeRadarPageV570")) || document.body;
+  captureElementSnapshotV5826(target, V49.activePage === "detail" ? "个股量化详情" : "驾驶舱全屏");
 }
 
 // ==================== V58.22 板块主线软加权(零删票/不一刀切) + Top 3 精选傻瓜执行单 ====================
@@ -1945,7 +2063,10 @@ function renderRadarCardHtmlV570(it, kind) {
         <span class="radar-card-code">${it.code}</span>
       </div>
       <div style="display:flex;align-items:center;gap:5px;">
-        <span style="font-size:10px;font-weight:900;padding:1px 5px;border-radius:5px;background:rgba(255,255,255,0.08);color:${evScoreVal >= 70 ? "#86efac" : (evScoreVal >= 45 ? "#fde047" : "#94a3b8")};">${evScoreVal}分</span>
+        ${isSealedCard
+          ? `<span style="font-size:10px;font-weight:900;padding:1px 6px;border-radius:99px;background:rgba(148,163,184,0.2);color:#e2e8f0;">🔒已封板</span>`
+          : `<span style="font-size:10px;font-weight:900;padding:1px 6px;border-radius:99px;background:rgba(255,255,255,0.08);color:${evScoreVal >= 80 ? "#86efac" : (evScoreVal >= 55 ? "#fde047" : "#fca5a5")};">${evScoreVal}分</span>`}
+        <button type="button" class="radar-act-btn" onclick="captureCardSnapshotV5826(event,this,'${esc(it.name)}')" style="padding:1px 5px;font-size:10px;" title="截取该股卡片快照">📷</button>
         <span class="radar-card-chg ${chgCls}">${chgStr}</span>
       </div>
     </div>

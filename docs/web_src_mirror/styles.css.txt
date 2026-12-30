@@ -1402,3 +1402,76 @@
       .mode4-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
   
+
+
+/* ==================== V58.26 全站高级大圆角紧凑美化 + 底部拇指Dock + 极速搜股 + 手机全宽不挤压 ==================== */
+body { padding-bottom: 84px !important; }
+.v5826-bottom-dock {
+  position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%); z-index: 420;
+  display: flex; align-items: center; gap: 5px; padding: 6px 8px; border-radius: 999px;
+  background: rgba(10, 16, 30, 0.92); border: 1px solid rgba(148, 163, 184, 0.30);
+  backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.65); max-width: 96vw;
+}
+.v5826-dk-btn {
+  padding: 7px 13px; border-radius: 999px; border: none; background: transparent;
+  color: #cbd5e1; font-size: 12px; font-weight: 800; cursor: pointer; white-space: nowrap;
+  transition: all 0.16s ease;
+}
+.v5826-dk-btn.on { background: linear-gradient(135deg, #f59e0b, #ea580c); color: #070b14; }
+.v5826-dk-btn.back { background: rgba(248, 250, 252, 0.16); color: #ffffff; }
+.v5826-dk-btn.act { background: rgba(16, 185, 129, 0.22); color: #86efac; border: 1px solid rgba(52, 211, 153, 0.45); }
+/* 隐藏旧右下角重叠悬浮球，统一收口到底部拇指Dock */
+#liveSurgeRadarFabV570 { display: none !important; }
+
+/* 静态 10 池大圆角紧凑美化（缩小占位，0只自动淡化） */
+.pool-cabin-grid .pool-card, .filter-cabin-grid .fc-card, .v50-pool-card {
+  border-radius: 18px !important;
+  padding: 9px 11px !important;
+}
+.radar-card, .v5817-sec-panel, .v5817-acc-card, .v5817-fa-card {
+  border-radius: 18px !important;
+}
+
+/* 醒目自适应实时预警面板：动态/静态双页常驻且自动换行撑开，绝不截断 */
+#alertTickerBar, .alert-ribbon, #v49LiveAlertRibbon {
+  flex-wrap: wrap !important;
+  height: auto !important;
+  min-height: 40px;
+  border-radius: 16px !important;
+  border: 1.5px solid rgba(52, 211, 153, 0.50) !important;
+}
+
+/* 手机竖屏/窄屏详情页：强制全宽上下排，所有K线/分时/筹码图100%清晰绝不压扁 */
+@media (max-width: 960px) {
+  .v5815-top-grid, .detail-main-grid, .v588-detail-split {
+    grid-template-columns: 1fr !important;
+    display: flex !important;
+    flex-direction: column !important;
+  }
+}
+
+/* 极速搜股弹窗 */
+.v5826-search-modal {
+  display: none; position: fixed; inset: 0; z-index: 560;
+  background: rgba(2, 6, 23, 0.78); backdrop-filter: blur(8px);
+  align-items: flex-start; justify-content: center; padding-top: 12vh;
+}
+.v5826-search-modal.open { display: flex; }
+.v5826-sm-box {
+  width: 92%; max-width: 440px; padding: 14px; border-radius: 22px;
+  background: #0f172a; border: 1px solid rgba(250, 204, 21, 0.45);
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.72);
+}
+.v5826-sm-inp {
+  width: 100%; padding: 10px 14px; border-radius: 14px;
+  border: 1px solid rgba(148, 163, 184, 0.32); background: #070b14;
+  color: #fff; font-size: 14px; font-weight: 700; outline: none; margin-bottom: 10px;
+}
+.v5826-sm-inp:focus { border-color: #f59e0b; }
+.v5826-sr-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 9px 10px; border-radius: 12px; cursor: pointer; font-size: 12.5px;
+  border-bottom: 1px dashed rgba(148, 163, 184, 0.12);
+}
+.v5826-sr-row:hover { background: rgba(245, 158, 11, 0.14); }

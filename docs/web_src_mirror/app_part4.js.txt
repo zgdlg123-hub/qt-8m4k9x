@@ -161,6 +161,7 @@ function openHomePageV50(fromPopState = false) {
   V49.activePage = "home";
   document.body.classList.remove("v50-page-detail", "v50-page-aidesk", "v50-page-history", "v50-page-radar");
   document.body.classList.add("v50-page-home");
+  if (typeof syncBottomDockV5826 === "function") syncBottomDockV5826();
   syncAiDeskPersistenceV526(false);
   syncStickyOffsetsV49();
   const retModal = window.__RETURN_TO_SHADOW_MODAL;
@@ -2552,7 +2553,7 @@ function updateTopClockAndMacroPillsV49() {
       : (_schBan.isAfterCloseOrOffDay
         ? ` ｜ 🌙收盘全A红盘 ${upR525.toFixed(1)}% · 明早09:25实时红盘≥55%自动解冻`
         : " ｜ 📡正在拉取全A股实时红盘率(≥55%自动解冻昨晚防守)");
-    const rawBanner575 = String(v525Sum.defense_banner || "🛡️ V58.25 气象已就绪").replace(/V58\.\d+/g, "V58.25");
+    const rawBanner575 = String(v525Sum.defense_banner || "🛡️ V58.26 气象已就绪").replace(/V58\.\d+/g, "V58.26");
     v525Txt.textContent = rawBanner575 + ouSuffix;
     if (ouObj.valid && ouObj.ratio >= 55.0) {
       v525Bar.style.borderColor = "rgba(52,211,153,0.72)";
