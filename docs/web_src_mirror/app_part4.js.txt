@@ -348,6 +348,18 @@ function refreshRightCabinLiveHeaderAndOb5V49() {
     _ptEl.className = `bdg v51-pos-bdg ${_ptObj.cls}`;
   }
   document.getElementById("rdCondWinBadge").textContent = sc.condTag;
+  const _ztgEl = document.getElementById("rdZtGeneBadgeV5819");
+  if (_ztgEl && typeof getZtGeneMetaV5819 === "function") {
+    const _zm = getZtGeneMetaV5819(c, row);
+    if (_zm) {
+      _ztgEl.textContent = _zm.label;
+      _ztgEl.title = _zm.title;
+      _ztgEl.setAttribute("style", _zm.style);
+      _ztgEl.style.display = "inline-flex";
+    } else {
+      _ztgEl.style.display = "none";
+    }
+  }
 
   const pxEl = document.getElementById("rdLivePx");
   const chgEl = document.getElementById("rdLiveChg");
@@ -2540,7 +2552,7 @@ function updateTopClockAndMacroPillsV49() {
       : (_schBan.isAfterCloseOrOffDay
         ? ` ｜ 🌙收盘全A红盘 ${upR525.toFixed(1)}% · 明早09:25实时红盘≥55%自动解冻`
         : " ｜ 📡正在拉取全A股实时红盘率(≥55%自动解冻昨晚防守)");
-    const rawBanner575 = String(v525Sum.defense_banner || "🛡️ V58.18 气象已就绪").replace(/V58\.\d+/g, "V58.18");
+    const rawBanner575 = String(v525Sum.defense_banner || "🛡️ V58.19 气象已就绪").replace(/V58\.\d+/g, "V58.19");
     v525Txt.textContent = rawBanner575 + ouSuffix;
     if (ouObj.valid && ouObj.ratio >= 55.0) {
       v525Bar.style.borderColor = "rgba(52,211,153,0.72)";
