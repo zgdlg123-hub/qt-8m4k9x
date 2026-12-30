@@ -15,7 +15,7 @@ const REPO = (() => {
     : "zgdlg123-hub/qt-8m4k9x";
 })();
 const INITIAL_DATA = __INITIAL_DATA_JSON__;
-const EMBEDDED_TPL_VER_SHORT = "V58.23";
+const EMBEDDED_TPL_VER_SHORT = "V58.24";
 const DWL_RELEASE_BUNDLE_V1 = "V49.0_FOUR_IN_ONE_SUPER_COCKPIT";
 
 let UPGRADE_BUSY = false;
@@ -2973,7 +2973,7 @@ async function runHunterPulse6s(forceRun = false) {
       const hasDark = qt.calDarkWan != null && Number.isFinite(Number(qt.calDarkWan));
       const darkW = hasDark ? Number(qt.calDarkWan) : 0;
       const outerR = qt.outerRatio != null ? Number(qt.outerRatio) : null;
-      // V58.5/V58.23 10秒微差分显微镜（增加放量滞涨撞墙侦测）
+      // V58.5/V58.24 10秒微差分显微镜（增加放量滞涨撞墙侦测）
       const _outH = Number(qt.outerHands ?? 0);
       const _inH = Number(qt.innerHands ?? 0);
       const _pSnap = _prevSnapMapV585[it.code];
@@ -3040,7 +3040,7 @@ async function runHunterPulse6s(forceRun = false) {
         else if (track === "WATER_UP" && hasDark && outerR != null && outerR < 50.0 && dOuterRatio == null) fakeReasons.push(`外盘弱${outerR.toFixed(0)}%`);
       }
       if (hasDark && it.mainNetWan > 0 && darkW < -100) fakeReasons.push("明拉暗出");
-      // V58.23 动态防撞墙状态机（墙前静默禁追 / 破墙+0.8%站稳秒放行 / 10秒放量滞涨拦截）+ 方案A甜点门槛(ov05<=18% & g60<35% & 换手<=15%锁仓)
+      // V58.24 动态防撞墙状态机（墙前静默禁追 / 破墙+0.8%站稳秒放行 / 10秒放量滞涨拦截）+ 方案A甜点门槛(ov05<=18% & g60<35% & 换手<=15%锁仓)
       const isStallAtWallV5823 = !isSealed && pulseMult != null && pulseMult >= 2.5 && dPxPct10s != null && dPxPct10s < 0.15 && dOuterRatio != null && dOuterRatio < 60.0;
       const isWallBlockedV5823 = !isSealed && res1Px > 0 && liveDistRes1 > 0 && liveDistRes1 < 2.2;
       const isWallBrokenV5823 = !isSealed && res1Px > 0 && it.px >= res1Px * 1.008 && wallTag !== "HEAVY" && (dOuterRatio == null || dOuterRatio >= 68.0) && it.pbFromHi <= 0.6 && it.tr <= 15.0 && !isStallAtWallV5823;
@@ -3120,7 +3120,7 @@ async function runHunterPulse6s(forceRun = false) {
       else if (sup08 < 10.0) evScore -= 6;
       evScore = Math.max(0, Math.min(100, Math.round(evScore)));
       const tier = isSealed ? "SEALED" : (fakeReasons.length > 0 ? "FAKE" : ((isP1Ignite || isP2Accel) ? "TRUE" : "WATCH"));
-      // V58.23 封板前提前提醒持久留痕（记录当日首次触发 TRUE 的时间与涨幅，收盘后变灰也可复盘验收！）
+      // V58.24 封板前提前提醒持久留痕（记录当日首次触发 TRUE 的时间与涨幅，收盘后变灰也可复盘验收！）
       if (tier === "TRUE" && !isSealed) {
         try {
           const _tdKey = "v5823_pre_seal_" + new Date().toISOString().slice(0, 10);
