@@ -1664,7 +1664,7 @@ function renderRadarCardHtmlV570(it, kind) {
         <span class="radar-card-chg ${chgCls}">${chgStr}</span>
       </div>
     </div>
-    <div class="radar-card-mid">${badges.join("")}${renderZtGenePillHtmlV5819(x.code)}</div>
+    <div class="radar-card-mid">${badges.join("")}${renderZtGenePillHtmlV5819(it.code)}</div>
     <div class="radar-card-bot">
       <span>${indStr} · 额 ${amtStr} · ${posMetaTxt}</span>
       <span style="display:inline-flex;gap:6px;align-items:center;"><span>明盘 <b class="${mingCls}">${mingStr}</b></span>${darkHtml}</span>
