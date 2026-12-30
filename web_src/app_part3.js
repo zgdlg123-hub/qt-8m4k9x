@@ -1637,33 +1637,160 @@ function closeQuickSearchModalV5826() {
   if (m) m.classList.remove("open");
 }
 
-function renderQuickSearchResultsV5826(q) {
+let _qsTimerV5832 = 0;
+let _qsSeqV5832 = 0;
+
+function submitQuickSearchV5832() {
+  const inp = document.getElementById("v5826QuickSearchInput");
+  const raw = String((inp && inp.value) || "").trim();
+  if (!raw) {
+    if (inp) inp.focus();
+    return;
+  }
+  const kw = raw.toUpperCase();
+  if (/^\d{6}$/.test(kw)) {
+    closeQuickSearchModalV5826();
+    openStockFromRadarV570(kw);
+    return;
+  }
+  const first = document.querySelector("#v5826QuickSearchRes .v5826-sr-row[data-code]");
+  if (first) {
+    first.click();
+    return;
+  }
+  renderQuickSearchResultsV5826(raw, true);
+}
+
+function _renderQsListHtmlV5832(box, kw, hits, loadingMsg) {
+  const exact6 = /^\d{6}$/.test(kw);
+  const hasExact = hits.some((h) => h.c === kw);
+  const directHtml = (exact6 && !hasExact)
+    ? `<div class="v5826-sr-row" data-code="${kw}" onclick="closeQuickSearchModalV5826();openStockFromRadarV570('${kw}')"><span><b>直达代码 ${kw}</b> <span style="color:var(--txt-3);">拉取实时行情与300日筹码</span></span><span style="color:var(--gold);font-weight:900;">进详情 ›</span></div>`
+    : "";
+  const statusHtml = loadingMsg
+    ? `<div style="padding:6px 10px;font-size:11px;color:var(--txt-3);">${loadingMsg}</div>`
+    : "";
+  const rowsHtml = hits.slice(0, 16).map((h) => {
+    const rightTxt = h.chg != null
+      ? `${h.chg >= 0 ? "+" : ""}${Number(h.chg).toFixed(2)}%`
+      : (h.tag || "进详情");
+    const rightClr = h.chg != null
+      ? (h.chg >= 0 ? "var(--up)" : "var(--dn)")
+      : "var(--gold)";
+    return `<div class="v5826-sr-row" data-code="${h.c}" onclick="closeQuickSearchModalV5826();openStockFromRadarV570('${h.c}')"><span><b style="color:var(--txt-1);">${esc(h.name)}</b> <span style="color:var(--txt-3);font-size:11px;">${h.c} · ${esc(h.ind)}</span></span><span style="color:${rightClr};font-weight:900;white-space:nowrap;">${rightTxt} ›</span></div>`;
+  }).join("");
+  box.innerHTML = directHtml + statusHtml + (rowsHtml || (!directHtml && !loadingMsg ? `<div style="padding:14px;text-align:center;color:var(--txt-3);font-size:12px;">未找到“${esc(kw)}”，请试试股票简称、拼音首字母或 6 位代码</div>` : ""));
+}
+
+async function _fetchRemoteSuggestV5832(q) {
+  const out = [];
+  // 1) 东方财富全 A 股联想（支持中文/代码/拼音首字母）
+  try {
+    const cb = "_qsEmCb" + Date.now() + Math.floor(Math.random() * 999);
+    const emRows = await new Promise((resolve) => {
+      let done = false;
+      const finish = (arr) => { if (done) return; done = true; try { delete window[cb]; } catch (_) {} resolve(arr || []); };
+      window[cb] = (res) => {
+        const tbl = (res && res.QuotationCodeTable && res.QuotationCodeTable.Data) || [];
+        const mapped = tbl.filter((d) => d && /^\d{6}$/.test(String(d.Code || ""))).slice(0, 12).map((d) => ({
+          c: String(d.Code),
+          name: String(d.Name || d.Code),
+          ind: String(d.SecurityTypeName || "A股"),
+          chg: null,
+          tag: "全市场联想"
+        }));
+        finish(mapped);
+      };
+      if (typeof loadJsonpScript === "function") {
+        loadJsonpScript(`https://searchapi.eastmoney.com/api/suggest/get?input=${encodeURIComponent(q)}&type=14&token=D43BF722C8E33BDC906FB84D85E326E8&count=12&cb=${cb}`, 1800).catch(() => finish([]));
+      } else {
+        finish([]);
+      }
+      setTimeout(() => finish([]), 1900);
+    });
+    emRows.forEach((x) => out.push(x));
+  } catch (_) {}
+  if (out.length) return out;
+  // 2) 腾讯 Smartbox 备用联想（防运营商拦截）
+  try {
+    const txRows = await new Promise((resolve) => {
+      let done = false;
+      const finish = (arr) => { if (done) return; done = true; resolve(arr || []); };
+      const s = document.createElement("script");
+      s.src = `https://smartbox.gtimg.cn/s3/?t=all&q=${encodeURIComponent(q)}`;
+      s.onload = () => {
+        try {
+          const raw = String(window.v_hint || "");
+          const arr = raw.split("^").map((seg) => seg.split("~")).filter((p) => p.length >= 3 && (p[0] === "sh" || p[0] === "sz" || p[0] === "bj") && /^\d{6}$/.test(p[1])).slice(0, 12).map((p) => ({
+            c: p[1],
+            name: String(p[2] || p[1]).replace(/\\u([\da-fA-F]{4})/g, (_, g) => String.fromCharCode(parseInt(g, 16))),
+            ind: p[0].toUpperCase(),
+            chg: null,
+            tag: "全市场联想"
+          }));
+          finish(arr);
+        } catch (_) { finish([]); }
+        try { s.remove(); } catch (_) {}
+      };
+      s.onerror = () => { try { s.remove(); } catch (_) {} finish([]); };
+      document.head.appendChild(s);
+      setTimeout(() => { try { s.remove(); } catch (_) {} finish([]); }, 1800);
+    });
+    txRows.forEach((x) => out.push(x));
+  } catch (_) {}
+  return out;
+}
+
+function renderQuickSearchResultsV5826(q, immediate = false) {
   const box = document.getElementById("v5826QuickSearchRes");
   if (!box) return;
-  const kw = String(q || "").trim().toUpperCase();
+  const raw = String(q || "").trim();
+  const kw = raw.toUpperCase();
   const hits = [];
   const seen = new Set();
-  const add = (code, name, ind, chg) => {
+  const add = (code, name, ind, chg, tag) => {
     const c = String(code || "").padStart(6, "0");
     if (!c || seen.has(c)) return;
     if (kw && !c.includes(kw) && !String(name || "").toUpperCase().includes(kw)) return;
     seen.add(c);
-    hits.push({ c, name: name || c, ind: ind || "主板", chg });
+    hits.push({ c, name: name || c, ind: ind || "主板", chg, tag: tag || "" });
   };
-  (V49.liveSurgeListV569 || []).forEach((x) => add(x.code, x.name, x.ind, x.chg));
-  ((typeof DATA !== "undefined" && DATA && Array.isArray(DATA.rows)) ? DATA.rows : []).forEach((x) => add(x.code, x.name, x.real_industry || x.hy_name, x.pct));
+  (V49.liveSurgeListV569 || []).forEach((x) => add(x.code, x.name, x.ind, x.chg, ""));
+  ((typeof DATA !== "undefined" && DATA && Array.isArray(DATA.rows)) ? DATA.rows : []).forEach((x) => add(x.code, x.name, x.real_industry || x.hy_name, x.pct, ""));
+  if (typeof _v5831LoadDynLog === "function") {
+    try { _v5831LoadDynLog().forEach((x) => add(x.code, x.name, x.ind, x.lastChg, "留痕")); } catch (_) {}
+  }
   if (typeof ANCHOR_MAP === "object" && ANCHOR_MAP) {
     for (const c of Object.keys(ANCHOR_MAP)) {
-      if (hits.length >= 24) break;
+      if (hits.length >= 24 && !kw) break;
       const a = ANCHOR_MAP[c] || {};
-      add(c, a.name || c, a.ind || "主板", null);
+      add(c, a.name || c, a.ind || "主板", null, "");
     }
   }
-  const exact6 = /^\d{6}$/.test(kw);
-  const directHtml = (exact6 && !seen.has(kw))
-    ? `<div class="v5826-sr-row" onclick="closeQuickSearchModalV5826();openStockFromRadarV570('${kw}')"><span><b>直达代码 ${kw}</b> <span style="color:#94a3b8;">拉取实时行情与300日筹码</span></span><span style="color:#fde047;font-weight:900;">进详情 ›</span></div>`
-    : "";
-  box.innerHTML = directHtml + (hits.slice(0, 15).map((h) => `<div class="v5826-sr-row" onclick="closeQuickSearchModalV5826();openStockFromRadarV570('${h.c}')"><span><b>${esc(h.name)}</b> <span style="color:#64748b;">${h.c} · ${esc(h.ind)}</span></span><span style="color:${h.chg != null ? (h.chg >= 0 ? "#fb7185" : "#34d399") : "#6ee7b7"};font-weight:900;">${h.chg != null ? `${h.chg >= 0 ? "+" : ""}${Number(h.chg).toFixed(2)}%` : "进详情"} ›</span></div>`).join("") || `<div style="padding:14px;text-align:center;color:#64748b;font-size:12px;">输入 6 位代码或股票简称即可直达详情</div>`);
+  if (!kw) {
+    clearTimeout(_qsTimerV5832);
+    _renderQsListHtmlV5832(box, "", hits, "");
+    return;
+  }
+  _renderQsListHtmlV5832(box, kw, hits, "🔍 正在全 A 股实时联想…");
+  clearTimeout(_qsTimerV5832);
+  const mySeq = ++_qsSeqV5832;
+  const runRemote = async () => {
+    const remote = await _fetchRemoteSuggestV5832(raw);
+    if (mySeq !== _qsSeqV5832) return;
+    const merged = [];
+    const mSeen = new Set();
+    const push = (it) => {
+      if (!it || !it.c || mSeen.has(it.c)) return;
+      mSeen.add(it.c);
+      merged.push(it);
+    };
+    hits.forEach(push);
+    remote.forEach(push);
+    _renderQsListHtmlV5832(box, kw, merged, "");
+  };
+  if (immediate) runRemote();
+  else _qsTimerV5832 = setTimeout(runRemote, 120);
 }
 
 function captureElementSnapshotV5826(el, titleName) {

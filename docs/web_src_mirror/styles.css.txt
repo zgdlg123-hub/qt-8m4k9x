@@ -2759,3 +2759,51 @@ html[data-theme="smartisan_os"] .dn, html[data-theme="capybara_lulu"] .dn, html[
   color: var(--gold-on);
   border-color: transparent;
 }
+
+/* ==================== V58.32 搜索框 + 确认按钮 + 全A股联想四主题自适应 ==================== */
+.v5826-sm-box {
+  background: var(--card) !important;
+  border: 1.5px solid var(--border-hi) !important;
+  color: var(--txt-1) !important;
+}
+.v5826-sm-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 10px;
+}
+.v5826-sm-row .v5826-sm-inp {
+  flex: 1;
+  min-width: 0;
+  margin-bottom: 0 !important;
+  background: var(--inset) !important;
+  color: var(--txt-1) !important;
+  border: 1.5px solid var(--border) !important;
+  border-radius: 999px !important;
+  padding: 9px 14px !important;
+  font-size: 13.5px !important;
+}
+.v5826-sm-row .v5826-sm-inp:focus {
+  border-color: var(--border-hi) !important;
+}
+.v5826-sm-btn {
+  flex-shrink: 0;
+  border: none;
+  border-radius: 999px;
+  padding: 9px 15px;
+  font-size: 13px;
+  font-weight: 900;
+  cursor: pointer;
+  white-space: nowrap;
+  background: var(--gold-grad);
+  color: var(--gold-on);
+  box-shadow: 0 3px 12px rgba(245, 158, 11, 0.28);
+}
+.v5826-sm-btn:active { transform: scale(0.96); }
+.v5826-sr-row {
+  color: var(--txt-1) !important;
+  border-bottom: 1px dashed var(--border-sub) !important;
+}
+.v5826-sr-row:hover {
+  background: rgba(245, 158, 11, 0.14) !important;
+}

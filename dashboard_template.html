@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
-  <title>双核驾驶舱 V58.31 · 板块主线软加权 × Top3精选傻瓜执行单(零删票/保独立牛)</title>
+  <title>双核驾驶舱 V58.32 · 板块主线软加权 × Top3精选傻瓜执行单(零删票/保独立牛)</title>
   <meta name="theme-color" content="#131A29" id="v457ThemeColorMeta">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -2796,6 +2796,54 @@ html[data-theme="smartisan_os"] .dn, html[data-theme="capybara_lulu"] .dn, html[
   color: var(--gold-on);
   border-color: transparent;
 }
+
+/* ==================== V58.32 搜索框 + 确认按钮 + 全A股联想四主题自适应 ==================== */
+.v5826-sm-box {
+  background: var(--card) !important;
+  border: 1.5px solid var(--border-hi) !important;
+  color: var(--txt-1) !important;
+}
+.v5826-sm-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 10px;
+}
+.v5826-sm-row .v5826-sm-inp {
+  flex: 1;
+  min-width: 0;
+  margin-bottom: 0 !important;
+  background: var(--inset) !important;
+  color: var(--txt-1) !important;
+  border: 1.5px solid var(--border) !important;
+  border-radius: 999px !important;
+  padding: 9px 14px !important;
+  font-size: 13.5px !important;
+}
+.v5826-sm-row .v5826-sm-inp:focus {
+  border-color: var(--border-hi) !important;
+}
+.v5826-sm-btn {
+  flex-shrink: 0;
+  border: none;
+  border-radius: 999px;
+  padding: 9px 15px;
+  font-size: 13px;
+  font-weight: 900;
+  cursor: pointer;
+  white-space: nowrap;
+  background: var(--gold-grad);
+  color: var(--gold-on);
+  box-shadow: 0 3px 12px rgba(245, 158, 11, 0.28);
+}
+.v5826-sm-btn:active { transform: scale(0.96); }
+.v5826-sr-row {
+  color: var(--txt-1) !important;
+  border-bottom: 1px dashed var(--border-sub) !important;
+}
+.v5826-sr-row:hover {
+  background: rgba(245, 158, 11, 0.14) !important;
+}
 </style>
 </head>
 <body class="v50-page-radar">
@@ -2806,7 +2854,7 @@ html[data-theme="smartisan_os"] .dn, html[data-theme="capybara_lulu"] .dn, html[
       <div class="brand-chip" onclick="showVersionToastV49()" title="qt-8m4k9x × FlowRadar × StockDoctor × ForwardLedger 四页合一大一统主站">
         <img id="v457TopBrandImg" alt="" style="width:18px;height:18px;border-radius:4px;display:none;">
         <span>⚡ 双核驾驶舱</span>
-        <span class="brand-ver">V58.31</span>
+        <span class="brand-ver">V58.32</span>
       </div>
 
       <div class="status-pill ok num" id="clockStatusPill" onclick="pollWatchPoolNow(true)" title="点击立即手动刷新盘口">
@@ -3268,7 +3316,10 @@ html[data-theme="smartisan_os"] .dn, html[data-theme="capybara_lulu"] .dn, html[
       <span style="font-weight:900;font-size:13.5px;color:#fde047;">🔍 全市场搜股直达量化详情</span>
       <button type="button" class="pill-btn" onclick="closeQuickSearchModalV5826()">✕</button>
     </div>
-    <input type="text" id="v5826QuickSearchInput" class="v5826-sm-inp" autocomplete="off" placeholder="输入6位代码或简称（如 605378 / 龙蟠）…" oninput="renderQuickSearchResultsV5826(this.value)" onkeydown="if(event.key==='Enter'){const first=document.querySelector('#v5826QuickSearchRes .v5826-sr-row');if(first)first.click();}">
+    <div class="v5826-sm-row">
+      <input type="text" id="v5826QuickSearchInput" class="v5826-sm-inp" autocomplete="off" placeholder="输入1~2个字 / 拼音 / 6位代码（如 茅 / gz / 605378）" oninput="renderQuickSearchResultsV5826(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();submitQuickSearchV5832();}">
+      <button type="button" class="v5826-sm-btn" id="v5832QuickSearchSubmitBtn" onclick="submitQuickSearchV5832()">🔍 搜索</button>
+    </div>
     <div id="v5826QuickSearchRes" style="max-height:52vh;overflow:auto;"></div>
   </div>
 </div>
@@ -3766,7 +3817,7 @@ const REPO = (() => {
     : "zgdlg123-hub/qt-8m4k9x";
 })();
 const INITIAL_DATA = __INITIAL_DATA_JSON__;
-const EMBEDDED_TPL_VER_SHORT = "V58.31";
+const EMBEDDED_TPL_VER_SHORT = "V58.32";
 const DWL_RELEASE_BUNDLE_V1 = "V49.0_FOUR_IN_ONE_SUPER_COCKPIT";
 
 let UPGRADE_BUSY = false;
@@ -11858,33 +11909,160 @@ function closeQuickSearchModalV5826() {
   if (m) m.classList.remove("open");
 }
 
-function renderQuickSearchResultsV5826(q) {
+let _qsTimerV5832 = 0;
+let _qsSeqV5832 = 0;
+
+function submitQuickSearchV5832() {
+  const inp = document.getElementById("v5826QuickSearchInput");
+  const raw = String((inp && inp.value) || "").trim();
+  if (!raw) {
+    if (inp) inp.focus();
+    return;
+  }
+  const kw = raw.toUpperCase();
+  if (/^\d{6}$/.test(kw)) {
+    closeQuickSearchModalV5826();
+    openStockFromRadarV570(kw);
+    return;
+  }
+  const first = document.querySelector("#v5826QuickSearchRes .v5826-sr-row[data-code]");
+  if (first) {
+    first.click();
+    return;
+  }
+  renderQuickSearchResultsV5826(raw, true);
+}
+
+function _renderQsListHtmlV5832(box, kw, hits, loadingMsg) {
+  const exact6 = /^\d{6}$/.test(kw);
+  const hasExact = hits.some((h) => h.c === kw);
+  const directHtml = (exact6 && !hasExact)
+    ? `<div class="v5826-sr-row" data-code="${kw}" onclick="closeQuickSearchModalV5826();openStockFromRadarV570('${kw}')"><span><b>直达代码 ${kw}</b> <span style="color:var(--txt-3);">拉取实时行情与300日筹码</span></span><span style="color:var(--gold);font-weight:900;">进详情 ›</span></div>`
+    : "";
+  const statusHtml = loadingMsg
+    ? `<div style="padding:6px 10px;font-size:11px;color:var(--txt-3);">${loadingMsg}</div>`
+    : "";
+  const rowsHtml = hits.slice(0, 16).map((h) => {
+    const rightTxt = h.chg != null
+      ? `${h.chg >= 0 ? "+" : ""}${Number(h.chg).toFixed(2)}%`
+      : (h.tag || "进详情");
+    const rightClr = h.chg != null
+      ? (h.chg >= 0 ? "var(--up)" : "var(--dn)")
+      : "var(--gold)";
+    return `<div class="v5826-sr-row" data-code="${h.c}" onclick="closeQuickSearchModalV5826();openStockFromRadarV570('${h.c}')"><span><b style="color:var(--txt-1);">${esc(h.name)}</b> <span style="color:var(--txt-3);font-size:11px;">${h.c} · ${esc(h.ind)}</span></span><span style="color:${rightClr};font-weight:900;white-space:nowrap;">${rightTxt} ›</span></div>`;
+  }).join("");
+  box.innerHTML = directHtml + statusHtml + (rowsHtml || (!directHtml && !loadingMsg ? `<div style="padding:14px;text-align:center;color:var(--txt-3);font-size:12px;">未找到“${esc(kw)}”，请试试股票简称、拼音首字母或 6 位代码</div>` : ""));
+}
+
+async function _fetchRemoteSuggestV5832(q) {
+  const out = [];
+  // 1) 东方财富全 A 股联想（支持中文/代码/拼音首字母）
+  try {
+    const cb = "_qsEmCb" + Date.now() + Math.floor(Math.random() * 999);
+    const emRows = await new Promise((resolve) => {
+      let done = false;
+      const finish = (arr) => { if (done) return; done = true; try { delete window[cb]; } catch (_) {} resolve(arr || []); };
+      window[cb] = (res) => {
+        const tbl = (res && res.QuotationCodeTable && res.QuotationCodeTable.Data) || [];
+        const mapped = tbl.filter((d) => d && /^\d{6}$/.test(String(d.Code || ""))).slice(0, 12).map((d) => ({
+          c: String(d.Code),
+          name: String(d.Name || d.Code),
+          ind: String(d.SecurityTypeName || "A股"),
+          chg: null,
+          tag: "全市场联想"
+        }));
+        finish(mapped);
+      };
+      if (typeof loadJsonpScript === "function") {
+        loadJsonpScript(`https://searchapi.eastmoney.com/api/suggest/get?input=${encodeURIComponent(q)}&type=14&token=D43BF722C8E33BDC906FB84D85E326E8&count=12&cb=${cb}`, 1800).catch(() => finish([]));
+      } else {
+        finish([]);
+      }
+      setTimeout(() => finish([]), 1900);
+    });
+    emRows.forEach((x) => out.push(x));
+  } catch (_) {}
+  if (out.length) return out;
+  // 2) 腾讯 Smartbox 备用联想（防运营商拦截）
+  try {
+    const txRows = await new Promise((resolve) => {
+      let done = false;
+      const finish = (arr) => { if (done) return; done = true; resolve(arr || []); };
+      const s = document.createElement("script");
+      s.src = `https://smartbox.gtimg.cn/s3/?t=all&q=${encodeURIComponent(q)}`;
+      s.onload = () => {
+        try {
+          const raw = String(window.v_hint || "");
+          const arr = raw.split("^").map((seg) => seg.split("~")).filter((p) => p.length >= 3 && (p[0] === "sh" || p[0] === "sz" || p[0] === "bj") && /^\d{6}$/.test(p[1])).slice(0, 12).map((p) => ({
+            c: p[1],
+            name: String(p[2] || p[1]).replace(/\\u([\da-fA-F]{4})/g, (_, g) => String.fromCharCode(parseInt(g, 16))),
+            ind: p[0].toUpperCase(),
+            chg: null,
+            tag: "全市场联想"
+          }));
+          finish(arr);
+        } catch (_) { finish([]); }
+        try { s.remove(); } catch (_) {}
+      };
+      s.onerror = () => { try { s.remove(); } catch (_) {} finish([]); };
+      document.head.appendChild(s);
+      setTimeout(() => { try { s.remove(); } catch (_) {} finish([]); }, 1800);
+    });
+    txRows.forEach((x) => out.push(x));
+  } catch (_) {}
+  return out;
+}
+
+function renderQuickSearchResultsV5826(q, immediate = false) {
   const box = document.getElementById("v5826QuickSearchRes");
   if (!box) return;
-  const kw = String(q || "").trim().toUpperCase();
+  const raw = String(q || "").trim();
+  const kw = raw.toUpperCase();
   const hits = [];
   const seen = new Set();
-  const add = (code, name, ind, chg) => {
+  const add = (code, name, ind, chg, tag) => {
     const c = String(code || "").padStart(6, "0");
     if (!c || seen.has(c)) return;
     if (kw && !c.includes(kw) && !String(name || "").toUpperCase().includes(kw)) return;
     seen.add(c);
-    hits.push({ c, name: name || c, ind: ind || "主板", chg });
+    hits.push({ c, name: name || c, ind: ind || "主板", chg, tag: tag || "" });
   };
-  (V49.liveSurgeListV569 || []).forEach((x) => add(x.code, x.name, x.ind, x.chg));
-  ((typeof DATA !== "undefined" && DATA && Array.isArray(DATA.rows)) ? DATA.rows : []).forEach((x) => add(x.code, x.name, x.real_industry || x.hy_name, x.pct));
+  (V49.liveSurgeListV569 || []).forEach((x) => add(x.code, x.name, x.ind, x.chg, ""));
+  ((typeof DATA !== "undefined" && DATA && Array.isArray(DATA.rows)) ? DATA.rows : []).forEach((x) => add(x.code, x.name, x.real_industry || x.hy_name, x.pct, ""));
+  if (typeof _v5831LoadDynLog === "function") {
+    try { _v5831LoadDynLog().forEach((x) => add(x.code, x.name, x.ind, x.lastChg, "留痕")); } catch (_) {}
+  }
   if (typeof ANCHOR_MAP === "object" && ANCHOR_MAP) {
     for (const c of Object.keys(ANCHOR_MAP)) {
-      if (hits.length >= 24) break;
+      if (hits.length >= 24 && !kw) break;
       const a = ANCHOR_MAP[c] || {};
-      add(c, a.name || c, a.ind || "主板", null);
+      add(c, a.name || c, a.ind || "主板", null, "");
     }
   }
-  const exact6 = /^\d{6}$/.test(kw);
-  const directHtml = (exact6 && !seen.has(kw))
-    ? `<div class="v5826-sr-row" onclick="closeQuickSearchModalV5826();openStockFromRadarV570('${kw}')"><span><b>直达代码 ${kw}</b> <span style="color:#94a3b8;">拉取实时行情与300日筹码</span></span><span style="color:#fde047;font-weight:900;">进详情 ›</span></div>`
-    : "";
-  box.innerHTML = directHtml + (hits.slice(0, 15).map((h) => `<div class="v5826-sr-row" onclick="closeQuickSearchModalV5826();openStockFromRadarV570('${h.c}')"><span><b>${esc(h.name)}</b> <span style="color:#64748b;">${h.c} · ${esc(h.ind)}</span></span><span style="color:${h.chg != null ? (h.chg >= 0 ? "#fb7185" : "#34d399") : "#6ee7b7"};font-weight:900;">${h.chg != null ? `${h.chg >= 0 ? "+" : ""}${Number(h.chg).toFixed(2)}%` : "进详情"} ›</span></div>`).join("") || `<div style="padding:14px;text-align:center;color:#64748b;font-size:12px;">输入 6 位代码或股票简称即可直达详情</div>`);
+  if (!kw) {
+    clearTimeout(_qsTimerV5832);
+    _renderQsListHtmlV5832(box, "", hits, "");
+    return;
+  }
+  _renderQsListHtmlV5832(box, kw, hits, "🔍 正在全 A 股实时联想…");
+  clearTimeout(_qsTimerV5832);
+  const mySeq = ++_qsSeqV5832;
+  const runRemote = async () => {
+    const remote = await _fetchRemoteSuggestV5832(raw);
+    if (mySeq !== _qsSeqV5832) return;
+    const merged = [];
+    const mSeen = new Set();
+    const push = (it) => {
+      if (!it || !it.c || mSeen.has(it.c)) return;
+      mSeen.add(it.c);
+      merged.push(it);
+    };
+    hits.forEach(push);
+    remote.forEach(push);
+    _renderQsListHtmlV5832(box, kw, merged, "");
+  };
+  if (immediate) runRemote();
+  else _qsTimerV5832 = setTimeout(runRemote, 120);
 }
 
 function captureElementSnapshotV5826(el, titleName) {
@@ -17655,7 +17833,7 @@ function updateTopClockAndMacroPillsV49() {
       : (_schBan.isAfterCloseOrOffDay
         ? ` ｜ 🌙收盘全A红盘 ${upR525.toFixed(1)}% · 明早09:25实时红盘≥55%自动解冻`
         : " ｜ 📡正在拉取全A股实时红盘率(≥55%自动解冻昨晚防守)");
-    const rawBanner575 = String(v525Sum.defense_banner || "🛡️ V58.31 气象已就绪").replace(/V58\.\d+/g, "V58.31");
+    const rawBanner575 = String(v525Sum.defense_banner || "🛡️ V58.32 气象已就绪").replace(/V58\.\d+/g, "V58.32");
     v525Txt.textContent = rawBanner575 + ouSuffix;
     if (ouObj.valid && ouObj.ratio >= 55.0) {
       v525Bar.style.borderColor = "rgba(52,211,153,0.72)";
@@ -18588,7 +18766,7 @@ async function bootV49SuperCockpit() {
 }
 
 /* ==================== V51.14 永久防旧缓存四重引擎（交易日自动清临时缓存 + 实时优先判定 + 顶部新鲜度状态灯 + 新版网页自动热检） ==================== */
-const DWL_APP_BUILD_VER_V5114 = "V58.31";
+const DWL_APP_BUILD_VER_V5114 = "V58.32";
 const DWL_LAST_TRADING_YMD_KEY_V5114 = "DWL_V5114_LAST_TRADING_YMD";
 let _lastVerCheckTsV5114 = 0;
 

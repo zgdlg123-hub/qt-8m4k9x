@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
-  <title>双核驾驶舱 V58.31 · 板块主线软加权 × Top3精选傻瓜执行单(零删票/保独立牛)</title>
+  <title>双核驾驶舱 V58.32 · 板块主线软加权 × Top3精选傻瓜执行单(零删票/保独立牛)</title>
   <meta name="theme-color" content="#131A29" id="v457ThemeColorMeta">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -45,7 +45,7 @@
       <div class="brand-chip" onclick="showVersionToastV49()" title="qt-8m4k9x × FlowRadar × StockDoctor × ForwardLedger 四页合一大一统主站">
         <img id="v457TopBrandImg" alt="" style="width:18px;height:18px;border-radius:4px;display:none;">
         <span>⚡ 双核驾驶舱</span>
-        <span class="brand-ver">V58.31</span>
+        <span class="brand-ver">V58.32</span>
       </div>
 
       <div class="status-pill ok num" id="clockStatusPill" onclick="pollWatchPoolNow(true)" title="点击立即手动刷新盘口">
@@ -507,7 +507,10 @@
       <span style="font-weight:900;font-size:13.5px;color:#fde047;">🔍 全市场搜股直达量化详情</span>
       <button type="button" class="pill-btn" onclick="closeQuickSearchModalV5826()">✕</button>
     </div>
-    <input type="text" id="v5826QuickSearchInput" class="v5826-sm-inp" autocomplete="off" placeholder="输入6位代码或简称（如 605378 / 龙蟠）…" oninput="renderQuickSearchResultsV5826(this.value)" onkeydown="if(event.key==='Enter'){const first=document.querySelector('#v5826QuickSearchRes .v5826-sr-row');if(first)first.click();}">
+    <div class="v5826-sm-row">
+      <input type="text" id="v5826QuickSearchInput" class="v5826-sm-inp" autocomplete="off" placeholder="输入1~2个字 / 拼音 / 6位代码（如 茅 / gz / 605378）" oninput="renderQuickSearchResultsV5826(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();submitQuickSearchV5832();}">
+      <button type="button" class="v5826-sm-btn" id="v5832QuickSearchSubmitBtn" onclick="submitQuickSearchV5832()">🔍 搜索</button>
+    </div>
     <div id="v5826QuickSearchRes" style="max-height:52vh;overflow:auto;"></div>
   </div>
 </div>
