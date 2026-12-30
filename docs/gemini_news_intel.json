@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-30 18:58",
+  "updated_at": "2026-12-30 19:01",
   "model": "gemini-helium",
   "mode": "gemini_api",
   "items": {
@@ -1439,15 +1439,15 @@
       "verdict": "NEUTRAL",
       "badge": "⚪近期无硬雷",
       "theme_core": "分支",
-      "catalyst_stage": "无",
-      "summary": "12月24日完成董事会换届及高管聘任，无实质利空；29日玻纤概念走强封板，但所属中证1000梯队弱且大盘冰点。",
+      "catalyst_stage": "持续发酵",
+      "summary": "12月24日完成董事会换届及高管聘任，无实质利空；12月29日玻纤概念走强涨停，12月28日曾上龙虎榜。",
       "risks": [],
       "catalysts": [
-        "2026-12-29玻纤概念股盘中走强，山东玻纤封上涨停"
+        "12月29日玻纤概念股盘中走强，山东玻纤封上涨停"
       ],
-      "weekend_or_sector_catalyst": "2026-12-29玻纤概念走强涨停，其余无近72小时板块电报催化",
-      "action_hint": "冰点期不追高，等分歧低吸确认承接再看",
-      "hold_advice": "冲高+4%卖半抬保本，余半不封顶，破5日线止盈离场",
+      "weekend_or_sector_catalyst": "玻纤概念股盘中异动走强，资金关注度提升。",
+      "action_hint": "冰点期不盲目追高，等分歧低吸确认承接。",
+      "hold_advice": "冲高+4%先卖半抬保本，余仓盯5日线不破格局。",
       "is_holding": false,
       "announcements": [
         {
@@ -1505,7 +1505,7 @@
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-helium",
-      "analyzed_at": "2026-12-30 18:58"
+      "analyzed_at": "2026-12-30 19:01"
     },
     "603138": {
       "code": "603138",
@@ -3238,19 +3238,17 @@
       "code": "600769",
       "name": "祥龙电业",
       "verdict": "NEUTRAL",
-      "badge": "⚪无重大消息",
-      "theme_core": "杂毛",
-      "catalyst_stage": "无",
-      "summary": "祥龙电业披露控股股东约23.19亿元投建水务项目并说明避免同业竞争安排，属于日常重大投资与合规公告，无直接超短爆发催化。",
-      "risks": [
-        "水务项目投资周期较长，对短期股价无直接业绩催化"
-      ],
+      "badge": "⚪无实质利空",
+      "theme_core": "分支",
+      "catalyst_stage": "新催化",
+      "summary": "12月30日公告控股股东约23.19亿元投建水务项目并说明避免同业竞争安排，无实质利空。",
+      "risks": [],
       "catalysts": [
-        "控股股东约23.19亿元投建水务项目并妥善安排同业竞争"
+        "12月29日至30日控股股东约23.19亿元投建水务项目，承诺避免同业竞争"
       ],
-      "weekend_or_sector_catalyst": "供水供气板块表现平淡，无强外部驱动",
-      "action_hint": "消息面平淡，缺乏超短爆发力，建议多看少动",
-      "hold_advice": "当前未持仓，主线退潮期不建议盲目介入此类杂毛",
+      "weekend_or_sector_catalyst": "控股股东约23.19亿投建水务项目，关注供水供气板块联动。",
+      "action_hint": "水下暗吸关注承接，不追高，等放量转强。",
+      "hold_advice": "冲高+4%卖半抬保本，余仓沿5日线动态持有。",
       "is_holding": false,
       "announcements": [
         {
@@ -3277,22 +3275,22 @@
       "sector_telegraphs": [],
       "source_mode": "gemini_api",
       "search_grounded": false,
-      "model": "gemini-3.5-flash-lite",
-      "analyzed_at": "2026-12-30 16:07"
+      "model": "gemini-helium",
+      "analyzed_at": "2026-12-30 19:01"
     },
     "603486": {
       "code": "603486",
       "name": "科沃斯",
       "verdict": "NEUTRAL",
-      "badge": "⚪常规股权激励回购",
+      "badge": "⚪常规无硬雷",
       "theme_core": "杂毛",
       "catalyst_stage": "无",
-      "summary": "12月28日发布股权激励限制性股票回购注销实施公告，属常规股本变动无硬雷；大盘冰点期尾盘蓄势防守属性偏弱。",
+      "summary": "12月28日发布股权激励限制性股票回购注销实施公告，属常规股本变动，近期无实质利好利空催化。",
       "risks": [],
       "catalysts": [],
       "weekend_or_sector_catalyst": "无",
-      "action_hint": "14:50现价±0.3%轻仓试错，无主线配合速战速决",
-      "hold_advice": "冲高+4%卖半抬保本，余半不封顶，跌破买点或5日线离场",
+      "action_hint": "尾盘蓄势M3防御轨，小仓位低吸试错快进快出。",
+      "hold_advice": "防守标的快进快出，冲高+4%卖半，破位果断止损。",
       "is_holding": false,
       "announcements": [
         {
@@ -3307,7 +3305,7 @@
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-helium",
-      "analyzed_at": "2026-12-30 18:58"
+      "analyzed_at": "2026-12-30 19:01"
     },
     "000788": {
       "code": "000788",
@@ -3316,12 +3314,12 @@
       "badge": "⚪近期无消息",
       "theme_core": "杂毛",
       "catalyst_stage": "无",
-      "summary": "近期无新公告、新闻及电报催化，无硬黑天鹅雷；当前大盘冰点预警下属于尾盘蓄势防守标的，缺乏板块梯队共振。",
+      "summary": "近期无新公告、无新闻及电报催化，亦无明显利空排雷事项，纯技术面防御轨蓄势波动。",
       "risks": [],
       "catalysts": [],
       "weekend_or_sector_catalyst": "无",
-      "action_hint": "冰点期控制仓位，14:50现价±0.3%轻仓低吸观察",
-      "hold_advice": "冲高+4%卖半抬保本，余半不封顶，弱势震荡破位及时离场",
+      "action_hint": "无消息驱动，冰点期控制仓位逢低轻仓博弈。",
+      "hold_advice": "弱市防御快进快出，反弹+4%先减半锁定利润。",
       "is_holding": false,
       "announcements": [],
       "news": [],
@@ -3329,7 +3327,7 @@
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-helium",
-      "analyzed_at": "2026-12-30 18:58"
+      "analyzed_at": "2026-12-30 19:01"
     }
   },
   "search_grounded": false,
@@ -3338,9 +3336,9 @@
   "search_grounded_cnt": 0,
   "market_context": {
     "trade_date": "2026-12-30",
-    "up_ratio": 25.1,
-    "zt_cnt": 52,
-    "dt_cnt": 62,
+    "up_ratio": 34.4,
+    "zt_cnt": 38,
+    "dt_cnt": 50,
     "hot_sectors": [
       {
         "industry": "电子信息",
