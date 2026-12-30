@@ -2973,7 +2973,14 @@ function renderFilterCabinCountsV49() {
         return { m: "HOLD", s: "NONE", rKey: "HOLD", dot: "#ef4444", tierBadge: "💼实盘仓", tierTone: "hold", act: V49.masterPool === "HOLD", ttl: "💰 我手里的股票(最多2~3只)", cnt: cntHold, rule: "🔥留半不封顶 · +4%卖半抬保本 · 余半涨停不卖(回撤4.5%/反核&水下6.5%)", stat: `${holdUrgCnt > 0 ? `🚨 ${holdUrgCnt}只触预警` : "🛡️ 全部在安全区内"}` };
       })()
     ];
-    gridEl.innerHTML = cards.map(cd => {
+    const laneF = V49.staticLaneFilterV5828 || "ALL";
+    const laneBarHtml = `<div class="v5828-lane-bar" style="grid-column:1/-1;">
+      <button type="button" class="v5828-lp ${laneF === "ALL" ? "on" : ""}" onclick="setStaticLaneFilterV5828('ALL')">全部 10 池</button>
+      <button type="button" class="v5828-lp am ${laneF === "lane-am" ? "on" : ""}" onclick="setStaticLaneFilterV5828('lane-am')">🌅 明早09:25 (6)</button>
+      <button type="button" class="v5828-lp pm ${laneF === "lane-pm" ? "on" : ""}" onclick="setStaticLaneFilterV5828('lane-pm')">🌇 今日14:50 (2)</button>
+      <button type="button" class="v5828-lp lv ${laneF === "lane-lv" ? "on" : ""}" onclick="setStaticLaneFilterV5828('lane-lv')">⚡ 盘中&持仓 (2)</button>
+    </div>`;
+    gridEl.innerHTML = laneBarHtml + cards.map(cd => {
       const tbSt = cd.tierTone === "main"
         ? "background:rgba(248,207,92,0.16);color:#fde68a;border:1px solid rgba(248,207,92,0.45);"
         : (cd.tierTone === "obs"
@@ -2985,6 +2992,8 @@ function renderFilterCabinCountsV49() {
       const isHoldPool = (cd.m === "HOLD");
       const isLivePool = (cd.m === "HUNTER");
       const laneCls = isHoldPool ? "lane-hd" : (isLivePool ? "lane-lv" : (isPmPool ? "lane-pm" : "lane-am"));
+      const laneMatch = (laneF === "ALL") || (laneF === laneCls) || (laneF === "lane-lv" && (laneCls === "lane-lv" || laneCls === "lane-hd"));
+      if (!laneMatch) return "";
       const whenLbl = isHoldPool ? "💼安全护航" : (isLivePool ? "⚡盘中联动" : (isPmPool ? "🌇今日14:50" : "🌅明早09:25"));
       const linkLbl = isHoldPool ? "最高优先" : (isLivePool ? "双向共振" : (isPmPool ? "尾盘潜伏" : (cd.m === "KW_RESONANCE" || cd.m === "AUCTION_DUAL" ? "→P0王炸" : "→3秒VIP")));
       const hitCls = Number(cd.cnt || 0) > 0 ? "v5827-has-hit" : "v5827-is-empty";
@@ -3009,6 +3018,10 @@ function renderFilterCabinCountsV49() {
 }
 
 let _tabSwitchRafV5118 = 0;
+function setStaticLaneFilterV5828(lane) {
+  V49.staticLaneFilterV5828 = lane || "ALL";
+  if (typeof renderFilterCabinCountsV49 === "function") renderFilterCabinCountsV49();
+}
 function _scheduleTabRenderV5118() {
   if (_tabSwitchRafV5118) cancelAnimationFrame(_tabSwitchRafV5118);
   _tabSwitchRafV5118 = requestAnimationFrame(() => {
@@ -4281,7 +4294,33 @@ function renderLeftPoolCardsV49(autoSelectFirst = false) {
       kwV53Pills.push(`<span class="sc2-tag" style="background:rgba(248,207,92,0.14);color:#fde68a;border:1px solid rgba(248,207,92,0.42);">💡新六灯 ${_orthoL}/6</span>`);
     }
     const kwV53PillsHtml = kwV53Pills.join("");
+    // V58.28 静态单股卡顶部「四合一作战签」（来源池 + 今天还是明天买 + 动态选股联动灯 + 📷单卡截图）
+    const _srcPoolLbl5828 = it.isHold ? "💰实盘持仓"
+      : (it.xsRec ? "🌊尾盘蓄势"
+        : (it.diRec ? "🧲暗吸双轨"
+          : (it.anRec ? "💥09:25反核/长腿"
+            : (it.kwRec ? "🔑关键词共振"
+              : (_adRowChk ? "⚡09:25竞价双核"
+                : (lineKey === "P2_GAP_K3" ? "🟢P2跳空" : (lineKey === "P4_QUAD_K3" ? "🌱P3微盘" : "👑盘中猎手")))))));
+    const _isPmBuy5828 = Boolean(it.xsRec || it.diRec);
+    const _whenBuyLbl5828 = it.isHold ? "💼实盘护航中"
+      : (_isPmBuy5828 ? "🌇今日 14:50 尾盘买"
+        : (tmBdg && tmBdg.text ? tmBdg.text : "🌅明早 09:25 竞价买"));
+    const _dynMatch5828 = (V49.liveSurgeListV569 || []).find((x) => x && x.code === it.code);
+    const _dynPill5828 = _dynMatch5828
+      ? (_dynMatch5828.radarTier === "TRUE"
+        ? `<span class="v5828-b-dyn hot">🔥动态已点火(${_dynMatch5828.radarEvScore || 85}分)</span>`
+        : (_dynMatch5828.radarWallState === "BLOCKED"
+          ? `<span class="v5828-b-dyn wall">🧱动态提示撞墙</span>`
+          : `<span class="v5828-b-dyn wait">⚡动态监测中</span>`))
+      : `<span class="v5828-b-dyn wait">${_isPmBuy5828 ? "📌尾盘潜伏" : "🔗自动进3秒VIP"}</span>`;
     return `${_grpHdrHtmlV518}<div class="stk-card2 ${actCls} ${dimCls}" data-code="${it.code}" onclick="selectFocusStockV49('${it.code}', true)">
+      <div class="v5828-battle-bar" onclick="event.stopPropagation()">
+        <span class="v5828-b-pool ${_isPmBuy5828 ? "pm" : ""}">${_srcPoolLbl5828}</span>
+        <span class="v5828-b-when">${esc(_whenBuyLbl5828)}</span>
+        ${_dynPill5828}
+        <button type="button" class="v5827-mini-btn" onclick="captureCardSnapshotV5826(event,this,'${esc(it.name)}')" title="截取该股高清卡片图">📷</button>
+      </div>
       <div class="v50-card-center">
         <div class="v50-card-hd">
           <span class="v50-rk">${rkStr}</span>

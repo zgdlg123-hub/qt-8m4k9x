@@ -543,7 +543,16 @@ buildGeminiIntelCardStripV56 = function (code, forceHoldMode = false) {
   const srcTag = g.source_mode === "gemini_api"
     ? `🤖 Gemini${g.search_grounded ? "·联网" : ""}`
     : (g.source_mode === "live_client_scan" ? "⚡ 实时快扫" : "🤖 公告催化");
-  const ts = g.analyzed_at ? ` · ${String(g.analyzed_at).slice(5, 16)}` : "";
+  // V58.28 前端 48 小时过期拦截：超过 48 小时的旧研判自动标灰提示过期，点右侧🔄强制重拉最新
+  let _isStale48h = false;
+  if (g.analyzed_at) {
+    const _parsedTs = Date.parse(String(g.analyzed_at).replace(" ", "T") + "+08:00");
+    if (Number.isFinite(_parsedTs) && (Date.now() - _parsedTs) > 48 * 3600 * 1000) _isStale48h = true;
+  }
+  const ts = g.analyzed_at ? ` · ${String(g.analyzed_at).slice(5, 16)}${_isStale48h ? " (⚠️超48h已过期·请点刷)" : ""}` : "";
+  if (_isStale48h && v !== "RED_BLACK_SWAN") {
+    bg = "rgba(100,116,139,0.10)"; bd = "rgba(148,163,184,0.28)"; tc = "#94a3b8";
+  }
 
   const wkCat = String(g.weekend_or_sector_catalyst || "").trim();
   const catArr = Array.isArray(g.catalysts) ? g.catalysts.filter(Boolean) : [];
