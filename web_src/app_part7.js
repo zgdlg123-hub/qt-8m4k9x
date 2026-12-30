@@ -311,7 +311,7 @@ window.runV49SuperCockpitSelfCheck = function () {
   const fakeKnife = evalUnderwaterAntiKnife4Gates("002685", { price: 9.2, prevClose: 10.0, low: 9.0, vwap: 9.35, outerRatio: 48, activeNetWan: -200 }, { g60: 52.0, ov05: 22.0, res: 9.6 }, {});
   const knifeBlockedOk = fakeKnife.passed === false && fakeKnife.isFishingKnifeTrap === true && fakeKnife.badge.includes("严禁接刀");
   const singleTimerOk = TradingClockSchedulerV49.timerId !== null;
-  const themes7Ok = document.querySelectorAll("#theme7BtnGroup [data-skin]").length === 7;
+  const themes7Ok = document.querySelectorAll("#theme7BtnGroup [data-skin]").length === 4;
   const copy4FnsOk = typeof openShareExportModalV49 === "function" && typeof buildExportTextV49 === "function" && typeof buildExportCanvasDataUrlV49 === "function";
   const ledger3TabsOk = document.querySelectorAll("#ledgerDrawerModal [data-ldgtab]").length >= 3;
   return {

@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
-  <title>双核驾驶舱 V58.29 · 板块主线软加权 × Top3精选傻瓜执行单(零删票/保独立牛)</title>
+  <title>双核驾驶舱 V58.30 · 板块主线软加权 × Top3精选傻瓜执行单(零删票/保独立牛)</title>
   <meta name="theme-color" content="#131A29" id="v457ThemeColorMeta">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -28,8 +28,9 @@
     (function initSavedSkinEarly() {
       try {
         var sk = localStorage.getItem("DWL_V197_SKIN") || "obsidian_gold";
-        var mig = { ivory_gold: "apple_ios", sapphire_plat: "sapphire_bank" };
-        if (mig[sk]) sk = mig[sk];
+        var valid = { obsidian_gold: 1, capybara_lulu: 1, apple_ios: 1, smartisan_os: 1 };
+        if (sk === "ivory_gold") sk = "apple_ios";
+        if (!valid[sk]) sk = "obsidian_gold";
         document.documentElement.setAttribute("data-theme", sk);
       } catch (_) {}
     })();
@@ -44,7 +45,7 @@
       <div class="brand-chip" onclick="showVersionToastV49()" title="qt-8m4k9x × FlowRadar × StockDoctor × ForwardLedger 四页合一大一统主站">
         <img id="v457TopBrandImg" alt="" style="width:18px;height:18px;border-radius:4px;display:none;">
         <span>⚡ 双核驾驶舱</span>
-        <span class="brand-ver">V58.29</span>
+        <span class="brand-ver">V58.30</span>
       </div>
 
       <div class="status-pill ok num" id="clockStatusPill" onclick="pollWatchPoolNow(true)" title="点击立即手动刷新盘口">
@@ -77,6 +78,59 @@
       </div>
     </div>
   </header>
+
+  <!-- 1a. V58.30 水豚噜噜主题专属：灵动可点击 Q 弹噜噜舞台（其他主题自动隐藏） -->
+  <div id="luluMascotStageV5830">
+    <button type="button" class="lulu-svg-btn" id="luluMascotBtnV5830" onclick="pokeCapybaraLuluV5830(this)" title="点一下水豚噜噜！">
+      <svg width="58" height="64" viewBox="0 0 100 112" aria-label="水豚噜噜">
+        <!-- 头顶小橘子 + 绿梗 -->
+        <g class="lulu-orange-top">
+          <ellipse cx="50" cy="22" rx="11.5" ry="8.5" fill="#fb923c" stroke="#c2410c" stroke-width="1.5"/>
+          <path d="M44 16 C45 22, 45 27, 46 30 M56 16 C55 22, 55 27, 54 30" stroke="#ea580c" stroke-width="1.1" fill="none" opacity="0.55"/>
+          <path d="M50 14 C50 9, 53 7, 55 8" stroke="#16a34a" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+        </g>
+        <!-- 小耳朵 -->
+        <ellipse cx="26" cy="39" rx="5.5" ry="7" transform="rotate(-24 26 39)" fill="#fde047" stroke="#eab308" stroke-width="1.4"/>
+        <ellipse cx="74" cy="39" rx="5.5" ry="7" transform="rotate(24 74 39)" fill="#fde047" stroke="#eab308" stroke-width="1.4"/>
+        <!-- 腿和手 -->
+        <path d="M24 68 C16 74, 14 82, 18 85 C22 87, 26 81, 28 76 Z" fill="#fde047" stroke="#eab308" stroke-width="1.3"/>
+        <path d="M76 68 C84 74, 86 82, 82 85 C78 87, 74 81, 72 76 Z" fill="#fde047" stroke="#eab308" stroke-width="1.3"/>
+        <rect x="29" y="94" width="13" height="14" rx="6" fill="#fde047" stroke="#eab308" stroke-width="1.3"/>
+        <rect x="58" y="94" width="13" height="14" rx="6" fill="#fde047" stroke="#eab308" stroke-width="1.3"/>
+        <!-- 身体 -->
+        <path d="M27 62 C25 78, 25 90, 29 94 L71 94 C75 90, 75 78, 73 62 Z" fill="#fef08a" stroke="#eab308" stroke-width="1.4"/>
+        <!-- 橘色短裤 -->
+        <path d="M25 81 L75 81 C76 92, 74 98, 69 98 L56 98 L50 93 L44 98 L31 98 C26 98, 24 92, 25 81 Z" fill="#ea8a3c" stroke="#c2410c" stroke-width="1.4"/>
+        <!-- 斜挎背带 + 小白鸟斜挎包 -->
+        <path d="M72 64 L32 86" stroke="#a1622a" stroke-width="3.2" stroke-linecap="round"/>
+        <g transform="translate(29,85)">
+          <ellipse cx="0" cy="0" rx="11" ry="8.5" fill="#ffffff" stroke="#d6d3d1" stroke-width="1.2"/>
+          <ellipse cx="-10" cy="1" rx="3.2" ry="2" fill="#86efac"/>
+          <ellipse cx="10" cy="1" rx="3.2" ry="2" fill="#86efac"/>
+          <circle cx="-3.5" cy="-1.8" r="1.4" fill="#1e293b"/>
+          <circle cx="3.5" cy="-1.8" r="1.4" fill="#1e293b"/>
+          <ellipse cx="0" cy="1.2" rx="2.6" ry="1.6" fill="#fb7185"/>
+          <path d="M-5 -6 Q0 -10 5 -6" fill="#fde047"/>
+        </g>
+        <!-- 圆胖大脑袋 -->
+        <path d="M22 46 C22 29, 36 25, 50 25 C64 25, 78 29, 78 46 C82 60, 74 68, 50 68 C26 68, 18 60, 22 46 Z" fill="#fde047" stroke="#eab308" stroke-width="1.6"/>
+        <!-- 橘子大圆嘴 -->
+        <ellipse cx="50" cy="54" rx="23.5" ry="14" fill="#fb923c" opacity="0.96"/>
+        <path d="M56 59 Q58 60 60 58.8" stroke="#9a3412" stroke-width="1.4" stroke-linecap="round" fill="none"/>
+        <!-- 水汪汪眨眼大眼睛 -->
+        <g class="lulu-eye-blink">
+          <circle cx="35" cy="39" r="5.2" fill="#3b82f6"/>
+          <circle cx="35" cy="39" r="3.6" fill="#0f172a"/>
+          <circle cx="36.5" cy="37.4" r="1.4" fill="#ffffff"/>
+          <circle cx="65" cy="39" r="5.2" fill="#3b82f6"/>
+          <circle cx="65" cy="39" r="3.6" fill="#0f172a"/>
+          <circle cx="66.5" cy="37.4" r="1.4" fill="#ffffff"/>
+        </g>
+      </svg>
+    </button>
+    <div class="lulu-bubble" id="luluMascotBubbleV5830">🍊 噜噜陪你稳稳盯盘！别追高，等买点再出手~</div>
+    <span class="lulu-tap-hint" onclick="pokeCapybaraLuluV5830(document.getElementById('luluMascotBtnV5830'))" style="cursor:pointer;">点我互动</span>
+  </div>
 
   <!-- 1b. V52.5 今日作战气象条（主攻日/防守日 + 行业涨停>=4主线） -->
   <div id="v525DefenseBannerBar" style="display:none;margin:6px 0 4px;padding:7px 11px;border-radius:10px;font-size:12px;line-height:1.5;font-weight:700;border:1px solid rgba(148,163,184,0.32);background:rgba(15,23,42,0.72);color:#e2e8f0;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;">
@@ -777,17 +831,14 @@
         </div>
       </div>
 
-      <!-- 1. 7套高定主题完整切换 -->
-      <div style="background:var(--inset);padding:10px;border-radius:10px;border:1px solid var(--border-sub);">
-        <div style="font-weight:900;color:var(--gold);margin-bottom:6px;">🎨 7 套高定主题皮肤一键切换</div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;" id="theme7BtnGroup">
+      <!-- 1. 4套高定现代主题一键切换 -->
+      <div style="background:var(--inset);padding:10px;border-radius:12px;border:1px solid var(--border-sub);">
+        <div style="font-weight:900;color:var(--gold);margin-bottom:6px;">🎨 4 套高定主题皮肤一键切换</div>
+        <div style="display:flex;gap:7px;flex-wrap:wrap;" id="theme7BtnGroup">
+          <button type="button" class="pill-btn" data-skin="capybara_lulu" onclick="applyThemeV49('capybara_lulu')">🍊 水豚噜噜</button>
           <button type="button" class="pill-btn" data-skin="obsidian_gold" onclick="applyThemeV49('obsidian_gold')">🖤 黑金尊享</button>
-          <button type="button" class="pill-btn" data-skin="crimson_black" onclick="applyThemeV49('crimson_black')">❤️‍🔥 绯红黑曜</button>
-          <button type="button" class="pill-btn" data-skin="sapphire_bank" onclick="applyThemeV49('sapphire_bank')">🌌 蓝金私行</button>
-          <button type="button" class="pill-btn" data-skin="emerald_jade" onclick="applyThemeV49('emerald_jade')">💚 墨玉鎏金</button>
-          <button type="button" class="pill-btn" data-skin="windows_fluent" onclick="applyThemeV49('windows_fluent')">💠 深空蓝钻</button>
-          <button type="button" class="pill-btn" data-skin="android_m3" onclick="applyThemeV49('android_m3')">🪐 钛灰星河</button>
-          <button type="button" class="pill-btn" data-skin="apple_ios" onclick="applyThemeV49('apple_ios')">🤍 象牙白昼</button>
+          <button type="button" class="pill-btn" data-skin="apple_ios" onclick="applyThemeV49('apple_ios')">🤍 苹果 iOS</button>
+          <button type="button" class="pill-btn" data-skin="smartisan_os" onclick="applyThemeV49('smartisan_os')">🔨 锤子拟物</button>
         </div>
       </div>
 

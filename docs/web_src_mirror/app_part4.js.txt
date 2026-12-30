@@ -2439,9 +2439,56 @@ function testPushPlusWechatV49() {
   if (!sent) showToast("⚠️ 请先绑定 GitHub 钥匙（云端代发）或填写 PushPlus Token", "warn");
 }
 
+const _LULU_QUOTES_V5830 = [
+  "🍊 噜噜陪你稳稳盯盘！别追高，等买点再出手~",
+  "💛 头顶小橘子晃一晃，今天心情和持仓都要亮晶晶！",
+  "🛡️ 墙前不伸手，突破站稳再上车，噜噜最稳了~",
+  "✨ 喝口温水放轻松，好机会自己会跳进 3 秒 VIP 哒！",
+  "🧡 锁仓不慌张，小鸟斜挎包里装着满满的好运气~"
+];
+let _luluQuoteIdxV5830 = 0;
+
+function pokeCapybaraLuluV5830(btn) {
+  const el = btn || document.getElementById("luluMascotBtnV5830");
+  if (!el) return;
+  el.classList.remove("boing");
+  void el.offsetWidth;
+  el.classList.add("boing");
+  const bub = document.getElementById("luluMascotBubbleV5830");
+  if (bub) {
+    _luluQuoteIdxV5830 = (_luluQuoteIdxV5830 + 1) % _LULU_QUOTES_V5830.length;
+    bub.textContent = _LULU_QUOTES_V5830[_luluQuoteIdxV5830];
+  }
+  const emojis = ["🍊", "💛", "✨", "🧡"];
+  const p = document.createElement("span");
+  p.className = "lulu-pop-particle";
+  p.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+  p.style.left = (38 + Math.random() * 24) + "%";
+  el.appendChild(p);
+  setTimeout(() => { try { p.remove(); } catch (_) {} }, 860);
+}
+
+if (typeof document !== "undefined" && !window._luluCardTapBoundV5830) {
+  window._luluCardTapBoundV5830 = true;
+  document.addEventListener("click", (ev) => {
+    if (document.documentElement.getAttribute("data-theme") !== "capybara_lulu") return;
+    const card = ev.target && ev.target.closest ? ev.target.closest(".v50-scard.v5827-scard, .stk-card2") : null;
+    if (!card) return;
+    card.classList.remove("lulu-hop");
+    void card.offsetWidth;
+    card.classList.add("lulu-hop");
+    setTimeout(() => card.classList.remove("lulu-hop"), 560);
+  }, true);
+}
+
 function applyThemeV49(skin) {
-  document.documentElement.setAttribute("data-theme", skin);
-  try { localStorage.setItem("DWL_V197_SKIN", skin); } catch (_) {}
+  const valid = ["obsidian_gold", "capybara_lulu", "apple_ios", "smartisan_os"];
+  const target = valid.includes(skin) ? skin : "obsidian_gold";
+  document.documentElement.setAttribute("data-theme", target);
+  try { localStorage.setItem("DWL_V197_SKIN", target); } catch (_) {}
+  if (target === "capybara_lulu") {
+    setTimeout(() => pokeCapybaraLuluV5830(document.getElementById("luluMascotBtnV5830")), 80);
+  }
   if (V49.focusCode) {
     if (V49.leftChartTab === "fs") renderLeftTriIntradayChartV49(V49.focusCode);
     else renderActiveLeftMainChartV49(V49.focusCode);
@@ -2581,7 +2628,7 @@ function updateTopClockAndMacroPillsV49() {
       : (_schBan.isAfterCloseOrOffDay
         ? ` ｜ 🌙收盘全A红盘 ${upR525.toFixed(1)}% · 明早09:25实时红盘≥55%自动解冻`
         : " ｜ 📡正在拉取全A股实时红盘率(≥55%自动解冻昨晚防守)");
-    const rawBanner575 = String(v525Sum.defense_banner || "🛡️ V58.29 气象已就绪").replace(/V58\.\d+/g, "V58.29");
+    const rawBanner575 = String(v525Sum.defense_banner || "🛡️ V58.30 气象已就绪").replace(/V58\.\d+/g, "V58.30");
     v525Txt.textContent = rawBanner575 + ouSuffix;
     if (ouObj.valid && ouObj.ratio >= 55.0) {
       v525Bar.style.borderColor = "rgba(52,211,153,0.72)";
