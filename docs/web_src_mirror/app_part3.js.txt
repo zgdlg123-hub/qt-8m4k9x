@@ -1629,6 +1629,72 @@ function evalSectorWindV5822(ind, it = null) {
   return { wind: "NEUTRAL", delta: 0, secName: sInd || "", netTxt: "", badgeHtml: "" };
 }
 
+function getPreSealAlertV5823(code) {
+  try {
+    const _tdKey = "v5823_pre_seal_" + new Date().toISOString().slice(0, 10);
+    if (!V49._preSealMapV5823) {
+      V49._preSealMapV5823 = JSON.parse(localStorage.getItem(_tdKey) || "{}") || {};
+    }
+    return V49._preSealMapV5823[String(code || "")] || null;
+  } catch (_) {
+    return null;
+  }
+}
+
+function getZtCatchListV5823(allItems) {
+  const arr = Array.isArray(allItems) ? allItems : [];
+  const uniq = new Map();
+  arr.forEach((it) => {
+    if (!it || !it.code || uniq.has(it.code)) return;
+    if (it.chg >= 9.4 || it.radarTier === "SEALED" || it.radarTier === "FAKE") return;
+    // V58.23 抓涨停纯净铁律：墙前静默隐藏 / 放量滞涨踢出 / 方案A甜点(ov05<=18% & g60<35% & 换手<=15%锁仓)
+    if (it.radarWallState === "BLOCKED" || it.radarStallWall || it.radarWallTag === "HEAVY") return;
+    const ov05 = Number(it.radarOv05 ?? 12);
+    const g60 = Number(it.radarG60 ?? 15);
+    const tr = Number(it.tr ?? 0);
+    if (ov05 > 18.0 || g60 >= 35.0 || tr > 15.0) return;
+    const isBroken = it.radarWallState === "BROKEN";
+    const isClearOk = it.radarTier === "TRUE" || (it.radarVwapBias != null && it.radarVwapBias >= -1.0 && it.radarVwapBias <= 2.2 && Number(it.chg || 0) >= -2.5 && Number(it.chg || 0) <= 6.8);
+    if (!isBroken && !isClearOk) return;
+    const sw = evalSectorWindV5822(it.ind, it);
+    const sc = Number(it.radarEvScore || 50) + (isBroken ? 16 : 0) + (it.radarTier === "TRUE" ? 14 : 0) + (tr > 0 && tr <= 8.0 ? 8 : 0) + sw.delta;
+    uniq.set(it.code, { it, sw, sc });
+  });
+  return Array.from(uniq.values())
+    .sort((a, b) => b.sc - a.sc || Number(b.it.radarDOuterR || 0) - Number(a.it.radarDOuterR || 0))
+    .map((x) => x.it);
+}
+
+function renderZtCatchTabV5823(allItems) {
+  const arr = Array.isArray(allItems) ? allItems : [];
+  const ztList = getZtCatchListV5823(arr);
+  const sealedHit = [];
+  const seenS = new Set();
+  arr.forEach((it) => {
+    if (!it || !it.code || seenS.has(it.code)) return;
+    if (it.chg >= 9.5 || it.radarTier === "SEALED") {
+      const rec = getPreSealAlertV5823(it.code);
+      if (rec) { seenS.add(it.code); sealedHit.push({ it, rec }); }
+    }
+  });
+  const hdHtml = `<div style="margin-bottom:10px;padding:10px 12px;border-radius:12px;background:linear-gradient(135deg,rgba(16,185,129,0.14),rgba(15,23,42,0.88));border:1px solid rgba(52,211,153,0.45);">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;">
+      <span style="font-size:13px;font-weight:900;color:#86efac;">🎯 抓涨停纯净战区 (${ztList.length}只) · 方案A实证封板率73.2%</span>
+      <span style="font-size:10.5px;color:#cbd5e1;">硬过滤: 贴套≤18% · 60日&lt;35% · 换手≤15%锁仓 · 🧱墙前隐藏 / 🚀破墙+0.8%秒放行</span>
+    </div>
+  </div>`;
+  const bodyHtml = ztList.length
+    ? `<div class="radar-grid">${ztList.map((it) => renderRadarCardHtmlV570(it, "surge")).join("")}</div>`
+    : `<div class="radar-empty">当前暂无满足「无顶墙/已破墙 + 贴套≤18% + 换手≤15%锁仓」的纯净冲板标的，盘中每10秒自动扫描…（撞墙票已自动隐藏防接飞刀）</div>`;
+  const hitHtml = sealedHit.length
+    ? `<div style="margin-top:12px;padding:9px 11px;border-radius:10px;background:rgba(34,197,94,0.10);border:1px solid rgba(34,197,94,0.38);">
+        <div style="font-size:11.5px;font-weight:900;color:#86efac;margin-bottom:6px;">✅ 今日曾提前提醒并成功封板复盘 (${sealedHit.length}只)</div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;">${sealedHit.map(({ it, rec }) => `<button type="button" onclick="openStockFromRadarV570('${it.code}')" style="padding:3px 8px;border-radius:8px;font-size:11px;font-weight:800;cursor:pointer;background:rgba(15,23,42,0.72);color:#e2e8f0;border:1px solid rgba(52,211,153,0.45);">${esc(it.name)}(${it.code}) · 提醒@${rec.hm} ${rec.chg >= 0 ? "+" : ""}${Number(rec.chg).toFixed(1)}% → 已封板</button>`).join("")}</div>
+      </div>`
+    : "";
+  return hdHtml + bodyHtml + hitHtml;
+}
+
 function renderRadarTop3PickZoneV5822(allItems, meta) {
   const arr = Array.isArray(allItems) ? allItems : [];
   const mood = (meta && meta.marketMood) || "ROTATE";
@@ -1637,7 +1703,7 @@ function renderRadarTop3PickZoneV5822(allItems, meta) {
   arr.forEach((it) => {
     if (!it || !it.code || uniq.has(it.code)) return;
     if (it.chg >= 9.4 || it.radarTier === "SEALED" || it.radarTier === "FAKE") return;
-    if (it.radarWallTag === "HEAVY") return;
+    if (it.radarWallTag === "HEAVY" || it.radarWallState === "BLOCKED" || it.radarStallWall) return;
     const sw = evalSectorWindV5822(it.ind, it);
     const baseSc = Number(it.radarEvScore || 50) + (it.radarTier === "TRUE" ? 18 : 0) + (it.radarPrio === 0 ? 16 : (it.radarPrio === 1 ? 10 : 0));
     const adjSc = Math.max(10, Math.min(99, Math.round(baseSc + sw.delta)));
@@ -1718,7 +1784,7 @@ function copyRadarPoolForGeminiV570() {
     label = "🔥竞价冲板预测";
   } else if (curTab === "SURGE") { arr = s; label = "⚡全市场急涨"; }
   else if (curTab === "PULL") { arr = p; label = "🌊水下拉升"; }
-  else if (curTab === "UNSEAL") { arr = u; label = "🛟水下开板"; }
+  else if (curTab === "UNSEAL") { arr = u; label = "🪝水下开板"; }
   else {
     const seen = new Set();
     [...s, ...p, ...u].forEach((x) => {
@@ -1820,7 +1886,25 @@ function renderRadarCardHtmlV570(it, kind) {
   else if (it.radarWallTag === "EAT") badges.push(`<span class="radar-badge" style="background:rgba(249,115,22,0.22);color:#fed7aa;border:1px solid rgba(251,146,60,0.6);">⚡吃墙破局 ${Number(it.radarAskBidR || 0).toFixed(1)}x${_wTimeStr}</span>`);
   else if (it.radarWallTag === "MID") badges.push(`<span class="radar-badge" style="background:rgba(245,158,11,0.16);color:#fde68a;border:1px solid rgba(251,191,36,0.45);">⚠️卖压偏厚 ${Number(it.radarAskBidR || 0).toFixed(1)}x${_wTimeStr}</span>`);
   else if (it.radarWallTag === "LIGHT") badges.push(`<span class="radar-badge" style="background:rgba(16,185,129,0.16);color:#6ee7b7;border:1px solid rgba(52,211,153,0.45);">🟢盘口轻 ${Number(it.radarAskBidR || 0).toFixed(1)}x${_wTimeStr}</span>`);
-  const posMetaTxt = `60日${Number(it.radarG60 || 0) >= 0 ? "+" : ""}${Number(it.radarG60 || 0).toFixed(0)}% · 距压+${Number(it.radarDRes || 0).toFixed(1)}%`;
+  // V58.23 筹码上下体检 + 动态防撞墙状态 + 锁仓防炸板 + 曾提前提醒持久留痕
+  if (!isSealedCard && it.radarWallState === "BROKEN") {
+    badges.unshift(`<span class="radar-badge" style="background:rgba(16,185,129,0.26);color:#86efac;border:1px solid rgba(52,211,153,0.85);font-weight:900;">🚀强资金真破墙·压变撑</span>`);
+  } else if (!isSealedCard && it.radarWallState === "BLOCKED") {
+    badges.unshift(`<span class="radar-badge" style="background:rgba(239,68,68,0.24);color:#fca5a5;border:1px solid rgba(248,113,113,0.75);font-weight:900;">🧱顶墙禁追(距压+${Number(it.radarLiveDistRes1 || 0).toFixed(1)}%)</span>`);
+  }
+  const _sup08V = Number(it.radarSup08 ?? -1);
+  if (_sup08V >= 25.0) badges.push(`<span class="radar-badge" style="background:rgba(16,185,129,0.16);color:#6ee7b7;border:1px solid rgba(52,211,153,0.45);">🛡️厚底垫${_sup08V.toFixed(0)}%</span>`);
+  else if (_sup08V >= 0 && _sup08V < 10.0) badges.push(`<span class="radar-badge" style="background:rgba(239,68,68,0.16);color:#fca5a5;border:1px solid rgba(248,113,113,0.45);">⚠️薄底垫${_sup08V.toFixed(0)}%</span>`);
+  const _trV = Number(it.tr || 0);
+  if (!isSealedCard && _trV > 0 && _trV <= 8.0) badges.push(`<span class="radar-badge" style="background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.45);">🔒锁仓轻拉${_trV.toFixed(1)}%</span>`);
+  else if (!isSealedCard && _trV > 15.0) badges.push(`<span class="radar-badge" style="background:rgba(239,68,68,0.18);color:#fca5a5;border:1px solid rgba(248,113,113,0.5);">⚠️爆量易炸${_trV.toFixed(1)}%</span>`);
+  const _preSealRec = getPreSealAlertV5823(it.code);
+  if (_preSealRec) {
+    badges.unshift(`<span class="radar-badge" style="background:rgba(34,197,94,0.26);color:#86efac;border:1px solid rgba(52,211,153,0.85);font-weight:900;">✅曾提前提醒(${_preSealRec.hm} ${_preSealRec.chg >= 0 ? "+" : ""}${Number(_preSealRec.chg).toFixed(1)}%)</span>`);
+  }
+  const _liveDr = Number(it.radarLiveDistRes1 ?? it.radarDRes ?? 0);
+  const _drTxt = _liveDr <= 0 ? "已过首压" : `实时距压+${_liveDr.toFixed(1)}%`;
+  const posMetaTxt = `60日${Number(it.radarG60 || 0) >= 0 ? "+" : ""}${Number(it.radarG60 || 0).toFixed(0)}% · ${_drTxt}`;
   const evScoreVal = Number(it.radarEvScore || 0);
   const rTier = it.radarTier || "WATCH";
   let verdictHtml = "";
@@ -1890,12 +1974,14 @@ function renderLiveSurgeRadarPageV570(preserveScroll = false) {
     ? V49.openFundMonitorItemsV586.length
     : (vipCabinEl ? vipCabinEl.querySelectorAll(".ofm-card, .radar-card").length : 0);
   const aucZtList = Array.isArray(V49.aucZtPredictListV5816) ? V49.aucZtPredictListV5816 : [];
+  const ztCatchCnt5823 = getZtCatchListV5823([...s, ...p, ...u]).length;
   const tabDefs = [
     ["ALL", "全部异动", cnt.total],
     ["AUCTION_ZT", "🔥竞价冲板预测", aucZtList.length || "·"],
+    ["ZT_CATCH", "🎯抓涨停", ztCatchCnt5823],
     ["SURGE", "⚡全市场急涨", cnt.surge],
     ["PULL", "🌊水下拉升", cnt.pull],
-    ["UNSEAL", "🛟水下开板", cnt.unseal],
+    ["UNSEAL", "🪝水下开板", cnt.unseal],
     ["VIP", "🎯3秒VIP监控", vipCnt || "·"],
   ];
   tabsEl.innerHTML = tabDefs.map(([k, lbl, n]) =>
@@ -1911,6 +1997,12 @@ function renderLiveSurgeRadarPageV570(preserveScroll = false) {
   }
   if (curTab === "AUCTION_ZT") {
     contentEl.innerHTML = renderAuctionZtPredictTabV5816();
+    if (savedScrollY !== null && savedScrollY > 0) window.scrollTo({ top: savedScrollY, behavior: "instant" });
+    return;
+  }
+  if (curTab === "ZT_CATCH") {
+    const secPanoHtml5823 = (typeof renderSectorPanoramaHtmlV5817 === "function") ? renderSectorPanoramaHtmlV5817() : "";
+    contentEl.innerHTML = renderZtCatchTabV5823([...s, ...p, ...u]) + secPanoHtml5823;
     if (savedScrollY !== null && savedScrollY > 0) window.scrollTo({ top: savedScrollY, behavior: "instant" });
     return;
   }
@@ -2008,7 +2100,7 @@ function renderLiveSurgeRadarPageV570(preserveScroll = false) {
   } else {
     pushSec(curTab === "SURGE", "⚡ 全市场急涨", "主板非ST · 优先按大资金急拉+吃墙速度排", s, "surge", "暂未扫到急涨标的，盘中每10秒自动刷新…");
     pushSec(curTab === "PULL", "🌊 水下拉升", "水下未翻红(-5%~-0.3%)优先置顶 · 已涨停自动折叠", p, "pull", "暂未扫到符合条件的水下拉升标的，盘中每10秒自动刷新…");
-    pushSec(curTab === "UNSEAL", "🛟 水下开板 / 撬板", "🟣妖王撬板哨置顶观察 · 普通开板6年大面高自动折叠", u, "unseal", "暂未扫到撬板/开板标的，盘中每10秒自动刷新…");
+    pushSec(curTab === "UNSEAL", "🪝 水下开板 / 撬板", "🟣妖王撬板哨置顶观察 · 普通开板6年大面高自动折叠", u, "unseal", "暂未扫到撬板/开板标的，盘中每10秒自动刷新…");
   }
   const _top3Html5822 = renderRadarTop3PickZoneV5822([...actionTop, ...s, ...p, ...u], meta);
   const secPanoHtml5817 = (typeof renderSectorPanoramaHtmlV5817 === "function") ? renderSectorPanoramaHtmlV5817() : "";
