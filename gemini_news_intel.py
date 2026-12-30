@@ -122,29 +122,29 @@ def fetch_announcement_excerpt(art_code: str, max_chars: int = 380) -> str:
 
 
 def _filter_announcement_fresh(title: str, age_days: int) -> bool:
-    """V56.3 公告时效净噪门禁：常规<=10天，已回复问询函<=14天，持续性硬风险<=90天"""
+    """V58.27 公告48小时严格时效门禁：常规<=2天，警示/催化<=5天，仅持续性重大硬雷(ST/立案/退市/重整)<=60天"""
     if not title:
         return False
     if ANSWERED_INQUIRY_RE.search(title):
-        return age_days <= 14
-    if age_days <= 10:
+        return age_days <= 3
+    if age_days <= 2:
         return True
-    if age_days <= 21 and (CAUTION_RE.search(title) or CATALYST_RE.search(title)):
+    if age_days <= 5 and (CAUTION_RE.search(title) or CATALYST_RE.search(title)):
         return True
-    if age_days <= 90 and PERSISTENT_RISK_ANN_RE.search(title) and not NEGATION_GUARD_RE.search(title):
+    if age_days <= 60 and PERSISTENT_RISK_ANN_RE.search(title) and not NEGATION_GUARD_RE.search(title):
         return True
     return False
 
 
 def _filter_news_fresh(title: str, age_days: int) -> bool:
-    """V56.3 个股新闻时效净噪门禁：龙虎榜/异动/炸板等短线噪音<=5天，普通<=14天，持续性硬雷<=45天"""
+    """V58.27 个股新闻48小时严格时效门禁：普通与短线异动<=2天，仅持续性重大硬雷<=14天，彻底杜绝拿几天前旧闻充当当日消息"""
     if not title:
         return False
     if STALE_TACTICAL_NEWS_RE.search(title):
-        return age_days <= 5
-    if age_days <= 14:
+        return age_days <= 2
+    if age_days <= 2:
         return True
-    if age_days <= 45 and PERSISTENT_RISK_ANN_RE.search(title) and not NEGATION_GUARD_RE.search(title):
+    if age_days <= 14 and PERSISTENT_RISK_ANN_RE.search(title) and not NEGATION_GUARD_RE.search(title):
         return True
     return False
 
@@ -873,7 +873,7 @@ def _is_fresh(item: dict[str, Any], ttl_minutes: int) -> bool:
 def analyze_stocks_intel(
     stocks: list[dict[str, Any]],
     force: bool = False,
-    ttl_minutes: int = 180,
+    ttl_minutes: int = 60,
     use_search: bool | None = None,
     market_context: dict[str, Any] | None = None,
 ) -> tuple[dict[str, dict[str, Any]], dict[str, Any]]:
@@ -1404,7 +1404,7 @@ def collect_active_stocks_from_state(state_obj: dict[str, Any], holdings_path: s
     return list(merged.values())
 
 
-def enrich_state_with_gemini_intel(state_obj: dict[str, Any], force: bool = False, ttl_minutes: int = 180) -> dict[str, Any]:
+def enrich_state_with_gemini_intel(state_obj: dict[str, Any], force: bool = False, ttl_minutes: int = 60) -> dict[str, Any]:
     """将 Gemini 实时新闻公告排雷结果挂接到 state_obj 的所有池子和顶层字段"""
     if not isinstance(state_obj, dict):
         return state_obj

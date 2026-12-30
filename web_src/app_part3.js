@@ -2981,18 +2981,27 @@ function renderFilterCabinCountsV49() {
           : "background:rgba(239,68,68,0.14);color:#fca5a5;border:1px solid rgba(239,68,68,0.42);");
       const tbHtml = cd.tierBadge ? `<span style="font-size:9.6px;font-weight:800;padding:1px 5px;border-radius:99px;white-space:nowrap;${tbSt}">${cd.tierBadge}</span>` : "";
       const isThisRef = Boolean(V49.singleRefreshingKey === cd.rKey || (cd.rKey === "DARK_INFLOW" && V49.darkScanning) || (cd.rKey === "HUNTER" && V49.hunterScanning) || (cd.rKey === "AUCTION_DUAL" && V49.auctionDualRefreshing));
-      const refBtnHtml = (cd.m === "HOLD" ? `<button type="button" onclick="openAddHoldingModalV564(event)" title="直接录入一笔实盘持仓" style="font-size:10px;font-weight:900;padding:1px 7px;border-radius:99px;border:1px solid rgba(34,229,139,0.72);background:rgba(16,185,129,0.22);color:#6ee7b7;cursor:pointer;white-space:nowrap;flex-shrink:0;">➕记持仓</button>` : "") + `<button type="button" onclick="event.stopPropagation();refreshSinglePoolV534('${cd.rKey}')" title="独立刷新【${cd.ttl}】最新选股与实时行情" style="font-size:10px;font-weight:800;padding:1px 6px;border-radius:99px;border:1px solid rgba(248,207,92,0.52);background:rgba(248,207,92,0.12);color:#fde68a;cursor:pointer;white-space:nowrap;flex-shrink:0;">${isThisRef ? "⏳刷中" : "🔄刷本池"}</button>`;
+      const isPmPool = (cd.m === "XUSHI_TAIL" || cd.m === "DARK_INFLOW");
+      const isHoldPool = (cd.m === "HOLD");
+      const isLivePool = (cd.m === "HUNTER");
+      const laneCls = isHoldPool ? "lane-hd" : (isLivePool ? "lane-lv" : (isPmPool ? "lane-pm" : "lane-am"));
+      const whenLbl = isHoldPool ? "💼安全护航" : (isLivePool ? "⚡盘中联动" : (isPmPool ? "🌇今日14:50" : "🌅明早09:25"));
+      const linkLbl = isHoldPool ? "最高优先" : (isLivePool ? "双向共振" : (isPmPool ? "尾盘潜伏" : (cd.m === "KW_RESONANCE" || cd.m === "AUCTION_DUAL" ? "→P0王炸" : "→3秒VIP")));
+      const hitCls = Number(cd.cnt || 0) > 0 ? "v5827-has-hit" : "v5827-is-empty";
+      const refBtnHtml = (isHoldPool ? `<button type="button" onclick="openAddHoldingModalV564(event)" title="直接录入一笔实盘持仓" class="v5827-mini-btn add">➕</button>` : "") + `<button type="button" onclick="event.stopPropagation();refreshSinglePoolV534('${cd.rKey}')" title="独立刷新【${cd.ttl}】" class="v5827-mini-btn">${isThisRef ? "⏳" : "🔄"}</button>`;
       return `
-      <div class="v50-scard ${cd.act ? "active" : ""}" onclick="${cd.s !== "NONE" ? `setSubCondFilterV49('${cd.m}','${cd.s}')` : `setMasterFilterV49('${cd.m}')`}">
-        <div class="v50-sc-top" style="gap:4px;">
-          <span class="v50-sc-ttl" style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;min-width:0;">${cd.ttl}${tbHtml}</span>
+      <div class="v50-scard v5827-scard ${laneCls} ${hitCls} ${cd.act ? "active" : ""}" title="${esc(cd.rule)} | ${esc(cd.stat)}" onclick="${cd.s !== "NONE" ? `setSubCondFilterV49('${cd.m}','${cd.s}')` : `setMasterFilterV49('${cd.m}')`}">
+        <div class="v5827-sc-top">
+          <span class="v5827-sc-nm">${cd.ttl}</span>
           <span style="display:inline-flex;align-items:center;gap:4px;flex-shrink:0;">
             ${refBtnHtml}
-            <span class="v50-sc-cnt" style="white-space:nowrap;">共 ${cd.cnt} 只</span>
+            <span class="v5827-sc-cnt">${cd.cnt}</span>
           </span>
         </div>
-        <div class="v50-sc-sub">${cd.rule}</div>
-        <div class="v50-sc-stat">${cd.stat}</div>
+        <div class="v5827-sc-sub">
+          <span class="v5827-when ${laneCls}">${whenLbl}</span>
+          <span class="v5827-link">${linkLbl}</span>
+        </div>
       </div>
     `;
     }).join("");
