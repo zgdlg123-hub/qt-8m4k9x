@@ -15,7 +15,7 @@ const REPO = (() => {
     : "zgdlg123-hub/qt-8m4k9x";
 })();
 const INITIAL_DATA = __INITIAL_DATA_JSON__;
-const EMBEDDED_TPL_VER_SHORT = "V58.26";
+const EMBEDDED_TPL_VER_SHORT = "V58.27";
 const DWL_RELEASE_BUNDLE_V1 = "V49.0_FOUR_IN_ONE_SUPER_COCKPIT";
 
 let UPGRADE_BUSY = false;
@@ -2973,7 +2973,7 @@ async function runHunterPulse6s(forceRun = false) {
       const hasDark = qt.calDarkWan != null && Number.isFinite(Number(qt.calDarkWan));
       const darkW = hasDark ? Number(qt.calDarkWan) : 0;
       const outerR = qt.outerRatio != null ? Number(qt.outerRatio) : null;
-      // V58.5/V58.26 10秒微差分显微镜（增加放量滞涨撞墙侦测）
+      // V58.5/V58.27 10秒微差分显微镜（增加放量滞涨撞墙侦测）
       const _outH = Number(qt.outerHands ?? 0);
       const _inH = Number(qt.innerHands ?? 0);
       const _pSnap = _prevSnapMapV585[it.code];
@@ -3030,7 +3030,7 @@ async function runHunterPulse6s(forceRun = false) {
       if (!_g60MissingR && g60 >= 45.0) fakeReasons.push(`高位飞刀g60=${g60.toFixed(0)}%`);
       if (ov05 >= 24.0 && dRes < 3.5) fakeReasons.push(`贴身巨套ov05=${ov05.toFixed(0)}%`);
       if (isOverextendedV585) fakeReasons.push(`拉高防接飞刀(偏均+${vwapBias.toFixed(1)}%)`);
-      // V58.26 事前防骗炮 + 良性洗盘分离：
+      // V58.27 事前防骗炮 + 良性洗盘分离：
       // ① 事前资金背离拦截（明盘大额净流出<=-500万 或 暗盘流出<=-300万，砸盘前先拦死！）
       const isFundDivergeV5825 = !isSealed && (Number(it.mainNetWan || 0) <= -500 || (hasDark && darkW <= -300));
       const hasPosFundV5825 = (Number(it.mainNetWan || 0) > 0) || (hasDark && darkW >= 200);
@@ -3047,7 +3047,7 @@ async function runHunterPulse6s(forceRun = false) {
         else if (track === "WATER_UP" && hasDark && outerR != null && outerR < 50.0 && dOuterRatio == null) fakeReasons.push(`外盘弱${outerR.toFixed(0)}%`);
       }
       if (hasDark && it.mainNetWan > 0 && darkW < -100) fakeReasons.push("明拉暗出");
-      // V58.26 动态防撞墙状态机 + 方案A甜点门槛 + 事前资金正流入硬底线 + 连续2帧(20秒)防钓鱼确认
+      // V58.27 动态防撞墙状态机 + 方案A甜点门槛 + 事前资金正流入硬底线 + 连续2帧(20秒)防钓鱼确认
       const isStallAtWallV5823 = !isSealed && pulseMult != null && pulseMult >= 2.5 && dPxPct10s != null && dPxPct10s < 0.15 && dOuterRatio != null && dOuterRatio < 60.0;
       const isWallBlockedV5823 = !isSealed && res1Px > 0 && liveDistRes1 > 0 && liveDistRes1 < 2.2;
       const isWallBrokenV5823 = !isSealed && res1Px > 0 && it.px >= res1Px * 1.008 && wallTag !== "HEAVY" && (dOuterRatio == null || dOuterRatio >= 68.0) && it.pbFromHi <= 0.6 && it.tr <= 15.0 && !isStallAtWallV5823 && hasPosFundV5825;
@@ -3068,7 +3068,7 @@ async function runHunterPulse6s(forceRun = false) {
         && it.chg > 2.8 && it.chg <= 6.8
         && vwapBias >= -0.2 && vwapBias <= 2.5
         && it.pbFromHi <= 0.6 && (_hasVolIgnite || isWallBrokenV5823);
-      // V58.26 连续2帧(20秒)防钓鱼续力确认（09:30~09:33开盘乱战期需3帧30秒）
+      // V58.27 连续2帧(20秒)防钓鱼续力确认（09:30~09:33开盘乱战期需3帧30秒）
       if (!V49._igniteConfirmMapV5825) V49._igniteConfirmMapV5825 = {};
       const _hmNow5825 = new Date().toTimeString().slice(0, 5);
       const _needFrames5825 = (_hmNow5825 >= "09:30" && _hmNow5825 < "09:33") ? 3 : 2;
@@ -3152,7 +3152,7 @@ async function runHunterPulse6s(forceRun = false) {
       else if (sup08 < 10.0) evScore -= 6;
       evScore = Math.max(0, Math.min(100, Math.round(evScore)));
       const tier = isSealed ? "SEALED" : (fakeReasons.length > 0 ? "FAKE" : ((isP1Ignite || isP2Accel) ? "TRUE" : "WATCH"));
-      // V58.26 彻底根治评分倒挂：真起爆(80~98) / 撞墙与死墙硬封顶<=39 / 骗炮与资金背离硬封顶<=25 / 已封板不再误算十几分
+      // V58.27 彻底根治评分倒挂：真起爆(80~98) / 撞墙与死墙硬封顶<=39 / 骗炮与资金背离硬封顶<=25 / 已封板不再误算十几分
       if (tier === "FAKE" || isFundDivergeV5825) {
         evScore = Math.min(evScore, 25);
       } else if (isWallBlockedV5823 || isStallAtWallV5823 || wallTag === "HEAVY") {
@@ -3162,7 +3162,7 @@ async function runHunterPulse6s(forceRun = false) {
       } else if (tier === "SEALED") {
         evScore = 95;
       }
-      // V58.26 封板前提前提醒持久留痕（记录当日首次触发 TRUE 的时间与涨幅，收盘后变灰也可复盘验收！）
+      // V58.27 封板前提前提醒持久留痕（记录当日首次触发 TRUE 的时间与涨幅，收盘后变灰也可复盘验收！）
       if (tier === "TRUE" && !isSealed) {
         try {
           const _tdKey = "v5823_pre_seal_" + new Date().toISOString().slice(0, 10);

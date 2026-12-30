@@ -1475,3 +1475,56 @@ body { padding-bottom: 84px !important; }
   border-bottom: 1px dashed rgba(148, 163, 184, 0.12);
 }
 .v5826-sr-row:hover { background: rgba(245, 158, 11, 0.14); }
+
+
+/* ==================== V58.27 1:1 统一预览图1 高级圆润毛玻璃风格（紧凑10池 + 静态单股卡圆润升级） ==================== */
+.v50-scard.v5827-scard {
+  display: flex !important; flex-direction: column; justify-content: space-between;
+  padding: 9px 11px !important; border-radius: 18px !important; min-height: 64px !important;
+  background: rgba(15, 23, 42, 0.78) !important; border: 1px solid rgba(148, 163, 184, 0.16) !important;
+  transition: all 0.18s ease !important;
+}
+.v50-scard.v5827-scard.v5827-is-empty { opacity: 0.50; }
+.v50-scard.v5827-scard.v5827-has-hit {
+  opacity: 1 !important;
+  background: linear-gradient(145deg, rgba(16, 185, 129, 0.16), rgba(15, 23, 42, 0.90)) !important;
+  border-color: rgba(52, 211, 153, 0.58) !important;
+  box-shadow: 0 4px 16px rgba(16, 185, 129, 0.14) !important;
+}
+.v50-scard.v5827-scard.lane-am.v5827-has-hit {
+  background: linear-gradient(145deg, rgba(245, 158, 11, 0.18), rgba(15, 23, 42, 0.90)) !important;
+  border-color: rgba(251, 191, 36, 0.65) !important;
+}
+.v50-scard.v5827-scard:hover, .v50-scard.v5827-scard.active {
+  opacity: 1 !important; border-color: rgba(250, 204, 21, 0.85) !important;
+  transform: translateY(-1px);
+}
+.v5827-sc-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.v5827-sc-nm { font-size: 12.2px; font-weight: 900; color: #f8fafc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.v5827-sc-cnt {
+  font-size: 10.8px; font-weight: 900; padding: 1px 7px; border-radius: 99px;
+  background: rgba(148, 163, 184, 0.16); color: #94a3b8;
+}
+.v5827-has-hit .v5827-sc-cnt { background: #10b981; color: #052e16; }
+.lane-am.v5827-has-hit .v5827-sc-cnt { background: #f59e0b; color: #1c1917; }
+.v5827-mini-btn {
+  padding: 1px 5px; border-radius: 99px; font-size: 10px; border: 1px solid rgba(148, 163, 184, 0.25);
+  background: rgba(30, 41, 59, 0.72); color: #cbd5e1; cursor: pointer;
+}
+.v5827-mini-btn.add { border-color: rgba(52, 211, 153, 0.6); color: #6ee7b7; }
+.v5827-sc-sub { display: flex; align-items: center; justify-content: space-between; margin-top: 6px; font-size: 10.2px; font-weight: 800; }
+.v5827-when.lane-am { color: #fcd34d; }
+.v5827-when.lane-pm { color: #67e8f9; }
+.v5827-when.lane-lv { color: #d8b4fe; }
+.v5827-when.lane-hd { color: #6ee7b7; }
+.v5827-link { color: #94a3b8; font-weight: 700; }
+
+/* 静态单股卡片统一图1大圆角毛玻璃风（保留图4全部实战内容含问Gemini/刷Gemini） */
+.lp-item, .v50-card, .stock-card {
+  border-radius: 20px !important;
+  background: rgba(15, 23, 42, 0.84) !important;
+  border-color: rgba(148, 163, 184, 0.20) !important;
+}
+.topbar, .top-shell, header.topbar {
+  border-radius: 20px !important;
+}
