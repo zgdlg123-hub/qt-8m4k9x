@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-30 23:16",
+  "updated_at": "2026-12-31 04:25",
   "model": "gemini-helium",
   "mode": "gemini_api",
   "items": {
@@ -1440,14 +1440,14 @@
       "badge": "⚪近期无硬雷",
       "theme_core": "分支",
       "catalyst_stage": "无",
-      "summary": "12月29日受玻纤概念带动封涨停，12月28日上龙虎榜，无最新公告及实质黑天鹅风险。",
+      "summary": "无公告及电报利空，仅12月29日有玻纤概念涨停新闻，但当日市场ICE_WARN30冰点且板块涨停数0，属情绪独立分支。",
       "risks": [],
       "catalysts": [
-        "12月29日玻纤概念股盘中走强并封上涨停"
+        "2026-12-29玻纤概念股盘中走强，山东玻纤封上涨停"
       ],
       "weekend_or_sector_catalyst": "无",
-      "action_hint": "冰点预警谨慎追高，待分歧低吸观察",
-      "hold_advice": "冲高+4%卖半抬保本，余半盯5日线不破格局",
+      "action_hint": "冰点期不追高，仅观望能否逆势站稳10.79元。",
+      "hold_advice": "未持仓观望；若持仓冲高+4%卖半抬保本，破5日线离场。",
       "is_holding": false,
       "announcements": [],
       "news": [
@@ -1455,18 +1455,6 @@
           "date": "2026-12-29 18:51",
           "title": "玻纤概念股盘中走强 山东玻纤封上涨停",
           "media": "中国经营报",
-          "age_days": "1"
-        },
-        {
-          "date": "2026-12-28 21:54",
-          "title": "山东玻纤12月28日龙虎榜数据",
-          "media": "证券时报网",
-          "age_days": "2"
-        },
-        {
-          "date": "2026-12-28 16:56",
-          "title": "山东玻纤(605006)龙虎榜数据(12-28)",
-          "media": "东方财富Choice数据",
           "age_days": "2"
         }
       ],
@@ -1474,7 +1462,7 @@
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-helium",
-      "analyzed_at": "2026-12-30 23:16"
+      "analyzed_at": "2026-12-31 04:25"
     },
     "603138": {
       "code": "603138",
@@ -3251,30 +3239,23 @@
       "code": "603486",
       "name": "科沃斯",
       "verdict": "NEUTRAL",
-      "badge": "⚪常规回购无雷",
+      "badge": "⚪近期无硬雷",
       "theme_core": "杂毛",
       "catalyst_stage": "无",
-      "summary": "12月28日发布股权激励限制性股票回购注销实施公告，属常规操作，无近端硬利空或强催化。",
+      "summary": "无公告、新闻及电报消息催化或利空，属于M3_DEFENSE尾盘蓄势防守标的，当前市场ICE_WARN30冰点期以稳健为主。",
       "risks": [],
       "catalysts": [],
       "weekend_or_sector_catalyst": "无",
-      "action_hint": "防御轨道尾盘低吸，不追高严控仓位",
-      "hold_advice": "冲高+4%卖半抬保本，余半依均线纪律操作",
+      "action_hint": "尾盘现价±0.3%轻仓防守，不恋战。",
+      "hold_advice": "未持仓小仓试错；若持仓按+4%卖半抬保本，余半盯5日线。",
       "is_holding": false,
-      "announcements": [
-        {
-          "date": "2026-12-28",
-          "title": "科沃斯:科沃斯股权激励限制性股票回购注销实施公告",
-          "category": "回购进展情况",
-          "age_days": "2"
-        }
-      ],
+      "announcements": [],
       "news": [],
       "sector_telegraphs": [],
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-helium",
-      "analyzed_at": "2026-12-30 23:16"
+      "analyzed_at": "2026-12-31 04:25"
     },
     "000788": {
       "code": "000788",
@@ -3283,12 +3264,12 @@
       "badge": "⚪近期无硬雷",
       "theme_core": "杂毛",
       "catalyst_stage": "无",
-      "summary": "近期无新公告、新闻及电报催化，亦无硬黑天鹅风险，属防御轨道尾盘蓄势标的。",
+      "summary": "无公告、新闻及电报消息催化或利空，属于M3_DEFENSE尾盘蓄势防守标的，当前市场ICE_WARN30冰点期以稳健为主。",
       "risks": [],
       "catalysts": [],
       "weekend_or_sector_catalyst": "无",
-      "action_hint": "大盘冰点期轻仓试错，破位果断离场",
-      "hold_advice": "冲高+4%卖半抬保本，余半防补跌守纪律",
+      "action_hint": "尾盘现价±0.3%轻仓防守，快进快出。",
+      "hold_advice": "未持仓小仓试错；若持仓按+4%卖半抬保本，余半盯5日线。",
       "is_holding": false,
       "announcements": [],
       "news": [],
@@ -3296,7 +3277,7 @@
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-helium",
-      "analyzed_at": "2026-12-30 23:16"
+      "analyzed_at": "2026-12-31 04:25"
     }
   },
   "search_grounded": false,
