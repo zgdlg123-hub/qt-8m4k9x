@@ -2540,7 +2540,7 @@ function updateTopClockAndMacroPillsV49() {
       : (_schBan.isAfterCloseOrOffDay
         ? ` ｜ 🌙收盘全A红盘 ${upR525.toFixed(1)}% · 明早09:25实时红盘≥55%自动解冻`
         : " ｜ 📡正在拉取全A股实时红盘率(≥55%自动解冻昨晚防守)");
-    const rawBanner575 = String(v525Sum.defense_banner || "🛡️ V58.16 气象已就绪").replace(/V58\.\d+/g, "V58.16");
+    const rawBanner575 = String(v525Sum.defense_banner || "🛡️ V58.17 气象已就绪").replace(/V58\.\d+/g, "V58.17");
     v525Txt.textContent = rawBanner575 + ouSuffix;
     if (ouObj.valid && ouObj.ratio >= 55.0) {
       v525Bar.style.borderColor = "rgba(52,211,153,0.72)";
@@ -2651,6 +2651,11 @@ const TradingClockSchedulerV49 = {
     if (now - this.lastAucZtMs >= _aucZtInterval && typeof pollAuctionZtPredictV5816 === "function") {
       this.lastAucZtMs = now;
       pollAuctionZtPredictV5816(false);
+    }
+    // V58.17 板块资金全景雷达（每30秒刷新一次行业+概念加速榜/三榜/资金异动）
+    if (V49.activePage === "radar" && (!this.lastSecPanoMs || now - this.lastSecPanoMs >= 30000) && typeof refreshSectorPanoramaV5817 === "function") {
+      this.lastSecPanoMs = now;
+      refreshSectorPanoramaV5817(false);
     }
     // V56.8 每30秒刷新全A股实时广度与板块涨停梯队（彻底告别周五静态缓存锁死）
     if (now - this.lastBreadthMs >= 30000) {
