@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-30 19:23",
+  "updated_at": "2026-12-30 20:00",
   "model": "gemini-helium",
   "mode": "gemini_api",
   "items": {
@@ -1439,15 +1439,15 @@
       "verdict": "NEUTRAL",
       "badge": "⚪常规换届无硬雷",
       "theme_core": "分支",
-      "catalyst_stage": "持续发酵",
-      "summary": "12月24日完成董事会换届及高管聘任，属常规治理变动无硬雷。29日受玻纤概念带动涨停，当前冰点情绪下留意分歧。",
+      "catalyst_stage": "无",
+      "summary": "12月24日完成董事会换届及高管聘任，无实质利空；29日玻纤概念盘中走强涨停，但当前大盘冰点预警且无新催化。",
       "risks": [],
       "catalysts": [
-        "12-29玻纤概念股盘中走强，山东玻纤封上涨停"
+        "2026-12-29 玻纤概念股盘中走强，山东玻纤封上涨停"
       ],
-      "weekend_or_sector_catalyst": "近72小时玻纤概念局部走强，12-29盘中涨停",
-      "action_hint": "冰点期不追高，等分歧承接低吸机会",
-      "hold_advice": "冲高+4%先卖半锁利，余半盯紧5日线防守",
+      "weekend_or_sector_catalyst": "无",
+      "action_hint": "大盘冰点预警，不追高，仅观察分歧承接情况",
+      "hold_advice": "未持仓；若持有则冲高+4%卖半抬保本，盯5日线防守",
       "is_holding": false,
       "announcements": [
         {
@@ -1505,7 +1505,7 @@
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-helium",
-      "analyzed_at": "2026-12-30 19:23"
+      "analyzed_at": "2026-12-30 20:00"
     },
     "603138": {
       "code": "603138",
@@ -3285,12 +3285,12 @@
       "badge": "⚪常规注销无硬雷",
       "theme_core": "杂毛",
       "catalyst_stage": "无",
-      "summary": "12月28日公告股权激励限制性股票回购注销实施，属常规操作无实质利空。近期无新鲜新闻与板块催化。",
+      "summary": "12月28日公告股权激励限制性股票回购注销实施，属常规操作无硬雷；缺乏近端实质利好及主线板块效应。",
       "risks": [],
       "catalysts": [],
       "weekend_or_sector_catalyst": "无",
-      "action_hint": "尾盘蓄势防守型，大盘冰点期控仓观望",
-      "hold_advice": "反弹+4%卖半抬保本，破位果断止损离场",
+      "action_hint": "无主线催化且大盘弱势，尾盘谨慎低吸或观望",
+      "hold_advice": "未持仓；若持有按防守纪律盯5日线，冲高+4%卖半",
       "is_holding": false,
       "announcements": [
         {
@@ -3301,45 +3301,33 @@
         }
       ],
       "news": [],
-      "sector_telegraphs": [
-        {
-          "src": "新浪7x24",
-          "date": "2026-12-30 19:19",
-          "title": "重庆钢铁：取得回购专项贷款承诺函，额度不超过4.5亿元"
-        }
-      ],
+      "sector_telegraphs": [],
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-helium",
-      "analyzed_at": "2026-12-30 19:23"
+      "analyzed_at": "2026-12-30 20:00"
     },
     "000788": {
       "code": "000788",
       "name": "北大医药",
       "verdict": "NEUTRAL",
-      "badge": "⚪近期无重大消息",
+      "badge": "⚪近期无硬雷",
       "theme_core": "杂毛",
       "catalyst_stage": "无",
-      "summary": "近期无新公告、无新闻及电报催化，基本面消息平静。所属板块当日无涨停梯队支撑，纯防御蓄势状态。",
+      "summary": "近期无公告、无新闻、无电报催化，亦无硬黑天鹅利空；大盘冰点预警环境下缺乏资金关注和主线支撑。",
       "risks": [],
       "catalysts": [],
       "weekend_or_sector_catalyst": "无",
-      "action_hint": "缺乏主线催化，冰点期建议少动多看",
-      "hold_advice": "严格执行+4%卖半纪律，无量滞涨及时换股",
+      "action_hint": "大盘冰点且无消息催化，建议观望少动",
+      "hold_advice": "未持仓；若持有逢反抽减仓，严守5日线防守",
       "is_holding": false,
       "announcements": [],
       "news": [],
-      "sector_telegraphs": [
-        {
-          "src": "新浪7x24",
-          "date": "2026-12-30 19:19",
-          "title": "重庆钢铁：取得回购专项贷款承诺函，额度不超过4.5亿元"
-        }
-      ],
+      "sector_telegraphs": [],
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-helium",
-      "analyzed_at": "2026-12-30 19:23"
+      "analyzed_at": "2026-12-30 20:00"
     }
   },
   "search_grounded": false,
