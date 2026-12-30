@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-30 20:00",
+  "updated_at": "2026-12-30 20:14",
   "model": "gemini-helium",
   "mode": "gemini_api",
   "items": {
@@ -1437,50 +1437,19 @@
       "code": "605006",
       "name": "山东玻纤",
       "verdict": "NEUTRAL",
-      "badge": "⚪常规换届无硬雷",
+      "badge": "⚪近期无硬雷",
       "theme_core": "分支",
       "catalyst_stage": "无",
-      "summary": "12月24日完成董事会换届及高管聘任，无实质利空；29日玻纤概念盘中走强涨停，但当前大盘冰点预警且无新催化。",
+      "summary": "12-29玻纤概念走强涨停，12-28有龙虎榜数据但无净卖黑天鹅或实质新公告，属情绪轮动。",
       "risks": [],
       "catalysts": [
-        "2026-12-29 玻纤概念股盘中走强，山东玻纤封上涨停"
+        "12-29玻纤概念股盘中走强，山东玻纤封上涨停"
       ],
       "weekend_or_sector_catalyst": "无",
-      "action_hint": "大盘冰点预警，不追高，仅观察分歧承接情况",
-      "hold_advice": "未持仓；若持有则冲高+4%卖半抬保本，盯5日线防守",
+      "action_hint": "冰点环境谨慎追高，关注分歧低吸机会",
+      "hold_advice": "冲高+4%卖半抬保本，余半盯5日线防退潮",
       "is_holding": false,
-      "announcements": [
-        {
-          "date": "2026-12-24",
-          "title": "山东玻纤:山东玻纤集团股份有限公司关于聘任董事会秘书的公告",
-          "category": "高管人员任职变动",
-          "age_days": "6"
-        },
-        {
-          "date": "2026-12-24",
-          "title": "山东玻纤:山东玻纤集团股份有限公司2026年第五次临时股东会决议公告",
-          "category": "股东大会决议公告",
-          "age_days": "6"
-        },
-        {
-          "date": "2026-12-24",
-          "title": "山东玻纤:山东玻纤集团股份有限公司关于董事会完成换届选举及聘任高级管理人员、证券事务代表的公告",
-          "category": "高管人员任职变动",
-          "age_days": "6"
-        },
-        {
-          "date": "2026-12-24",
-          "title": "山东玻纤:山东玻纤集团股份有限公司第五届董事会第一次会议决议公告",
-          "category": "高管人员任职变动",
-          "age_days": "6"
-        },
-        {
-          "date": "2026-12-24",
-          "title": "山东玻纤:北京市中伦(青岛)律师事务所关于山东玻纤集团股份有限公司2026年第五次临时股东会之法律意见书",
-          "category": "法律意见书",
-          "age_days": "6"
-        }
-      ],
+      "announcements": [],
       "news": [
         {
           "date": "2026-12-29 18:51",
@@ -1505,7 +1474,7 @@
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-helium",
-      "analyzed_at": "2026-12-30 20:00"
+      "analyzed_at": "2026-12-30 20:14"
     },
     "603138": {
       "code": "603138",
@@ -3282,15 +3251,15 @@
       "code": "603486",
       "name": "科沃斯",
       "verdict": "NEUTRAL",
-      "badge": "⚪常规注销无硬雷",
+      "badge": "⚪近期无硬雷",
       "theme_core": "杂毛",
       "catalyst_stage": "无",
-      "summary": "12月28日公告股权激励限制性股票回购注销实施，属常规操作无硬雷；缺乏近端实质利好及主线板块效应。",
+      "summary": "12-28公告股权激励限制性股票回购注销实施，属常规股本处理，非二级市场利好回购，无硬雷。",
       "risks": [],
       "catalysts": [],
       "weekend_or_sector_catalyst": "无",
-      "action_hint": "无主线催化且大盘弱势，尾盘谨慎低吸或观望",
-      "hold_advice": "未持仓；若持有按防守纪律盯5日线，冲高+4%卖半",
+      "action_hint": "防御轨道尾盘轻仓观察，不盲目重仓",
+      "hold_advice": "按+4%卖半抬保本纪律执行，破5日线离场",
       "is_holding": false,
       "announcements": [
         {
@@ -3305,7 +3274,7 @@
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-helium",
-      "analyzed_at": "2026-12-30 20:00"
+      "analyzed_at": "2026-12-30 20:14"
     },
     "000788": {
       "code": "000788",
@@ -3314,12 +3283,12 @@
       "badge": "⚪近期无硬雷",
       "theme_core": "杂毛",
       "catalyst_stage": "无",
-      "summary": "近期无公告、无新闻、无电报催化，亦无硬黑天鹅利空；大盘冰点预警环境下缺乏资金关注和主线支撑。",
+      "summary": "近期无新公告、无新闻及电报催化，亦无明显利空风险，处于冰点市场中的防守尾盘蓄势阶段。",
       "risks": [],
       "catalysts": [],
       "weekend_or_sector_catalyst": "无",
-      "action_hint": "大盘冰点且无消息催化，建议观望少动",
-      "hold_advice": "未持仓；若持有逢反抽减仓，严守5日线防守",
+      "action_hint": "大盘冰点控仓试错，严格遵循尾盘买点",
+      "hold_advice": "冲高+4%卖半锁盈，余半不封顶并盯紧止损",
       "is_holding": false,
       "announcements": [],
       "news": [],
@@ -3327,7 +3296,7 @@
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-helium",
-      "analyzed_at": "2026-12-30 20:00"
+      "analyzed_at": "2026-12-30 20:14"
     }
   },
   "search_grounded": false,
