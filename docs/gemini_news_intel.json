@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-30 04:56",
-  "model": "gemini-helium",
+  "updated_at": "2026-12-30 09:25",
+  "model": "gemini-3.5-flash-lite",
   "mode": "gemini_api",
   "items": {
     "000890": {
@@ -1218,17 +1218,17 @@
       "code": "000521",
       "name": "长虹美菱",
       "verdict": "NEUTRAL",
-      "badge": "⚪基地投产中性",
+      "badge": "⚪家电基地投产",
       "theme_core": "杂毛",
-      "catalyst_stage": "持续发酵",
-      "summary": "12月26日绵阳洗衣机基地投产（投资超5亿、产能200万台），近期无硬雷，12月17日旧异动无影响。",
+      "catalyst_stage": "新催化",
+      "summary": "长虹美菱绵阳洗衣机生产基地于12月26日正式投产，规划年产能200万台，总投资超5亿元。",
       "risks": [],
       "catalysts": [
-        "2026-12-26 绵阳洗衣机基地投产，规划年产能200万台"
+        "2026-12-26 绵阳洗衣机基地投产规划年产能200万台"
       ],
-      "weekend_or_sector_catalyst": "无",
-      "action_hint": "家电非当日主线，按买带轻仓试错，破位即走",
-      "hold_advice": "未持仓，若持有关注5日线支撑，冲高+4%减半",
+      "weekend_or_sector_catalyst": "家电行业新产能投产落地，增强基本面预期。",
+      "action_hint": "逢低关注产能落地带动的短线机会。",
+      "hold_advice": "持仓者可根据均线支撑择机持有观望。",
       "is_holding": false,
       "announcements": [
         {
@@ -1261,25 +1261,25 @@
       "sector_telegraphs": [],
       "source_mode": "gemini_api",
       "search_grounded": false,
-      "model": "gemini-helium",
-      "analyzed_at": "2026-12-30 04:56"
+      "model": "gemini-3.5-flash-lite",
+      "analyzed_at": "2026-12-30 09:25"
     },
     "603069": {
       "code": "603069",
       "name": "海汽集团",
       "verdict": "YELLOW_CAUTION",
-      "badge": "🟡异动且重组受阻",
+      "badge": "🟡异动监管风险",
       "theme_core": "杂毛",
       "catalyst_stage": "见光死预警",
-      "summary": "12月29日及23日连发异常波动公告，12月22日媒体再提重组存重大障碍并提示风险，警惕回调。",
+      "summary": "海汽集团于12月29日发布股票交易异常波动公告，前期多次提示重组存重大障碍及股价大幅波动风险。",
       "risks": [
-        "2026-12-29/23 连续发布股票交易异常波动公告",
-        "2026-12-22 媒体再提重组存重大障碍并提示风险"
+        "2026-12-29 发布股票交易异常波动公告",
+        "重组存在重大障碍且年内股价大幅回撤"
       ],
       "catalysts": [],
       "weekend_or_sector_catalyst": "无",
-      "action_hint": "异动监管加重组障碍风险，建议管住手观望为主",
-      "hold_advice": "未持仓，若持有趁冲高反抽及时逢高减仓避险",
+      "action_hint": "警惕监管风险，避免盲目接盘。",
+      "hold_advice": "已有持仓若遇冲高及时逢高减仓避险。",
       "is_holding": false,
       "announcements": [
         {
@@ -1318,26 +1318,24 @@
       "sector_telegraphs": [],
       "source_mode": "gemini_api",
       "search_grounded": false,
-      "model": "gemini-helium",
-      "analyzed_at": "2026-12-30 04:56"
+      "model": "gemini-3.5-flash-lite",
+      "analyzed_at": "2026-12-30 09:25"
     },
     "600467": {
       "code": "600467",
       "name": "好当家",
-      "verdict": "NEUTRAL",
-      "badge": "⚪解质押无硬雷",
+      "verdict": "YELLOW_CAUTION",
+      "badge": "🟡控股股东质押",
       "theme_core": "杂毛",
       "catalyst_stage": "无",
-      "summary": "12月29日公告控股股东解质押1000万股，累计质押占其持股58.59%，其余为日常关联交易。",
+      "summary": "好当家控股股东好当家集团于12月25日办理解质押1000万股，累计质押占其所持股份58.59%。",
       "risks": [
-        "控股股东累计质押占其所持股份比例达58.59%"
+        "控股股东累计质押占其所持股份达58.59% (2026-12-28)"
       ],
-      "catalysts": [
-        "2026-12-25 控股股东办理1000万股股份解质押"
-      ],
+      "catalysts": [],
       "weekend_or_sector_catalyst": "无",
-      "action_hint": "农业非主线，仅按买带+1%~+5%小仓位快进快出",
-      "hold_advice": "未持仓，若持有则逢冲高+4%先卖半锁定利润",
+      "action_hint": "高位谨慎追涨，等待板块企稳。",
+      "hold_advice": "注意盘面抛压，冲高逢高减半仓保收益。",
       "is_holding": false,
       "announcements": [
         {
@@ -1388,8 +1386,8 @@
       "sector_telegraphs": [],
       "source_mode": "gemini_api",
       "search_grounded": false,
-      "model": "gemini-helium",
-      "analyzed_at": "2026-12-30 04:56"
+      "model": "gemini-3.5-flash-lite",
+      "analyzed_at": "2026-12-30 09:25"
     },
     "001259": {
       "code": "001259",
@@ -1438,18 +1436,18 @@
     "605006": {
       "code": "605006",
       "name": "山东玻纤",
-      "verdict": "NEUTRAL",
-      "badge": "⚪常规换届无雷",
+      "verdict": "GOLD_CATALYST",
+      "badge": "🔥玻纤涨停催化",
       "theme_core": "分支",
-      "catalyst_stage": "持续发酵",
-      "summary": "近期为董事会换届及聘任高管等常规公告，12月29日受玻纤概念走强带动封板，无硬雷。",
+      "catalyst_stage": "新催化",
+      "summary": "山东玻纤近14天内无重大硬利空，12月29日玻纤概念股盘中走强封上涨停，短线具备一定持续动能。",
       "risks": [],
       "catalysts": [
-        "2026-12-29 玻纤概念股盘中走强，山东玻纤封上涨停"
+        "2026-12-29 玻纤概念股盘中走强封上涨停"
       ],
-      "weekend_or_sector_catalyst": "玻纤概念盘中走强带动情绪修复，无重磅政策新催化",
-      "action_hint": "低吸大长腿标的，按计划分歧低吸，不盲目追高",
-      "hold_advice": "未持仓，若介入则按+4%卖半抬保本、余半格局执行",
+      "weekend_or_sector_catalyst": "玻纤板块盘中走强带动相关产业链情绪修复。",
+      "action_hint": "顺势低吸参与，注意板块持续性。",
+      "hold_advice": "已持仓者逢高冲高分批止盈，关注5日线支撑。",
       "is_holding": false,
       "announcements": [
         {
@@ -1506,8 +1504,8 @@
       "sector_telegraphs": [],
       "source_mode": "gemini_api",
       "search_grounded": false,
-      "model": "gemini-helium",
-      "analyzed_at": "2026-12-30 04:56"
+      "model": "gemini-3.5-flash-lite",
+      "analyzed_at": "2026-12-30 09:25"
     },
     "603138": {
       "code": "603138",
@@ -2104,34 +2102,34 @@
       "badge": "⚪近期无硬雷",
       "theme_core": "杂毛",
       "catalyst_stage": "无",
-      "summary": "近期无新公告、新闻及电报，无实质利空或硬黑天鹅，纯属技术面及旅游情绪跟随。",
+      "summary": "云南旅游近期无重大违法违规或重组公告，股价跟随旅游板块震荡，无近端实质利好利空。",
       "risks": [],
       "catalysts": [],
       "weekend_or_sector_catalyst": "无",
-      "action_hint": "无消息催化，仅按买带轻仓跟随酒店旅游分支情绪",
-      "hold_advice": "未持仓，若持有按+4%卖半抬保本，弱势则离场",
+      "action_hint": "多看少动，等待明确主线信号。",
+      "hold_advice": "保持底仓观望，跌破关键均线及时离场。",
       "is_holding": false,
       "announcements": [],
       "news": [],
       "sector_telegraphs": [],
       "source_mode": "gemini_api",
       "search_grounded": false,
-      "model": "gemini-helium",
-      "analyzed_at": "2026-12-30 04:56"
+      "model": "gemini-3.5-flash-lite",
+      "analyzed_at": "2026-12-30 09:25"
     },
     "600250": {
       "code": "600250",
       "name": "南京商旅",
       "verdict": "NEUTRAL",
-      "badge": "⚪常规会议无雷",
+      "badge": "⚪例行会议公告",
       "theme_core": "杂毛",
       "catalyst_stage": "无",
-      "summary": "12月22日发布临时股东会会议资料，属常规公告，近期无新闻及硬雷，受旅游板块情绪带动。",
+      "summary": "南京商旅近期仅披露临时股东会会议资料等常规公告，无近端重大黑天鹅或强催化。",
       "risks": [],
       "catalysts": [],
       "weekend_or_sector_catalyst": "无",
-      "action_hint": "非核心主线，按买带+1%~+5%小仓位快进快出",
-      "hold_advice": "未持仓，若持有冲高+4%先卖半，跌破均线止盈",
+      "action_hint": "按技术面低吸高抛，不作重仓配置。",
+      "hold_advice": "维持常规仓位，注意板块轮动节奏。",
       "is_holding": false,
       "announcements": [
         {
@@ -2145,30 +2143,30 @@
       "sector_telegraphs": [],
       "source_mode": "gemini_api",
       "search_grounded": false,
-      "model": "gemini-helium",
-      "analyzed_at": "2026-12-30 04:56"
+      "model": "gemini-3.5-flash-lite",
+      "analyzed_at": "2026-12-30 09:25"
     },
     "000020": {
       "code": "000020",
       "name": "深华发Ａ",
       "verdict": "NEUTRAL",
-      "badge": "⚪近期无硬雷",
-      "theme_core": "杂毛",
+      "badge": "⚪大长腿无异动",
+      "theme_core": "分支",
       "catalyst_stage": "无",
-      "summary": "近期无最新公告、新闻及电报，无实质利空黑天鹅，纯属低吸大长腿技术面形态选股。",
+      "summary": "深华发A处于低吸大长腿池，近期无重大违规或负面公告，市场交投平稳。",
       "risks": [],
       "catalysts": [],
       "weekend_or_sector_catalyst": "无",
-      "action_hint": "按-5%~-1.5%买带低吸试错，严格执行止损纪律",
-      "hold_advice": "未持仓，若持有冲高+4%卖半抬保本，余半格局",
+      "action_hint": "盘中急跌可尝试低吸，快进快出。",
+      "hold_advice": "设好止损位，盘中冲高不封板即获利了结。",
       "is_holding": false,
       "announcements": [],
       "news": [],
       "sector_telegraphs": [],
       "source_mode": "gemini_api",
       "search_grounded": false,
-      "model": "gemini-helium",
-      "analyzed_at": "2026-12-30 04:56"
+      "model": "gemini-3.5-flash-lite",
+      "analyzed_at": "2026-12-30 09:25"
     },
     "603261": {
       "code": "603261",
@@ -2239,18 +2237,18 @@
       "code": "605255",
       "name": "天普股份",
       "verdict": "RED_BLACK_SWAN",
-      "badge": "🔴行政处罚立案雷",
+      "badge": "🔴立案与处罚雷",
       "theme_core": "杂毛",
       "catalyst_stage": "见光死预警",
-      "summary": "12月18日收到行政处罚事先告知书，此前实控人被立案，12月29日严重异动，地天板纯属博弈。",
+      "summary": "天普股份12月18日收到证监会宁波监管局《行政处罚事先告知书》，且前期及实控人涉及立案调查，严重异动风险高悬。",
       "risks": [
-        "2026-12-18 收到证监会行政处罚事先告知书",
-        "2026-12-29 股票交易严重异常波动且实控人曾被立案"
+        "2026-12-18 收到中国证监会宁波监管局行政处罚事先告知书",
+        "2026-12-12 实控人及相关方收到中国证监会立案告知书"
       ],
       "catalysts": [],
       "weekend_or_sector_catalyst": "无",
-      "action_hint": "实锤行政处罚硬黑天鹅，坚决回避不接飞刀",
-      "hold_advice": "未持仓，若持有务必趁地天板反抽果断清仓离场",
+      "action_hint": "严禁参与，规避高危立案及处罚个股。",
+      "hold_advice": "趁反抽果断清仓离场，切勿盲目格局。",
       "is_holding": false,
       "announcements": [
         {
@@ -2313,8 +2311,8 @@
       "sector_telegraphs": [],
       "source_mode": "gemini_api",
       "search_grounded": false,
-      "model": "gemini-helium",
-      "analyzed_at": "2026-12-30 04:56"
+      "model": "gemini-3.5-flash-lite",
+      "analyzed_at": "2026-12-30 09:25"
     },
     "002585": {
       "code": "002585",
@@ -2433,15 +2431,17 @@
       "code": "000590",
       "name": "古汉医药",
       "verdict": "NEUTRAL",
-      "badge": "⚪日常关联无雷",
-      "theme_core": "杂毛",
+      "badge": "⚪关联销售药品",
+      "theme_core": "分支",
       "catalyst_stage": "无",
-      "summary": "12月29日披露子公司拟360万元向关联方销售药品及股东会决议等常规公告，金额小无硬雷。",
+      "summary": "古汉医药子公司拟360万元向恒昌医药出售药品并完成股东会决议，属于日常关联交易。",
       "risks": [],
-      "catalysts": [],
-      "weekend_or_sector_catalyst": "无",
-      "action_hint": "医药非当日主线，按买带轻仓低吸，快进快出",
-      "hold_advice": "未持仓，若持有冲高+4%卖半锁利，破5日线走",
+      "catalysts": [
+        "2026-12-28 子公司拟360万元向恒昌医药出售药品"
+      ],
+      "weekend_or_sector_catalyst": "生物制药板块例行日常经营公告。",
+      "action_hint": "观望为主，等待更强板块催化。",
+      "hold_advice": "持仓者若无大波动可继续持股观察。",
       "is_holding": false,
       "announcements": [
         {
@@ -2486,8 +2486,8 @@
       "sector_telegraphs": [],
       "source_mode": "gemini_api",
       "search_grounded": false,
-      "model": "gemini-helium",
-      "analyzed_at": "2026-12-30 04:56"
+      "model": "gemini-3.5-flash-lite",
+      "analyzed_at": "2026-12-30 09:25"
     },
     "002615": {
       "code": "002615",
@@ -2563,16 +2563,18 @@
     "002633": {
       "code": "002633",
       "name": "申科股份",
-      "verdict": "NEUTRAL",
-      "badge": "⚪常规担保无雷",
+      "verdict": "GOLD_CATALYST",
+      "badge": "🔥西门子供应商",
       "theme_core": "真主线",
-      "catalyst_stage": "无",
-      "summary": "12月26日公告为子公司提供担保进展，无硬雷；12月28日盘中直线封板，机械行业主线3家涨停。",
+      "catalyst_stage": "新催化",
+      "summary": "申科股份作为西门子供应商于12月28日午间收盘直线涨停，封单超3600万元，短线资金追捧度高。",
       "risks": [],
-      "catalysts": [],
-      "weekend_or_sector_catalyst": "机械行业当日3家涨停，属核心活跃主线之一",
-      "action_hint": "背靠机械主线，按-7%~-3%买带分歧低吸博弈",
-      "hold_advice": "未持仓，若持有冲高+4%卖半抬保本，余半格局",
+      "catalysts": [
+        "2026-12-28 午间收盘直线涨停封单超3600万元"
+      ],
+      "weekend_or_sector_catalyst": "机械行业细分龙头获得资金强力回流。",
+      "action_hint": "关注机械板块龙头晋级机会。",
+      "hold_advice": "已持仓者冲高+4%卖半锁利，余半看分时均线。",
       "is_holding": false,
       "announcements": [
         {
@@ -2605,8 +2607,8 @@
       "sector_telegraphs": [],
       "source_mode": "gemini_api",
       "search_grounded": false,
-      "model": "gemini-helium",
-      "analyzed_at": "2026-12-30 04:56"
+      "model": "gemini-3.5-flash-lite",
+      "analyzed_at": "2026-12-30 09:25"
     },
     "605566": {
       "code": "605566",
@@ -2615,20 +2617,20 @@
       "badge": "⚪近期无硬雷",
       "theme_core": "杂毛",
       "catalyst_stage": "无",
-      "summary": "福莱蒽特近期无公告与新闻催化，所属化学制品板块仅1只涨停，非当前市场主线，无明显实质利空。",
+      "summary": "福莱蒽特当前无近期重大公告及实质利好利空，属于常规波动标的，多关注板块联动。",
       "risks": [],
       "catalysts": [],
       "weekend_or_sector_catalyst": "无",
-      "action_hint": "按竞价双核低吸区间小仓试错，不追高。",
-      "hold_advice": "无消息催化，冲高+4%卖半抬保本，余仓盯5日线。",
+      "action_hint": "当前无强催化，建议保持观望，等待主线机会。",
+      "hold_advice": "未持仓，盘面无强势催化时切勿盲目追高。",
       "is_holding": false,
       "announcements": [],
       "news": [],
       "sector_telegraphs": [],
       "source_mode": "gemini_api",
       "search_grounded": false,
-      "model": "gemini-helium",
-      "analyzed_at": "2026-12-30 04:56"
+      "model": "gemini-3.5-flash-lite",
+      "analyzed_at": "2026-12-30 09:25"
     },
     "002522": {
       "code": "002522",
@@ -2656,15 +2658,15 @@
       "code": "002735",
       "name": "王子新材",
       "verdict": "NEUTRAL",
-      "badge": "⚪股权激励无雷",
+      "badge": "⚪股权激励公示",
       "theme_core": "分支",
       "catalyst_stage": "无",
-      "summary": "12月24日披露2026年股票期权激励对象名单审核意见，属常规激励流程，近期无硬雷。",
+      "summary": "王子新材近期仅披露股票期权激励计划名单公示意见，无近端重大实质利空。",
       "risks": [],
       "catalysts": [],
-      "weekend_or_sector_catalyst": "塑料制品板块当日2家涨停，属次级分支情绪",
-      "action_hint": "分支情绪股，按-7%~-3%买带轻仓低吸博弈修复",
-      "hold_advice": "未持仓，若持有冲高+4%卖半抬保本，弱势离场",
+      "weekend_or_sector_catalyst": "塑料制品板块维持日常震荡。",
+      "action_hint": "按技术面支撑位逢低关注。",
+      "hold_advice": "持仓者保持耐心，设好防守位。",
       "is_holding": false,
       "announcements": [
         {
@@ -2678,8 +2680,8 @@
       "sector_telegraphs": [],
       "source_mode": "gemini_api",
       "search_grounded": false,
-      "model": "gemini-helium",
-      "analyzed_at": "2026-12-30 04:56"
+      "model": "gemini-3.5-flash-lite",
+      "analyzed_at": "2026-12-30 09:25"
     },
     "002396": {
       "code": "002396",
@@ -2731,19 +2733,17 @@
       "code": "002072",
       "name": "凯瑞德",
       "verdict": "NEUTRAL",
-      "badge": "⚪高管增持无雷",
-      "theme_core": "杂毛",
-      "catalyst_stage": "持续发酵",
-      "summary": "12月28日公告董事长兼总经理增持6万股并拟继续增持，12月30日股东自愿锁定承诺履行完毕。",
-      "risks": [
-        "2026-12-30 股东股份自愿锁定承诺到期履行完毕"
-      ],
+      "badge": "⚪高管持续增持",
+      "theme_core": "分支",
+      "catalyst_stage": "新催化",
+      "summary": "凯瑞德董事长、总经理近期完成增持6万股并拟继续增持，且12月30日自愿锁定承诺到期履行完毕。",
+      "risks": [],
       "catalysts": [
-        "2026-12-28 董事长兼总经理增持6万股并拟继续增持"
+        "2026-12-28 董事长、总经理增持公司股份并拟继续增持"
       ],
-      "weekend_or_sector_catalyst": "无",
-      "action_hint": "纺织非主线且有解禁履行完毕，轻仓低吸不追高",
-      "hold_advice": "未持仓，若持有冲高+4%先卖半，留意解禁抛压",
+      "weekend_or_sector_catalyst": "管理层真金白银增持释放积极信心。",
+      "action_hint": "逢低可作短线跟踪布局。",
+      "hold_advice": "持仓者依托增持公告支撑拿住格局，注意上方压力。",
       "is_holding": false,
       "announcements": [
         {
@@ -2782,24 +2782,25 @@
       "sector_telegraphs": [],
       "source_mode": "gemini_api",
       "search_grounded": false,
-      "model": "gemini-helium",
-      "analyzed_at": "2026-12-30 04:56"
+      "model": "gemini-3.5-flash-lite",
+      "analyzed_at": "2026-12-30 09:25"
     },
     "002593": {
       "code": "002593",
       "name": "日上集团",
       "verdict": "GOLD_CATALYST",
-      "badge": "🔥10亿扩产催化",
+      "badge": "🔥10亿智能制造",
       "theme_core": "真主线",
       "catalyst_stage": "新催化",
-      "summary": "12月29日公告拟斥资约10亿元投建模块智能制造基地，叠加汽车制造主线涨停，开盘火速封板。",
+      "summary": "日上集团拟斥资约10亿元在漳州投建模块智能制造基地，12月29日开盘火速涨停，封单超1亿元。",
       "risks": [],
       "catalysts": [
-        "2026-12-29 拟斥资约10亿元投建新长诚模块智能制造基地项目"
+        "2026-12-29 拟10亿元投建新长诚模块智能制造基地项目",
+        "2026-12-29 开盘火速涨停封单超1亿元"
       ],
-      "weekend_or_sector_catalyst": "汽车制造主线3家涨停，叠加10亿扩产强催化",
-      "action_hint": "真主线硬催化，按-7%~-3%买带分歧低吸上车",
-      "hold_advice": "未持仓，若持有可格局，冲高+4%卖半余半不封顶",
+      "weekend_or_sector_catalyst": "汽车制造板块受大额投资及智能制造概念提振。",
+      "action_hint": "顺势关注竞价及盘中强势封单溢价。",
+      "hold_advice": "已持仓者享受主线溢价，维持余半不封顶策略。",
       "is_holding": false,
       "announcements": [
         {
@@ -2862,8 +2863,8 @@
       "sector_telegraphs": [],
       "source_mode": "gemini_api",
       "search_grounded": false,
-      "model": "gemini-helium",
-      "analyzed_at": "2026-12-30 04:56"
+      "model": "gemini-3.5-flash-lite",
+      "analyzed_at": "2026-12-30 09:25"
     },
     "002491": {
       "code": "002491",
@@ -2987,23 +2988,23 @@
       "code": "603897",
       "name": "长城科技",
       "verdict": "NEUTRAL",
-      "badge": "⚪近期无硬雷",
-      "theme_core": "杂毛",
+      "badge": "⚪电网设备联动",
+      "theme_core": "分支",
       "catalyst_stage": "无",
-      "summary": "近期无最新公告、新闻及电报，无实质利空或硬黑天鹅，电网设备当日仅1家涨停非主线。",
+      "summary": "长城科技近期无重大公告披露，随电网设备板块红盘震荡，基本面稳定。",
       "risks": [],
       "catalysts": [],
-      "weekend_or_sector_catalyst": "无",
-      "action_hint": "无消息催化且非主线，按买带轻仓低吸严格止损",
-      "hold_advice": "未持仓，若持有冲高+4%卖半锁利，弱势即离场",
+      "weekend_or_sector_catalyst": "电网设备行业景气度保持平稳。",
+      "action_hint": "无突发催化时建议场外观望。",
+      "hold_advice": "持仓者根据行业趋势正常持股待涨。",
       "is_holding": false,
       "announcements": [],
       "news": [],
       "sector_telegraphs": [],
       "source_mode": "gemini_api",
       "search_grounded": false,
-      "model": "gemini-helium",
-      "analyzed_at": "2026-12-30 04:56"
+      "model": "gemini-3.5-flash-lite",
+      "analyzed_at": "2026-12-30 09:25"
     },
     "002611": {
       "code": "002611",
