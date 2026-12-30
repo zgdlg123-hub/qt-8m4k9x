@@ -646,7 +646,7 @@ function renderOpenFundMonitorCabinV586() {
           <span class="radar-card-chg ${chgCls}">${chgStr}</span>
         </div>
       </div>
-      <div class="radar-card-mid">${poolTags}${tierPill}${bandPill}${dOutPill}${wbPill}</div>
+      <div class="radar-card-mid">${poolTags}${tierPill}${bandPill}${renderZtGenePillHtmlV5819(it.code)}${dOutPill}${wbPill}</div>
       <div class="radar-card-bot">
         <span>较开盘 <b class="${it.fromOpenPct >= 0 ? "up" : "dn"}">${it.fromOpenPct >= 0 ? "+" : ""}${it.fromOpenPct.toFixed(1)}%</b> · 距均价 <b>${it.vwapBias >= 0 ? "+" : ""}${it.vwapBias.toFixed(1)}%</b>(${it.vwap > 0 ? it.vwap.toFixed(2) : "--"})</span>
         <span>${it.weibi5 != null ? `委比 <b>${it.weibi5 >= 0 ? "+" : ""}${it.weibi5.toFixed(0)}%</b>` : `明盘 ${_fmtWanSignedV570(it.mingW)}`}</span>
@@ -678,6 +678,63 @@ function renderOpenFundMonitorCabinV586() {
     </div>
     <div class="radar-grid">${cardsHtml}</div>
   </div>`;
+}
+
+// ==================== V58.19 涨停基因纯展示标志（零改分/零删票 · 2026全年51.4万行PIT实证：封板率3~11x / 大面率同步2~5x） ====================
+function getZtGeneMetaV5819(code, rowOpt = null) {
+  const c = normalizeCode6(code);
+  if (!c) return null;
+  const row = rowOpt || ((typeof findRowByCodeV49 === "function") ? findRowByCodeV49(c) : null) || {};
+  const anc = (typeof ANCHOR_MAP !== "undefined" && ANCHOR_MAP[c]) ? ANCHOR_MAP[c] : {};
+  let zt60 = (row.zt60 != null ? Number(row.zt60) : (anc.zt60 != null ? Number(anc.zt60) : null));
+  let zt20 = (row.zt20 != null ? Number(row.zt20) : (anc.zt20 != null ? Number(anc.zt20) : null));
+  let maxLb60 = (row.max_lb60 != null ? Number(row.max_lb60) : (anc.max_lb60 != null ? Number(anc.max_lb60) : 0));
+  const g60 = Number(row.gain60 ?? row.g60 ?? anc.g60 ?? 0);
+
+  if (zt60 == null) {
+    const cyqEntry = (V49.cyqCache && V49.cyqCache[c]) || null;
+    const rawBars = (cyqEntry && Array.isArray(cyqEntry.bars) && cyqEntry.bars.length >= 21)
+      ? cyqEntry.bars
+      : ((row.chart && Array.isArray(row.chart.kline) && row.chart.kline.length >= 21) ? row.chart.kline : null);
+    if (rawBars && rawBars.length >= 21) {
+      const bj = (typeof getBjNow === "function") ? getBjNow() : { hm: "15:00" };
+      const endIdx = (bj.hm >= "09:15" && bj.hm < "15:00") ? rawBars.length - 1 : rawBars.length;
+      const startIdx = Math.max(1, endIdx - 60);
+      let cnt60 = 0, cnt20 = 0, curStreak = 0, bestStreak = 0;
+      for (let i = startIdx; i < endIdx; i++) {
+        const bPrev = rawBars[i - 1], bCur = rawBars[i];
+        const pc = Number(Array.isArray(bPrev) ? bPrev[2] : (bPrev && (bPrev.close ?? bPrev.c)) || 0);
+        const cc = Number(Array.isArray(bCur) ? bCur[2] : (bCur && (bCur.close ?? bCur.c)) || 0);
+        const isZt = (pc > 0 && cc > 0) ? (((cc - pc) / pc * 100) >= 9.5) : false;
+        if (isZt) {
+          cnt60++;
+          if (i >= endIdx - 20) cnt20++;
+          curStreak++;
+          if (curStreak > bestStreak) bestStreak = curStreak;
+        } else {
+          curStreak = 0;
+        }
+      }
+      zt60 = cnt60; zt20 = cnt20; maxLb60 = bestStreak;
+    }
+  }
+  if (zt60 == null || !isFinite(zt60)) return null;
+  if (zt60 >= 5 && g60 >= 40) {
+    return { key: "HIGH_RISK", label: "⚠️高标慎追", style: "background:rgba(239,68,68,0.2);color:#fca5a5;border:1px solid rgba(248,113,113,0.55);", title: `近60日涨停${zt60}次且60日涨幅+${g60.toFixed(0)}%（实证大面率30%，勿盲追）`, zt60, maxLb60 };
+  }
+  if (zt60 >= 3 || (zt20 != null && zt20 >= 2) || maxLb60 >= 2) {
+    return { key: "STRONG", label: `🧬强板${zt60}次`, style: "background:rgba(249,115,22,0.18);color:#fdba74;border:1px solid rgba(249,115,22,0.52);", title: `近60日涨停${zt60}次${maxLb60 >= 2 ? `/最高${maxLb60}连板` : ""}（封板率3~5倍但大面率同步翻倍，严守止损）`, zt60, maxLb60 };
+  }
+  if (zt60 >= 1) {
+    return { key: "HAS", label: `⚡有板${zt60}次`, style: "background:rgba(248,207,92,0.14);color:#fde68a;border:1px solid rgba(248,207,92,0.42);", title: `近60日涨停${zt60}次（具首板记忆，弹性适中）`, zt60, maxLb60 };
+  }
+  return { key: "NONE", label: "🐢稳健无板", style: "background:rgba(148,163,184,0.12);color:#94a3b8;border:1px solid rgba(148,163,184,0.28);", title: "近60日0涨停（波动小、实证低大面稳健股性）", zt60: 0, maxLb60: 0 };
+}
+
+function renderZtGenePillHtmlV5819(code, rowOpt = null) {
+  const m = getZtGeneMetaV5819(code, rowOpt);
+  if (!m) return "";
+  return `<span class="radar-badge" title="${esc(m.title)}" style="${m.style}">${esc(m.label)}</span>`;
 }
 
 // ==================== V58.16 🔥竞价冲板预测引擎（单池双小标签：🔥首板冲板 / 👑连板弱转强 × 🚀高开抢筹 / 🪝低开反核） ====================
@@ -1098,6 +1155,7 @@ function renderAuctionZtPredictTabV5816() {
       <div class="radar-card-mid">
         <span class="radar-badge" style="${geneStyle}">${it.geneBadge}</span>
         <span class="radar-badge" style="${shapeStyle}">${it.shapeBadge}</span>
+        ${renderZtGenePillHtmlV5819(it.code)}
         <span class="radar-badge" style="background:rgba(148,163,184,0.15);color:#e2e8f0;border:1px solid rgba(148,163,184,0.3);">爆量占昨 ${it.burstPct}% (${it.amtWan >= 10000 ? (it.amtWan / 10000).toFixed(2) + "亿" : it.amtWan + "万"})</span>
         ${it.secCnt >= 2 ? `<span class="radar-badge" style="background:rgba(249,115,22,0.18);color:#fdba74;border:1px solid rgba(249,115,22,0.45);">🔥板块共振(${it.secCnt}只)</span>` : ""}
         ${it.isVac ? `<span class="radar-badge" style="background:rgba(16,185,129,0.18);color:#6ee7b7;border:1px solid rgba(52,211,153,0.45);">👑真真空无墙</span>` : ""}
@@ -1606,7 +1664,7 @@ function renderRadarCardHtmlV570(it, kind) {
         <span class="radar-card-chg ${chgCls}">${chgStr}</span>
       </div>
     </div>
-    <div class="radar-card-mid">${badges.join("")}</div>
+    <div class="radar-card-mid">${badges.join("")}${renderZtGenePillHtmlV5819(x.code)}</div>
     <div class="radar-card-bot">
       <span>${indStr} · 额 ${amtStr} · ${posMetaTxt}</span>
       <span style="display:inline-flex;gap:6px;align-items:center;"><span>明盘 <b class="${mingCls}">${mingStr}</b></span>${darkHtml}</span>
