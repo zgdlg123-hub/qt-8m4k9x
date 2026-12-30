@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
-  <title>双核驾驶舱 V58.27 · 板块主线软加权 × Top3精选傻瓜执行单(零删票/保独立牛)</title>
+  <title>双核驾驶舱 V58.28 · 板块主线软加权 × Top3精选傻瓜执行单(零删票/保独立牛)</title>
   <meta name="theme-color" content="#131A29" id="v457ThemeColorMeta">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -44,7 +44,7 @@
       <div class="brand-chip" onclick="showVersionToastV49()" title="qt-8m4k9x × FlowRadar × StockDoctor × ForwardLedger 四页合一大一统主站">
         <img id="v457TopBrandImg" alt="" style="width:18px;height:18px;border-radius:4px;display:none;">
         <span>⚡ 双核驾驶舱</span>
-        <span class="brand-ver">V58.27</span>
+        <span class="brand-ver">V58.28</span>
       </div>
 
       <div class="status-pill ok num" id="clockStatusPill" onclick="pollWatchPoolNow(true)" title="点击立即手动刷新盘口">
@@ -84,23 +84,23 @@
     <span id="v525HotSectorsTxt" style="font-size:11px;font-weight:600;color:#fde68a;"></span>
   </div>
 
-  <!-- 2. 第二顺位常驻：🔔 实时提醒与持仓风控舱 -->
-  <section class="alert-risk-cabin" id="liveAlertRiskCabin">
-    <div class="arc-row num" id="arcHoldingsStrip">
+  <!-- 2. 第二顺位常驻：🔔 V58.28 自适应醒目实时预警面板（动态/静态双页常驻，自动撑开不截断） -->
+  <section class="alert-risk-cabin v5828-alert-panel" id="liveAlertRiskCabin">
+    <div class="arc-row num v5828-arc-slim" id="arcHoldingsStrip">
       <span class="arc-lbl hold">💼持仓安危</span>
       <span style="font-size:11.2px;color:var(--txt-3);">正在同步实盘持仓风控状态…</span>
     </div>
-    <div class="arc-row num" id="arcBattleLaunchStrip">
+    <div class="arc-row num v5828-arc-slim" id="arcBattleLaunchStrip">
       <span class="arc-lbl buy">🚀四轨发车</span>
-      <span style="font-size:11.2px;color:var(--txt-3);">正在扫描今日主战买点（P2/P3水下 / S·A+独立猎手 / P2尾盘窗）…</span>
+      <span style="font-size:11.2px;color:var(--txt-3);">正在扫描今日主战买点…</span>
     </div>
-    <div class="arc-row num" id="arcHunterStreamStrip">
-      <span class="arc-lbl stream" onclick="openAlertStreamModal()" style="cursor:pointer;">🔔实时追击雷达 ▾</span>
-      <span style="font-size:11.2px;color:var(--txt-3);">6年实证严苛起爆雷达待命（广度≥50%才开火 · 仅追低位g60&lt;15%+极轻筹Db≤1.0+起爆腰部+2.5~5.0%，大面率压至2.9~4.2%）</span>
+    <div class="arc-row num v5828-arc-prominent" id="arcHunterStreamStrip">
+      <span class="arc-lbl stream" onclick="openAlertStreamModal()" style="cursor:pointer;">🔔实时预警 ▾</span>
+      <span style="font-size:11.2px;color:var(--txt-3);">实时监控中（满足2帧确认+防撞墙即刻推送）…</span>
     </div>
-    <div class="arc-row num" id="arcLiveSurgeStrip">
-      <span class="arc-lbl" style="background:rgba(249,115,22,0.16);color:#fdba74;border:1px solid rgba(249,115,22,0.45);">⚡全市场急涨</span>
-      <span style="font-size:11.2px;color:var(--txt-3);">盘中全自动每10秒直扫沪深主板涨速榜（仅实时异动观察，不混严格买点）…</span>
+    <div class="arc-row num v5828-arc-slim" id="arcLiveSurgeStrip">
+      <span class="arc-lbl" style="background:rgba(249,115,22,0.16);color:#fdba74;border:1px solid rgba(249,115,22,0.45);">⚡动态快讯</span>
+      <span style="font-size:11.2px;color:var(--txt-3);">每10秒实时扫盘中…</span>
     </div>
   </section>
 
@@ -421,35 +421,42 @@
           </div>
         </div>
 
-        <div class="v50-term-panel">
+        <div class="v50-term-panel v5828-quant-panel">
           <div class="v50-term-hd">
-            <span>多源资金合验 × 筹码峰突破深度体检 · V58.15</span>
-            <span style="color:var(--dn);">东财 + 腾讯 + 五档 + CYQ_V2</span>
+            <span>📊 资金 × 筹码纯量化仪表 · 零废话</span>
+            <span style="color:var(--dn);">东财 + 腾讯五档 + CYQ_V2</span>
           </div>
-          <div class="v51-kpi8-grid v5815-kpi2-grid num" id="rdDigitalKpi8"></div>
-          <div class="verdict-3lines" id="rdPlain3Sentences">
-            <div class="v3-line">① <b>盘口资金</b>：正在拉取腾讯五档内外盘与东财四档挂单对账…</div>
-            <div class="v3-line">② <b>筹码空间</b>：正在读取260日对数筹码底仓与3.8%因果压力尺…</div>
-            <div class="v3-line">③ <b>操作裁决</b>：请在主页点选股票或在顶部搜诊框输入代码/名称。</div>
-          </div>
+          <div class="v5828-qgrid6 num" id="v5828QuantGrid6"></div>
+          <div class="v51-kpi8-grid v5815-kpi2-grid num" id="rdDigitalKpi8" style="display:none;"></div>
           <div class="dim-fold-body open num" id="rdDimFoldBody">
             <div class="risk9-wrap" id="rdRisk9Wrap"></div>
           </div>
+          <details class="v5828-fold-box">
+            <summary>▾ 展开详细文字诊断与三句操盘说明（默认收起 · 保持零废话）</summary>
+            <div class="verdict-3lines" id="rdPlain3Sentences" style="margin-top:8px;">
+              <div class="v3-line">① <b>盘口资金</b>：正在拉取腾讯五档内外盘与东财四档挂单对账…</div>
+              <div class="v3-line">② <b>筹码空间</b>：正在读取260日对数筹码底仓与3.8%因果压力尺…</div>
+              <div class="v3-line">③ <b>操作裁决</b>：请在主页点选股票或在底部点「🔍搜股」。</div>
+            </div>
+          </details>
         </div>
       </div>
         </div>
       </div>
 
-      <!-- V58.15 下半层：左右双列对称并排（彻底消灭左下角大黑洞：左下买卖计划 + 右下Gemini公告研判） -->
-      <div class="v5815-detail-bottom-grid num">
-        <div class="v5815-bot-col">
-          <div id="rdPlainRuleDynamic" style="padding:11px 13px;border-radius:11px;background:rgba(15,23,42,0.78);border:1px solid rgba(148,163,184,0.22);font-size:12px;line-height:1.72;color:#cbd5e1;height:100%;"></div>
+      <!-- V58.28 下半层：默认折叠长文说明与AI公告（彻底消灭废话堆砌与左下大黑洞） -->
+      <details class="v5828-fold-box" style="margin-top:10px;">
+        <summary>🤖 展开 AI 公告排雷（48h保鲜）& 详细买卖策略计划（点击展开）</summary>
+        <div class="v5815-detail-bottom-grid num" style="margin-top:8px;">
+          <div class="v5815-bot-col">
+            <div id="rdPlainRuleDynamic" style="padding:11px 13px;border-radius:14px;background:rgba(15,23,42,0.78);border:1px solid rgba(148,163,184,0.22);font-size:12px;line-height:1.72;color:#cbd5e1;height:100%;"></div>
+          </div>
+          <div class="v5815-bot-col">
+            <div id="rdGeminiIntelBoxV56"></div>
+            <div id="rdPhasePanoramaCardV513" style="margin-top:8px;"></div>
+          </div>
         </div>
-        <div class="v5815-bot-col">
-          <div id="rdGeminiIntelBoxV56"></div>
-          <div id="rdPhasePanoramaCardV513" style="margin-top:8px;"></div>
-        </div>
-      </div>
+      </details>
     </section>
   </main>
 </div>
@@ -467,7 +474,7 @@
 </button>
 <div id="v49Toast"></div>
 
-<!-- V58.27 底部悬浮拇指胶囊 Dock（解决返回按钮太高 + 主页零评价入口 + 一键搜股！） -->
+<!-- V58.28 底部悬浮拇指胶囊 Dock（解决返回按钮太高 + 主页零评价入口 + 一键搜股！） -->
 <nav class="v5826-bottom-dock" id="v5826DockMain">
   <button type="button" class="v5826-dk-btn on" id="v5826DockBtnDyn" onclick="openLiveSurgeRadarPageV570()">⚡ 动态选股</button>
   <button type="button" class="v5826-dk-btn" id="v5826DockBtnSta" onclick="openHomePageV50()">📊 静态(10)</button>
@@ -481,7 +488,7 @@
   <button type="button" class="v5826-dk-btn" onclick="captureFullPageSnapshotV5826()">📷 截图</button>
 </nav>
 
-<!-- V58.27 全市场极速搜股弹窗 -->
+<!-- V58.28 全市场极速搜股弹窗 -->
 <div class="v5826-search-modal" id="v5826QuickSearchModal" onclick="if(event.target===this) closeQuickSearchModalV5826()">
   <div class="v5826-sm-box" onclick="event.stopPropagation()">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">

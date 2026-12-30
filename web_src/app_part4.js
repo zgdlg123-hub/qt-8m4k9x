@@ -637,6 +637,34 @@ function refreshRightCabinLiveHeaderAndOb5V49() {
   const r9El = document.getElementById("rdRisk9Wrap");
   if (r9El) r9El.innerHTML = v521ResChip + hitHtml + passSummaryHtml;
   if (typeof renderDetailGeminiIntelBoxV56 === "function") renderDetailGeminiIntelBoxV56(c);
+  // V58.28 详情页零废话 6 宫格纯量化仪表（明盘/五档/换手/套牢ov05/底垫sup08/实时距首压）
+  const q6El = document.getElementById("v5828QuantGrid6");
+  if (q6El) {
+    const _ancQ = (typeof ANCHOR_MAP === "object" && ANCHOR_MAP && ANCHOR_MAP[c]) || {};
+    const _mingQ = Number((qt && qt.mingWan) ?? (row && row.lw_3layer && row.lw_3layer.mp_wan) ?? 0);
+    const _mingStrQ = Math.abs(_mingQ) >= 10000 ? `${_mingQ >= 0 ? "+" : ""}${(_mingQ / 10000).toFixed(2)}亿` : `${_mingQ >= 0 ? "+" : ""}${Math.round(_mingQ)}万`;
+    const _outRQ = (qt && qt.outerRatio != null) ? `主动买 ${Number(qt.outerRatio).toFixed(1)}%` : "待盘中外盘";
+    const _trQ = Number((qt && qt.tr) ?? (row && row.turn) ?? 0);
+    const _trSub = _trQ <= 0 ? "待开盘" : (_trQ <= 8 ? "🔒锁仓健康" : (_trQ > 15 ? "⚠️爆量易炸" : "换手适中"));
+    const _ov05Q = Number((uv && uv.chip && uv.chip.ov05) ?? _ancQ.ov05 ?? 12);
+    const _ovSub = _ov05Q <= 8 ? "🟢上方真空" : (_ov05Q <= 18 ? "🟡轻中可拉" : "🔴贴身重套");
+    const _sup08Q = Number((uv && uv.chip && uv.chip.sup08) ?? _ancQ.sup08 ?? 15);
+    const _supSub = _sup08Q >= 25 ? "🛡️厚底抗跌" : (_sup08Q >= 10 ? "🟡中等地垫" : "⚠️底垫偏薄");
+    const _res1Q = Number((uv && uv.chip && uv.chip.res1Px) ?? _ancQ.res1 ?? 0);
+    const _liveDrQ = (_res1Q > 0 && px > 0) ? ((_res1Q - px) / px * 100) : Number((uv && uv.chip && uv.chip.distResPct) ?? _ancQ.d_res1 ?? 5);
+    const _drTxtQ = _liveDrQ <= 0 ? "已过首压" : `+${_liveDrQ.toFixed(1)}%`;
+    const _drSub = _liveDrQ <= 0 ? "🚀压变支撑" : (_liveDrQ < 2.2 ? "🧱顶墙禁追" : "⚡跑道充足");
+    const _wbQ = (typeof computeOrderBookWallV575 === "function" && qt) ? computeOrderBookWallV575(qt, Number(qt.amtWan || 0), Number(qt.vr || 1), false) : { wallTag: "", askBidRatio5: 0, wallEatSec: null };
+    const _wallValQ = _wbQ.wallTag === "HEAVY" ? `🧱厚墙 ${_wbQ.askBidRatio5.toFixed(1)}x` : (_wbQ.wallTag === "LIGHT" ? `🟢轻 ${_wbQ.askBidRatio5.toFixed(1)}x` : (_wbQ.askBidRatio5 > 0 ? `${_wbQ.askBidRatio5.toFixed(1)}x` : "盘口中性"));
+    const _wallSubQ = _wbQ.wallEatSec != null ? `吃墙约 ${Math.round(_wbQ.wallEatSec)}s` : "实时五档";
+    q6El.innerHTML = `
+      <div class="v5828-qg-box"><div class="v5828-qg-k">明盘净流</div><div class="v5828-qg-v" style="color:${_mingQ >= 0 ? "#fb7185" : "#34d399"};">${_mingStrQ}</div><div class="v5828-qg-s">${_outRQ}</div></div>
+      <div class="v5828-qg-box"><div class="v5828-qg-k">五档卖墙</div><div class="v5828-qg-v" style="color:${_wbQ.wallTag === "HEAVY" ? "#fca5a5" : "#6ee7b7"};">${_wallValQ}</div><div class="v5828-qg-s">${_wallSubQ}</div></div>
+      <div class="v5828-qg-box"><div class="v5828-qg-k">全天换手</div><div class="v5828-qg-v" style="color:${_trQ > 15 ? "#fca5a5" : "#7dd3fc"};">${_trQ > 0 ? _trQ.toFixed(1) + "%" : "--"}</div><div class="v5828-qg-s">${_trSub}</div></div>
+      <div class="v5828-qg-box"><div class="v5828-qg-k">上方套牢 ov05</div><div class="v5828-qg-v" style="color:${_ov05Q > 18 ? "#fca5a5" : "#fde047"};">${_ov05Q.toFixed(1)}%</div><div class="v5828-qg-s">${_ovSub}</div></div>
+      <div class="v5828-qg-box"><div class="v5828-qg-k">下方底垫 sup08</div><div class="v5828-qg-v" style="color:${_sup08Q >= 25 ? "#6ee7b7" : (_sup08Q < 10 ? "#fca5a5" : "#fde047")};">${_sup08Q.toFixed(1)}%</div><div class="v5828-qg-s">${_supSub}</div></div>
+      <div class="v5828-qg-box"><div class="v5828-qg-k">实时距首压</div><div class="v5828-qg-v" style="color:${_liveDrQ > 0 && _liveDrQ < 2.2 ? "#fca5a5" : "#6ee7b7"};">${_drTxtQ}</div><div class="v5828-qg-s">${_drSub}</div></div>`;
+  }
   // 动态计算当前股票的「具体价格 + 实时盘中状态」大白话买卖卡
   const dynRuleEl = document.getElementById("rdPlainRuleDynamic");
   if (dynRuleEl) {
@@ -2553,7 +2581,7 @@ function updateTopClockAndMacroPillsV49() {
       : (_schBan.isAfterCloseOrOffDay
         ? ` ｜ 🌙收盘全A红盘 ${upR525.toFixed(1)}% · 明早09:25实时红盘≥55%自动解冻`
         : " ｜ 📡正在拉取全A股实时红盘率(≥55%自动解冻昨晚防守)");
-    const rawBanner575 = String(v525Sum.defense_banner || "🛡️ V58.27 气象已就绪").replace(/V58\.\d+/g, "V58.27");
+    const rawBanner575 = String(v525Sum.defense_banner || "🛡️ V58.28 气象已就绪").replace(/V58\.\d+/g, "V58.28");
     v525Txt.textContent = rawBanner575 + ouSuffix;
     if (ouObj.valid && ouObj.ratio >= 55.0) {
       v525Bar.style.borderColor = "rgba(52,211,153,0.72)";
