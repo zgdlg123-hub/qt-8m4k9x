@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-30 15:07",
-  "model": "gemini-3.5-flash-lite",
+  "updated_at": "2026-12-30 16:01",
+  "model": "gemini-helium",
   "mode": "gemini_api",
   "items": {
     "000890": {
@@ -1437,17 +1437,17 @@
       "code": "605006",
       "name": "山东玻纤",
       "verdict": "NEUTRAL",
-      "badge": "⚪近期无硬雷",
+      "badge": "⚪常规换届无硬雷",
       "theme_core": "杂毛",
-      "catalyst_stage": "持续发酵",
-      "summary": "山东玻纤近期完成董事会与高管换届选举及聘任董事会秘书，盘面随玻纤概念股走强封板，无重大隐患。",
+      "catalyst_stage": "无",
+      "summary": "12月24日公告完成董事会换届及聘任高管，属常规治理变动；昨日涨停但当前大盘退潮期，无新增硬催化。",
       "risks": [],
       "catalysts": [
-        "2026-12-29玻纤概念股盘中走强封上涨停"
+        "12月29日玻纤概念走强封涨停"
       ],
       "weekend_or_sector_catalyst": "无",
-      "action_hint": "非主线品种，建议保持谨慎观望，切勿盲目追高。",
-      "hold_advice": "若未持仓请勿轻易介入，当前市场冰点期注意防范回落风险。",
+      "action_hint": "退潮期非主线，冲高不追，耐心等分歧低吸。",
+      "hold_advice": "冲高+4%卖半锁利，余半盯5日线不破格局。",
       "is_holding": false,
       "announcements": [
         {
@@ -1504,8 +1504,8 @@
       "sector_telegraphs": [],
       "source_mode": "gemini_api",
       "search_grounded": false,
-      "model": "gemini-3.5-flash-lite",
-      "analyzed_at": "2026-12-30 15:07"
+      "model": "gemini-helium",
+      "analyzed_at": "2026-12-30 16:01"
     },
     "603138": {
       "code": "603138",
@@ -3238,17 +3238,17 @@
       "code": "600769",
       "name": "祥龙电业",
       "verdict": "NEUTRAL",
-      "badge": "⚪无重大消息",
+      "badge": "⚪大股东投建承诺",
       "theme_core": "杂毛",
       "catalyst_stage": "新催化",
-      "summary": "祥龙电业披露控股股东约23.19亿元投建水务项目并说明避免同业竞争安排，属于常规项目公告。",
+      "summary": "12月30日公告控股股东约23.19亿元投建水务项目并承诺避免同业竞争，属中性偏正面事项，无硬雷。",
       "risks": [],
       "catalysts": [
-        "2026-12-30公告控股股东约23.19亿元投资建设水务项目"
+        "12月30日控股股东约23.19亿元投建水务项目并承诺避免同业竞争"
       ],
-      "weekend_or_sector_catalyst": "无",
-      "action_hint": "电力水务板块偏防守，盘中缺乏持续主线爆发力，观望为主。",
-      "hold_advice": "该股暂无强力爆发题材，逢高适当减仓规避弱势震荡。",
+      "weekend_or_sector_catalyst": "12月30日控股股东投建23.19亿元水务项目。",
+      "action_hint": "退潮期水下暗吸关注承接，不盲目追高。",
+      "hold_advice": "冲高+4%卖半抬保本，余半看承接防回落。",
       "is_holding": false,
       "announcements": [
         {
@@ -3275,8 +3275,8 @@
       "sector_telegraphs": [],
       "source_mode": "gemini_api",
       "search_grounded": false,
-      "model": "gemini-3.5-flash-lite",
-      "analyzed_at": "2026-12-30 15:07"
+      "model": "gemini-helium",
+      "analyzed_at": "2026-12-30 16:01"
     }
   },
   "search_grounded": false,
@@ -3285,13 +3285,13 @@
   "search_grounded_cnt": 0,
   "market_context": {
     "trade_date": "2026-12-30",
-    "up_ratio": 29.1,
-    "zt_cnt": 50,
-    "dt_cnt": 51,
+    "up_ratio": 25.1,
+    "zt_cnt": 0,
+    "dt_cnt": 0,
     "hot_sectors": [
       {
         "industry": "电子信息",
-        "zt_cnt": 3
+        "zt_cnt": 4
       },
       {
         "industry": "建筑建材",
@@ -3302,15 +3302,15 @@
         "zt_cnt": 2
       },
       {
-        "industry": "其他交运设备",
-        "zt_cnt": 1
+        "industry": "物资外贸",
+        "zt_cnt": 2
       },
       {
-        "industry": "其他软件服务",
-        "zt_cnt": 1
+        "industry": "电池材料",
+        "zt_cnt": 2
       },
       {
-        "industry": "其他通用机械",
+        "industry": "供水供气",
         "zt_cnt": 1
       }
     ]
