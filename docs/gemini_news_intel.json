@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-30 13:13",
+  "updated_at": "2026-12-30 14:04",
   "model": "gemini-3.5-flash-lite",
   "mode": "gemini_api",
   "items": {
@@ -1437,17 +1437,17 @@
       "code": "605006",
       "name": "山东玻纤",
       "verdict": "NEUTRAL",
-      "badge": "⚪无重大消息",
+      "badge": "⚪近期无硬雷",
       "theme_core": "分支",
       "catalyst_stage": "持续发酵",
-      "summary": "山东玻纤近期完成董事会换届及高管聘任，12月29日盘中受玻纤概念带动封上涨停，基本面无重大硬空或硬催化。",
+      "summary": "山东玻纤近期完成董事会换届与高管聘任，12月29日盘中受玻纤概念带动封上涨停，无实质性利空。",
       "risks": [],
       "catalysts": [
-        "2026-12-29 玻纤概念股盘中走强，公司封上涨停"
+        "2026-12-29 玻纤概念股盘中走强，个股封上涨停"
       ],
-      "weekend_or_sector_catalyst": "玻纤板块盘中局部异动，短线情绪有所回暖",
-      "action_hint": "短线谨慎追高，等待板块回调缩量企稳再关注",
-      "hold_advice": "当前无持仓，若盘中冲高可择机落袋为安或按5日线防守",
+      "weekend_or_sector_catalyst": "玻纤板块近期偶有资金回流，属于行业超跌反弹或分支轮动。",
+      "action_hint": "处于板块轮动阶段，逢分歧低吸，不宜盲目追高。",
+      "hold_advice": "持仓者若涨幅受阻可择机高抛，注意板块持续性。",
       "is_holding": false,
       "announcements": [
         {
@@ -1505,7 +1505,7 @@
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-3.5-flash-lite",
-      "analyzed_at": "2026-12-30 13:13"
+      "analyzed_at": "2026-12-30 14:04"
     },
     "603138": {
       "code": "603138",
@@ -3169,6 +3169,70 @@
       "search_grounded": false,
       "model": "gemini-3.1-flash-lite",
       "analyzed_at": "2026-12-30 00:38"
+    },
+    "002355": {
+      "code": "002355",
+      "name": "兴民智通",
+      "verdict": "NEUTRAL",
+      "badge": "⚪无重大消息",
+      "theme_core": "杂毛",
+      "catalyst_stage": "无",
+      "summary": "兴民智通近期披露了下属合伙企业引入新合伙人及对外担保、董事会决议等常规公告，无重大黑天鹅或强催化。",
+      "risks": [
+        "2026-12-30 披露为参股子公司提供担保的公告"
+      ],
+      "catalysts": [
+        "2026-12-29 下属合伙企业拟获山东兴民增资6350万元"
+      ],
+      "weekend_or_sector_catalyst": "汽车制造及智能网联板块表现一般，个股多跟随大盘波动。",
+      "action_hint": "当前量能与题材一般，建议保持观望为主。",
+      "hold_advice": "已持仓者注意上方均线压制，逢反抽可择机减仓避险。",
+      "is_holding": false,
+      "announcements": [
+        {
+          "date": "2026-12-30",
+          "title": "兴民智通:审计报告-烟台乾元数联智能科技有限公司",
+          "category": "审计报告",
+          "age_days": "0"
+        },
+        {
+          "date": "2026-12-30",
+          "title": "兴民智通:关于下属合伙企业拟引入新合伙人及变更注册资本暨关联交易的公告",
+          "category": "关联交易",
+          "age_days": "0"
+        },
+        {
+          "date": "2026-12-30",
+          "title": "兴民智通:关于为参股子公司提供担保的公告",
+          "category": "提供/对外担保公告",
+          "age_days": "0"
+        },
+        {
+          "date": "2026-12-30",
+          "title": "兴民智通:审计报告-深圳市联兴永盛投资企业(有限合伙)",
+          "category": "审计报告",
+          "age_days": "0"
+        },
+        {
+          "date": "2026-12-30",
+          "title": "兴民智通:关于第七届董事会第四次会议决议的公告",
+          "category": "董事会决议公告",
+          "age_days": "0"
+        }
+      ],
+      "news": [
+        {
+          "date": "2026-12-29 20:34",
+          "title": "兴民智通：下属合伙企业拟获山东兴民增资6350万元",
+          "media": "财中社",
+          "age_days": "1"
+        }
+      ],
+      "sector_telegraphs": [],
+      "source_mode": "gemini_api",
+      "search_grounded": false,
+      "model": "gemini-3.5-flash-lite",
+      "analyzed_at": "2026-12-30 14:04"
     }
   },
   "search_grounded": false,
@@ -3177,9 +3241,9 @@
   "search_grounded_cnt": 0,
   "market_context": {
     "trade_date": "2026-12-30",
-    "up_ratio": 15.2,
-    "zt_cnt": 34,
-    "dt_cnt": 40,
+    "up_ratio": 29.2,
+    "zt_cnt": 52,
+    "dt_cnt": 51,
     "hot_sectors": [
       {
         "industry": "电子信息",
