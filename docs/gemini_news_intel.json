@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-30 16:01",
-  "model": "gemini-helium",
+  "updated_at": "2026-12-30 16:07",
+  "model": "gemini-3.5-flash-lite",
   "mode": "gemini_api",
   "items": {
     "000890": {
@@ -1437,17 +1437,19 @@
       "code": "605006",
       "name": "山东玻纤",
       "verdict": "NEUTRAL",
-      "badge": "⚪常规换届无硬雷",
-      "theme_core": "杂毛",
+      "badge": "⚪近期无硬雷",
+      "theme_core": "分支",
       "catalyst_stage": "无",
-      "summary": "12月24日公告完成董事会换届及聘任高管，属常规治理变动；昨日涨停但当前大盘退潮期，无新增硬催化。",
-      "risks": [],
-      "catalysts": [
-        "12月29日玻纤概念走强封涨停"
+      "summary": "山东玻纤近期完成董事会换届及高管聘任，盘面虽有玻纤概念异动但大盘退潮，当前无重大实质性利空或硬催化。",
+      "risks": [
+        "大盘处于RETREAT退潮期，需防范跟风标的冲高回落风险"
       ],
-      "weekend_or_sector_catalyst": "无",
-      "action_hint": "退潮期非主线，冲高不追，耐心等分歧低吸。",
-      "hold_advice": "冲高+4%卖半锁利，余半盯5日线不破格局。",
+      "catalysts": [
+        "12月29日玻纤概念股盘中走强"
+      ],
+      "weekend_or_sector_catalyst": "玻纤板块偶有资金回流，缺乏持续性主线支撑",
+      "action_hint": "大盘退潮期不宜盲目追高，建议场外观望等待企稳",
+      "hold_advice": "当前未持仓，建议保持谨慎，无先手切勿轻易参与",
       "is_holding": false,
       "announcements": [
         {
@@ -1504,8 +1506,8 @@
       "sector_telegraphs": [],
       "source_mode": "gemini_api",
       "search_grounded": false,
-      "model": "gemini-helium",
-      "analyzed_at": "2026-12-30 16:01"
+      "model": "gemini-3.5-flash-lite",
+      "analyzed_at": "2026-12-30 16:07"
     },
     "603138": {
       "code": "603138",
@@ -3238,17 +3240,19 @@
       "code": "600769",
       "name": "祥龙电业",
       "verdict": "NEUTRAL",
-      "badge": "⚪大股东投建承诺",
+      "badge": "⚪无重大消息",
       "theme_core": "杂毛",
-      "catalyst_stage": "新催化",
-      "summary": "12月30日公告控股股东约23.19亿元投建水务项目并承诺避免同业竞争，属中性偏正面事项，无硬雷。",
-      "risks": [],
-      "catalysts": [
-        "12月30日控股股东约23.19亿元投建水务项目并承诺避免同业竞争"
+      "catalyst_stage": "无",
+      "summary": "祥龙电业披露控股股东约23.19亿元投建水务项目并说明避免同业竞争安排，属于日常重大投资与合规公告，无直接超短爆发催化。",
+      "risks": [
+        "水务项目投资周期较长，对短期股价无直接业绩催化"
       ],
-      "weekend_or_sector_catalyst": "12月30日控股股东投建23.19亿元水务项目。",
-      "action_hint": "退潮期水下暗吸关注承接，不盲目追高。",
-      "hold_advice": "冲高+4%卖半抬保本，余半看承接防回落。",
+      "catalysts": [
+        "控股股东约23.19亿元投建水务项目并妥善安排同业竞争"
+      ],
+      "weekend_or_sector_catalyst": "供水供气板块表现平淡，无强外部驱动",
+      "action_hint": "消息面平淡，缺乏超短爆发力，建议多看少动",
+      "hold_advice": "当前未持仓，主线退潮期不建议盲目介入此类杂毛",
       "is_holding": false,
       "announcements": [
         {
@@ -3275,8 +3279,8 @@
       "sector_telegraphs": [],
       "source_mode": "gemini_api",
       "search_grounded": false,
-      "model": "gemini-helium",
-      "analyzed_at": "2026-12-30 16:01"
+      "model": "gemini-3.5-flash-lite",
+      "analyzed_at": "2026-12-30 16:07"
     }
   },
   "search_grounded": false,
