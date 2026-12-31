@@ -1,6 +1,8 @@
 {
   "date": "2026-12-31",
-  "sent": {},
+  "sent": {
+    "MACRO_sina_5314005": "2026-12-31 22:53:39"
+  },
   "hold_states": {},
   "hold_last_pnl": {},
   "hunter_pushed": {}
