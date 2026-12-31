@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-31 23:23",
-  "model": "gemini-3.5-flash-lite",
+  "updated_at": "2026-12-31 23:50",
+  "model": "gemini-helium",
   "mode": "gemini_api",
   "items": {
     "000890": {
@@ -194,23 +194,23 @@
       "code": "002490",
       "name": "山东墨龙",
       "verdict": "NEUTRAL",
-      "badge": "⚪低吸大长腿",
+      "badge": "⚪近期无硬雷",
       "theme_core": "杂毛",
       "catalyst_stage": "无",
-      "summary": "山东墨龙当前处于低吸大长腿池，暂无重大违规、立案或财务风险，近期公告平稳。",
+      "summary": "近期无公告、新闻及电报消息面扰动，所属方向不在当日主线涨停梯队内，属于纯技术面低吸大长腿标的。",
       "risks": [],
       "catalysts": [],
       "weekend_or_sector_catalyst": "无",
-      "action_hint": "可在-5.0%至-1.5%区间低吸，严控仓位。",
-      "hold_advice": "技术面若有超跌反抽可择机减半仓防守。",
+      "action_hint": "仅限-5%~-1.5%区间轻仓低吸。",
+      "hold_advice": "冲高+4%卖半锁利，破位或弱势反抽离场。",
       "is_holding": false,
       "announcements": [],
       "news": [],
       "sector_telegraphs": [],
       "source_mode": "gemini_api",
       "search_grounded": false,
-      "model": "gemini-3.5-flash-lite",
-      "analyzed_at": "2026-12-31 23:23"
+      "model": "gemini-helium",
+      "analyzed_at": "2026-12-31 23:50"
     },
     "000955": {
       "code": "000955",
@@ -1428,17 +1428,17 @@
       "code": "605006",
       "name": "山东玻纤",
       "verdict": "NEUTRAL",
-      "badge": "⚪近期无硬雷",
+      "badge": "⚪无重大雷点",
       "theme_core": "分支",
-      "catalyst_stage": "新催化",
-      "summary": "山东玻纤近两日有玻纤概念盘中走强异动新闻，公司基本面正常，无重大潜在利空或风险提示。",
+      "catalyst_stage": "无",
+      "summary": "近两日无公告及电报利空，仅12月29日新闻提及玻纤概念走强涨停，所属板块非当日主线且无实质业绩催化。",
       "risks": [],
       "catalysts": [
-        "2026-12-29 玻纤概念股盘中走强异动"
+        "2026-12-29 玻纤概念盘中走强带动封板"
       ],
       "weekend_or_sector_catalyst": "无",
-      "action_hint": "跟随板块异动轻仓关注，注意盘中回落支撑。",
-      "hold_advice": "未持仓者可结合板块强弱逢低吸纳，已持仓者保持耐心。",
+      "action_hint": "非主线核心，无新催化前谨慎追高。",
+      "hold_advice": "冲高+4%卖半抬保本，余仓盯5日线防守。",
       "is_holding": false,
       "announcements": [],
       "news": [
@@ -1452,8 +1452,8 @@
       "sector_telegraphs": [],
       "source_mode": "gemini_api",
       "search_grounded": false,
-      "model": "gemini-3.5-flash-lite",
-      "analyzed_at": "2026-12-31 23:23"
+      "model": "gemini-helium",
+      "analyzed_at": "2026-12-31 23:50"
     },
     "603138": {
       "code": "603138",
