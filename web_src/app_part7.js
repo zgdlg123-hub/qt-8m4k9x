@@ -920,9 +920,67 @@ function _v5831SaveDynLog(arr) {
   try { localStorage.setItem(DYN_PICK_LOG_KEY_V5831, JSON.stringify((arr || []).slice(0, 600))); } catch (_) {}
 }
 
+function _v5834NormEvents(r) {
+  if (Array.isArray(r.events) && r.events.length) return r.events;
+  return [{
+    seq: 1,
+    hm: String(r.firstTime || "--:--"),
+    px: Number(r.firstPx || 0),
+    chg: Number(r.firstChg || 0),
+    relPct: 0,
+    kind: "FIRST",
+    lbl: "首捕"
+  }];
+}
+
+function _v5834SeqBadge(n) {
+  const m = ["①", "②", "③", "④", "⑤", "⑥", "⑦", "⑧", "⑨", "⑩"];
+  return m[n - 1] || `#${n}`;
+}
+
+function _v5834RenderEventChainHtml(r, compact = false) {
+  const evs = _v5834NormEvents(r);
+  const show = compact ? evs.slice(-3) : evs.slice(0, 8);
+  const parts = show.map((ev) => {
+    const num = _v5834SeqBadge(ev.seq || 1);
+    const rel = Number(ev.relPct || 0);
+    const relStr = ev.seq > 1 ? `(${rel >= 0 ? "+" : ""}${rel.toFixed(1)}%)` : "";
+    const ico = ev.kind === "PUSH" ? "📈" : (ev.kind === "DIP_HOLD" ? "🛡️" : (ev.kind === "REIGNITE" ? "🔄" : ""));
+    const clr = ev.kind === "DIP_HOLD" ? "var(--blue)" : (ev.seq > 1 && rel > 0 ? "var(--up)" : "var(--txt-1)");
+    return `<span style="display:inline-flex;align-items:center;gap:1px;padding:1px 5px;border-radius:6px;background:rgba(148,163,184,0.12);color:${clr};font-weight:800;white-space:nowrap;">${num}${compact ? "" : esc(ev.hm) + " "}${Number(ev.px || 0).toFixed(2)}${relStr}${ico}</span>`;
+  });
+  return parts.join(`<span style="color:var(--txt-3);font-size:9.5px;">→</span>`);
+}
+
+function getTodayDynHitChainHtmlV5834(code) {
+  const c = String(code || "");
+  if (!c) return "";
+  const { ymd } = _v5831BjParts();
+  const rec = _v5831LoadDynLog().find((r) => r.date === ymd && String(r.code) === c);
+  if (!rec) return "";
+  const evs = _v5834NormEvents(rec);
+  const lastPx = Number(rec.lastPx || rec.firstPx || 0);
+  const firstPx = Number(rec.firstPx || lastPx || 1);
+  const curRel = firstPx > 0 ? ((lastPx - firstPx) / firstPx) * 100 : 0;
+  const brokeFirst = lastPx < firstPx * 0.999;
+  const statusBadge = rec.confirmedEntry && !brokeFirst
+    ? `<span style="padding:1px 6px;border-radius:99px;font-size:9.8px;font-weight:900;background:rgba(16,185,129,0.22);color:var(--dn);border:1px solid rgba(52,211,153,0.55);">${rec.entryKind === "DIP_HOLD" ? "✅回踩承接·可入场" : "✅连推确认·可入场"}</span>`
+    : (brokeFirst
+      ? `<span style="padding:1px 6px;border-radius:99px;font-size:9.8px;font-weight:900;background:rgba(239,68,68,0.18);color:var(--up);border:1px solid rgba(248,113,113,0.45);">⚠️跌破首捕(${curRel.toFixed(1)}%)</span>`
+      : `<span style="padding:1px 6px;border-radius:99px;font-size:9.8px;font-weight:800;background:rgba(245,158,11,0.16);color:var(--gold);border:1px solid rgba(245,158,11,0.4);">👀首捕观察</span>`);
+  return `<div class="v5834-hit-chain">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap;margin-bottom:3px;">
+      <span style="font-size:10px;font-weight:900;color:var(--txt-2);">🔥 第${evs.length}次捕捉轨迹</span>
+      ${statusBadge}
+    </div>
+    <div style="display:flex;align-items:center;flex-wrap:wrap;gap:3px;font-size:10px;">${_v5834RenderEventChainHtml(rec, false)}</div>
+  </div>`;
+}
+
 function recordDynamicPicksV5831(list) {
   if (!Array.isArray(list) || !list.length) return;
   const { ymd, hms } = _v5831BjParts();
+  const nowMs = Date.now();
   const log = _v5831LoadDynLog();
   let changed = false;
   list.forEach((it) => {
@@ -932,8 +990,16 @@ function recordDynamicPicksV5831(list) {
     if (!(px > 0)) return;
     const chg = Number(it.chg || 0);
     const tier = String(it.radarTier || "WATCH");
-    if (tier === "FAKE") return; // 骗炮隔离票不污染正选留痕榜
+    // V58.34 严格只记干净过关票：薄底垫/重套牢/死墙/冰山滞涨/资金背离/骗炮绝不污染捕捉日记
+    if (tier === "FAKE" || it.radarHardReject) return;
     const pool = it.radarIsSTier ? "🔥09:25早盘抢板" : (it.radarTrack === "DT_REV" ? "🪝撬板观察" : (chg < 0 ? "🌊水下拉升" : "⚡急涨异动"));
+    const sup08 = Number(it.radarSup08 ?? 12);
+    const ov05 = Number(it.radarOv05 ?? 10);
+    const chipRatio = Number(it.radarChipRatio ?? (sup08 / Math.max(ov05, 1)));
+    const mainFlowPct = Number(it.radarMainFlowPct ?? 0);
+    const wallTag = String(it.radarWallTag || "LIGHT");
+    const g60 = Number(it.radarG60 ?? 0);
+    const posFund = Boolean(it.radarHasPosFund || Number(it.mainNetWan || 0) > 0);
     const idx = log.findIndex((r) => r.date === ymd && r.code === code);
     if (idx === -1) {
       log.unshift({
@@ -948,23 +1014,95 @@ function recordDynamicPicksV5831(list) {
         score: Number(it.radarEvScore || 0),
         firstPx: px,
         peakPx: px,
+        lowPx: px,
         lastPx: px,
         firstChg: chg,
         lastChg: chg,
+        sup08,
+        ov05,
+        chipRatio,
+        wallTag,
+        mainFlowPct,
+        g60,
+        events: [{
+          seq: 1,
+          hm: hms.slice(0, 5),
+          px,
+          chg,
+          relPct: 0,
+          kind: "FIRST",
+          lbl: "首捕"
+        }],
+        confirmedEntry: false,
+        entryPx: 0,
+        entryTime: "",
+        entryKind: "",
+        lastEventEpoch: nowMs,
+        lastSeenEpoch: nowMs,
         hits: 1
       });
       changed = true;
     } else {
       const r = log[idx];
+      r.events = _v5834NormEvents(r);
+      const prevSeen = Number(r.lastSeenEpoch || 0);
+      const prevEvMs = Number(r.lastEventEpoch || 0);
+      const lastEv = r.events[r.events.length - 1];
+      const dtEv = nowMs - prevEvMs;
+      const dtSeen = nowMs - prevSeen;
       if (r.lastPx !== px || r.lastChg !== chg || r.lastTime !== hms.slice(0, 5)) {
         r.lastPx = px;
         r.lastChg = chg;
         r.lastTime = hms.slice(0, 5);
         if (px > Number(r.peakPx || 0)) r.peakPx = px;
+        if (!r.lowPx || px < Number(r.lowPx)) r.lowPx = px;
         if (Number(it.radarEvScore || 0) > Number(r.score || 0)) r.score = Number(it.radarEvScore || 0);
         if (tier === "TRUE") r.tier = "TRUE";
-        r.hits = Number(r.hits || 1) + 1;
         changed = true;
+      }
+      r.lastSeenEpoch = nowMs;
+      // V58.34 永不覆盖：冷却>=28秒，按真实盘口事件追加节点（📈推升不卡0.4% / 🛡️高于首捕+站稳均线+大资金回踩承接 / 🔄冷却再启）
+      if (dtEv >= 28000 && r.events.length < 10) {
+        const relFromFirst = r.firstPx > 0 ? Number((((px - r.firstPx) / r.firstPx) * 100).toFixed(2)) : 0;
+        let newKind = "";
+        let newLbl = "";
+        if (px > Number(lastEv.px || 0) && posFund) {
+          newKind = "PUSH";
+          newLbl = "📈推升";
+        } else if (
+          px < Number(lastEv.px || 0) &&
+          px > Number(r.firstPx || 0) &&
+          it.aboveVwap &&
+          posFund &&
+          !(lastEv.kind === "DIP_HOLD" && Math.abs(px - Number(lastEv.px || 0)) / Math.max(px, 1) < 0.004)
+        ) {
+          newKind = "DIP_HOLD";
+          newLbl = "🛡️回踩承接";
+        } else if (dtSeen >= 90000 && px >= Number(r.firstPx || 0) && posFund) {
+          newKind = "REIGNITE";
+          newLbl = "🔄再启动";
+        }
+        if (newKind) {
+          const seq = r.events.length + 1;
+          r.events.push({
+            seq,
+            hm: hms.slice(0, 5),
+            px,
+            chg,
+            relPct: relFromFirst,
+            kind: newKind,
+            lbl: newLbl
+          });
+          r.hits = r.events.length;
+          r.lastEventEpoch = nowMs;
+          if (!r.confirmedEntry && px > Number(r.firstPx || 0)) {
+            r.confirmedEntry = true;
+            r.entryPx = px;
+            r.entryTime = hms.slice(0, 5);
+            r.entryKind = newKind;
+          }
+          changed = true;
+        }
       }
     }
   });
@@ -978,29 +1116,33 @@ function renderStickyDynLogStripV5831(liveList) {
   if (!todayRows.length) return "";
   const cards = todayRows.slice(0, 12).map((r) => {
     const inLive = liveSet.has(String(r.code));
+    const evs = _v5834NormEvents(r);
     const ret = r.firstPx > 0 ? ((Number(r.lastPx || r.firstPx) - r.firstPx) / r.firstPx) * 100 : 0;
     const peakRet = r.firstPx > 0 ? ((Number(r.peakPx || r.firstPx) - r.firstPx) / r.firstPx) * 100 : 0;
     const rCls = ret >= 0 ? "up" : "dn";
-    return `<div class="v5831-sticky-card ${inLive ? "live" : ""}" onclick="openStockFromRadarV570('${esc(r.code)}')">
+    const statusTxt = r.confirmedEntry
+      ? (r.entryKind === "DIP_HOLD" ? "✅回踩入场" : "✅连推入场")
+      : (inLive ? "🔥在榜" : "📌留痕");
+    return `<div class="v5831-sticky-card ${inLive || r.confirmedEntry ? "live" : ""}" onclick="openStockFromRadarV570('${esc(r.code)}')">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
         <b style="color:var(--txt-1);font-size:12px;">${esc(r.name)}</b>
-        <span style="font-size:9.8px;font-weight:800;padding:1px 6px;border-radius:99px;background:${inLive ? "rgba(16,185,129,0.20)" : "rgba(148,163,184,0.18)"};color:${inLive ? "var(--dn)" : "var(--txt-3)"};">${inLive ? "🔥在榜" : "📌留痕"}</span>
+        <span style="font-size:9.6px;font-weight:900;padding:1px 6px;border-radius:99px;background:${r.confirmedEntry ? "rgba(16,185,129,0.22)" : (inLive ? "rgba(245,158,11,0.20)" : "rgba(148,163,184,0.18)")};color:${r.confirmedEntry ? "var(--dn)" : (inLive ? "var(--gold)" : "var(--txt-3)")};">${statusTxt}</span>
       </div>
-      <div style="font-size:10px;color:var(--txt-3);">${esc(r.firstTime)}首捕 · ${esc(r.pool)}</div>
-      <div style="display:flex;justify-content:space-between;font-size:10.6px;font-weight:800;">
-        <span>捕${Number(r.firstPx).toFixed(2)}→现${Number(r.lastPx).toFixed(2)}</span>
+      <div style="display:flex;flex-wrap:wrap;gap:2px;font-size:9.8px;margin-top:2px;">${_v5834RenderEventChainHtml(r, true)}</div>
+      <div style="display:flex;justify-content:space-between;font-size:10.5px;font-weight:800;margin-top:2px;">
+        <span>现${Number(r.lastPx).toFixed(2)} · 最高+${peakRet.toFixed(1)}%</span>
         <span class="${rCls}">${ret >= 0 ? "+" : ""}${ret.toFixed(2)}%</span>
       </div>
       <div style="display:flex;justify-content:space-between;align-items:center;margin-top:2px;">
-        <span style="font-size:9.8px;color:var(--txt-3);">最高 +${peakRet.toFixed(1)}%</span>
+        <span style="font-size:9.6px;color:var(--txt-3);">底垫${Number(r.sup08 || 0).toFixed(0)}% · 命中${evs.length}次</span>
         <button type="button" class="v5827-mini-btn sim-btn" onclick="openPaperTradeModalV5831(event,'${esc(r.code)}','${esc(r.name)}',${Number(r.lastPx || r.firstPx)},'📌动态留痕')">🎮模拟</button>
       </div>
     </div>`;
   }).join("");
   return `<div class="v5831-sticky-strip">
     <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;">
-      <span style="font-size:12.4px;font-weight:900;color:var(--txt-1);">📌 今日动态捕捉留痕 (${todayRows.length}只 · 不会10秒跳没)</span>
-      <button type="button" class="pill-btn gold-act" onclick="openDynPickLogModalV5831()">📒 打开全部记录 &amp; 盈亏验证 ›</button>
+      <span style="font-size:12.4px;font-weight:900;color:var(--txt-1);">📌 今日动态捕捉轨迹 (${todayRows.length}只 · 永不覆盖 · 仅收干净过关票)</span>
+      <button type="button" class="pill-btn gold-act" onclick="openDynPickLogModalV5831()">📒 打开全部轨迹 &amp; 因子验真台 ›</button>
     </div>
     <div class="v5831-sticky-grid">${cards}</div>
   </div>`;
@@ -1016,6 +1158,20 @@ function closeDynPickLogModalV5831() {
   if (m) m.style.display = "none";
 }
 
+function _v5834CalcGroupStat(rows, useEntryPx = false) {
+  if (!rows.length) return { n: 0, wr: 0, avg: 0 };
+  const rets = rows.map((r) => {
+    const base = (useEntryPx && r.entryPx > 0) ? Number(r.entryPx) : Number(r.firstPx || 0);
+    return base > 0 ? ((Number(r.lastPx || base) - base) / base) * 100 : 0;
+  });
+  const win = rets.filter((x) => x > 0).length;
+  return {
+    n: rows.length,
+    wr: (win / rows.length) * 100,
+    avg: rets.reduce((a, b) => a + b, 0) / rows.length
+  };
+}
+
 function renderDynPickLogModalV5831() {
   const statsEl = document.getElementById("dynPickLogStatsV5831");
   const bodyEl = document.getElementById("dynPickLogBodyV5831");
@@ -1023,38 +1179,52 @@ function renderDynPickLogModalV5831() {
   const { ymd } = _v5831BjParts();
   const log = _v5831LoadDynLog();
   const todayCnt = log.filter((r) => r.date === ymd).length;
-  const rets = log.map((r) => (r.firstPx > 0 ? ((Number(r.lastPx || r.firstPx) - r.firstPx) / r.firstPx) * 100 : 0));
-  const avgRet = rets.length ? (rets.reduce((a, b) => a + b, 0) / rets.length) : 0;
-  const winCnt = rets.filter((x) => x > 0).length;
-  const winRate = rets.length ? (winCnt / rets.length) * 100 : 0;
-  const bestRet = rets.length ? Math.max(...rets) : 0;
+  const allStat = _v5834CalcGroupStat(log, false);
+  const confRows = log.filter((r) => r.confirmedEntry);
+  const confStat = _v5834CalcGroupStat(confRows, false);
+  const pushRows = confRows.filter((r) => r.entryKind !== "DIP_HOLD");
+  const dipRows = confRows.filter((r) => r.entryKind === "DIP_HOLD");
+  const thickRows = log.filter((r) => Number(r.sup08 || 0) >= 25);
+  const lightOvRows = log.filter((r) => Number(r.ov05 ?? 99) <= 8);
+  const pStat = _v5834CalcGroupStat(pushRows, false);
+  const dStat = _v5834CalcGroupStat(dipRows, false);
+  const tStat = _v5834CalcGroupStat(thickRows, false);
+  const lStat = _v5834CalcGroupStat(lightOvRows, false);
   statsEl.innerHTML = `
-    <div class="v5831-kpi"><div class="v5831-kpi-k">累计捕捉只数</div><div class="v5831-kpi-v">${log.length}</div></div>
-    <div class="v5831-kpi"><div class="v5831-kpi-k">今日捕捉 (${ymd.slice(5)})</div><div class="v5831-kpi-v">${todayCnt}</div></div>
-    <div class="v5831-kpi"><div class="v5831-kpi-k">验证胜率 (&gt;0%)</div><div class="v5831-kpi-v ${winRate >= 50 ? "up" : ""}">${winRate.toFixed(1)}%</div></div>
-    <div class="v5831-kpi"><div class="v5831-kpi-k">平均捕捉后盈亏</div><div class="v5831-kpi-v ${avgRet >= 0 ? "up" : "dn"}">${avgRet >= 0 ? "+" : ""}${avgRet.toFixed(2)}%</div></div>
-    <div class="v5831-kpi"><div class="v5831-kpi-k">最高单票收益</div><div class="v5831-kpi-v up">+${bestRet.toFixed(2)}%</div></div>
+    <div class="v5831-kpi"><div class="v5831-kpi-k">累计干净捕捉</div><div class="v5831-kpi-v">${log.length} <span style="font-size:11px;color:var(--txt-3);">(今日${todayCnt})</span></div></div>
+    <div class="v5831-kpi"><div class="v5831-kpi-k">全部首捕胜率/均盈</div><div class="v5831-kpi-v ${allStat.avg >= 0 ? "up" : "dn"}">${allStat.wr.toFixed(0)}% · ${allStat.avg >= 0 ? "+" : ""}${allStat.avg.toFixed(2)}%</div></div>
+    <div class="v5831-kpi"><div class="v5831-kpi-k">✅≥2次确认入场 (${confStat.n})</div><div class="v5831-kpi-v ${confStat.avg >= 0 ? "up" : "dn"}">${confStat.wr.toFixed(0)}% · ${confStat.avg >= 0 ? "+" : ""}${confStat.avg.toFixed(2)}%</div></div>
+    <div class="v5831-kpi"><div class="v5831-kpi-k">📈连推(${pStat.n}) vs 🛡️回踩(${dStat.n})</div><div class="v5831-kpi-v" style="font-size:13px;">${pStat.avg >= 0 ? "+" : ""}${pStat.avg.toFixed(1)}% / ${dStat.avg >= 0 ? "+" : ""}${dStat.avg.toFixed(1)}%</div></div>
+    <div class="v5831-kpi"><div class="v5831-kpi-k">🛡️厚底垫(${tStat.n}) / 🪶轻筹(${lStat.n})</div><div class="v5831-kpi-v" style="font-size:13px;">${tStat.wr.toFixed(0)}% / ${lStat.wr.toFixed(0)}%</div></div>
   `;
   if (!log.length) {
-    bodyEl.innerHTML = `<div style="padding:20px;text-align:center;color:var(--txt-3);font-size:12px;">暂无动态捕捉记录。开盘打开「⚡ 动态选股」页扫盘时，系统会自动把每天抓到的票永久记录在这里（不会消失），方便你随时回来验证准不准、能不能赚钱！</div>`;
+    bodyEl.innerHTML = `<div style="padding:20px;text-align:center;color:var(--txt-3);font-size:12px;">暂无捕捉轨迹。开盘打开「⚡ 动态选股」页扫盘时，系统会自动过滤薄底垫/重套牢/死墙/背离票，并按 ①首捕 → ②推升/回踩承接 → ③… 永不覆盖地记录每只过关票与因子快照！</div>`;
     return;
   }
   bodyEl.innerHTML = log.slice(0, 120).map((r) => {
+    const evs = _v5834NormEvents(r);
     const ret = r.firstPx > 0 ? ((Number(r.lastPx || r.firstPx) - r.firstPx) / r.firstPx) * 100 : 0;
     const peakRet = r.firstPx > 0 ? ((Number(r.peakPx || r.firstPx) - r.firstPx) / r.firstPx) * 100 : 0;
-    return `<div class="v5831-row">
-      <div style="min-width:155px;">
-        <b style="font-size:13px;">${esc(r.name)}</b> <span style="color:var(--txt-3);font-size:10.5px;">${esc(r.code)}</span>
-        <div style="font-size:10px;color:var(--txt-3);">${esc(r.date)} ${esc(r.firstTime)} · ${esc(r.pool)} · 命中${r.hits || 1}次</div>
+    const confTag = r.confirmedEntry
+      ? `<span style="font-size:9.8px;font-weight:900;padding:1px 6px;border-radius:99px;background:rgba(16,185,129,0.20);color:var(--dn);">${r.entryKind === "DIP_HOLD" ? "✅回踩承接入场" : "✅连推确认入场"}</span>`
+      : `<span style="font-size:9.8px;padding:1px 6px;border-radius:99px;background:rgba(148,163,184,0.16);color:var(--txt-3);">仅首捕</span>`;
+    return `<div class="v5831-row" style="flex-direction:column;align-items:stretch;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+        <div>
+          <b style="font-size:13px;">${esc(r.name)}</b> <span style="color:var(--txt-3);font-size:10.5px;">${esc(r.code)} · ${esc(r.date)} · ${esc(r.pool)}</span> ${confTag}
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <span style="font-size:11px;">现 <b>${Number(r.lastPx).toFixed(2)}</b> (最高+${peakRet.toFixed(1)}%)</span>
+          <b class="${ret >= 0 ? "up" : "dn"}" style="font-size:13px;">${ret >= 0 ? "+" : ""}${ret.toFixed(2)}%</b>
+          <button type="button" class="v5827-mini-btn sim-btn" onclick="openPaperTradeModalV5831(event,'${esc(r.code)}','${esc(r.name)}',${Number(r.lastPx || r.firstPx)},'📒捕捉验证')">🎮模拟</button>
+          <button type="button" class="v5827-mini-btn" onclick="closeDynPickLogModalV5831();openStockFromRadarV570('${esc(r.code)}')">详情</button>
+        </div>
       </div>
-      <div style="font-size:11.2px;">
-        首捕 <b>${Number(r.firstPx).toFixed(2)}</b> → 现价 <b>${Number(r.lastPx).toFixed(2)}</b>
-        <span style="color:var(--txt-3);font-size:10px;">(最高+${peakRet.toFixed(1)}%)</span>
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-size:10.4px;margin-top:4px;">
+        <span style="color:var(--txt-3);font-weight:800;">轨迹(${evs.length}次)：</span>${_v5834RenderEventChainHtml(r, false)}
       </div>
-      <div style="display:flex;align-items:center;gap:6px;">
-        <b class="${ret >= 0 ? "up" : "dn"}" style="font-size:13px;">${ret >= 0 ? "+" : ""}${ret.toFixed(2)}%</b>
-        <button type="button" class="v5827-mini-btn sim-btn" onclick="openPaperTradeModalV5831(event,'${esc(r.code)}','${esc(r.name)}',${Number(r.lastPx || r.firstPx)},'📒捕捉验证')">🎮模拟</button>
-        <button type="button" class="v5827-mini-btn" onclick="closeDynPickLogModalV5831();openStockFromRadarV570('${esc(r.code)}')">详情</button>
+      <div style="font-size:10px;color:var(--txt-3);margin-top:2px;">
+        因子快照：底垫 <b>${Number(r.sup08 || 0).toFixed(0)}%</b> · 上方套牢 <b>${Number(r.ov05 || 0).toFixed(0)}%</b> · 多空比 <b>${Number(r.chipRatio || 0).toFixed(1)}</b> · 资金占比 <b>${Number(r.mainFlowPct || 0).toFixed(1)}%</b> · 盘口 <b>${esc(r.wallTag || "--")}</b>
       </div>
     </div>`;
   }).join("");

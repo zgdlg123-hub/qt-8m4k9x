@@ -2807,3 +2807,10 @@ html[data-theme="smartisan_os"] .dn, html[data-theme="capybara_lulu"] .dn, html[
 .v5826-sr-row:hover {
   background: rgba(245, 158, 11, 0.14) !important;
 }
+.v5834-hit-chain {
+  margin-top: 5px;
+  padding: 5px 8px;
+  border-radius: 10px;
+  background: var(--inset);
+  border: 1px dashed var(--border);
+}

@@ -2156,9 +2156,12 @@ function renderRadarCardHtmlV570(it, kind) {
   const _sup08V = Number(it.radarSup08 ?? -1);
   if (_sup08V >= 25.0) badges.push(`<span class="radar-badge" style="background:rgba(16,185,129,0.16);color:#6ee7b7;border:1px solid rgba(52,211,153,0.45);">🛡️厚底垫${_sup08V.toFixed(0)}%</span>`);
   else if (_sup08V >= 0 && _sup08V < 10.0) badges.push(`<span class="radar-badge" style="background:rgba(239,68,68,0.16);color:#fca5a5;border:1px solid rgba(248,113,113,0.45);">⚠️薄底垫${_sup08V.toFixed(0)}%</span>`);
+  const _ov05V = Number(it.radarOv05 ?? -1);
+  if (_ov05V >= 0 && _ov05V <= 8.0) badges.push(`<span class="radar-badge" style="background:rgba(16,185,129,0.14);color:#6ee7b7;border:1px solid rgba(52,211,153,0.4);">🪶轻筹${_ov05V.toFixed(0)}%</span>`);
+  if (it.radarChipRatio != null && Number(it.radarChipRatio) >= 2.0) badges.push(`<span class="radar-badge" style="background:rgba(56,189,248,0.14);color:#7dd3fc;border:1px solid rgba(56,189,248,0.4);">⚖️多空比${Number(it.radarChipRatio).toFixed(1)}</span>`);
   const _trV = Number(it.tr || 0);
   if (!isSealedCard && _trV > 0 && _trV <= 8.0) badges.push(`<span class="radar-badge" style="background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.45);">🔒锁仓轻拉${_trV.toFixed(1)}%</span>`);
-  else if (!isSealedCard && _trV > 15.0) badges.push(`<span class="radar-badge" style="background:rgba(239,68,68,0.18);color:#fca5a5;border:1px solid rgba(248,113,113,0.5);">⚠️爆量易炸${_trV.toFixed(1)}%</span>`);
+  else if (!isSealedCard && _trV > 18.0) badges.push(`<span class="radar-badge" style="background:rgba(239,68,68,0.18);color:#fca5a5;border:1px solid rgba(248,113,113,0.5);">⚠️爆量易炸${_trV.toFixed(1)}%</span>`);
   const _preSealRec = getPreSealAlertV5823(it.code);
   if (_preSealRec) {
     badges.unshift(`<span class="radar-badge" style="background:rgba(34,197,94,0.26);color:#86efac;border:1px solid rgba(52,211,153,0.85);font-weight:900;">✅曾提前提醒(${_preSealRec.hm} ${_preSealRec.chg >= 0 ? "+" : ""}${Number(_preSealRec.chg).toFixed(1)}%)</span>`);
@@ -2180,6 +2183,7 @@ function renderRadarCardHtmlV570(it, kind) {
   } else if (Array.isArray(it.radarMissing) && it.radarMissing.length) {
     verdictHtml = `<div style="margin-top:4px;padding:3px 7px;border-radius:6px;background:rgba(245,158,11,0.10);border:1px solid rgba(251,191,36,0.35);font-size:10.2px;color:#fde68a;">🟡验真差：${esc(it.radarMissing.slice(0, 3).join(" / "))}</div>`;
   }
+  const hitChainHtml = (typeof getTodayDynHitChainHtmlV5834 === "function") ? getTodayDynHitChainHtmlV5834(it.code) : "";
   const cardDimStyle = (rTier === "FAKE" || rTier === "SEALED") ? ' style="opacity:0.68;border-style:dashed;"' : "";
   const aiStrip = (typeof buildGeminiIntelCardStripV56 === "function") ? buildGeminiIntelCardStripV56(it.code) : "";
   const indStr = it.ind ? esc(it.ind.slice(0, 6)) : "主板";
@@ -2202,6 +2206,7 @@ function renderRadarCardHtmlV570(it, kind) {
       <span>${indStr} · 额 ${amtStr} · ${posMetaTxt}</span>
       <span style="display:inline-flex;gap:6px;align-items:center;"><span>明盘 <b class="${mingCls}">${mingStr}</b></span>${darkHtml}</span>
     </div>
+    ${hitChainHtml}
     ${verdictHtml}
     ${aiStrip}
     <div class="radar-card-acts" style="flex-wrap:wrap;gap:4px;">
@@ -2319,13 +2324,17 @@ function renderLiveSurgeRadarPageV570(preserveScroll = false) {
     const active = curTier === tier;
     return `<button type="button" onclick="toggleRadarTierFilterV571('${tier}')" title="点击只看${m.lbl}（再次点击显示全部）" style="display:inline-flex;align-items:center;gap:2px;padding:1px 6px;border-radius:999px;font-size:10.5px;font-weight:800;cursor:pointer;line-height:1.35;border:1px solid ${active ? m.bd : "rgba(148,163,184,0.28)"};background:${active ? m.bg : "rgba(15,23,42,0.45)"};color:${active ? m.fg : "var(--txt-2)"};">${icon}${n}</button>`;
   };
-  const _isWallBlocked5824 = (x) => Boolean(x && x.radarTier !== "SEALED" && (x.radarWallState === "BLOCKED" || x.radarStallWall || x.radarWallTag === "HEAVY" || x.radarFundDiverge));
+  const _isWallBlocked5824 = (x) => Boolean(x && x.radarTier !== "SEALED" && (x.radarHardReject || x.radarThinPad || x.radarHeavyOv || x.radarWallState === "BLOCKED" || x.radarStallWall || x.radarWallTag === "HEAVY" || x.radarFundDiverge));
   const actionTop = (Array.isArray(V49.radarActionTopListV579) ? V49.radarActionTopListV579 : []).filter((x) => !_isWallBlocked5824(x));
+  const _allRadarNow5831 = [...actionTop, ...s, ...p, ...u];
+  if (typeof recordDynamicPicksV5831 === "function") {
+    try { recordDynamicPicksV5831(_allRadarNow5831); } catch (_) {}
+  }
   const actionZoneHtml = actionTop.length
     ? `<div style="margin-bottom:10px;padding:10px 10px 8px;border-radius:12px;background:linear-gradient(135deg,rgba(16,185,129,0.12),rgba(250,204,21,0.08));border:1px solid rgba(52,211,153,0.65);">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
           <span style="font-size:12.5px;font-weight:900;color:#fef08a;">👑 第一屏·立即出手战区 (${actionTop.length}只) · P0王炸 &gt; P1马前炮点火 &gt; P2主升加速 &gt; P3妖王撬板哨</span>
-          <span style="font-size:10.3px;color:#6ee7b7;font-weight:700;">全天候无10:15锁死 · 10秒Δ外盘+吃墙速度排第1格 · 撞墙自动隐藏/破墙+0.8%秒放行</span>
+          <span style="font-size:10.3px;color:#6ee7b7;font-weight:700;">去60日一刀切 · 薄底垫/重套牢/死墙/背离硬排除 · 捕捉轨迹永不覆盖</span>
         </div>
         <div class="radar-grid">${actionTop.map((it) => renderRadarCardHtmlV570(it, it.radarTrack === "DT_REV" ? "unseal" : (it.chg < 0 ? "pull" : "surge"))).join("")}</div>
       </div>`
@@ -2341,15 +2350,15 @@ function renderLiveSurgeRadarPageV570(preserveScroll = false) {
     const sCnt = baseArr.filter(x => x.radarTier === "SEALED").length;
     const fCnt = baseArr.filter(x => x.radarTier === "FAKE").length;
     const statPill = `<span style="display:inline-flex;align-items:center;gap:4px;margin-left:6px;vertical-align:middle;">${mkTierPill("TRUE", "🟢", tCnt)}${mkTierPill("WATCH", "🟡", wCnt)}${mkTierPill("SEALED", "🔒", sCnt)}${mkTierPill("FAKE", "🔴", fCnt)}${curTier !== "ALL" ? `<button type="button" onclick="toggleRadarTierFilterV571('ALL')" style="padding:1px 6px;border-radius:999px;font-size:10px;font-weight:800;cursor:pointer;border:1px solid rgba(148,163,184,0.35);background:transparent;color:var(--txt-3);">全部</button>` : ""}</span>`;
-    // V58.24 全动态池统一净身：默认隐藏撞墙/滞涨/死墙股（强资金真破墙+0.8%自动解禁放行）
+    // V58.34 全动态池统一净身：硬排除薄底垫(<10%) / 重套牢 / 显性死墙与冰山滞涨墙 / 资金背离
     let filtered = curTier === "ALL"
       ? (kind === "unseal"
           ? [...cleanArr.filter(x => x.radarMonsterWatch || x.radarTier === "TRUE"), ...cleanArr.filter(x => !x.radarMonsterWatch && x.radarTier !== "SEALED").slice(0, 6)]
           : [...cleanArr.filter(x => x.radarTier === "TRUE" || x.radarMonsterWatch), ...cleanArr.filter(x => (x.radarTier === "WATCH" || !x.radarTier) && !x.radarMonsterWatch).slice(0, 8)])
       : (curTier === "SEALED" || curTier === "FAKE" ? baseArr : cleanArr).filter(x => (x.radarTier || "WATCH") === curTier);
     const hiddenNoiseCnt = curTier === "ALL" ? Math.max(0, baseArr.length - filtered.length) : 0;
-    const wallHintStr = wallBlockedCnt > 0 ? `含 <b>${wallBlockedCnt}</b> 只撞墙/滞涨股已屏蔽，` : "";
-    const foldHintHtml = (hiddenNoiseCnt > 0 || wallBlockedCnt > 0) ? `<div style="margin-top:6px;font-size:10.5px;color:var(--txt-3);text-align:center;">${wallHintStr}已自动折叠 ${hiddenNoiseCnt} 只封板/骗炮/低分票（破墙+0.8%自动放行 · 点上方 <b>🟡 / 🔒 / 🔴</b> 可展开）</div>` : "";
+    const wallHintStr = wallBlockedCnt > 0 ? `已硬排除 <b>${wallBlockedCnt}</b> 只薄底垫/重套牢/死墙/背离股，` : "";
+    const foldHintHtml = (hiddenNoiseCnt > 0 || wallBlockedCnt > 0) ? `<div style="margin-top:6px;font-size:10.5px;color:var(--txt-3);text-align:center;">${wallHintStr}共折叠 ${hiddenNoiseCnt} 只不利或封板票（放量破墙+0.8%自动放行 · 点上方 <b>🟡 / 🔒 / 🔴</b> 可查看）</div>` : "";
     const tierEmptyTxt = curTier !== "ALL" && baseArr.length ? `当前暂无 ${tierMeta[curTier].lbl} 标的，点击上方标签可切回全部` : ((curFlow !== "ALL" || curSec) && arr.length ? "当前情绪/板块筛选下暂无标的，点「清除筛选」查看全部" : emptyTxt);
     const body = filtered.length
       ? `<div class="radar-grid">${filtered.map((it) => renderRadarCardHtmlV570(it, kind)).join("")}</div>${foldHintHtml}`
@@ -2365,15 +2374,11 @@ function renderLiveSurgeRadarPageV570(preserveScroll = false) {
       seen.add(c);
       merged.push(it);
     });
-    pushSec(true, "⚡ 全部异动", "单池合流去重 · 可点上方标签筛选急涨/水下/开板", merged, "surge", "暂未扫到异动标的，盘中每10秒自动刷新…");
+    pushSec(true, "⚡ 全部异动", "单池合流去重 · 薄底垫/重套牢/死墙已硬排除", merged, "surge", "暂未扫到干净过关的异动标的，盘中每10秒自动刷新…");
   } else {
-    pushSec(curTab === "SURGE", "⚡ 全市场急涨", "主板非ST · 优先按大资金急拉+吃墙速度排", s, "surge", "暂未扫到急涨标的，盘中每10秒自动刷新…");
+    pushSec(curTab === "SURGE", "⚡ 全市场急涨", "主板非ST · 优先按资金占比+多空筹码比+吃墙速度排", s, "surge", "暂未扫到干净过关的急涨标的，盘中每10秒自动刷新…");
     pushSec(curTab === "PULL", "🌊 水下拉升", "水下未翻红(-5%~-0.3%)优先置顶 · 已涨停自动折叠", p, "pull", "暂未扫到符合条件的水下拉升标的，盘中每10秒自动刷新…");
     pushSec(curTab === "UNSEAL", "🪝 水下开板 / 撬板", "🟣妖王撬板哨置顶观察 · 普通开板6年大面高自动折叠", u, "unseal", "暂未扫到撬板/开板标的，盘中每10秒自动刷新…");
-  }
-  const _allRadarNow5831 = [...actionTop, ...s, ...p, ...u];
-  if (typeof recordDynamicPicksV5831 === "function") {
-    try { recordDynamicPicksV5831(_allRadarNow5831); } catch (_) {}
   }
   const _stickyStrip5831 = (typeof renderStickyDynLogStripV5831 === "function") ? renderStickyDynLogStripV5831(_allRadarNow5831) : "";
   const _top3Html5822 = renderRadarTop3PickZoneV5822(_allRadarNow5831, meta);
