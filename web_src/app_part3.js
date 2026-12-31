@@ -2361,11 +2361,14 @@ function renderLiveSurgeRadarPageV570(preserveScroll = false) {
   if (typeof syncOffboardDynWallStateV5836 === "function") {
     try { syncOffboardDynWallStateV5836(_allRadarNow5831); } catch (_) {}
   }
+  if (typeof syncOffboardPendingAndAutoRefreshV5838 === "function") {
+    try { syncOffboardPendingAndAutoRefreshV5838(_allRadarNow5831); } catch (_) {}
+  }
   const _buyZoneHtml5837 = actionTop.length
     ? `<div style="margin-bottom:10px;padding:10px 10px 8px;border-radius:12px;background:linear-gradient(135deg,rgba(16,185,129,0.14),rgba(250,204,21,0.08));border:1px solid rgba(52,211,153,0.72);">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
           <span style="font-size:12.5px;font-weight:900;color:#86efac;">🎯 黄金起爆 / 低吸已到战区 (${actionTop.length}只) · 可直接建30~40%底仓</span>
-          <span style="font-size:10.3px;color:#fef08a;font-weight:700;">仅收低位起爆(≤+3.5%贴均线) / 回踩企稳 / 真破墙 · 绝不喊追高</span>
+          <span style="font-size:10.3px;color:#fef08a;font-weight:700;">仅收低位起爆(≤+4.5%贴均线·≥3.5元) / 回踩企稳 / 真破墙 · 绝不喊追高</span>
         </div>
         <div class="radar-grid">${actionTop.map((it) => renderRadarCardHtmlV570(it, it.radarTrack === "DT_REV" ? "unseal" : (it.chg < 0 ? "pull" : "surge"))).join("")}</div>
       </div>`
@@ -2374,7 +2377,7 @@ function renderLiveSurgeRadarPageV570(preserveScroll = false) {
     ? `<div style="margin-bottom:10px;padding:9px 10px 8px;border-radius:12px;background:linear-gradient(135deg,rgba(245,158,11,0.12),rgba(56,189,248,0.08));border:1px solid rgba(251,191,36,0.58);">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px;flex-wrap:wrap;">
           <span style="font-size:12.2px;font-weight:900;color:#fde68a;">🧲 强股低吸狙击区 (${dipSniperTop.length}只) · 勿追红柱，等回踩分时均线企稳自动报警</span>
-          <span style="font-size:10.2px;color:#7dd3fc;font-weight:700;">已确认有真主力(+3.5%~+6.2%) · 按距均线由近到远排序</span>
+          <span style="font-size:10.2px;color:#7dd3fc;font-weight:700;">已确认有真主力(+4.5%~+6.2%) · 按距均线由近到远排序</span>
         </div>
         <div class="radar-grid">${dipSniperTop.map((it) => renderRadarCardHtmlV570(it, it.chg < 0 ? "pull" : "surge")).join("")}</div>
       </div>`

@@ -946,6 +946,30 @@ function hasTodayDynConfirmedV5836(code) {
   return _v5831LoadDynLog().some((r) => r.date === ymd && String(r.code) === c && Array.isArray(r.events) && r.events.length >= 2);
 }
 
+// V58.38 严格交易时段门禁：仅 09:25~11:30 与 13:00~14:57 允许写入新捕捉事件（杜绝午休与15:00盘后污染日志）
+function _v5838IsDynEventWindow(hmsStr) {
+  const hm = String(hmsStr || "").slice(0, 5);
+  return (hm >= "09:25" && hm <= "11:30") || (hm >= "13:00" && hm <= "14:57");
+}
+
+function getTodayDynWatchCodesV5838(limit = 36) {
+  const { ymd } = _v5831BjParts();
+  const out = [];
+  const seen = new Set();
+  const addC = (c) => {
+    const s = String(c || "");
+    if (!s || seen.has(s)) return;
+    seen.add(s);
+    out.push(s);
+  };
+  const pend = _v5836LoadPending();
+  Object.keys(pend).forEach(addC);
+  _v5831LoadDynLog().forEach((r) => {
+    if (r && r.date === ymd && !r.sealedDone && Array.isArray(r.events) && r.events.length >= 2) addC(r.code);
+  });
+  return out.slice(0, limit);
+}
+
 function _v5834NormEvents(r) {
   if (Array.isArray(r.events) && r.events.length) return r.events;
   return [{
@@ -975,10 +999,12 @@ function _v5834RenderEventChainHtml(r, compact = false) {
       : (ev.kind === "DIP_HOLD" ? "🛡️"
       : (ev.kind === "WALL_HIT" ? "🧱"
       : (ev.kind === "WALL_BREAK" ? "🚀"
-      : (ev.kind === "REIGNITE" ? "🔄" : ""))));
+      : (ev.kind === "SEALED" ? "🔒"
+      : (ev.kind === "REIGNITE" ? "🔄" : "")))));
     const clr = ev.kind === "WALL_HIT" ? "var(--warn)"
+      : (ev.kind === "SEALED" ? "#fbbf24"
       : (ev.kind === "WALL_BREAK" ? "var(--dn)"
-      : (ev.kind === "DIP_HOLD" ? "var(--blue)" : (ev.seq > 1 && rel > 0 ? "var(--up)" : "var(--txt-1)")));
+      : (ev.kind === "DIP_HOLD" ? "var(--blue)" : (ev.seq > 1 && rel > 0 ? "var(--up)" : "var(--txt-1)"))));
     return `<span style="display:inline-flex;align-items:center;gap:1px;padding:1px 5px;border-radius:6px;background:rgba(148,163,184,0.12);color:${clr};font-weight:800;white-space:nowrap;">${num}${compact ? "" : esc(ev.hm) + " "}${Number(ev.px || 0).toFixed(2)}${relStr}${ico}</span>`;
   });
   return parts.join(`<span style="color:var(--txt-3);font-size:9.5px;">→</span>`);
@@ -1045,6 +1071,9 @@ function getTodayDynHitChainHtmlV5834(code, liveIt = null) {
 function recordDynamicPicksV5831(list) {
   if (!Array.isArray(list) || !list.length) return;
   const { ymd, hms } = _v5831BjParts();
+  const hmNow = hms.slice(0, 5);
+  const inEventWin = _v5838IsDynEventWindow(hms);
+  const afterClose = hmNow >= "15:00";
   const nowMs = Date.now();
   const log = _v5831LoadDynLog();
   const pending = _v5836LoadPending();
@@ -1057,26 +1086,44 @@ function recordDynamicPicksV5831(list) {
     if (!(px > 0)) return;
     const chg = Number(it.chg || 0);
     const tier = String(it.radarTier || "WATCH");
+    const isSealedNow = tier === "SEALED" || chg >= 9.5;
     const idx = log.findIndex((r) => r.date === ymd && r.code === code);
     const isWallNow = Boolean(it.radarHeavyWall || it.radarWallState === "BLOCKED" || it.radarStallWall || it.radarWallTag === "HEAVY");
     const isBreakNow = Boolean(it.radarWallState === "BROKEN" || it.radarBoxBroken);
     const posFund = Boolean(it.radarHasPosFund || Number(it.mainNetWan || 0) > 0);
-    // V58.36 二阶转正降噪：首次干净命中静默存入 pending 草稿（不露面）；二次实质确认时自动补齐 ①首捕 → ②确认 正式入库！
+    // V58.38 盘中交易时段外（午休11:31~12:59 / 盘后14:58+）：绝不新建或追加事件，盘后仅更新收盘价！
+    if (!inEventWin) {
+      if (idx >= 0 && afterClose) {
+        const r = log[idx];
+        if (r.lastPx !== px || r.closePx !== px) {
+          r.lastPx = px;
+          r.lastChg = chg;
+          r.lastTime = "15:00";
+          r.closePx = px;
+          if (px > Number(r.peakPx || 0)) r.peakPx = px;
+          if (!r.lowPx || px < Number(r.lowPx)) r.lowPx = px;
+          changed = true;
+        }
+      }
+      return;
+    }
+    // V58.36/V58.38 二阶转正降噪：首次干净命中静默存 pending（拒录 <3.5元低价股 与 已封板票）；二次实质确认时补齐 ①首捕 → ②确认！
     if (idx === -1) {
       const pend = pending[code];
       if (!pend) {
-        if (tier === "FAKE" || it.radarHardReject || it.radarDormant || isWallNow) return;
+        if (isSealedNow || px < 3.5 || tier === "FAKE" || it.radarHardReject || it.radarDormant || isWallNow) return;
         const pool = it.radarIsSTier ? "🔥09:25早盘抢板" : (it.radarTrack === "DT_REV" ? "🪝撬板观察" : (chg < 0 ? "🌊水下拉升" : "⚡急涨异动"));
         const sup08 = Number(it.radarSup08 ?? 12);
         const ov05 = Number(it.radarOv05 ?? 10);
         const chipRatio = Number(it.radarChipRatio ?? (sup08 / Math.max(ov05, 1)));
         pending[code] = {
           date: ymd,
-          firstTime: hms.slice(0, 5),
+          firstTime: hmNow,
           code,
           name: String(it.name || code),
           ind: String(it.ind || "主板"),
           pool,
+          seedTag: String(it.radarSeedFundFirst ? "em_fund" : (it.seedTag || "em")),
           tier,
           score: Number(it.radarEvScore || 0),
           firstPx: px,
@@ -1095,18 +1142,17 @@ function recordDynamicPicksV5831(list) {
         pendChanged = true;
         return;
       }
-      // 已在后台静默草稿中：跟踪高低点；若变质为骗炮/背离/薄底垫则作废清除
       if (px > Number(pend.peakPx || 0)) { pend.peakPx = px; pendChanged = true; }
       if (!pend.lowPx || px < Number(pend.lowPx)) { pend.lowPx = px; pendChanged = true; }
       pend.lastSeenEpoch = nowMs;
-      if (tier === "FAKE" || it.radarFundDiverge || it.radarThinPad || it.radarHeavyOv) {
+      if (tier === "FAKE" || it.radarFundDiverge || it.radarThinPad || it.radarHeavyOv || px < 3.5) {
         delete pending[code];
         pendChanged = true;
         return;
       }
-      if (it.radarHardReject || it.radarDormant || isWallNow) return;
+      if (isSealedNow || it.radarHardReject || it.radarDormant || isWallNow) return;
       const firstPx = Number(pend.firstPx || px);
-      if (px < firstPx * 0.985) return; // 跌破首捕超 -1.5% 绝不转正
+      if (px < firstPx * 0.985) return;
       const dtFirst = nowMs - Number(pend.firstEpoch || 0);
       const minPushStep = Math.max(0.03, firstPx * 0.003);
       let promoKind = "";
@@ -1120,26 +1166,29 @@ function recordDynamicPicksV5831(list) {
       } else if (dtFirst >= 25000 && px >= firstPx * 0.999 && Number(pend.lowPx || px) < firstPx * 0.995 && it.aboveVwap && posFund) {
         promoKind = "DIP_HOLD";
         promoLbl = "🛡️回踩承接";
-      } else if (dtFirst >= 150000 && px >= firstPx && posFund) {
+      } else if (dtFirst >= 150000 && (px - firstPx) >= minPushStep && posFund) {
         promoKind = "REIGNITE";
         promoLbl = "🔄再启动";
       }
       if (!promoKind) return;
       const relFromFirst = firstPx > 0 ? Number((((px - firstPx) / firstPx) * 100).toFixed(2)) : 0;
+      const eVwapBias = Number(it.radarVwapBias ?? (it.vwap > 0 ? (((px / it.vwap) - 1) * 100) : 0));
       log.unshift({
         date: ymd,
         firstTime: pend.firstTime,
-        lastTime: hms.slice(0, 5),
+        lastTime: hmNow,
         code,
         name: String(it.name || pend.name || code),
         ind: String(it.ind || pend.ind || "主板"),
         pool: pend.pool,
+        seedTag: String(it.radarSeedFundFirst ? "em_fund" : (pend.seedTag || it.seedTag || "em")),
         tier: tier === "TRUE" ? "TRUE" : pend.tier,
         score: Math.max(Number(pend.score || 0), Number(it.radarEvScore || 0)),
         firstPx,
         peakPx: Math.max(Number(pend.peakPx || px), px),
         lowPx: Math.min(Number(pend.lowPx || px), px),
         lastPx: px,
+        closePx: 0,
         firstChg: Number(pend.firstChg || 0),
         lastChg: chg,
         sup08: Number(pend.sup08 ?? 12),
@@ -1150,14 +1199,17 @@ function recordDynamicPicksV5831(list) {
         g60: Number(pend.g60 ?? 0),
         events: [
           { seq: 1, hm: pend.firstTime, px: firstPx, chg: Number(pend.firstChg || 0), relPct: 0, kind: "FIRST", lbl: "首捕" },
-          { seq: 2, hm: hms.slice(0, 5), px, chg, relPct: relFromFirst, kind: promoKind, lbl: promoLbl }
+          { seq: 2, hm: hmNow, px, chg, relPct: relFromFirst, kind: promoKind, lbl: promoLbl }
         ],
         confirmedEntry: true,
         entryPx: px,
         entryChg: chg,
-        entryTime: hms.slice(0, 5),
+        entryVwapBias: Number(eVwapBias.toFixed(2)),
+        maxDrawdownPct: 0,
+        entryTime: hmNow,
         entryKind: promoKind,
-        entryPlan: String(it.radarEntryPlan || (chg <= 3.5 ? "LOW_IGNITE" : (chg > 5.0 ? "OVERHIGH_SKIP" : "WAIT_DIP"))),
+        entryPlan: String(it.radarEntryPlan || (chg <= 4.5 ? "LOW_IGNITE" : (chg > 6.2 ? "OVERHIGH_SKIP" : "WAIT_DIP"))),
+        sealedDone: false,
         wallPaused: false,
         wallReason: "",
         lastEventEpoch: nowMs,
@@ -1176,10 +1228,15 @@ function recordDynamicPicksV5831(list) {
       const dtEv = nowMs - prevEvMs;
       const dtSeen = nowMs - prevSeen;
       const relFromFirst = r.firstPx > 0 ? Number((((px - r.firstPx) / r.firstPx) * 100).toFixed(2)) : 0;
-      if (r.lastPx !== px || r.lastChg !== chg || r.lastTime !== hms.slice(0, 5)) {
+      const baseEntryPx = Number(r.entryPx || r.firstPx || 0);
+      if (baseEntryPx > 0) {
+        const curDd = Number((((px - baseEntryPx) / baseEntryPx) * 100).toFixed(2));
+        if (curDd < Number(r.maxDrawdownPct ?? 0)) { r.maxDrawdownPct = curDd; changed = true; }
+      }
+      if (r.lastPx !== px || r.lastChg !== chg || r.lastTime !== hmNow) {
         r.lastPx = px;
         r.lastChg = chg;
-        r.lastTime = hms.slice(0, 5);
+        r.lastTime = hmNow;
         if (px > Number(r.peakPx || 0)) r.peakPx = px;
         if (!r.lowPx || px < Number(r.lowPx)) r.lowPx = px;
         if (Number(it.radarEvScore || 0) > Number(r.score || 0)) r.score = Number(it.radarEvScore || 0);
@@ -1187,7 +1244,21 @@ function recordDynamicPicksV5831(list) {
         changed = true;
       }
       r.lastSeenEpoch = nowMs;
-      // 1) 实时遇墙状态同步：确认后再遇铁墙/初破未站稳+0.8% -> 立刻置 wallPaused=true 并追加 🧱遇墙 警示节点（永不覆盖历史）
+      // V58.38 已封板冻结机制：封板前捕捉的票涨停时仅打1枚 🔒封板 终点勋章并冻结，彻底杜绝8连刷REIGNITE！
+      if (r.sealedDone) return;
+      if (isSealedNow) {
+        r.sealedDone = true;
+        r.wallPaused = false;
+        r.wallReason = "";
+        if (lastEv.kind !== "SEALED" && r.events.length < 10) {
+          r.events.push({ seq: r.events.length + 1, hm: hmNow, px, chg, relPct: relFromFirst, kind: "SEALED", lbl: "🔒封板" });
+          r.hits = r.events.length;
+          r.lastEventEpoch = nowMs;
+        }
+        changed = true;
+        return;
+      }
+      // 1) 实时遇墙状态同步
       if (isWallNow) {
         const wReason = it.radarStallWall
           ? "冰山滞涨"
@@ -1200,14 +1271,14 @@ function recordDynamicPicksV5831(list) {
           changed = true;
         }
         if (dtEv >= 28000 && lastEv.kind !== "WALL_HIT" && r.events.length < 10) {
-          r.events.push({ seq: r.events.length + 1, hm: hms.slice(0, 5), px, chg, relPct: relFromFirst, kind: "WALL_HIT", lbl: "🧱遇墙" });
+          r.events.push({ seq: r.events.length + 1, hm: hmNow, px, chg, relPct: relFromFirst, kind: "WALL_HIT", lbl: "🧱遇墙" });
           r.hits = r.events.length;
           r.lastEventEpoch = nowMs;
           changed = true;
         }
         return;
       }
-      // 2) 遇墙后真破墙/破箱体复活：解除暂停并追加 🚀破墙 节点
+      // 2) 遇墙后真破墙/破箱体复活
       if (isBreakNow) {
         if (r.wallPaused) {
           r.wallPaused = false;
@@ -1215,13 +1286,14 @@ function recordDynamicPicksV5831(list) {
           changed = true;
         }
         if (dtEv >= 28000 && lastEv.kind !== "WALL_BREAK" && r.events.length < 10) {
-          r.events.push({ seq: r.events.length + 1, hm: hms.slice(0, 5), px, chg, relPct: relFromFirst, kind: "WALL_BREAK", lbl: "🚀破墙" });
+          r.events.push({ seq: r.events.length + 1, hm: hmNow, px, chg, relPct: relFromFirst, kind: "WALL_BREAK", lbl: "🚀破墙" });
           r.hits = r.events.length;
           r.lastEventEpoch = nowMs;
           if (!r.confirmedEntry && px > Number(r.firstPx || 0)) {
             r.confirmedEntry = true;
             r.entryPx = px;
-            r.entryTime = hms.slice(0, 5);
+            r.entryChg = chg;
+            r.entryTime = hmNow;
             r.entryKind = "WALL_BREAK";
           }
           changed = true;
@@ -1233,7 +1305,7 @@ function recordDynamicPicksV5831(list) {
         r.wallReason = "";
         changed = true;
       }
-      // 3) 干净状态下，防 1 分钱碎刷：推升需走出实质台阶 >= max(0.03元, 上次价*0.3%)
+      // 3) 干净状态下，防1分钱碎刷与原地平价刷REIGNITE：所有向上节点均须走出实质台阶 >= max(0.03元, 上次价*0.3%)
       if (tier === "FAKE" || it.radarHardReject || it.radarDormant) return;
       if (dtEv >= 28000 && r.events.length < 10) {
         const minPushStep = Math.max(0.03, Number(lastEv.px || px) * 0.003);
@@ -1251,7 +1323,7 @@ function recordDynamicPicksV5831(list) {
         ) {
           newKind = "DIP_HOLD";
           newLbl = "🛡️回踩承接";
-        } else if (dtSeen >= 90000 && px >= Number(r.firstPx || 0) && posFund) {
+        } else if (dtSeen >= 90000 && (px - Number(lastEv.px || 0)) >= minPushStep && px > Number(r.firstPx || 0) && posFund) {
           newKind = "REIGNITE";
           newLbl = "🔄再启动";
         }
@@ -1259,7 +1331,7 @@ function recordDynamicPicksV5831(list) {
           const seq = r.events.length + 1;
           r.events.push({
             seq,
-            hm: hms.slice(0, 5),
+            hm: hmNow,
             px,
             chg,
             relPct: relFromFirst,
@@ -1271,7 +1343,8 @@ function recordDynamicPicksV5831(list) {
           if (!r.confirmedEntry && px > Number(r.firstPx || 0) && (!Array.isArray(it.radarMissing) || !it.radarMissing.length || tier === "TRUE")) {
             r.confirmedEntry = true;
             r.entryPx = px;
-            r.entryTime = hms.slice(0, 5);
+            r.entryChg = chg;
+            r.entryTime = hmNow;
             r.entryKind = newKind;
           }
           changed = true;
@@ -1283,9 +1356,12 @@ function recordDynamicPicksV5831(list) {
   if (pendChanged) _v5836SavePending(pending);
 }
 
-// V58.36 掉出前40榜的已转正老票：持续用 V49.liveQt 实时盯铁墙与破墙，彻底消除掉榜后墙体失联盲区！
+// V58.36/V58.38 掉出前40榜的已转正老票：持续实时盯铁墙/破墙/封板冻结，并受交易时段门禁约束！
 function syncOffboardDynWallStateV5836(liveList) {
   const { ymd, hms } = _v5831BjParts();
+  const hmNow = hms.slice(0, 5);
+  const inEventWin = _v5838IsDynEventWindow(hms);
+  const afterClose = hmNow >= "15:00";
   const nowMs = Date.now();
   const liveSet = new Set((liveList || []).filter((x) => x && x.code).map((x) => String(x.code)));
   const qMap = (typeof V49 !== "undefined" && V49 && V49.liveQt && typeof V49.liveQt === "object") ? V49.liveQt : null;
@@ -1303,15 +1379,35 @@ function syncOffboardDynWallStateV5836(liveList) {
     if (!(px > 0)) return;
     const prevClose = Number(qt.prevClose || qt.yclose || 0);
     const chg = qt.chg != null ? Number(qt.chg) : (prevClose > 0 ? Number((((px - prevClose) / prevClose) * 100).toFixed(2)) : Number(r.lastChg || 0));
-    if (r.lastPx !== px || r.lastChg !== chg) {
+    const baseEntryPx = Number(r.entryPx || r.firstPx || 0);
+    if (baseEntryPx > 0) {
+      const curDd = Number((((px - baseEntryPx) / baseEntryPx) * 100).toFixed(2));
+      if (curDd < Number(r.maxDrawdownPct ?? 0)) { r.maxDrawdownPct = curDd; changed = true; }
+    }
+    if (r.lastPx !== px || r.lastChg !== chg || (afterClose && r.closePx !== px)) {
       r.lastPx = px;
       r.lastChg = chg;
-      r.lastTime = hms.slice(0, 5);
+      r.lastTime = afterClose ? "15:00" : hmNow;
+      if (afterClose) r.closePx = px;
       if (px > Number(r.peakPx || 0)) r.peakPx = px;
       if (!r.lowPx || px < Number(r.lowPx)) r.lowPx = px;
       changed = true;
     }
-    if (chg >= 9.5) return; // 已封板不做撞墙拦截
+    if (!inEventWin || r.sealedDone) return;
+    const lastEv = r.events[r.events.length - 1];
+    const relFromFirst = r.firstPx > 0 ? Number((((px - r.firstPx) / r.firstPx) * 100).toFixed(2)) : 0;
+    if (chg >= 9.5) {
+      r.sealedDone = true;
+      r.wallPaused = false;
+      r.wallReason = "";
+      if (lastEv.kind !== "SEALED" && r.events.length < 10) {
+        r.events.push({ seq: r.events.length + 1, hm: hmNow, px, chg, relPct: relFromFirst, kind: "SEALED", lbl: "🔒封板" });
+        r.hits = r.events.length;
+        r.lastEventEpoch = nowMs;
+      }
+      changed = true;
+      return;
+    }
     const anc = ancMap[r.code] || {};
     const res1Px = Number(anc.res1 || 0);
     const ov05 = Number(anc.ov05 ?? r.ov05 ?? 15);
@@ -1324,9 +1420,7 @@ function syncOffboardDynWallStateV5836(liveList) {
     const isPaperWall = isInWallZone && ov05 < 8.0 && sup08 >= 15.0 && wb.wallTag !== "HEAVY" && (wb.wallTag === "LIGHT" || (wb.wallTag === "EAT" && wb.wallEatSec != null && wb.wallEatSec <= 25));
     const isBroken = res1Px > 0 && px >= res1Px * 1.008 && wb.wallTag !== "HEAVY";
     const isIronWall = !isBroken && (wb.wallTag === "HEAVY" || (isInWallZone && !isPaperWall));
-    const lastEv = r.events[r.events.length - 1];
     const dtEv = nowMs - Number(r.lastEventEpoch || 0);
-    const relFromFirst = r.firstPx > 0 ? Number((((px - r.firstPx) / r.firstPx) * 100).toFixed(2)) : 0;
     if (isIronWall) {
       const wReason = wb.wallTag === "HEAVY" ? "五档死墙" : (liveDistRes1 <= 0 ? "初破未稳+0.8%" : `距压+${liveDistRes1.toFixed(1)}%`);
       if (!r.wallPaused || r.wallReason !== wReason) {
@@ -1335,7 +1429,7 @@ function syncOffboardDynWallStateV5836(liveList) {
         changed = true;
       }
       if (dtEv >= 28000 && lastEv.kind !== "WALL_HIT" && r.events.length < 10) {
-        r.events.push({ seq: r.events.length + 1, hm: hms.slice(0, 5), px, chg, relPct: relFromFirst, kind: "WALL_HIT", lbl: "🧱遇墙" });
+        r.events.push({ seq: r.events.length + 1, hm: hmNow, px, chg, relPct: relFromFirst, kind: "WALL_HIT", lbl: "🧱遇墙" });
         r.hits = r.events.length;
         r.lastEventEpoch = nowMs;
         changed = true;
@@ -1348,7 +1442,7 @@ function syncOffboardDynWallStateV5836(liveList) {
         changed = true;
       }
       if ((wasPaused || dtEv >= 28000) && lastEv.kind !== "WALL_BREAK" && r.events.length < 10) {
-        r.events.push({ seq: r.events.length + 1, hm: hms.slice(0, 5), px, chg, relPct: relFromFirst, kind: "WALL_BREAK", lbl: "🚀破墙" });
+        r.events.push({ seq: r.events.length + 1, hm: hmNow, px, chg, relPct: relFromFirst, kind: "WALL_BREAK", lbl: "🚀破墙" });
         r.hits = r.events.length;
         r.lastEventEpoch = nowMs;
         changed = true;
@@ -1360,6 +1454,111 @@ function syncOffboardDynWallStateV5836(liveList) {
     }
   });
   if (changed) _v5831SaveDynLog(log);
+}
+
+// V58.38 掉榜静默草稿及时转正（防联域股份首捕后掉榜错过+2%~+5%早段确认）+ 定时全量现价/收盘/T+1回填触发器
+let _lastAutoDynPriceSyncMsV5838 = 0;
+function syncOffboardPendingAndAutoRefreshV5838(liveList) {
+  const { ymd, hms } = _v5831BjParts();
+  const hmNow = hms.slice(0, 5);
+  const nowMs = Date.now();
+  const liveSet = new Set((liveList || []).filter((x) => x && x.code).map((x) => String(x.code)));
+  const qMap = (typeof V49 !== "undefined" && V49 && V49.liveQt && typeof V49.liveQt === "object") ? V49.liveQt : null;
+  if (qMap && _v5838IsDynEventWindow(hms)) {
+    const pending = _v5836LoadPending();
+    const log = _v5831LoadDynLog();
+    const ancMap = (typeof ANCHOR_MAP !== "undefined" && ANCHOR_MAP && typeof ANCHOR_MAP === "object") ? ANCHOR_MAP : {};
+    let changed = false;
+    let pendChanged = false;
+    Object.keys(pending).forEach((code) => {
+      if (liveSet.has(code)) return;
+      const pend = pending[code];
+      if (!pend || pend.date !== ymd) return;
+      const qt = qMap[code];
+      if (!qt) return;
+      const px = Number(qt.price || qt.px || 0);
+      if (!(px >= 3.5)) return;
+      const prevClose = Number(qt.prevClose || qt.yclose || 0);
+      const chg = qt.chg != null ? Number(qt.chg) : (prevClose > 0 ? Number((((px - prevClose) / prevClose) * 100).toFixed(2)) : Number(pend.firstChg || 0));
+      if (px > Number(pend.peakPx || 0)) { pend.peakPx = px; pendChanged = true; }
+      if (!pend.lowPx || px < Number(pend.lowPx)) { pend.lowPx = px; pendChanged = true; }
+      if (chg >= 9.5) return;
+      const firstPx = Number(pend.firstPx || px);
+      if (px < firstPx * 0.985) return;
+      const dtFirst = nowMs - Number(pend.firstEpoch || 0);
+      const minPushStep = Math.max(0.03, firstPx * 0.003);
+      if (dtFirst < 25000 || (px - firstPx) < minPushStep) return;
+      const anc = ancMap[code] || {};
+      const res1Px = Number(anc.res1 || 0);
+      const ov05 = Number(anc.ov05 ?? pend.ov05 ?? 12);
+      const sup08 = Number(anc.sup08 ?? pend.sup08 ?? 15);
+      const liveDistRes1 = res1Px > 0 ? Number((((res1Px - px) / px) * 100).toFixed(2)) : 99;
+      const wb = (typeof computeOrderBookWallV575 === "function")
+        ? computeOrderBookWallV575(qt, Number(qt.amtWan || 0), Number(qt.vr || 1), false)
+        : { wallTag: "LIGHT", wallEatSec: null };
+      const isInWallZone = res1Px > 0 && liveDistRes1 > -0.8 && liveDistRes1 < 2.0;
+      const isPaperWall = isInWallZone && ov05 < 8.0 && sup08 >= 15.0 && wb.wallTag !== "HEAVY" && (wb.wallTag === "LIGHT" || (wb.wallTag === "EAT" && wb.wallEatSec != null && wb.wallEatSec <= 25));
+      if (wb.wallTag === "HEAVY" || (isInWallZone && !isPaperWall)) return;
+      if (log.some((r) => r.date === ymd && String(r.code) === code)) { delete pending[code]; pendChanged = true; return; }
+      const relFromFirst = firstPx > 0 ? Number((((px - firstPx) / firstPx) * 100).toFixed(2)) : 0;
+      const vwapEst = Number(qt.vwap || 0);
+      const eVwapBias = vwapEst > 0 ? Number((((px / vwapEst) - 1) * 100).toFixed(2)) : 0;
+      log.unshift({
+        date: ymd,
+        firstTime: pend.firstTime,
+        lastTime: hmNow,
+        code,
+        name: String(pend.name || code),
+        ind: String(pend.ind || "主板"),
+        pool: pend.pool,
+        seedTag: String(pend.seedTag || "em"),
+        tier: pend.tier || "WATCH",
+        score: Number(pend.score || 0),
+        firstPx,
+        peakPx: Math.max(Number(pend.peakPx || px), px),
+        lowPx: Math.min(Number(pend.lowPx || px), px),
+        lastPx: px,
+        closePx: 0,
+        firstChg: Number(pend.firstChg || 0),
+        lastChg: chg,
+        sup08,
+        ov05,
+        chipRatio: Number(pend.chipRatio ?? 1.2),
+        wallTag: String(wb.wallTag || pend.wallTag || "LIGHT"),
+        mainFlowPct: Number(pend.mainFlowPct ?? 0),
+        g60: Number(pend.g60 ?? 0),
+        events: [
+          { seq: 1, hm: pend.firstTime, px: firstPx, chg: Number(pend.firstChg || 0), relPct: 0, kind: "FIRST", lbl: "首捕" },
+          { seq: 2, hm: hmNow, px, chg, relPct: relFromFirst, kind: "PUSH", lbl: "📈推升" }
+        ],
+        confirmedEntry: true,
+        entryPx: px,
+        entryChg: chg,
+        entryVwapBias: eVwapBias,
+        maxDrawdownPct: 0,
+        entryTime: hmNow,
+        entryKind: "PUSH",
+        entryPlan: chg <= 4.5 ? "LOW_IGNITE" : (chg > 6.2 ? "OVERHIGH_SKIP" : "WAIT_DIP"),
+        sealedDone: false,
+        wallPaused: false,
+        wallReason: "",
+        lastEventEpoch: nowMs,
+        lastSeenEpoch: nowMs,
+        hits: 2
+      });
+      delete pending[code];
+      changed = true;
+      pendChanged = true;
+    });
+    if (changed) _v5831SaveDynLog(log);
+    if (pendChanged) _v5836SavePending(pending);
+  }
+  // 定时全量现价/收盘/T+1回填（盘中每3分钟一次，或15:01收盘后补齐收盘价）
+  const autoInterval = (hmNow >= "15:01" && hmNow <= "15:30") ? 120000 : 180000;
+  if ((nowMs - _lastAutoDynPriceSyncMsV5838) >= autoInterval && typeof refreshDynPickLogPricesV5831 === "function") {
+    _lastAutoDynPriceSyncMsV5838 = nowMs;
+    try { refreshDynPickLogPricesV5831(true); } catch (_) {}
+  }
 }
 
 function renderStickyDynLogStripV5831(liveList) {
@@ -1444,49 +1643,71 @@ function renderDynPickLogModalV5831() {
   const bodyEl = document.getElementById("dynPickLogBodyV5831");
   if (!statsEl || !bodyEl) return;
   const { ymd } = _v5831BjParts();
-  // V58.36 仅展示与统计「已二次转正(>=2次)」的干净票，彻底消除单次闪现杂音
-  const log = _v5831LoadDynLog().filter((r) => _v5834NormEvents(r).length >= 2);
+  const rawLog = _v5831LoadDynLog();
+  const legacy1Cnt = rawLog.filter((r) => _v5834NormEvents(r).length < 2).length;
+  // V58.36/V58.38 仅展示与统计「已二次转正(>=2次)」的干净票
+  const log = rawLog.filter((r) => _v5834NormEvents(r).length >= 2);
   const pendCnt = Object.keys(_v5836LoadPending()).length;
   const todayCnt = log.filter((r) => r.date === ymd).length;
   const allStat = _v5834CalcGroupStat(log, false);
   const entryStat = _v5834CalcGroupStat(log, true);
-  const lowRows5837 = log.filter((r) => r.entryPlan === "LOW_IGNITE" || Number(r.entryChg ?? r.firstChg ?? 0) <= 3.5);
+  const lowRows5837 = log.filter((r) => r.entryPlan === "LOW_IGNITE" || Number(r.entryChg ?? r.firstChg ?? 0) <= 4.5);
   const dipRows5837 = log.filter((r) => r.entryKind === "DIP_HOLD" || r.entryPlan === "DIP_READY");
-  const hiRows5837 = log.filter((r) => r.entryPlan === "OVERHIGH_SKIP" || Number(r.entryChg ?? r.firstChg ?? 0) > 5.0);
+  const hiRows5837 = log.filter((r) => r.entryPlan === "OVERHIGH_SKIP" || Number(r.entryChg ?? r.firstChg ?? 0) > 6.2);
   const thickRows = log.filter((r) => Number(r.sup08 || 0) >= 25);
   const lightOvRows = log.filter((r) => Number(r.ov05 ?? 99) <= 8);
+  const t1Rows5838 = log.filter((r) => Number(r.t1ClosePx || 0) > 0 && Number(r.entryPx || r.firstPx || 0) > 0);
+  const t1Rets = t1Rows5838.map((r) => {
+    const b = Number(r.entryPx || r.firstPx || 1);
+    return ((Number(r.t1ClosePx) - b) / b) * 100;
+  });
+  const t1Wr = t1Rets.length ? (t1Rets.filter((x) => x > 0).length / t1Rets.length) * 100 : 0;
+  const t1Avg = t1Rets.length ? (t1Rets.reduce((a, b) => a + b, 0) / t1Rets.length) : 0;
   const lowStat = _v5834CalcGroupStat(lowRows5837, true);
   const dStat = _v5834CalcGroupStat(dipRows5837, true);
   const hiStat = _v5834CalcGroupStat(hiRows5837, true);
   const tStat = _v5834CalcGroupStat(thickRows, false);
   const lStat = _v5834CalcGroupStat(lightOvRows, false);
   statsEl.innerHTML = `
-    <div class="v5831-kpi"><div class="v5831-kpi-k">二次转正捕捉</div><div class="v5831-kpi-v">${log.length} <span style="font-size:11px;color:var(--txt-3);">(今日${todayCnt}${pendCnt ? `·静默观察${pendCnt}` : ""})</span></div></div>
-    <div class="v5831-kpi"><div class="v5831-kpi-k">①首捕价起算胜率/均盈</div><div class="v5831-kpi-v ${allStat.avg >= 0 ? "up" : "dn"}">${allStat.wr.toFixed(0)}% · ${allStat.avg >= 0 ? "+" : ""}${allStat.avg.toFixed(2)}%</div></div>
-    <div class="v5831-kpi"><div class="v5831-kpi-k">②转正入场价起算胜率/均盈</div><div class="v5831-kpi-v ${entryStat.avg >= 0 ? "up" : "dn"}">${entryStat.wr.toFixed(0)}% · ${entryStat.avg >= 0 ? "+" : ""}${entryStat.avg.toFixed(2)}%</div></div>
-    <div class="v5831-kpi"><div class="v5831-kpi-k">🎯低位≤3.5%(${lowStat.n}) vs 🧲回踩(${dStat.n}) vs ⚠️高位(${hiStat.n})</div><div class="v5831-kpi-v" style="font-size:12.5px;">${lowStat.avg >= 0 ? "+" : ""}${lowStat.avg.toFixed(1)}% / ${dStat.avg >= 0 ? "+" : ""}${dStat.avg.toFixed(1)}% / ${hiStat.avg >= 0 ? "+" : ""}${hiStat.avg.toFixed(1)}%</div></div>
+    <div class="v5831-kpi"><div class="v5831-kpi-k">二次转正捕捉</div><div class="v5831-kpi-v">${log.length} <span style="font-size:11px;color:var(--txt-3);">(今日${todayCnt}${pendCnt ? `·观察${pendCnt}` : ""}${legacy1Cnt ? `·旧1次${legacy1Cnt}` : ""})</span></div></div>
+    <div class="v5831-kpi"><div class="v5831-kpi-k">①首捕 / ②入场起算均盈</div><div class="v5831-kpi-v ${entryStat.avg >= 0 ? "up" : "dn"}" style="font-size:13px;">${allStat.avg >= 0 ? "+" : ""}${allStat.avg.toFixed(2)}% / ${entryStat.avg >= 0 ? "+" : ""}${entryStat.avg.toFixed(2)}%</div></div>
+    <div class="v5831-kpi"><div class="v5831-kpi-k">📅T+1隔日真实胜率/均盈 (${t1Rows5838.length})</div><div class="v5831-kpi-v ${t1Avg >= 0 ? "up" : "dn"}" style="font-size:13px;">${t1Rows5838.length ? `${t1Wr.toFixed(0)}% · ${t1Avg >= 0 ? "+" : ""}${t1Avg.toFixed(2)}%` : "次日自动回填"}</div></div>
+    <div class="v5831-kpi"><div class="v5831-kpi-k">🎯低位≤4.5%(${lowStat.n}) vs 🧲回踩(${dStat.n}) vs ⚠️高位(${hiStat.n})</div><div class="v5831-kpi-v" style="font-size:12.5px;">${lowStat.avg >= 0 ? "+" : ""}${lowStat.avg.toFixed(1)}% / ${dStat.avg >= 0 ? "+" : ""}${dStat.avg.toFixed(1)}% / ${hiStat.avg >= 0 ? "+" : ""}${hiStat.avg.toFixed(1)}%</div></div>
     <div class="v5831-kpi"><div class="v5831-kpi-k">🛡️厚底垫(${tStat.n}) / 🪶轻筹(${lStat.n})</div><div class="v5831-kpi-v" style="font-size:13px;">${tStat.wr.toFixed(0)}% / ${lStat.wr.toFixed(0)}%</div></div>
   `;
   if (!log.length) {
-    bodyEl.innerHTML = `<div style="padding:20px;text-align:center;color:var(--txt-3);font-size:12px;">暂无已二次转正的捕捉轨迹${pendCnt ? `（当前后台静默初捕观察中：<b>${pendCnt}</b> 只）` : ""}。<br>V58.36 起首次命中仅在后台静默存档不露面，等到二次实质推升/回踩承接/破墙时自动补齐 <b>①首捕 → ②确认</b> 正式入库，彻底减少杂音！</div>`;
+    bodyEl.innerHTML = `<div style="padding:20px;text-align:center;color:var(--txt-3);font-size:12px;">暂无已二次转正的捕捉轨迹${pendCnt ? `（当前后台静默初捕观察中：<b>${pendCnt}</b> 只）` : ""}。<br>V58.38 严格限定盘中交易时段、拒录 &lt;3.5元与已封板票，首次命中静默存档不露面，二次实质确认时自动补齐 <b>①首捕 → ②确认</b> 并自动回填收盘与 T+1 隔日收益！</div>`;
     return;
   }
   bodyEl.innerHTML = log.slice(0, 120).map((r) => {
     const evs = _v5834NormEvents(r);
-    const ret = r.firstPx > 0 ? ((Number(r.lastPx || r.firstPx) - r.firstPx) / r.firstPx) * 100 : 0;
+    const showPx = Number(r.closePx || r.lastPx || r.firstPx || 0);
+    const ret = r.firstPx > 0 ? ((showPx - r.firstPx) / r.firstPx) * 100 : 0;
     const peakRet = r.firstPx > 0 ? ((Number(r.peakPx || r.firstPx) - r.firstPx) / r.firstPx) * 100 : 0;
-    const confTag = r.wallPaused
-      ? `<span style="font-size:9.8px;font-weight:900;padding:1px 6px;border-radius:99px;background:rgba(245,158,11,0.22);color:var(--warn);">🧱遇墙暂停${r.wallReason ? `(${esc(r.wallReason)})` : ""}</span>`
-      : `<span style="font-size:9.8px;font-weight:900;padding:1px 6px;border-radius:99px;background:rgba(16,185,129,0.20);color:var(--dn);">${r.entryKind === "DIP_HOLD" ? "✅回踩承接入场" : (r.entryKind === "WALL_BREAK" ? "🚀破墙确认入场" : "✅连推确认入场")}</span>`;
+    const confTag = r.sealedDone
+      ? `<span style="font-size:9.8px;font-weight:900;padding:1px 6px;border-radius:99px;background:rgba(250,204,21,0.22);color:#fbbf24;">🔒封板成功</span>`
+      : (r.wallPaused
+        ? `<span style="font-size:9.8px;font-weight:900;padding:1px 6px;border-radius:99px;background:rgba(245,158,11,0.22);color:var(--warn);">🧱遇墙暂停${r.wallReason ? `(${esc(r.wallReason)})` : ""}</span>`
+        : `<span style="font-size:9.8px;font-weight:900;padding:1px 6px;border-radius:99px;background:rgba(16,185,129,0.20);color:var(--dn);">${r.entryKind === "DIP_HOLD" ? "✅回踩承接入场" : (r.entryKind === "WALL_BREAK" ? "🚀破墙确认入场" : "✅连推确认入场")}</span>`);
+    const baseEntry = Number(r.entryPx || r.firstPx || 0);
+    const t1Html = (Number(r.t1ClosePx || 0) > 0 && baseEntry > 0)
+      ? (() => {
+          const t1c = ((Number(r.t1ClosePx) - baseEntry) / baseEntry) * 100;
+          const t1h = Number(r.t1HighPx || 0) > 0 ? ((Number(r.t1HighPx) - baseEntry) / baseEntry) * 100 : t1c;
+          return `<span style="font-size:9.8px;font-weight:800;padding:1px 6px;border-radius:99px;background:rgba(56,189,248,0.16);color:${t1c >= 0 ? "var(--up)" : "var(--dn)"};">T+1收${t1c >= 0 ? "+" : ""}${t1c.toFixed(1)}% / 高${t1h >= 0 ? "+" : ""}${t1h.toFixed(1)}%</span>`;
+        })()
+      : "";
+    const seedLbl = r.seedTag === "em_fund" ? "💧资金在价先" : (r.seedTag === "em_vr" ? "📊量比先动" : "⚡急涨榜");
+    const extraMeta = ` · 来源 <b>${seedLbl}</b>${r.entryVwapBias != null ? ` · 偏均 <b>${Number(r.entryVwapBias) >= 0 ? "+" : ""}${Number(r.entryVwapBias).toFixed(1)}%</b>` : ""}${r.maxDrawdownPct != null && Number(r.maxDrawdownPct) < 0 ? ` · 最大回撤 <b>${Number(r.maxDrawdownPct).toFixed(1)}%</b>` : ""}`;
     return `<div class="v5831-row" style="flex-direction:column;align-items:stretch;">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
         <div>
-          <b style="font-size:13px;">${esc(r.name)}</b> <span style="color:var(--txt-3);font-size:10.5px;">${esc(r.code)} · ${esc(r.date)} · ${esc(r.pool)}</span> ${confTag}
+          <b style="font-size:13px;">${esc(r.name)}</b> <span style="color:var(--txt-3);font-size:10.5px;">${esc(r.code)} · ${esc(r.date)} · ${esc(r.pool)}</span> ${confTag} ${t1Html}
         </div>
         <div style="display:flex;align-items:center;gap:6px;">
-          <span style="font-size:11px;">现 <b>${Number(r.lastPx).toFixed(2)}</b> (最高+${peakRet.toFixed(1)}%)</span>
+          <span style="font-size:11px;">${r.closePx ? "收" : "现"} <b>${showPx.toFixed(2)}</b> (最高+${peakRet.toFixed(1)}%)</span>
           <b class="${ret >= 0 ? "up" : "dn"}" style="font-size:13px;">${ret >= 0 ? "+" : ""}${ret.toFixed(2)}%</b>
-          <button type="button" class="v5827-mini-btn sim-btn" onclick="openPaperTradeModalV5831(event,'${esc(r.code)}','${esc(r.name)}',${Number(r.lastPx || r.firstPx)},'📒捕捉验证')">🎮模拟</button>
+          <button type="button" class="v5827-mini-btn sim-btn" onclick="openPaperTradeModalV5831(event,'${esc(r.code)}','${esc(r.name)}',${showPx},'📒捕捉验证')">🎮模拟</button>
           <button type="button" class="v5827-mini-btn" onclick="closeDynPickLogModalV5831();openStockFromRadarV570('${esc(r.code)}')">详情</button>
         </div>
       </div>
@@ -1494,48 +1715,109 @@ function renderDynPickLogModalV5831() {
         <span style="color:var(--txt-3);font-weight:800;">轨迹(${evs.length}次)：</span>${_v5834RenderEventChainHtml(r, false)}
       </div>
       <div style="font-size:10px;color:var(--txt-3);margin-top:2px;">
-        因子快照：底垫 <b>${Number(r.sup08 || 0).toFixed(0)}%</b> · 上方套牢 <b>${Number(r.ov05 || 0).toFixed(0)}%</b> · 多空比 <b>${Number(r.chipRatio || 0).toFixed(1)}</b> · 资金占比 <b>${Number(r.mainFlowPct || 0).toFixed(1)}%</b> · 盘口 <b>${esc(r.wallTag || "--")}</b>
+        因子快照：底垫 <b>${Number(r.sup08 || 0).toFixed(0)}%</b> · 上方套牢 <b>${Number(r.ov05 || 0).toFixed(0)}%</b> · 多空比 <b>${Number(r.chipRatio || 0).toFixed(1)}</b> · 资金占比 <b>${Number(r.mainFlowPct || 0).toFixed(1)}%</b> · 盘口 <b>${esc(r.wallTag || "--")}</b>${extraMeta}
       </div>
     </div>`;
   }).join("");
 }
 
-async function refreshDynPickLogPricesV5831() {
+async function refreshDynPickLogPricesV5831(silent = false) {
   const log = _v5831LoadDynLog();
-  if (!log.length) return;
-  const codes = [...new Set(log.map((r) => String(r.code)).filter(Boolean))].slice(0, 80);
-  if (typeof showToast === "function") showToast(`🔄 正在刷新 ${codes.length} 只历史捕捉票现价…`, "info", 2200);
+  const promoted = log.filter((r) => _v5834NormEvents(r).length >= 2);
+  if (!promoted.length) return;
+  const { ymd, hms } = _v5831BjParts();
+  const hmNow = hms.slice(0, 5);
+  const afterClose = hmNow >= "15:00";
+  // V58.38 解除80只截断，全量分批拉齐（60只/批）并自动回填今日收盘价 closePx 与昨日票的 T+1 开/高/收盘价！
+  const allCodes = [...new Set(promoted.map((r) => String(r.code)).filter(Boolean))];
+  if (!silent && typeof showToast === "function") showToast(`🔄 正在全量刷新 ${allCodes.length} 只二次确认票现价与 T+1…`, "info", 2400);
   try {
-    const qMap = (V49.liveQt && typeof V49.liveQt === "object") ? V49.liveQt : {};
-    if (typeof fetchBatchLiveQuotes === "function") {
-      try { await fetchBatchLiveQuotes(codes); } catch (_) {}
+    for (let i = 0; i < allCodes.length; i += 60) {
+      const chunk = allCodes.slice(i, i + 60);
+      if (typeof fetchTencentQuotes === "function") {
+        try {
+          const qtRes = await fetchTencentQuotes(chunk);
+          if (qtRes && typeof qtRes === "object") {
+            V49.liveQt = V49.liveQt || {};
+            Object.keys(qtRes).forEach((k) => {
+              if (qtRes[k]) V49.liveQt[k] = Object.assign({}, V49.liveQt[k] || {}, qtRes[k]);
+            });
+          }
+        } catch (_) {}
+      } else if (typeof fetchBatchLiveQuotes === "function") {
+        try { await fetchBatchLiveQuotes(chunk); } catch (_) {}
+      }
     }
+    const qMap = (V49.liveQt && typeof V49.liveQt === "object") ? V49.liveQt : {};
     let updated = 0;
+    let t1Filled = 0;
     log.forEach((r) => {
-      const q = qMap[r.code] || (V49.liveQt && V49.liveQt[r.code]);
+      if (_v5834NormEvents(r).length < 2) return;
+      const q = qMap[r.code];
       const px = Number((q && (q.price || q.px)) || 0);
-      if (px > 0) {
+      if (!(px > 0)) return;
+      if (r.date === ymd) {
         r.lastPx = px;
+        if (q.chg != null) r.lastChg = Number(q.chg);
+        r.lastTime = afterClose ? "15:00" : hmNow;
+        if (afterClose) r.closePx = px;
         if (px > Number(r.peakPx || 0)) r.peakPx = px;
+        if (!r.lowPx || px < Number(r.lowPx)) r.lowPx = px;
+        const baseE = Number(r.entryPx || r.firstPx || 0);
+        if (baseE > 0) {
+          const curDd = Number((((px - baseE) / baseE) * 100).toFixed(2));
+          if (curDd < Number(r.maxDrawdownPct ?? 0)) r.maxDrawdownPct = curDd;
+        }
+        updated++;
+      } else if (r.date < ymd && (!r.t1Date || r.t1Date === ymd)) {
+        // 次日 T+1 自动回填（只回填捕获次日，后续日期不再覆盖）
+        r.t1Date = ymd;
+        const oPx = Number(q.open || 0);
+        const hPx = Number(q.high || 0);
+        if (oPx > 0) r.t1OpenPx = oPx;
+        if (hPx > 0) r.t1HighPx = Math.max(Number(r.t1HighPx || 0), hPx);
+        r.t1ClosePx = px;
+        const baseE = Number(r.entryPx || r.firstPx || 0);
+        if (baseE > 0) r.t1CloseRetPct = Number((((px - baseE) / baseE) * 100).toFixed(2));
+        t1Filled++;
         updated++;
       }
     });
     _v5831SaveDynLog(log);
     renderDynPickLogModalV5831();
-    if (typeof showToast === "function") showToast(`✅ 已同步 ${updated} 只捕捉票最新价格`, "info", 2200);
+    if (!silent && typeof showToast === "function") {
+      showToast(`✅ 已全量同步 ${updated} 只捕捉票${t1Filled ? `（含 T+1 回填 ${t1Filled} 只）` : ""}`, "info", 2600);
+    }
   } catch (e) {
-    renderDynPickLogModalV5831();
+    if (!silent) renderDynPickLogModalV5831();
   }
 }
 
 function exportDynPickLogJsonV5831() {
-  const data = JSON.stringify(_v5831LoadDynLog(), null, 2);
+  // V58.38 默认导出干净的二次转正记录（>=2次命中），杜绝1次闪现残渣污染复盘
+  const clean = _v5831LoadDynLog().filter((r) => _v5834NormEvents(r).length >= 2);
+  const data = JSON.stringify(clean, null, 2);
   const blob = new Blob([data], { type: "application/json" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
-  a.download = `dyn_pick_log_${_v5831BjParts().ymd}.json`;
+  a.download = `dyn_pick_log_clean_${_v5831BjParts().ymd}.json`;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  if (typeof showToast === "function") showToast(`📤 已导出 ${clean.length} 条干净二次确认记录`, "info", 2400);
+}
+
+function pruneLegacySingleHitDynLogV5838() {
+  const all = _v5831LoadDynLog();
+  const clean = all.filter((r) => _v5834NormEvents(r).length >= 2);
+  const removed = all.length - clean.length;
+  if (!removed) {
+    if (typeof showToast === "function") showToast("✨ 当前记录已全为二次确认干净票，无1次杂音", "info", 2200);
+    return;
+  }
+  if (!confirm(`发现 ${removed} 条旧版仅1次闪现的杂音记录，确认一键清除？（已二次转正的 ${clean.length} 条完全保留）`)) return;
+  _v5831SaveDynLog(clean);
+  renderDynPickLogModalV5831();
+  if (typeof showToast === "function") showToast(`🧹 已清除 ${removed} 条旧版1次杂音，保留 ${clean.length} 条干净记录`, "info", 2600);
 }
 
 function clearOldDynPickLogV5831() {
