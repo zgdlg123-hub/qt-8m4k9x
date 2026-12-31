@@ -390,12 +390,12 @@
       _saveCache();
       // 自动同步写入全池捕捉记录台账（精选 + 原版Top5 分别建档，次日自动回填 T+1 真实收益）
       if (typeof recordPoolCaptureBatchV5839 === "function") {
-        if (eliteTop.length) recordPoolCaptureBatchV5839("📊蓄势401·精品", eliteTop, "xs401_elite");
-        if (rawTop5.length) recordPoolCaptureBatchV5839("📊蓄势401·原版Top5", rawTop5, "xs401_top5");
+        if (eliteTop.length) recordPoolCaptureBatchV5839("🎯尾盘狙击·精品", eliteTop, "xs401_elite");
+        if (rawTop5.length) recordPoolCaptureBatchV5839("📋尾盘狙击·原版Top5", rawTop5, "xs401_top5");
       }
       if (typeof renderFilterCabinCountsV49 === "function") renderFilterCabinCountsV49();
       if (typeof showToast === "function") {
-        showToast(`✅ 蓄势401扫描完成：精品必买 ${eliteTop.length} 只（限Top${ELITE_MAX_CNT}）｜原版蓄势分Top5：${rawTop5.length} 只（已记入捕捉台账）`, "ok", 3200);
+        showToast(`✅ 尾盘狙击扫描完成：精品必买 ${eliteTop.length} 只（限Top${ELITE_MAX_CNT}）｜原版前5：${rawTop5.length} 只（已入捕捉台账）`, "ok", 3200);
       }
       const firstList = eliteTop.length ? eliteTop : rawTop5;
       if (firstList.length > 0 && !XS401.focusCode) {
@@ -726,7 +726,7 @@
         <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
           <button type="button" class="pill-btn" onclick="openBrokerAppWithCodeV50(event,'${it.code}','ths')" style="color:#fda4af;border-color:rgba(244,63,94,0.45);">📈同花顺</button>
           <button type="button" class="pill-btn" onclick="openBrokerAppWithCodeV50(event,'${it.code}','tdx')" style="color:#86efac;border-color:rgba(34,197,94,0.45);">💹通达信</button>
-          <button type="button" class="pill-btn" onclick="pinCodeToOpenFundMonitorV586(event,'${it.code}','📊蓄势401')" style="color:#7dd3fc;border-color:rgba(56,189,248,0.5);">➕盯资金</button>
+          <button type="button" class="pill-btn" onclick="pinCodeToOpenFundMonitorV586(event,'${it.code}','🎯尾盘狙击')" style="color:#7dd3fc;border-color:rgba(56,189,248,0.5);">➕盯资金</button>
           <button type="button" class="pill-btn gold-act" onclick="selectFocusStockV49('${it.code}',true)">进完整详情舱 ›</button>
           <button type="button" class="pill-btn" onclick="closeXushi401TriChartsV5839()">✕收起三图</button>
         </div>
@@ -793,8 +793,8 @@
         <button type="button" class="pill-btn gold-act" onclick="openXushi401TriChartsV5839('${it.code}')">📈三图精看</button>
         <button type="button" class="pill-btn" onclick="openBrokerAppWithCodeV50(event,'${it.code}','ths')" style="color:#fda4af;border-color:rgba(244,63,94,0.45);">同花顺</button>
         <button type="button" class="pill-btn" onclick="openBrokerAppWithCodeV50(event,'${it.code}','tdx')" style="color:#86efac;border-color:rgba(34,197,94,0.45);">通达信</button>
-        <button type="button" class="pill-btn" onclick="openPaperTradeModalV5831(event,'${it.code}','${_esc(it.name)}',${it.C},'📊蓄势401')" style="color:#fde68a;">🎮模拟</button>
-        <button type="button" class="pill-btn" onclick="pinCodeToOpenFundMonitorV586(event,'${it.code}','📊蓄势401')" style="color:#7dd3fc;">➕盯资金</button>
+        <button type="button" class="pill-btn" onclick="openPaperTradeModalV5831(event,'${it.code}','${_esc(it.name)}',${it.C},'🎯尾盘狙击')" style="color:#fde68a;">🎮模拟</button>
+        <button type="button" class="pill-btn" onclick="pinCodeToOpenFundMonitorV586(event,'${it.code}','🎯尾盘狙击')" style="color:#7dd3fc;">➕盯资金</button>
         <button type="button" class="pill-btn" onclick="toggleStarFromCardV50(event,'${it.code}')">${inStar ? "⭐已选" : "⭐自选"}</button>
         <span onclick="selectFocusStockV49('${it.code}',true)" style="margin-left:auto;font-size:10.5px;color:var(--txt-3);font-weight:800;cursor:pointer;">详情 ›</span>
       </div>
@@ -802,8 +802,8 @@
   }
 
   function renderXushi401SubBarV5839() {
-    return `<span class="sub-lbl" style="color:#fde68a;font-weight:900;">[📊 蓄势401 · 100%复刻通达信蓄势1~18 + 筹码/压力位/五档墙融合打分 + 三图同框]</span>
-      <button type="button" class="pill-btn gold-act" onclick="runXushi401LiveScreenV5839(true)" style="margin-left:auto;">${XS401.scanning ? "⏳实时扫描中…" : "⚡ 一键实时选股"}</button>`;
+    return `<span class="sub-lbl" style="color:#fde68a;font-weight:900;">[🎯 尾盘黄金狙击 · P1买红真空大中盘 → P2~P4买绿低吸 · 次日高抛精选 + 三图同框]</span>
+      <button type="button" class="pill-btn gold-act" onclick="runXushi401LiveScreenV5839(true)" style="margin-left:auto;">${XS401.scanning ? "⏳实时扫描中…" : "⚡ 一键尾盘狙击"}</button>`;
   }
 
   function renderXushi401WorkspaceV5839() {
@@ -815,29 +815,29 @@
     const sortedPrimes = _getSortedItems(XS401.primeItems).slice(0, ELITE_MAX_CNT);
     const rawTop5 = (XS401.items || []).filter((x) => !x.blocked).sort((a, b) => (b.xs13Raw - a.xs13Raw) || (b.fusedScore - a.fusedScore)).slice(0, RAW_TOP_CNT);
     const shownList = XS401.viewMode === "RAW" ? rawTop5 : sortedPrimes;
-    if (titleEl) titleEl.textContent = `📊 蓄势401精品 (${sortedPrimes.length}只必买 / 原版Top${rawTop5.length})`;
+    if (titleEl) titleEl.textContent = `🎯 尾盘黄金狙击 (${sortedPrimes.length}只必买 / 原版Top${rawTop5.length})`;
 
     const statusTxt = XS401.scanTime
       ? `${XS401.modeLabel} · 已扫 ${XS401.scannedCnt} 种子 · ${XS401.scanTime} · 精品必买 ${sortedPrimes.length}/${ELITE_MAX_CNT} 只（已自动入捕捉台账）`
-      : "点击右侧「⚡一键实时选股」，每日严选最多 5 只精品必买（P1买红真空大中盘 → P2~P4买绿低吸）+ 原版蓄势13分Top5";
+      : "点击右侧「⚡一键尾盘狙击」，每日严选最多 5 只精品必买（P1买红真空大中盘 → P2~P4买绿低吸）+ 原版蓄势分Top5";
 
     const secTitle = XS401.viewMode === "RAW"
-      ? `📋 原版蓄势401 · 蓄势13分前 5 名（高亮精选 · ${shownList.length}只）`
+      ? `📋 原版形态 · 蓄势分前 5 名（高亮精选 · ${shownList.length}只）`
       : `🎯 尾盘精品必买（最多${ELITE_MAX_CNT}只 · P1买红 / P2~P4买绿 · 自动踢灰卡死墙 · ${shownList.length}只）`;
 
     const hitsHtml = shownList.length
       ? `<div class="xs401-sec-hd"><span>${secTitle}</span><span style="font-size:10.5px;color:var(--txt-3);">点击任意卡片展开三图 · 已自动记入「📒捕捉记录」</span></div>
          <div class="xs401-grid">${shownList.map((it, i) => _renderCardHtml(it, i)).join("")}</div>`
       : `<div style="padding:24px 12px;text-align:center;border-radius:11px;background:var(--inset);border:1px dashed var(--border);color:var(--txt-2);font-size:12px;line-height:1.75;">
-          ${XS401.scanning ? "⏳ 正在并发拉取全主板蓄势种子实时盘口与五档卖墙…" : (XS401.scanTime ? "当前时刻暂无满足严苛精品条件的标的（宁缺毋滥，不买杂毛；可切换「原版Top5」查看蓄势分前5）" : "尚未运行今日实时扫描，点击上方「⚡ 一键实时选股」即可秒出结果")}
+          ${XS401.scanning ? "⏳ 正在并发拉取全主板尾盘狙击种子实时盘口与五档卖墙…" : (XS401.scanTime ? "当前时刻暂无满足严苛精品条件的标的（宁缺毋滥，不买杂毛；可切换「原版Top5」查看前5）" : "尚未运行今日实时扫描，点击上方「⚡ 一键尾盘狙击」即可秒出结果")}
         </div>`;
 
     listEl.innerHTML = `<div class="xs401-wrap num">
       <div class="xs401-hero">
         <div class="xs401-hero-top">
-          <div class="xs401-title">📊 蓄势401 · 尾盘精品必买（次日高抛）</div>
+          <div class="xs401-title">🎯 尾盘黄金狙击 · 次日高抛精品</div>
           <div class="xs401-bar">
-            <button type="button" class="xs401-btn-run" ${XS401.scanning ? "disabled" : ""} onclick="runXushi401LiveScreenV5839(true)">${XS401.scanning ? "⏳ 正在实时选股…" : "⚡ 一键实时选股"}</button>
+            <button type="button" class="xs401-btn-run" ${XS401.scanning ? "disabled" : ""} onclick="runXushi401LiveScreenV5839(true)">${XS401.scanning ? "⏳ 正在实时扫描…" : "⚡ 一键尾盘狙击"}</button>
             <div class="xs401-seg">
               <button type="button" class="${XS401.viewMode === "PRIME" ? "on" : ""}" onclick="setXushi401ViewModeV5839('PRIME')">🎯精品必买(${sortedPrimes.length})</button>
               <button type="button" class="${XS401.viewMode === "RAW" ? "on" : ""}" onclick="setXushi401ViewModeV5839('RAW')">📋原版Top5(${rawTop5.length})</button>

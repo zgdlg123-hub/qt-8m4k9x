@@ -1990,12 +1990,15 @@ function renderRadarTop3PickZoneV5822(allItems, meta) {
     if (it.radarWallTag === "LIGHT" || it.radarWallTag === "EAT") whyParts.push(it.radarWallTag === "LIGHT" ? "盘口轻" : "正吃墙");
     if (it.aboveVwap) whyParts.push("站稳均价");
 
+    const hitBadgeHtml = (typeof getTodayDynHitBadgeHtmlV5839 === "function") ? getTodayDynHitBadgeHtmlV5839(it.code, it) : "";
+    const hitChainTop3 = (typeof getTodayDynHitChainHtmlV5834 === "function") ? getTodayDynHitChainHtmlV5834(it.code, it) : "";
     return `<div class="radar-card" style="border-color:${idx === 0 ? "rgba(250,204,21,0.85)" : "rgba(52,211,153,0.55)"};background:linear-gradient(180deg,rgba(19,28,46,0.96),rgba(11,16,28,0.98));" onclick="openStockFromRadarV570('${it.code}')">
       <div class="radar-card-top">
         <div style="display:flex;align-items:center;gap:5px;min-width:0;flex-wrap:wrap;">
           <span style="padding:1px 6px;border-radius:5px;font-size:10px;font-weight:900;background:${idx === 0 ? "rgba(250,204,21,0.24)" : "rgba(56,189,248,0.18)"};color:${idx === 0 ? "#fef08a" : "#7dd3fc"};">${medals[idx]}</span>
           <span class="radar-card-nm">${esc(it.name)}</span>
           <span class="radar-card-code">${it.code}</span>
+          ${hitBadgeHtml}
         </div>
         <div style="display:flex;align-items:center;gap:5px;">
           <span style="font-size:10.5px;font-weight:900;color:#fde68a;">${row.adjSc}分</span>
@@ -2003,6 +2006,7 @@ function renderRadarTop3PickZoneV5822(allItems, meta) {
         </div>
       </div>
       <div class="radar-card-mid">${sw.badgeHtml}${renderZtGenePillHtmlV5819(it.code)}<span class="radar-badge" style="background:rgba(148,163,184,0.14);color:#cbd5e1;border:1px solid rgba(148,163,184,0.3);">${esc(whyParts.join(" · "))}</span></div>
+      ${hitChainTop3}
       <div style="margin-top:4px;padding:5px 8px;border-radius:7px;background:${vwapBias <= 1.5 ? "rgba(16,185,129,0.16)" : "rgba(234,179,8,0.14)"};border:1px solid ${vwapBias <= 1.5 ? "rgba(52,211,153,0.55)" : "rgba(250,204,21,0.48)"};color:${vwapBias <= 1.5 ? "#a7f3d0" : "#fef08a"};font-size:10.8px;line-height:1.45;">
         <div>${buyGuide}</div>
         <div style="font-size:10px;color:#cbd5e1;margin-top:2px;">🛡️ 买完纪律：跌破 <b>${stopPx}元(-3%)</b> 止损 ｜ 涨到 <b>${halfPx}元(+4%)</b> 卖半余半保本</div>
@@ -2010,6 +2014,7 @@ function renderRadarTop3PickZoneV5822(allItems, meta) {
       <div class="radar-card-acts" style="flex-wrap:wrap;gap:4px;">
         <button type="button" class="radar-act-btn" onclick="openBrokerAppWithCodeV50(event,'${it.code}','ths')" style="color:#fda4af;border-color:rgba(244,63,94,0.45);">📈同花顺</button>
         <button type="button" class="radar-act-btn" onclick="openBrokerAppWithCodeV50(event,'${it.code}','tdx')" style="color:#86efac;border-color:rgba(34,197,94,0.45);">💹通达信</button>
+        <button type="button" class="radar-act-btn" onclick="openPaperTradeModalV5831(event,'${it.code}','${esc(it.name)}',${Number(it.px || 0)},'🥇精选Top3')" style="color:#fde68a;border-color:rgba(245,158,11,0.55);">🎮模拟</button>
         <button type="button" class="radar-act-btn" onclick="pinCodeToOpenFundMonitorV586(event,'${it.code}','🥇精选Top3')" style="color:#6ee7b7;border-color:rgba(52,211,153,0.55);font-weight:900;">➕盯资金</button>
         <span style="font-size:10px;color:var(--txt-3);font-weight:700;margin-left:auto;">看筹码详情 ›</span>
       </div>
@@ -2214,21 +2219,23 @@ function renderRadarCardHtmlV570(it, kind) {
   const cardDimStyle = (rTier === "FAKE" || rTier === "SEALED") ? ' style="opacity:0.68;border-style:dashed;"' : "";
   const aiStrip = (typeof buildGeminiIntelCardStripV56 === "function") ? buildGeminiIntelCardStripV56(it.code) : "";
   const indStr = it.ind ? esc(it.ind.slice(0, 6)) : "主板";
+  const hitBadgeSimple = (typeof getTodayDynHitBadgeHtmlV5839 === "function") ? getTodayDynHitBadgeHtmlV5839(it.code, it) : "";
+  const compactBadges = badges.slice(0, 4);
   return `<div class="radar-card kind-${kind}"${cardDimStyle} onclick="openStockFromRadarV570('${it.code}')" title="点击进入 ${esc(it.name)}(${it.code}) 300日筹码与详情">
     <div class="radar-card-top">
-      <div style="min-width:0;display:flex;align-items:baseline;">
+      <div style="min-width:0;display:flex;align-items:center;gap:4px;flex-wrap:wrap;">
         <span class="radar-card-nm">${esc(it.name)}</span>
         <span class="radar-card-code">${it.code}</span>
+        ${hitBadgeSimple}
       </div>
       <div style="display:flex;align-items:center;gap:5px;">
         ${isSealedCard
           ? `<span style="font-size:10px;font-weight:900;padding:1px 6px;border-radius:99px;background:rgba(148,163,184,0.2);color:#e2e8f0;">🔒已封板</span>`
           : `<span style="font-size:10px;font-weight:900;padding:1px 6px;border-radius:99px;background:rgba(255,255,255,0.08);color:${evScoreVal >= 80 ? "#86efac" : (evScoreVal >= 55 ? "#fde047" : "#fca5a5")};">${evScoreVal}分</span>`}
-        <button type="button" class="radar-act-btn" onclick="captureCardSnapshotV5826(event,this,'${esc(it.name)}')" style="padding:1px 5px;font-size:10px;" title="截取该股卡片快照">📷</button>
         <span class="radar-card-chg ${chgCls}">${chgStr}</span>
       </div>
     </div>
-    <div class="radar-card-mid">${badges.join("")}${(evalSectorWindV5822(it.ind, it).badgeHtml || "")}${renderZtGenePillHtmlV5819(it.code)}</div>
+    <div class="radar-card-mid">${compactBadges.join("")}${(evalSectorWindV5822(it.ind, it).badgeHtml || "")}</div>
     <div class="radar-card-bot">
       <span>${indStr} · 额 ${amtStr} · ${posMetaTxt}</span>
       <span style="display:inline-flex;gap:6px;align-items:center;"><span>明盘 <b class="${mingCls}">${mingStr}</b></span>${darkHtml}</span>
@@ -2239,10 +2246,8 @@ function renderRadarCardHtmlV570(it, kind) {
     <div class="radar-card-acts" style="flex-wrap:wrap;gap:4px;">
       <button type="button" class="radar-act-btn" onclick="openBrokerAppWithCodeV50(event,'${it.code}','ths')" style="color:#fda4af;border-color:rgba(244,63,94,0.45);" title="复制代码并直达同花顺">📈同花顺</button>
       <button type="button" class="radar-act-btn" onclick="openBrokerAppWithCodeV50(event,'${it.code}','tdx')" style="color:#86efac;border-color:rgba(34,197,94,0.45);" title="复制代码并直达通达信">💹通达信</button>
-      <button type="button" class="radar-act-btn" onclick="openPaperTradeModalV5831(event,'${it.code}','${esc(it.name)}',${Number(it.px || 0)},'⚡动态雷达')" style="color:#fde68a;border-color:rgba(245,158,11,0.58);background:rgba(245,158,11,0.16);font-weight:900;" title="一键虚拟模拟买入/卖出（独立账本，不动实盘）">🎮模拟</button>
-      <button type="button" class="radar-act-btn" onclick="pinCodeToOpenFundMonitorV586(event,'${it.code}','⚡雷达')" style="color:#6ee7b7;border-color:rgba(52,211,153,0.55);font-weight:900;" title="一键加入顶部3秒VIP开盘资金监控舱，实时跟踪买点">➕盯资金</button>
-      <button type="button" class="radar-act-btn" onclick="copyStockForGeminiV56(event,'${it.code}')" title="复制该股全部量化数据+公告发给手机Gemini诊断">🤖问Gemini</button>
-      <button type="button" class="radar-act-btn" onclick="event.stopPropagation();quickAddHunterToStarV49('${it.code}')" title="一键加入自选">⭐自选</button>
+      <button type="button" class="radar-act-btn" onclick="openPaperTradeModalV5831(event,'${it.code}','${esc(it.name)}',${Number(it.px || 0)},'⚡动态雷达')" style="color:#fde68a;border-color:rgba(245,158,11,0.58);background:rgba(245,158,11,0.16);font-weight:900;">🎮模拟</button>
+      <button type="button" class="radar-act-btn" onclick="pinCodeToOpenFundMonitorV586(event,'${it.code}','⚡雷达')" style="color:#6ee7b7;border-color:rgba(52,211,153,0.55);font-weight:900;">➕盯资金</button>
       <span style="font-size:10px;color:var(--txt-3);font-weight:700;margin-left:auto;">进详情 ›</span>
     </div>
   </div>`;
@@ -2404,10 +2409,14 @@ function renderLiveSurgeRadarPageV570(preserveScroll = false) {
     const wallHintStr = wallBlockedCnt > 0 ? `已硬排除 <b>${wallBlockedCnt}</b> 只薄底垫/重套牢/死墙/背离股，` : "";
     const foldHintHtml = (hiddenNoiseCnt > 0 || wallBlockedCnt > 0) ? `<div style="margin-top:6px;font-size:10.5px;color:var(--txt-3);text-align:center;">${wallHintStr}共折叠 ${hiddenNoiseCnt} 只不利或封板票（放量破墙+0.8%自动放行 · 点上方 <b>🟡 / 🔒 / 🔴</b> 可查看）</div>` : "";
     const tierEmptyTxt = curTier !== "ALL" && baseArr.length ? `当前暂无 ${tierMeta[curTier].lbl} 标的，点击上方标签可切回全部` : ((curFlow !== "ALL" || curSec) && arr.length ? "当前情绪/板块筛选下暂无标的，点「清除筛选」查看全部" : emptyTxt);
-    const body = filtered.length
-      ? `<div class="radar-grid">${filtered.map((it) => renderRadarCardHtmlV570(it, kind)).join("")}</div>${foldHintHtml}`
-      : `<div class="radar-empty">${tierEmptyTxt}${foldHintHtml}</div>`;
-    secs.push(`<div class="radar-sec-hd"><span>${title} (${filtered.length}${(curTier !== "ALL" || curFlow !== "ALL" || curSec || hiddenNoiseCnt > 0) ? `/${baseArr.length}` : ""}) ${statPill}</span><span style="font-size:10.4px;color:var(--txt-3);font-weight:700;">${sub}</span></div>${body}`);
+    const forceOpenObs = Boolean(V49.radarObserveExpandedV5839 || curTier !== "ALL" || curFlow !== "ALL" || curSec || curTab !== "ALL");
+    const obsToggleBtn = `<button type="button" onclick="toggleRadarObserveExpandV5839()" style="padding:2px 9px;border-radius:999px;font-size:10.5px;font-weight:900;cursor:pointer;border:1px solid rgba(56,189,248,0.62);background:rgba(56,189,248,0.16);color:#7dd3fc;">${forceOpenObs ? "🙈 收起观察池·只看Top3" : `👁️ 展开异动观察池 (${filtered.length}只)`}</button>`;
+    const body = !forceOpenObs
+      ? `<div style="padding:8px 10px;border-radius:9px;background:rgba(15,23,42,0.45);border:1px dashed rgba(148,163,184,0.28);font-size:11px;color:var(--txt-2);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;"><span>💡 <b>极简出手模式</b>：平时只需盯上方「🎯此刻最精选 Top 3」下单即可，下方 ${filtered.length} 只异动观察票默认收起防干扰</span>${obsToggleBtn}</div>`
+      : (filtered.length
+          ? `<div class="radar-grid">${filtered.map((it) => renderRadarCardHtmlV570(it, kind)).join("")}</div>${foldHintHtml}`
+          : `<div class="radar-empty">${tierEmptyTxt}${foldHintHtml}</div>`);
+    secs.push(`<div class="radar-sec-hd"><span>${title} (${filtered.length}${(curTier !== "ALL" || curFlow !== "ALL" || curSec || hiddenNoiseCnt > 0) ? `/${baseArr.length}` : ""}) ${statPill}</span><span style="display:inline-flex;align-items:center;gap:6px;">${obsToggleBtn}</span></div>${body}`);
   };
   if (curTab === "ALL") {
     const seen = new Set();
@@ -2435,6 +2444,11 @@ function renderLiveSurgeRadarPageV570(preserveScroll = false) {
   if (savedScrollY !== null && savedScrollY > 0) {
     window.scrollTo({ top: savedScrollY, behavior: "instant" });
   }
+}
+
+function toggleRadarObserveExpandV5839() {
+  V49.radarObserveExpandedV5839 = !V49.radarObserveExpandedV5839;
+  renderLiveSurgeRadarPageV570();
 }
 
 function toggleRadarTierFilterV571(tier) {
@@ -2895,7 +2909,7 @@ function renderFilterCabinCountsV49() {
     <button type="button" class="f-pill ${V49.masterPool === "HUNTER" ? "active" : ""}" onclick="setMasterFilterV49('HUNTER')" style="border-color:rgba(234,179,8,0.58);color:#fde047;">👑严苛追击(${cntHunt})</button>
     <button type="button" class="f-pill ${V49.masterPool === "ANTI_NUKE_LONGLEG" && V49.subCond === "AN_ANTI_NUKE" ? "active" : ""}" id="btnAntiNukeOnlyTab" onclick="setSubCondFilterV49('ANTI_NUKE_LONGLEG','AN_ANTI_NUKE')" style="border-color:rgba(249,115,22,0.68);color:#fdba74;">💥急跌反核(${cntAnOnly})</button>
     <button type="button" class="f-pill ${V49.masterPool === "ANTI_NUKE_LONGLEG" && V49.subCond === "LL_LONG_LEG" ? "active" : ""}" id="btnLongLegOnlyTab" onclick="setSubCondFilterV49('ANTI_NUKE_LONGLEG','LL_LONG_LEG')" style="border-color:rgba(251,191,36,0.62);color:#fde68a;">🦵低吸大长腿(${cntLlOnly})</button>
-    <button type="button" class="f-pill ${V49.masterPool === "XUSHI_401" ? "active" : ""}" id="btnXushi401TabV5839" onclick="setMasterFilterV49('XUSHI_401')" style="border-color:rgba(245,158,11,0.75);color:#fde68a;font-weight:900;">📊蓄势401(${typeof getXushi401HitCountV5839 === "function" ? getXushi401HitCountV5839() : "⚡"})</button>
+    <button type="button" class="f-pill ${V49.masterPool === "XUSHI_401" ? "active" : ""}" id="btnXushi401TabV5839" onclick="setMasterFilterV49('XUSHI_401')" style="border-color:rgba(245,158,11,0.75);color:#fde68a;font-weight:900;">🎯尾盘狙击(${typeof getXushi401HitCountV5839 === "function" ? getXushi401HitCountV5839() : "⚡"})</button>
     <button type="button" class="f-pill ${V49.masterPool === "HOLD" ? "active" : ""}" onclick="setMasterFilterV49('HOLD')" style="border-color:rgba(239,68,68,0.58);color:#fca5a5;">💰持仓(${cntHold})</button>
     <button type="button" class="f-pill ${V49.masterPool === "STAR" ? "active" : ""}" onclick="setMasterFilterV49('STAR')">⭐自选(${cntStar})</button>
     <button type="button" class="f-pill ${V49.masterPool === "DIAG" ? "active" : ""}" onclick="setMasterFilterV49('DIAG')">🩺新诊(${cntDiag})</button>
@@ -3159,7 +3173,7 @@ function renderFilterCabinCountsV49() {
       })(),
       (() => {
         const _x401Cnt = (typeof getXushi401HitCountV5839 === "function") ? getXushi401HitCountV5839() : "⚡";
-        return { m: "XUSHI_401", s: "NONE", rKey: "XUSHI_401", dot: "#f59e0b", tierBadge: "🎯次日高抛", tierTone: "main", act: V49.masterPool === "XUSHI_401", ttl: "📊 蓄势401(尾盘必买)", cnt: _x401Cnt, rule: "每日最多5只精品 · P1买红真空大中盘 → P2~P4买绿低吸 · 自动踢灰卡与死卖墙", stat: "14:45尾盘买 · 次日挂+1.5%高抛(P4挂+1.0%)" };
+        return { m: "XUSHI_401", s: "NONE", rKey: "XUSHI_401", dot: "#f59e0b", tierBadge: "🎯次日高抛", tierTone: "main", act: V49.masterPool === "XUSHI_401", ttl: "🎯 尾盘黄金狙击(次日高抛)", cnt: _x401Cnt, rule: "每日最多5只精品 · P1买红真空大中盘 → P2~P4买绿低吸 · 自动踢灰卡与死卖墙", stat: "14:45尾盘买 · 次日挂+1.5%高抛(P4挂+1.0%)" };
       })(),
       (() => {
         const holdUrgCnt = cntHold > 0

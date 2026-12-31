@@ -1068,10 +1068,12 @@ def main():
         and ("const RAW_TOP_CNT = 5;" in html_txt)
         and ("recordPoolCaptureBatchV5839" in html_txt)
         and ("syncAllStaticPoolsToCaptureLogV5839" in html_txt)
-        and ("📊 蓄势401(尾盘必买)" in html_txt)
+        and ("🎯 尾盘黄金狙击(次日高抛)" in html_txt)
+        and ("getTodayDynHitBadgeHtmlV5839" in html_txt)
+        and ("toggleRadarObserveExpandV5839" in html_txt)
         and ('id="btnXushiTailTab"' not in html_txt)
         and ("🧲水下暗吸(" not in html_txt),
-        "V58.39 蓄势401精品(限5只)/原版Top5/全池捕捉记录全链路就绪，且旧尾盘蓄势与水下暗吸已干净下线",
+        "V58.39 尾盘黄金狙击(限5只)/原版Top5/全池捕捉记录/Top3命中次数与极简动态池全链路就绪，且旧低效尾盘池已下线",
     )
     # =========================================================================
     # [22/22] V56.8 全市场实时广度解冻 × 猎手复活 × 净池防串货 × 幽灵持仓清零门禁

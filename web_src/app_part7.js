@@ -1010,6 +1010,33 @@ function _v5834RenderEventChainHtml(r, compact = false) {
   return parts.join(`<span style="color:var(--txt-3);font-size:9.5px;">→</span>`);
 }
 
+// V58.39 为「此刻最精选 Top 3」与异动卡提供当日第几次命中徽章
+function getTodayDynHitBadgeHtmlV5839(code, liveIt = null) {
+  const c = String(code || "").trim();
+  if (!c) return "";
+  const { ymd } = _v5831BjParts();
+  const rec = _v5831LoadDynLog().find((r) => r.date === ymd && String(r.code) === c);
+  if (rec) {
+    const evs = _v5834NormEvents(rec);
+    const n = Math.max(evs.length, Number(rec.hits || 0), 1);
+    const hmRange = evs.length >= 2 ? `·${evs[0].hm}→${evs[evs.length - 1].hm}` : (rec.firstTime ? `·${rec.firstTime}` : "");
+    if (n >= 2) {
+      return `<span style="padding:1px 6px;border-radius:99px;font-size:10px;font-weight:900;background:rgba(16,185,129,0.24);border:1px solid rgba(52,211,153,0.8);color:#86efac;white-space:nowrap;">🔥第${n}次命中${hmRange}</span>`;
+    }
+    return `<span style="padding:1px 6px;border-radius:99px;font-size:10px;font-weight:800;background:rgba(56,189,248,0.18);border:1px solid rgba(56,189,248,0.55);color:#7dd3fc;white-space:nowrap;">👀第1次初捕${hmRange}</span>`;
+  }
+  const pend = (_v5836LoadPending() || {})[c];
+  if (pend && pend.date === ymd) {
+    return `<span style="padding:1px 6px;border-radius:99px;font-size:10px;font-weight:800;background:rgba(245,158,11,0.20);border:1px solid rgba(251,191,36,0.62);color:#fde68a;white-space:nowrap;">👀第1次初捕·${pend.firstTime || "观察"}</span>`;
+  }
+  const memCnt = Math.max(1, Number((liveIt && liveIt.radarConfirmCnt) || 1));
+  if (memCnt >= 2) {
+    return `<span style="padding:1px 6px;border-radius:99px;font-size:10px;font-weight:900;background:rgba(16,185,129,0.24);border:1px solid rgba(52,211,153,0.8);color:#86efac;white-space:nowrap;">🔥第${memCnt}次命中</span>`;
+  }
+  return `<span style="padding:1px 6px;border-radius:99px;font-size:10px;font-weight:800;background:rgba(148,163,184,0.18);border:1px solid rgba(148,163,184,0.45);color:#cbd5e1;white-space:nowrap;">👀第1次初捕</span>`;
+}
+window.getTodayDynHitBadgeHtmlV5839 = getTodayDynHitBadgeHtmlV5839;
+
 function getTodayDynHitChainHtmlV5834(code, liveIt = null) {
   const c = String(code || "");
   if (!c) return "";
@@ -1828,7 +1855,7 @@ function renderDynPickLogModalV5831() {
           return `<span style="font-size:9.8px;font-weight:800;padding:1px 6px;border-radius:99px;background:rgba(56,189,248,0.16);color:${t1c >= 0 ? "var(--up)" : "var(--dn)"};">T+1收${t1c >= 0 ? "+" : ""}${t1c.toFixed(1)}% / 高${t1h >= 0 ? "+" : ""}${t1h.toFixed(1)}%</span>`;
         })()
       : "";
-    const seedLbl = r.seedTag === "xs401_elite" ? "🎯蓄势401精品" : (r.seedTag === "xs401_top5" ? "📋蓄势401前5" : (r.seedTag === "static_pool" ? "📌静态策略池" : (r.seedTag === "em_fund" ? "💧资金在价先" : (r.seedTag === "em_vr" ? "📊量比先动" : "⚡急涨榜"))));
+    const seedLbl = r.seedTag === "xs401_elite" ? "🎯尾盘狙击精品" : (r.seedTag === "xs401_top5" ? "📋尾盘狙击前5" : (r.seedTag === "static_pool" ? "📌静态策略池" : (r.seedTag === "em_fund" ? "💧资金在价先" : (r.seedTag === "em_vr" ? "📊量比先动" : "⚡急涨榜"))));
     const extraMeta = ` · 来源 <b>${seedLbl}</b>${r.entryVwapBias != null ? ` · 偏均 <b>${Number(r.entryVwapBias) >= 0 ? "+" : ""}${Number(r.entryVwapBias).toFixed(1)}%</b>` : ""}${r.maxDrawdownPct != null && Number(r.maxDrawdownPct) < 0 ? ` · 最大回撤 <b>${Number(r.maxDrawdownPct).toFixed(1)}%</b>` : ""}`;
     return `<div class="v5831-row" style="flex-direction:column;align-items:stretch;">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
