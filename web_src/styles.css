@@ -92,7 +92,7 @@
       --border-sub: rgba(96, 80, 58, 0.16);
       --txt-1: #231f1a;
       --txt-2: #524739;
-      --txt-3: #7f715d;
+      --txt-3: #7F715D;
       --gold: #b93a2a;
       --gold-2: #92281b;
       --gold-grad: linear-gradient(180deg, #d14c3b 0%, #a92e1f 100%);
@@ -2491,7 +2491,7 @@ html[data-theme="smartisan_os"] .v5817-fa-card {
   border-radius: 8px !important;
   background: linear-gradient(180deg, #fcfaf4 0%, #e9e2d2 100%) !important;
   border: 1px solid #9a8b72 !important;
-  box-shadow: 0 2px 0 #7f715a, inset 0 1px 0 #fff;
+  box-shadow: 0 2px 0 #7F715A, inset 0 1px 0 #fff;
 }
 html[data-theme="smartisan_os"] .v5817-fa-card.inflow { border-left: 4px solid #b93a2a !important; }
 html[data-theme="smartisan_os"] .v5817-fa-card.outflow { border-left: 4px solid #2d6f56 !important; }
