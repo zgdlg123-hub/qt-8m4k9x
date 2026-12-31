@@ -920,21 +920,8 @@ def main():
     plt.savefig(args.out_chart, dpi=140, facecolor="#0d1117")
     plt.close(fig)
 
-    # 微信精简播报：直接列股票名字 + 简短介绍，不写任何网址
-    pp_lines = [f"### ⚔️ 明日精选候选 ({state_obj['last_date']})"]
-    has_cand = False
-    for acc in accounts:
-        wl = acc["tomorrow_watchlist"]
-        if not wl:
-            continue
-        has_cand = True
-        pp_lines.append(f"\n**{acc['name']}**（共 {len(wl)} 只）：")
-        for x in wl[:6]:
-            pp_lines.append(f"- **{x['name']}（{x['code']}）**：当日 {x['pct']:+.1f}%，命中「{acc['name']}」形态，明日竞价留意承接。")
-    if not has_cand:
-        pp_lines.append("\n今日无达标候选，空仓等待。")
-    pp_msg = "\n".join(pp_lines)
-    pp = send_pushplus(f"⚔️ 每日精选候选 ({state_obj['last_date']})", pp_msg[:3500])
+    # 已按用户指令停用「💥 双击起爆 / ⚔️ 每日精选候选」微信推送，保留 09:25 竞价双核与评价红牌底座数据生成
+    pp = "DISABLED(shadow_burst_push_off)"
     print(f"✅ 完成: {args.out_json} ({Path(args.out_json).stat().st_size} B) | PushPlus={pp}", flush=True)
 
 

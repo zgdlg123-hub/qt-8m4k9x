@@ -73,9 +73,7 @@ jobs:
             -D market_data_vault --clobber
           ls -lh market_data_vault/
 
-      - name: 按现役交易纪律自动结算三大模拟账户 + 生成日报与净值图 + 微信推送
-        env:
-          PUSHPLUS_TOKEN: ${{ secrets.PUSHPLUS_TOKEN }}
+      - name: 按现役交易纪律自动结算模拟账户 + 生成竞价双核与评价底座（已停推微信）
         run: |
           "$HOME/.dwl_vault_venv/bin/python" shadow_paper_arena.py \
             --vault-dir market_data_vault \
