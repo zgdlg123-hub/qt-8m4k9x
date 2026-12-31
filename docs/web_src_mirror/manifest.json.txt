@@ -12,6 +12,7 @@
     "app_part4.js",
     "app_part5.js",
     "app_part6.js",
-    "app_part7.js"
+    "app_part7.js",
+    "xushi401.js"
   ]
 }
