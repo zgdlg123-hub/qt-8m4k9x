@@ -202,10 +202,11 @@ def run_qa() -> int:
                     const sc = !!scEl;
                     const cardCnt = scEl ? scEl.querySelectorAll('.v50-scard').length : 0;
                     const gridText = scEl ? (scEl.innerText || scEl.textContent || '') : '';
-                    const hasAll10 = gridText.includes('关键词共振') && gridText.includes('极品跳空双盾') && gridText.includes('极品微盘双盾') && gridText.includes('竞价双核') && gridText.includes('暗吸双轨') && gridText.includes('急跌反核') && gridText.includes('低吸大长腿') && gridText.includes('盘中严苛追击') && gridText.includes('尾盘蓄势') && gridText.includes('我手里的股票');
+                    const hasAll9 = gridText.includes('关键词共振') && gridText.includes('极品跳空双盾') && gridText.includes('极品微盘双盾') && gridText.includes('竞价双核') && gridText.includes('急跌反核') && gridText.includes('低吸大长腿') && gridText.includes('盘中严苛追击') && gridText.includes('蓄势401') && gridText.includes('我手里的股票');
+                    const noRetiredPools = !gridText.includes('尾盘蓄势') && !gridText.includes('暗吸双轨');
                     const r1El = document.getElementById('filterRow1Master');
                     const r1Text = r1El ? (r1El.innerText || '') : '';
-                    const r1Synced = r1Text.includes('关键词共振') && r1Text.includes('P2跳空') && r1Text.includes('P3微盘') && r1Text.includes('竞价双核') && r1Text.includes('水下暗吸') && r1Text.includes('严苛追击') && r1Text.includes('急跌反核') && r1Text.includes('低吸大长腿') && r1Text.includes('尾盘蓄势') && r1Text.includes('持仓') && !r1Text.includes('P2+P3双核') && !r1Text.includes('昨日回顾');
+                    const r1Synced = r1Text.includes('关键词共振') && r1Text.includes('P2跳空') && r1Text.includes('P3微盘') && r1Text.includes('竞价双核') && r1Text.includes('严苛追击') && r1Text.includes('急跌反核') && r1Text.includes('低吸大长腿') && r1Text.includes('蓄势401') && r1Text.includes('持仓') && !r1Text.includes('水下暗吸') && !r1Text.includes('尾盘蓄势') && !r1Text.includes('P2+P3双核') && !r1Text.includes('昨日回顾');
                     const noBoxLegacy = !gridText.includes('箱底稳吸') && !gridText.includes('两种好事');
                     const dr = !!document.getElementById('rdPlainRuleDynamic');
                     const sl = !!document.getElementById('btnToggleSpaceLayer');
@@ -216,24 +217,22 @@ def run_qa() -> int:
                     const st = (typeof STATE !== 'undefined' && STATE) ? STATE : (window.STATE || {});
                     const anCnt = Object.keys((V49 && V49.antiNukeLongLegMap) || {}).length;
                     const adCnt = Object.keys((V49 && V49.auctionDualMap) || {}).length;
-                    const xsCnt = Object.keys((V49 && V49.xushiTailMap) || {}).length;
                     const anMeta = st.anti_nuke_longleg_meta || {};
                     const adMeta = st.auction_dual_core || {};
-                    const xsMeta = st.xushi_tail_meta || {};
                     const anOk = anCnt > 0 || (typeof anMeta.count === 'number');
                     const adOk = adCnt > 0 || (typeof adMeta.total_cnt === 'number' || typeof adMeta.count === 'number');
-                    const xsOk = xsCnt > 0 || Boolean(xsMeta.mode_key || xsMeta.active_mode);
+                    const xs401Ok = typeof renderXushi401WorkspaceV5839 === 'function' && typeof recordPoolCaptureBatchV5839 === 'function';
                     const tierEngineOk = (V49 && V49.masterPool === 'ALL')
                         && typeof classifyUnifiedTierV52 === 'function'
                         && typeof comparePoolItemsV52 === 'function'
                         && typeof calcThsCeilingBuyOrderV52 === 'function';
                     return {
-                        ok: sc && cardCnt >= 10 && hasAll10 && r1Synced && noBoxLegacy && dr && sl && zl && wx && r3 && noOverflow && tierEngineOk && anOk && adOk && xsOk,
-                        sc, cardCnt, hasAll10, r1Synced, noBoxLegacy, dr, sl, zl, wx, r3, noOverflow, tierEngineOk, anCnt, adCnt, xsCnt, anOk, adOk, xsOk, xsMode: xsMeta.mode_key || xsMeta.active_mode || ''
+                        ok: sc && cardCnt === 9 && hasAll9 && noRetiredPools && r1Synced && noBoxLegacy && dr && sl && zl && wx && r3 && noOverflow && tierEngineOk && anOk && adOk && xs401Ok,
+                        sc, cardCnt, hasAll9, noRetiredPools, r1Synced, noBoxLegacy, dr, sl, zl, wx, r3, noOverflow, tierEngineOk, anCnt, adCnt, anOk, adOk, xs401Ok
                     };
                 }"""
             )
-            checks.append(("V56.7 实证10卡2×5+底栏10标签1对1+第10池尾盘蓄势+零溢出", bool(v495_chk.get("ok")), str(v495_chk)))
+            checks.append(("V58.39 实证9卡精选+底栏9标签1对1+蓄势401替代旧尾盘池+零溢出", bool(v495_chk.get("ok")), str(v495_chk)))
 
             # 6.6 V56.7 独立全屏二级页「📊历史验真」点击打开 + 10卡2×5记分牌/明细渲染 + 安卓返回键关页实测
             hv_chk = page.evaluate(

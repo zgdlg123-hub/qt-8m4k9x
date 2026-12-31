@@ -1698,9 +1698,7 @@ function syncAllStaticPoolsToCaptureLogV5839(force = false) {
       { m: "AUCTION_DUAL", s: "NONE", lbl: "⚡竞价双核", map: V49.auctionDualMap },
       { m: "ANTI_NUKE_LONGLEG", s: "AN_ANTI_NUKE", lbl: "💥急跌反核", map: V49.antiNukeLongLegMap },
       { m: "ANTI_NUKE_LONGLEG", s: "LL_LONG_LEG", lbl: "🦵低吸大长腿", map: V49.antiNukeLongLegMap },
-      { m: "HUNTER", s: "NONE", lbl: "👑严苛追击", map: null },
-      { m: "XUSHI_TAIL", s: "NONE", lbl: "🌊尾盘蓄势", map: V49.xushiTailMap },
-      { m: "DARK_INFLOW", s: "NONE", lbl: "🧲水下暗吸", map: V49.darkInflowMap }
+      { m: "HUNTER", s: "NONE", lbl: "👑严苛追击", map: null }
     ];
     let anyLogged = 0;
     poolSpecs.forEach((sp) => {

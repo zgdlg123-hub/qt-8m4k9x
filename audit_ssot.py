@@ -1057,40 +1057,21 @@ def main():
     )
 
     # =========================================================================
-    # [21/22] V56.7 第10大策略池「🌊 14:50 尾盘蓄势(3模式动态切换·B版)」× 2×5 十池全链路门禁
+    # [21/22] V58.39 蓄势401尾盘必买精品(P1~P4限Top5 + 原版Top5 + 全池捕捉台账 + 净仓淘汰低效旧尾盘池)
     # =========================================================================
-    print("\n[21/22] 检查 V56.7 第10大策略池(14:50尾盘蓄势3模式切换)与 2×5 十池全链路对齐...")
-    v567_cfg = sr.get("v567_xushi_tail_ssot") or {}
-    v567_core = (core_v98.DEFAULT_STRATEGY_RULES.get("v567_xushi_tail_ssot") if isinstance(core_v98.DEFAULT_STRATEGY_RULES, dict) else {}) or {}
-    v567_html = (js_sr.get("v567_xushi_tail_ssot") if isinstance(js_sr, dict) else {}) or {}
-    _xs_sample = [{
-        "code": "600887", "name": "伊利股份", "ind": "食品饮料", "price": 32.5, "low_px": 32.1,
-        "float_mv": 200.0, "xs_score": 18.5, "xs_ret": 0.5, "c_vs_vwap": 0.1, "close_pos": 0.6,
-        "body_pct": 0.3, "lower_sh": 0.4, "upper_sh": 0.3, "turn_pct": 1.2, "vr5": 0.9, "amt_yi": 18.0,
-        "gain60": 15.0, "ov05": 10.0, "d_break": 0.5, "eff_res_dist": 6.0, "lhb_5d_dir": 0, "has_unlock_reduce": False,
-    }]
-    _m1_p, _m1_m = core_v98.evaluate_v567_xushi_tail_pool(_xs_sample, {"trade_date": "2026-12-21", "dt_cnt": 8, "zz1000_above_ma20": True, "up_ratio": 55.0})
-    _m3_p, _m3_m = core_v98.evaluate_v567_xushi_tail_pool(_xs_sample, {"trade_date": "2026-12-25", "dt_cnt": 87, "zz1000_above_ma20": False, "up_ratio": 25.0})
-    _t1t2_ret, _t1t2_rsn, _, _, _ = _bhv.simulate_sw_exit(10.0, [
-        {"date": "2026-12-22", "o": 10.0, "h": 10.15, "l": 9.95, "c": 10.05, "zt": 0},
-        {"date": "2026-12-23", "o": 10.05, "h": 10.42, "l": 10.02, "c": 10.35, "zt": 0},
-    ], exit_mode="T1_T2_TAIL", buy_low_px=9.85)
-    _gni_txt = read_text(os.path.join(BASE_DIR, "gemini_news_intel.py")) if os.path.exists(os.path.join(BASE_DIR, "gemini_news_intel.py")) else ""
+    print("\n[21/22] 检查 V58.39 蓄势401精品必买(限5只)/原版Top5/全池捕捉记录与净仓精简门禁...")
     check(
-        bool(v567_cfg.get("enabled"))
-        and v567_cfg.get("pool_key") == "XUSHI_TAIL"
-        and v567_cfg == v567_core
-        and v567_cfg == v567_html
-        and _m1_m.get("mode_key") == "M1_CLUSTER" and len(_m1_p) == 1 and (not _m1_p[0]["is_gray"])
-        and _m3_m.get("mode_key") == "M3_DEFENSE" and len(_m3_p) == 1 and _m3_p[0]["is_gray"]
-        and abs(float(_t1t2_ret or 0) - 3.3) < 0.05 and "T+2" in str(_t1t2_rsn)
-        and "build_v567_xushi_tail_pool_py" in wd_txt
-        and "xushi_tail_pool" in _gni_txt
-        and "xushi_tail_pool" in dr_txt
-        and "XUSHI_TAIL" in html_txt
-        and "repeat(5, minmax(0, 1fr))" in html_txt
-        and "T+1未大涨且不破底" in html_txt,
-        f"V56.7 第10大策略池(尾盘蓄势3模式切换B版 + T+1未大涨不破底拿至T+2 + 2×5十池布局 + 全链路联动)验真通过 (t1t2={_t1t2_ret}%)",
+        ("export_xushi_401_base_json" in wd_txt)
+        and ('XUSHI_401_BASE_OUT = "docs/xushi_401_base.json"' in wd_txt)
+        and ("renderXushi401WorkspaceV5839" in html_txt)
+        and ("const ELITE_MAX_CNT = 5;" in html_txt)
+        and ("const RAW_TOP_CNT = 5;" in html_txt)
+        and ("recordPoolCaptureBatchV5839" in html_txt)
+        and ("syncAllStaticPoolsToCaptureLogV5839" in html_txt)
+        and ("📊 蓄势401(尾盘必买)" in html_txt)
+        and ('id="btnXushiTailTab"' not in html_txt)
+        and ("🧲水下暗吸(" not in html_txt),
+        "V58.39 蓄势401精品(限5只)/原版Top5/全池捕捉记录全链路就绪，且旧尾盘蓄势与水下暗吸已干净下线",
     )
     # =========================================================================
     # [22/22] V56.8 全市场实时广度解冻 × 猎手复活 × 净池防串货 × 幽灵持仓清零门禁

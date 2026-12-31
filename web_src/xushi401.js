@@ -1,7 +1,7 @@
 /* ==================== V58.39 📊 蓄势401 · 100%复刻通达信公式 × 筹码/压力/墙融合 × 三图联动工作台 ==================== */
 (function initXushi401ModuleV5839() {
-  const LS_XS401_CACHE_KEY = "DWL_V5839_XUSHI401_CACHE_V3";
-  const ELITE_MAX_CNT = 3;
+  const LS_XS401_CACHE_KEY = "DWL_V5839_XUSHI401_CACHE_V4";
+  const ELITE_MAX_CNT = 5;
   const RAW_TOP_CNT = 5;
   const XS401 = {
     base: null,
@@ -819,7 +819,7 @@
 
     const statusTxt = XS401.scanTime
       ? `${XS401.modeLabel} · 已扫 ${XS401.scannedCnt} 种子 · ${XS401.scanTime} · 精品必买 ${sortedPrimes.length}/${ELITE_MAX_CNT} 只（已自动入捕捉台账）`
-      : "点击右侧「⚡一键实时选股」，每日严选最多 3 只精品必买（P1买红真空大中盘 → P2~P4买绿低吸）+ 原版蓄势13分Top5";
+      : "点击右侧「⚡一键实时选股」，每日严选最多 5 只精品必买（P1买红真空大中盘 → P2~P4买绿低吸）+ 原版蓄势13分Top5";
 
     const secTitle = XS401.viewMode === "RAW"
       ? `📋 原版蓄势401 · 蓄势13分前 5 名（高亮精选 · ${shownList.length}只）`
