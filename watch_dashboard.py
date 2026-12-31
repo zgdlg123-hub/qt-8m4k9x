@@ -4660,11 +4660,11 @@ def attach_v525_s_tier_defense_py(state_obj: dict) -> None:
         hot_secs = sorted([(k, int(v)) for k, v in sec_zt_map.items() if int(v) >= 4], key=lambda x: -x[1])[:8]
         tot_s = s_up_cnt + s_un_cnt
         if up_ratio < 40.0:
-            banner = f"🛡️ V58.36防守日：全市场上涨{up_ratio:.1f}%<40%，非S级标的已灰显，建议空仓观望"
+            banner = f"🛡️ V58.37防守日：全市场上涨{up_ratio:.1f}%<40%，非S级标的已灰显，建议空仓观望"
         elif tot_s > 0:
-            banner = f"🔥 V58.36主攻日：广度{up_ratio:.1f}% · 命中S级主攻 {tot_s} 只（追强{s_up_cnt} / 水下{s_un_cnt}）"
+            banner = f"🔥 V58.37主攻日：广度{up_ratio:.1f}% · 命中S级主攻 {tot_s} 只（追强{s_up_cnt} / 水下{s_un_cnt}）"
         else:
-            banner = f"⚪ V58.36观望日：广度{up_ratio:.1f}%达标但暂无满足S级主攻标的，非S级已灰显"
+            banner = f"⚪ V58.37观望日：广度{up_ratio:.1f}%达标但暂无满足S级主攻标的，非S级已灰显"
 
         state_obj["v525_s_tier_summary"] = {
             "enabled": True,

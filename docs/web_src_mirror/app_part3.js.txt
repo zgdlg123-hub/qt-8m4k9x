@@ -2148,6 +2148,9 @@ function renderRadarCardHtmlV570(it, kind) {
   if (!isSealedCard && it.radarBenignWash) {
     badges.push(`<span class="radar-badge" style="background:rgba(56,189,248,0.18);color:#7dd3fc;border:1px solid rgba(56,189,248,0.55);font-weight:800;">🔄强势洗盘·均线有撑</span>`);
   }
+  if (!isSealedCard && it.radarSeedFundFirst) {
+    badges.unshift(`<span class="radar-badge" style="background:rgba(14,165,233,0.22);color:#7dd3fc;border:1px solid rgba(56,189,248,0.68);font-weight:900;">💧资金在价先</span>`);
+  }
   if (!isSealedCard && it.radarWallState === "BROKEN") {
     badges.unshift(`<span class="radar-badge" style="background:rgba(16,185,129,0.26);color:#86efac;border:1px solid rgba(52,211,153,0.85);font-weight:900;">🚀强资金真破墙·压变撑</span>`);
   } else if (!isSealedCard && it.radarWallState === "BLOCKED") {
@@ -2180,14 +2183,27 @@ function renderRadarCardHtmlV570(it, kind) {
   const evScoreVal = Number(it.radarEvScore || 0);
   const rTier = it.radarTier || "WATCH";
   let verdictHtml = "";
-  if (rTier === "TRUE") {
-    const sTxt = it.radarIsSTier ? "🔥09:25早盘抢板" : (Number(it.chg || 0) < 0 ? "🌊水下抢跑" : "🟢真起爆");
-    verdictHtml = `<div style="margin-top:4px;padding:4px 7px;border-radius:6px;background:rgba(16,185,129,0.18);border:1px solid ${it.radarIsSTier ? "rgba(250,204,21,0.85)" : "rgba(52,211,153,0.58)"};font-size:10.5px;color:${it.radarIsSTier ? "#fef08a" : "#6ee7b7"};font-weight:800;">${sTxt}·${evScoreVal}分｜卖二扫货≤<b>${Number(it.radarLimitPx || it.px).toFixed(2)}</b>(+4%卖半/-3%损/2日)</div>`;
-  } else if (rTier === "SEALED") {
+  const _ePlan5837 = String(it.radarEntryPlan || "WATCH");
+  const _dipPx5837 = Number(it.radarDipTargetPx || 0);
+  if (rTier === "SEALED") {
     verdictHtml = `<div style="margin-top:4px;padding:3px 7px;border-radius:6px;background:rgba(148,163,184,0.12);border:1px solid rgba(148,163,184,0.35);font-size:10.2px;color:#cbd5e1;font-weight:700;">🔒已封板(仅作板块情绪锚) · 不可追买</div>`;
   } else if (rTier === "FAKE") {
     const fTxt = (Array.isArray(it.radarFakeReasons) && it.radarFakeReasons.length) ? it.radarFakeReasons.slice(0, 2).join(" · ") : "高危诱多/脉冲";
-    verdictHtml = `<div style="margin-top:4px;padding:3px 7px;border-radius:6px;background:rgba(239,68,68,0.14);border:1px solid rgba(239,68,68,0.45);font-size:10.3px;color:#fca5a5;font-weight:800;">🔴骗炮隔离：${esc(fTxt)}</div>`;
+    verdictHtml = `<div style="margin-top:4px;padding:3px 7px;border-radius:6px;background:rgba(239,68,68,0.14);border:1px solid rgba(248,113,113,0.45);font-size:10.3px;color:#fca5a5;font-weight:800;">🔴骗炮隔离：${esc(fTxt)}</div>`;
+  } else if (_ePlan5837 === "DIP_READY") {
+    verdictHtml = `<div style="margin-top:4px;padding:4px 7px;border-radius:6px;background:rgba(16,185,129,0.24);border:1px solid rgba(52,211,153,0.9);font-size:10.6px;color:#86efac;font-weight:900;">🧲回踩均线企稳·低吸买点已到！｜参考≤<b>${Number(it.radarLimitPx || it.px).toFixed(2)}</b>(破均线-1.5%损)</div>`;
+  } else if (_ePlan5837 === "LOW_IGNITE") {
+    const sTxt = it.radarIsSTier ? "🔥09:25早盘抢板" : (Number(it.chg || 0) < 0 ? "🌊水下起爆脚下" : "🎯起爆脚下·建底仓30~40%");
+    verdictHtml = `<div style="margin-top:4px;padding:4px 7px;border-radius:6px;background:rgba(16,185,129,0.18);border:1px solid ${it.radarIsSTier ? "rgba(250,204,21,0.85)" : "rgba(52,211,153,0.65)"};font-size:10.5px;color:${it.radarIsSTier ? "#fef08a" : "#6ee7b7"};font-weight:800;">${sTxt}·${evScoreVal}分｜卖二扫货≤<b>${Number(it.radarLimitPx || it.px).toFixed(2)}</b>(+4%卖半/-2.5%损)</div>`;
+  } else if (_ePlan5837 === "BREAKOUT_RIGHT") {
+    verdictHtml = `<div style="margin-top:4px;padding:4px 7px;border-radius:6px;background:rgba(16,185,129,0.20);border:1px solid rgba(52,211,153,0.75);font-size:10.5px;color:#6ee7b7;font-weight:800;">🚀真破墙右侧·轻仓跟进｜参考≤<b>${Number(it.radarLimitPx || it.px).toFixed(2)}</b>(回破压线即走)</div>`;
+  } else if (_ePlan5837 === "WAIT_DIP") {
+    verdictHtml = `<div style="margin-top:4px;padding:4px 7px;border-radius:6px;background:rgba(245,158,11,0.16);border:1px solid rgba(251,191,36,0.62);font-size:10.4px;color:#fde68a;font-weight:800;">🧲已拉高·勿追红柱｜等回踩均线 <b>${_dipPx5837 > 0 ? _dipPx5837.toFixed(2) : "--"}</b> 元低吸(企稳自动报警)</div>`;
+  } else if (_ePlan5837 === "OVERHIGH_SKIP") {
+    verdictHtml = `<div style="margin-top:4px;padding:3px 7px;border-radius:6px;background:rgba(239,68,68,0.14);border:1px solid rgba(248,113,113,0.48);font-size:10.3px;color:#fca5a5;font-weight:800;">🚫已涨高错过买点·空仓禁追（持仓看趋势 / 找同板块低位补涨）</div>`;
+  } else if (rTier === "TRUE") {
+    const sTxt = it.radarIsSTier ? "🔥09:25早盘抢板" : (Number(it.chg || 0) < 0 ? "🌊水下抢跑" : "🟢真起爆");
+    verdictHtml = `<div style="margin-top:4px;padding:4px 7px;border-radius:6px;background:rgba(16,185,129,0.18);border:1px solid rgba(52,211,153,0.58);font-size:10.5px;color:#6ee7b7;font-weight:800;">${sTxt}·${evScoreVal}分｜卖二扫货≤<b>${Number(it.radarLimitPx || it.px).toFixed(2)}</b>(+4%卖半/-3%损/2日)</div>`;
   } else if (Array.isArray(it.radarMissing) && it.radarMissing.length) {
     verdictHtml = `<div style="margin-top:4px;padding:3px 7px;border-radius:6px;background:rgba(245,158,11,0.10);border:1px solid rgba(251,191,36,0.35);font-size:10.2px;color:#fde68a;">🟡验真差：${esc(it.radarMissing.slice(0, 3).join(" / "))}</div>`;
   }
@@ -2337,22 +2353,33 @@ function renderLiveSurgeRadarPageV570(preserveScroll = false) {
   };
   const _isWallBlocked5824 = (x) => Boolean(x && x.radarTier !== "SEALED" && (x.radarHardReject || x.radarThinPad || x.radarHeavyOv || x.radarWallState === "BLOCKED" || x.radarStallWall || x.radarWallTag === "HEAVY" || x.radarFundDiverge));
   const actionTop = (Array.isArray(V49.radarActionTopListV579) ? V49.radarActionTopListV579 : []).filter((x) => !_isWallBlocked5824(x) && !x.radarDormant);
-  const _allRadarNow5831 = [...actionTop, ...s, ...p, ...u];
+  const dipSniperTop = (Array.isArray(V49.radarDipSniperTopListV5837) ? V49.radarDipSniperTopListV5837 : []).filter((x) => !_isWallBlocked5824(x) && !x.radarDormant);
+  const _allRadarNow5831 = [...actionTop, ...dipSniperTop, ...s, ...p, ...u];
   if (typeof recordDynamicPicksV5831 === "function") {
     try { recordDynamicPicksV5831(_allRadarNow5831); } catch (_) {}
   }
   if (typeof syncOffboardDynWallStateV5836 === "function") {
     try { syncOffboardDynWallStateV5836(_allRadarNow5831); } catch (_) {}
   }
-  const actionZoneHtml = actionTop.length
-    ? `<div style="margin-bottom:10px;padding:10px 10px 8px;border-radius:12px;background:linear-gradient(135deg,rgba(16,185,129,0.12),rgba(250,204,21,0.08));border:1px solid rgba(52,211,153,0.65);">
+  const _buyZoneHtml5837 = actionTop.length
+    ? `<div style="margin-bottom:10px;padding:10px 10px 8px;border-radius:12px;background:linear-gradient(135deg,rgba(16,185,129,0.14),rgba(250,204,21,0.08));border:1px solid rgba(52,211,153,0.72);">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
-          <span style="font-size:12.5px;font-weight:900;color:#fef08a;">👑 第一屏·立即出手战区 (${actionTop.length}只) · P0王炸 &gt; P1马前炮点火 &gt; P2主升加速 &gt; P3妖王撬板哨</span>
-          <span style="font-size:10.3px;color:#6ee7b7;font-weight:700;">去60日一刀切 · 薄底垫/重套牢/死墙/背离硬排除 · 捕捉轨迹永不覆盖</span>
+          <span style="font-size:12.5px;font-weight:900;color:#86efac;">🎯 黄金起爆 / 低吸已到战区 (${actionTop.length}只) · 可直接建30~40%底仓</span>
+          <span style="font-size:10.3px;color:#fef08a;font-weight:700;">仅收低位起爆(≤+3.5%贴均线) / 回踩企稳 / 真破墙 · 绝不喊追高</span>
         </div>
         <div class="radar-grid">${actionTop.map((it) => renderRadarCardHtmlV570(it, it.radarTrack === "DT_REV" ? "unseal" : (it.chg < 0 ? "pull" : "surge"))).join("")}</div>
       </div>`
-    : trueBannerHtml;
+    : "";
+  const _dipZoneHtml5837 = dipSniperTop.length
+    ? `<div style="margin-bottom:10px;padding:9px 10px 8px;border-radius:12px;background:linear-gradient(135deg,rgba(245,158,11,0.12),rgba(56,189,248,0.08));border:1px solid rgba(251,191,36,0.58);">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px;flex-wrap:wrap;">
+          <span style="font-size:12.2px;font-weight:900;color:#fde68a;">🧲 强股低吸狙击区 (${dipSniperTop.length}只) · 勿追红柱，等回踩分时均线企稳自动报警</span>
+          <span style="font-size:10.2px;color:#7dd3fc;font-weight:700;">已确认有真主力(+3.5%~+6.2%) · 按距均线由近到远排序</span>
+        </div>
+        <div class="radar-grid">${dipSniperTop.map((it) => renderRadarCardHtmlV570(it, it.chg < 0 ? "pull" : "surge")).join("")}</div>
+      </div>`
+    : "";
+  const actionZoneHtml = (_buyZoneHtml5837 || _dipZoneHtml5837) ? (_buyZoneHtml5837 + _dipZoneHtml5837) : trueBannerHtml;
   const secs = [];
   const pushSec = (show, title, sub, arr, kind, emptyTxt) => {
     if (!show) return;
@@ -2442,28 +2469,31 @@ function triggerRadarTrueStrongAlertV572(trueList) {
   if (!V49._alertedEdgeMapV5835) V49._alertedEdgeMapV5835 = {};
   const nowA = Date.now();
   const freshList = trueList.filter((x) => {
-    if (!x || !x.code || x.radarDormant || x.radarHardReject) return false;
+    if (!x || !x.code || x.radarDormant || x.radarHardReject || x.radarEntryPlan === "OVERHIGH_SKIP") return false;
     const prev = V49._alertedEdgeMapV5835[x.code];
     const px = Number(x.px || 0);
     const isWallBrk = x.radarWallState === "BROKEN";
     const isBoxBrk = Boolean(x.radarBoxBroken);
+    const isDipRdy = x.radarEntryPlan === "DIP_READY";
     if (!prev) {
-      V49._alertedEdgeMapV5835[x.code] = { ts: nowA, px, wallBrk: isWallBrk, boxBrk: isBoxBrk };
+      V49._alertedEdgeMapV5835[x.code] = { ts: nowA, px, wallBrk: isWallBrk, boxBrk: isBoxBrk, dipRdy: isDipRdy };
       return true;
     }
-    const newBreakout = (isWallBrk && !prev.wallBrk) || (isBoxBrk && !prev.boxBrk);
-    const newHighStep = (nowA - prev.ts >= 60000) && px > 0 && prev.px > 0 && (px >= prev.px * 1.01);
+    const newBreakout = (isWallBrk && !prev.wallBrk) || (isBoxBrk && !prev.boxBrk) || (isDipRdy && !prev.dipRdy);
+    const newHighStep = (nowA - prev.ts >= 60000) && px > 0 && prev.px > 0 && (px >= prev.px * 1.01) && Number(x.chg || 0) <= 6.0;
     if (newBreakout || newHighStep) {
-      V49._alertedEdgeMapV5835[x.code] = { ts: nowA, px: Math.max(px, prev.px), wallBrk: prev.wallBrk || isWallBrk, boxBrk: prev.boxBrk || isBoxBrk };
+      V49._alertedEdgeMapV5835[x.code] = { ts: nowA, px: Math.max(px, prev.px), wallBrk: prev.wallBrk || isWallBrk, boxBrk: prev.boxBrk || isBoxBrk, dipRdy: prev.dipRdy || isDipRdy };
       return true;
     }
     return false;
   });
   if (!freshList.length) return;
-  // V58.5 选项 B 四级全响铃区分音效：P0急促3连 / P1清脆双音 / P2高音单鸣 / P3低沉警示
+  // V58.5/V58.37 精准分音效：P0急促3连 / 回踩企稳与低位起爆清脆双音 / P2单鸣 / P3低沉警示
   const topPrio = Math.min(...freshList.map((x) => Number(x.radarPrio ?? 3)));
   const hasP0 = topPrio === 0;
-  const hasP1 = topPrio === 1;
+  const hasDip = freshList.some((x) => x.radarEntryPlan === "DIP_READY");
+  const hasLow = freshList.some((x) => x.radarEntryPlan === "LOW_IGNITE");
+  const hasP1 = topPrio === 1 || hasDip || hasLow;
   const hasP3 = topPrio === 3;
   try {
     if (navigator && typeof navigator.vibrate === "function") {
@@ -2492,7 +2522,11 @@ function triggerRadarTrueStrongAlertV572(trueList) {
     }
   } catch (_) {}
   const hasBrk = freshList.some((x) => x.radarWallState === "BROKEN" || x.radarBoxBroken);
-  const tag = hasBrk ? "🚀真破墙/破箱体" : (hasP0 ? "🎯P0王炸点火" : (hasP1 ? "🚀P1马前炮点火" : (hasP3 ? "🟣P3妖王撬板哨" : "⚡P2主升加速")));
+  const tag = hasDip
+    ? "🧲回踩均线企稳·低吸买点"
+    : (hasLow
+      ? "🎯低位起爆脚下·建底仓"
+      : (hasBrk ? "🚀真破墙/破箱体" : (hasP0 ? "🎯P0王炸点火" : (hasP3 ? "🟣P3妖王撬板哨" : "⚡强主升确认"))));
   const msg = `${tag}(${freshList.length}只)：${freshList.slice(0, 3).map((x) => `${x.name} ${x.chg >= 0 ? "+" : ""}${Number(x.chg || 0).toFixed(1)}%`).join(" · ")}`;
   if (typeof showToast === "function") showToast(msg, "ok", 7000);
   try {

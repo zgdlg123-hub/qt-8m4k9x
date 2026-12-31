@@ -1006,6 +1006,8 @@ function getTodayDynHitChainHtmlV5834(code, liveIt = null) {
   const isDormantNow = Boolean(liveIt && liveIt.radarDormant);
   const hasMissingNow = Boolean(liveIt && liveIt.radarTier !== "TRUE" && liveIt.radarTier !== "SEALED" && Array.isArray(liveIt.radarMissing) && liveIt.radarMissing.length > 0);
 
+  const _ePlan5837 = String((liveIt && liveIt.radarEntryPlan) || "");
+  const _dipPx5837 = Number((liveIt && liveIt.radarDipTargetPx) || 0);
   let statusBadge = "";
   if (isFakeNow) {
     statusBadge = `<span style="padding:1px 6px;border-radius:99px;font-size:9.8px;font-weight:900;background:rgba(239,68,68,0.22);color:var(--up);border:1px solid rgba(248,113,113,0.6);">🔴背离/骗炮·禁买</span>`;
@@ -1016,12 +1018,18 @@ function getTodayDynHitChainHtmlV5834(code, liveIt = null) {
     statusBadge = `<span style="padding:1px 6px;border-radius:99px;font-size:9.8px;font-weight:900;background:rgba(148,163,184,0.22);color:var(--txt-2);border:1px solid rgba(148,163,184,0.5);">🧊横盘休眠·待突破</span>`;
   } else if (brokeFirst) {
     statusBadge = `<span style="padding:1px 6px;border-radius:99px;font-size:9.8px;font-weight:900;background:rgba(239,68,68,0.18);color:var(--up);border:1px solid rgba(248,113,113,0.45);">⚠️跌破首捕(${curRel.toFixed(1)}%)</span>`;
+  } else if (_ePlan5837 === "OVERHIGH_SKIP") {
+    statusBadge = `<span style="padding:1px 6px;border-radius:99px;font-size:9.8px;font-weight:900;background:rgba(239,68,68,0.18);color:var(--up);border:1px solid rgba(248,113,113,0.5);">🚫已涨高·空仓勿追</span>`;
+  } else if (_ePlan5837 === "DIP_READY") {
+    statusBadge = `<span style="padding:1px 6px;border-radius:99px;font-size:9.8px;font-weight:900;background:rgba(16,185,129,0.28);color:var(--dn);border:1px solid rgba(52,211,153,0.85);">🧲回踩均线·低吸买点!</span>`;
   } else if (isBrokenNow) {
     statusBadge = `<span style="padding:1px 6px;border-radius:99px;font-size:9.8px;font-weight:900;background:rgba(16,185,129,0.26);color:var(--dn);border:1px solid rgba(52,211,153,0.8);">🚀真破墙·加速确认</span>`;
+  } else if (_ePlan5837 === "WAIT_DIP") {
+    statusBadge = `<span style="padding:1px 6px;border-radius:99px;font-size:9.8px;font-weight:800;background:rgba(245,158,11,0.18);color:var(--gold);border:1px solid rgba(245,158,11,0.55);">🧲勿追红柱·等回踩${_dipPx5837 > 0 ? _dipPx5837.toFixed(2) : "均线"}</span>`;
   } else if (hasMissingNow) {
     statusBadge = `<span style="padding:1px 6px;border-radius:99px;font-size:9.8px;font-weight:800;background:rgba(245,158,11,0.16);color:var(--gold);border:1px solid rgba(245,158,11,0.45);">⚠️暂缓入场(见下方验真)</span>`;
   } else if (rec.confirmedEntry) {
-    statusBadge = `<span style="padding:1px 6px;border-radius:99px;font-size:9.8px;font-weight:900;background:rgba(16,185,129,0.22);color:var(--dn);border:1px solid rgba(52,211,153,0.55);">${rec.entryKind === "DIP_HOLD" ? "✅回踩承接·可入场" : (rec.entryKind === "WALL_BREAK" ? "🚀破墙确认·可入场" : "✅连推确认·可入场")}</span>`;
+    statusBadge = `<span style="padding:1px 6px;border-radius:99px;font-size:9.8px;font-weight:900;background:rgba(16,185,129,0.22);color:var(--dn);border:1px solid rgba(52,211,153,0.55);">${_ePlan5837 === "LOW_IGNITE" ? "🎯起爆脚下·建底仓" : (rec.entryKind === "DIP_HOLD" ? "✅回踩承接·可入场" : (rec.entryKind === "WALL_BREAK" ? "🚀破墙确认·可入场" : "✅连推确认·可入场"))}</span>`;
   } else {
     statusBadge = `<span style="padding:1px 6px;border-radius:99px;font-size:9.8px;font-weight:800;background:rgba(245,158,11,0.16);color:var(--gold);border:1px solid rgba(245,158,11,0.4);">👀二次观察</span>`;
   }
@@ -1146,8 +1154,10 @@ function recordDynamicPicksV5831(list) {
         ],
         confirmedEntry: true,
         entryPx: px,
+        entryChg: chg,
         entryTime: hms.slice(0, 5),
         entryKind: promoKind,
+        entryPlan: String(it.radarEntryPlan || (chg <= 3.5 ? "LOW_IGNITE" : (chg > 5.0 ? "OVERHIGH_SKIP" : "WAIT_DIP"))),
         wallPaused: false,
         wallReason: "",
         lastEventEpoch: nowMs,
@@ -1440,19 +1450,21 @@ function renderDynPickLogModalV5831() {
   const todayCnt = log.filter((r) => r.date === ymd).length;
   const allStat = _v5834CalcGroupStat(log, false);
   const entryStat = _v5834CalcGroupStat(log, true);
-  const pushRows = log.filter((r) => r.entryKind !== "DIP_HOLD");
-  const dipRows = log.filter((r) => r.entryKind === "DIP_HOLD");
+  const lowRows5837 = log.filter((r) => r.entryPlan === "LOW_IGNITE" || Number(r.entryChg ?? r.firstChg ?? 0) <= 3.5);
+  const dipRows5837 = log.filter((r) => r.entryKind === "DIP_HOLD" || r.entryPlan === "DIP_READY");
+  const hiRows5837 = log.filter((r) => r.entryPlan === "OVERHIGH_SKIP" || Number(r.entryChg ?? r.firstChg ?? 0) > 5.0);
   const thickRows = log.filter((r) => Number(r.sup08 || 0) >= 25);
   const lightOvRows = log.filter((r) => Number(r.ov05 ?? 99) <= 8);
-  const pStat = _v5834CalcGroupStat(pushRows, false);
-  const dStat = _v5834CalcGroupStat(dipRows, false);
+  const lowStat = _v5834CalcGroupStat(lowRows5837, true);
+  const dStat = _v5834CalcGroupStat(dipRows5837, true);
+  const hiStat = _v5834CalcGroupStat(hiRows5837, true);
   const tStat = _v5834CalcGroupStat(thickRows, false);
   const lStat = _v5834CalcGroupStat(lightOvRows, false);
   statsEl.innerHTML = `
     <div class="v5831-kpi"><div class="v5831-kpi-k">二次转正捕捉</div><div class="v5831-kpi-v">${log.length} <span style="font-size:11px;color:var(--txt-3);">(今日${todayCnt}${pendCnt ? `·静默观察${pendCnt}` : ""})</span></div></div>
     <div class="v5831-kpi"><div class="v5831-kpi-k">①首捕价起算胜率/均盈</div><div class="v5831-kpi-v ${allStat.avg >= 0 ? "up" : "dn"}">${allStat.wr.toFixed(0)}% · ${allStat.avg >= 0 ? "+" : ""}${allStat.avg.toFixed(2)}%</div></div>
     <div class="v5831-kpi"><div class="v5831-kpi-k">②转正入场价起算胜率/均盈</div><div class="v5831-kpi-v ${entryStat.avg >= 0 ? "up" : "dn"}">${entryStat.wr.toFixed(0)}% · ${entryStat.avg >= 0 ? "+" : ""}${entryStat.avg.toFixed(2)}%</div></div>
-    <div class="v5831-kpi"><div class="v5831-kpi-k">📈连推(${pStat.n}) vs 🛡️回踩(${dStat.n})</div><div class="v5831-kpi-v" style="font-size:13px;">${pStat.avg >= 0 ? "+" : ""}${pStat.avg.toFixed(1)}% / ${dStat.avg >= 0 ? "+" : ""}${dStat.avg.toFixed(1)}%</div></div>
+    <div class="v5831-kpi"><div class="v5831-kpi-k">🎯低位≤3.5%(${lowStat.n}) vs 🧲回踩(${dStat.n}) vs ⚠️高位(${hiStat.n})</div><div class="v5831-kpi-v" style="font-size:12.5px;">${lowStat.avg >= 0 ? "+" : ""}${lowStat.avg.toFixed(1)}% / ${dStat.avg >= 0 ? "+" : ""}${dStat.avg.toFixed(1)}% / ${hiStat.avg >= 0 ? "+" : ""}${hiStat.avg.toFixed(1)}%</div></div>
     <div class="v5831-kpi"><div class="v5831-kpi-k">🛡️厚底垫(${tStat.n}) / 🪶轻筹(${lStat.n})</div><div class="v5831-kpi-v" style="font-size:13px;">${tStat.wr.toFixed(0)}% / ${lStat.wr.toFixed(0)}%</div></div>
   `;
   if (!log.length) {
