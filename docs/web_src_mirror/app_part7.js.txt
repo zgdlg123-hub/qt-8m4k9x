@@ -1966,6 +1966,1109 @@ function exportPaperTradesV5831() {
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 
+
+/* ==================== V58.39 📊 蓄势401 实时选股引擎 × 筹码/压力位/吃墙融合打分 × 三图联动工作台 ==================== */
+const KEY_XUSHI401_CACHE_V5839 = "DWL_V5839_XUSHI401_RESULTS";
+const X401_STATE = {
+  items: [],
+  scanning: false,
+  progDone: 0,
+  progTotal: 0,
+  progMsg: "",
+  sortBy: "FUSION",      // FUSION | XS401 | CHIP | CHG
+  filterMode: "ALL",     // ALL | PASS7 | CLEAN_WALL | TOP20
+  selectedCode: "",
+  leftTab: "kline",      // kline | fs
+  lastScanAt: "",
+  mainChartInst: null,
+  cyqChartInst: null
+};
+
+function _x401LoadCacheV5839() {
+  if (X401_STATE.items.length) return X401_STATE.items;
+  try {
+    const raw = JSON.parse(localStorage.getItem(KEY_XUSHI401_CACHE_V5839) || "null");
+    if (raw && Array.isArray(raw.items) && raw.items.length) {
+      X401_STATE.items = raw.items;
+      X401_STATE.lastScanAt = String(raw.scannedAt || "");
+      if (!X401_STATE.selectedCode && raw.items[0]) X401_STATE.selectedCode = raw.items[0].code;
+    }
+  } catch (_) {}
+  return X401_STATE.items;
+}
+
+function _x401SaveCacheV5839() {
+  try {
+    const slim = (X401_STATE.items || []).slice(0, 80).map((it) => {
+      const cp = Object.assign({}, it);
+      delete cp.series;
+      return cp;
+    });
+    localStorage.setItem(KEY_XUSHI401_CACHE_V5839, JSON.stringify({
+      scannedAt: X401_STATE.lastScanAt || "",
+      items: slim
+    }));
+  } catch (_) {}
+}
+
+function _x401EmaArrV5839(arr, period) {
+  const n = arr.length;
+  const out = new Array(n).fill(0);
+  if (!n) return out;
+  const k = 2.0 / (period + 1);
+  out[0] = Number(arr[0] || 0);
+  for (let i = 1; i < n; i++) {
+    const v = Number(arr[i] || 0);
+    out[i] = v * k + out[i - 1] * (1.0 - k);
+  }
+  return out;
+}
+
+/**
+ * 1:1 精确复刻通达信「蓄势」主/副图/选股公式 + .401 排序值
+ * T1 = (EMA(C,5)+EMA(C,8)+EMA(C,13)+EMA(C,21)+EMA(C,34)+EMA(C,55))/6
+ * AA = EMA(T1,3), BB = EMA(T1,5), CC = (C-BB)/BB*100
+ * T2 = EMA(CC,3), T3 = EMA(T2,3), ZZ = (REF(C,1)-REF(C,2))/REF(C,2)*100
+ */
+function computeXushi401SeriesV5839(bars) {
+  if (!Array.isArray(bars) || bars.length < 60) return null;
+  const n = bars.length;
+  const dates = new Array(n);
+  const O = new Array(n), C = new Array(n), H = new Array(n), L = new Array(n), V = new Array(n), HSL = new Array(n);
+  for (let i = 0; i < n; i++) {
+    const b = bars[i];
+    dates[i] = String(b[0] || "");
+    O[i] = Number(b[1] || 0);
+    C[i] = Number(b[2] || 0);
+    H[i] = Number(b[3] || C[i]);
+    L[i] = Number(b[4] || C[i]);
+    V[i] = Number(b[5] || 0);
+    HSL[i] = Number(b[7] || 0);
+  }
+  const e5 = _x401EmaArrV5839(C, 5);
+  const e8 = _x401EmaArrV5839(C, 8);
+  const e13 = _x401EmaArrV5839(C, 13);
+  const e21 = _x401EmaArrV5839(C, 21);
+  const e34 = _x401EmaArrV5839(C, 34);
+  const e55 = _x401EmaArrV5839(C, 55);
+
+  const T1 = new Array(n);
+  for (let i = 0; i < n; i++) {
+    T1[i] = (e5[i] + e8[i] + e13[i] + e21[i] + e34[i] + e55[i]) / 6.0;
+  }
+  const AA = _x401EmaArrV5839(T1, 3);
+  const BB = _x401EmaArrV5839(T1, 5);
+  const CC = new Array(n);
+  for (let i = 0; i < n; i++) {
+    CC[i] = BB[i] > 0 ? ((C[i] - BB[i]) / BB[i]) * 100.0 : 0;
+  }
+  const T2 = _x401EmaArrV5839(CC, 3);
+  const T3 = _x401EmaArrV5839(T2, 3);
+
+  const i = n - 1;
+  const prevC = i >= 1 ? C[i - 1] : C[i];
+  const prev2C = i >= 2 ? C[i - 2] : prevC;
+  const zz = prev2C > 0 ? ((prevC - prev2C) / prev2C) * 100.0 : 0;
+  const pct = prevC > 0 ? ((C[i] - prevC) / prevC) * 100.0 : 0;
+
+  let vSum5 = 0;
+  for (let k = Math.max(0, i - 5); k < i; k++) vSum5 += V[k];
+  const vMa5 = i > 0 ? (vSum5 / Math.min(5, i)) : V[i];
+  const vr5 = vMa5 > 0 ? (V[i] / vMa5) : 1.0;
+
+  let lo60 = Infinity;
+  for (let k = Math.max(0, i - 59); k <= i; k++) {
+    if (L[k] > 0 && L[k] < lo60) lo60 = L[k];
+  }
+  const g60 = (lo60 > 0 && isFinite(lo60)) ? ((C[i] - lo60) / lo60) * 100.0 : 0;
+
+  const t1Now = T1[i], aaNow = AA[i], bbNow = BB[i], ccNow = CC[i], t2Now = T2[i], t3Now = T3[i];
+  const aaPrev = i >= 1 ? AA[i - 1] : aaNow;
+  const bbPrev = i >= 1 ? BB[i - 1] : bbNow;
+  const t2Prev = i >= 1 ? T2[i - 1] : t2Now;
+  const t3Prev = i >= 1 ? T3[i - 1] : t3Now;
+
+  const amp = Math.max(H[i] - L[i], 1e-6);
+  const upperSh = ((H[i] - Math.max(O[i], C[i])) / amp) * 100.0;
+
+  // 7项通达信蓄势核心自检条件
+  const c1 = zz < 9.5;
+  const c2 = C[i] >= O[i] && C[i] >= prevC;
+  const c3 = C[i] > t1Now;
+  const c4 = aaNow >= aaPrev && bbNow >= bbPrev;
+  const c5 = t2Now >= t3Now && t2Now >= t2Prev;
+  const c6 = ccNow >= 0.0 && ccNow <= 8.5;
+  const c7 = vr5 >= 0.65 && vr5 <= 3.2 && upperSh <= 42.0;
+
+  const cond7 = [
+    { k: "c1", name: "① 昨非涨停", ok: c1, val: `昨${zz >= 0 ? "+" : ""}${zz.toFixed(1)}%`, rule: "ZZ < 9.5%" },
+    { k: "c2", name: "② 今日收阳", ok: c2, val: `${pct >= 0 ? "+" : ""}${pct.toFixed(2)}%`, rule: "C≥O 且 C≥昨收" },
+    { k: "c3", name: "③ 站稳T1线", ok: c3, val: `${C[i].toFixed(2)}>${t1Now.toFixed(2)}`, rule: "现价 > 6EMA均值" },
+    { k: "c4", name: "④ AA/BB上行", ok: c4, val: `AA${aaNow >= aaPrev ? "↗" : "↘"} BB${bbNow >= bbPrev ? "↗" : "↘"}`, rule: "趋势通道拐头向上" },
+    { k: "c5", name: "⑤ T2强于T3", ok: c5, val: `${t2Now.toFixed(2)}/${t3Now.toFixed(2)}`, rule: "T2≥T3 且 T2走升" },
+    { k: "c6", name: "⑥ CC安全偏离", ok: c6, val: `CC=${ccNow.toFixed(2)}%`, rule: "0% ≤ CC ≤ 8.5%" },
+    { k: "c7", name: "⑦ 量价健康", ok: c7, val: `量${vr5.toFixed(2)}x·上影${upperSh.toFixed(0)}%`, rule: "0.65~3.2x · 非避雷针" }
+  ];
+  const passCnt = cond7.filter((x) => x.ok).length;
+
+  // 通达信 .401 蓄势强度原值
+  const chSpread = bbNow > 0 ? ((aaNow - bbNow) / bbNow) * 100.0 : 0;
+  const xs401Val = Number((
+    ccNow * 1.0 +
+    (t2Now - t3Now) * 2.5 +
+    (t2Now - t2Prev) * 4.0 +
+    chSpread * 3.0 +
+    (t2Now > t3Now && t2Prev <= t3Prev ? 2.5 : 0)
+  ).toFixed(2));
+
+  // 标注近60日内的历史蓄势共振点索引
+  const sigIdxs = [];
+  const startSig = Math.max(55, n - 60);
+  for (let k = startSig; k < n; k++) {
+    const okK = (C[k] > O[k]) && (C[k] > T1[k]) && (AA[k] >= AA[k - 1]) && (T2[k] >= T3[k]) && (T2[k] > T2[k - 1]) && (CC[k] >= 0 && CC[k] <= 7.5);
+    const prevOk = (k > 55) && (T2[k - 1] >= T3[k - 1]) && (C[k - 1] > T1[k - 1]);
+    if (okK && (!prevOk || k === n - 1)) sigIdxs.push(k);
+  }
+
+  return {
+    dates, O, C, H, L, V, HSL, T1, AA, BB, CC, T2, T3,
+    sigIdxs,
+    last: {
+      date: dates[i],
+      px: C[i],
+      prevC,
+      pct: Number(pct.toFixed(2)),
+      zz: Number(zz.toFixed(2)),
+      t1: Number(t1Now.toFixed(2)),
+      aa: Number(aaNow.toFixed(2)),
+      bb: Number(bbNow.toFixed(2)),
+      cc: Number(ccNow.toFixed(2)),
+      t2: Number(t2Now.toFixed(2)),
+      t3: Number(t3Now.toFixed(2)),
+      vr5: Number(vr5.toFixed(2)),
+      g60: Number(g60.toFixed(1)),
+      upperSh: Number(upperSh.toFixed(1)),
+      hsl: Number(HSL[i].toFixed(2)),
+      xs401Val,
+      passCnt,
+      cond7,
+      isGoldCross: Boolean(t2Now >= t3Now && t2Prev < t3Prev)
+    }
+  };
+}
+
+/**
+ * 蓄势401 × 系统现有筹码分 + 压力位 + 五档吃墙 100分融合评分器
+ */
+function scoreXushi401FusionV5839(code, xsRes, qt, anc, cyqOpt) {
+  const L = xsRes.last;
+  const q = qt || (V49.liveQt && V49.liveQt[code]) || {};
+  const a = anc || (typeof ANCHOR_MAP !== "undefined" && ANCHOR_MAP[code]) || {};
+  const cyq = cyqOpt || (V49.cyqMemCache && V49.cyqMemCache[code] && V49.cyqMemCache[code].res) || null;
+  const px = Number(q.price || L.px || a.c || 0);
+  const prevC = Number(q.prevClose || L.prevC || px || 0);
+  const chg = (px > 0 && prevC > 0) ? Number((((px - prevC) / prevC) * 100).toFixed(2)) : L.pct;
+
+  // 1) 蓄势形态分 (45分)
+  let sXushi = Math.round((L.passCnt / 7.0) * 28);
+  if (L.t2 >= L.t3 && L.t2 > 0) sXushi += 6;
+  if (L.isGoldCross) sXushi += 4;
+  if (L.cc >= 0.3 && L.cc <= 4.8) sXushi += 7;
+  else if (L.cc > 4.8 && L.cc <= 8.5) sXushi += 3;
+  else if (L.cc > 10.0) sXushi -= 6;
+  sXushi = Math.max(0, Math.min(45, sXushi));
+
+  // 2) 筹码结构分 (25分 · 复用 CYQ_V2 真源)
+  const ov05 = Number((cyq && cyq.ov05Pct != null) ? cyq.ov05Pct : (a.ov05 != null ? a.ov05 : 14));
+  const sup08 = Number((cyq && cyq.sup08Pct != null) ? cyq.sup08Pct : (a.sup08 != null ? a.sup08 : 14));
+  const scr = Number((cyq && cyq.scr != null) ? cyq.scr : (a.scr != null ? a.scr : 16));
+  const dBreak = Number((cyq && cyq.dBreak != null) ? cyq.dBreak : (a.d_brk != null ? a.d_brk : 0.8));
+  const chipRatio = Number((sup08 / Math.max(ov05, 1.0)).toFixed(2));
+  let sChip = 0;
+  if (ov05 <= 5.0) sChip += 11;
+  else if (ov05 <= 10.0) sChip += 8;
+  else if (ov05 <= 16.0) sChip += 4;
+  else if (ov05 >= 22.0) sChip -= 4;
+  if (sup08 >= 25.0) sChip += 7;
+  else if (sup08 >= 15.0) sChip += 5;
+  else if (sup08 >= 10.0) sChip += 2;
+  else sChip -= 3;
+  if (chipRatio >= 2.2) sChip += 4;
+  else if (chipRatio >= 1.2) sChip += 2;
+  if (scr > 0 && scr <= 12.5) sChip += 3;
+  else if (scr > 0 && scr <= 16.5) sChip += 2;
+  sChip = Math.max(0, Math.min(25, sChip));
+
+  // 3) 压力位空间分 (15分)
+  const res1Px = Number((cyq && cyq.firstResPx) || a.res1 || a.res || 0);
+  const sup1Px = Number((cyq && cyq.sup1Px) || a.sup1 || 0);
+  const distRes = (res1Px > 0 && px > 0) ? Number((((res1Px - px) / px) * 100).toFixed(1)) : Number(a.d_res1 ?? 5.5);
+  const isVacuum = Boolean(distRes >= 12.0 || Number(a.vac || 0) === 1);
+  const isIronWall = Boolean((cyq && cyq.dBreakIsIron) || (ov05 >= 24.0 && distRes < 3.5));
+  let sRes = 0;
+  if (distRes >= 12.0) sRes = 15;
+  else if (distRes >= 7.0) sRes = 12;
+  else if (distRes >= 4.0) sRes = 9;
+  else if (distRes >= 2.2) sRes = 4;
+  else sRes = 0;
+
+  // 4) 五档吃墙 & 实时资金分 (15分)
+  const wb = (typeof computeOrderBookWallV575 === "function")
+    ? computeOrderBookWallV575(q, q.amtWan, q.vr || L.vr5, chg >= 9.5)
+    : { hasBook5: false, wallTag: "", labelPlain: "五档待刷", wallEatSec: null, askBidRatio5: null };
+  const outerR = Number(q.outerRatio ?? 52);
+  let sWall = 7;
+  if (wb.wallTag === "LIGHT") sWall = 11;
+  else if (wb.wallTag === "EAT") sWall = 10;
+  else if (wb.wallTag === "MID") sWall = 5;
+  else if (wb.wallTag === "HEAVY") sWall = 0;
+  if (outerR >= 56) sWall += 4;
+  else if (outerR >= 51) sWall += 2;
+  else if (outerR < 46) sWall -= 3;
+  sWall = Math.max(0, Math.min(15, sWall));
+
+  // 低位加分 / 高位与硬墙熔断封顶
+  const g60 = Number(a.g60 != null ? a.g60 : L.g60);
+  let posAdj = g60 <= 15.0 ? 3 : (g60 >= 45.0 ? -8 : 0);
+  let total = Math.max(0, Math.min(99, Math.round(sXushi + sChip + sRes + sWall + posAdj)));
+  let vetoTag = "";
+  if (isIronWall) {
+    total = Math.min(total, 39);
+    vetoTag = "🔴贴身巨套墙";
+  } else if (wb.wallTag === "HEAVY") {
+    total = Math.min(total, 48);
+    vetoTag = "🧱五档死墙";
+  } else if (distRes > 0 && distRes < 2.2) {
+    total = Math.min(total, 52);
+    vetoTag = "🧱贴近压力墙";
+  }
+
+  return {
+    code,
+    name: String(q.name || a.name || (typeof getStockDisplayNameV51 === "function" ? getStockDisplayNameV51(code) : code)).trim(),
+    ind: String(q.ind || a.ind || (typeof getStockDisplayIndV51 === "function" ? getStockDisplayIndV51(code) : "主板")).trim(),
+    px: Number(px.toFixed(2)),
+    prevC: Number(prevC.toFixed(2)),
+    chg,
+    amtWan: Math.round(Number(q.amtWan || a.amt20 || 0)),
+    hsl: Number((q.hsl || L.hsl || 0).toFixed(1)),
+    outerR: Number(outerR.toFixed(0)),
+    xs401Val: L.xs401Val,
+    passCnt: L.passCnt,
+    cond7: L.cond7,
+    t1: L.t1,
+    aa: L.aa,
+    bb: L.bb,
+    cc: L.cc,
+    t2: L.t2,
+    t3: L.t3,
+    vr5: L.vr5,
+    g60: Number(g60.toFixed(1)),
+    isGoldCross: L.isGoldCross,
+    ov05: Number(ov05.toFixed(1)),
+    sup08: Number(sup08.toFixed(1)),
+    scr: Number(scr.toFixed(1)),
+    dBreak: Number(dBreak.toFixed(2)),
+    chipRatio,
+    res1Px: Number(res1Px.toFixed(2)),
+    sup1Px: Number(sup1Px.toFixed(2)),
+    distRes: Number(distRes.toFixed(1)),
+    isVacuum,
+    isIronWall,
+    wallTag: wb.wallTag || "",
+    wallLabel: wb.labelPlain || "五档待刷",
+    wallEatSec: wb.wallEatSec,
+    fusionScore: total,
+    subScores: { xushi: sXushi, chip: sChip, res: sRes, wall: sWall, posAdj },
+    vetoTag,
+    series: xsRes
+  };
+}
+
+/**
+ * 收集全市场实时候选种子（东财涨幅/量比/主力资金实时榜 + ANCHOR_MAP 低位轻套高活跃主板 + 现有静态池/自选/持仓）
+ */
+async function _x401CollectSeedsV5839() {
+  const seedSet = new Set();
+  const addC = (c, nmOpt) => {
+    const c6 = normalizeCode6(c);
+    if (!c6) return;
+    const b = classifyStockBoardV49(c6, nmOpt || (ANCHOR_MAP[c6] && ANCHOR_MAP[c6].name) || "");
+    if (b.isMainboardNonSt) seedSet.add(c6);
+  };
+
+  // 1) 现有静态池/尾盘蓄势/自选/持仓优先入列
+  Object.keys(V49.xushiTailMap || {}).forEach((c) => addC(c));
+  Object.keys(V49.kwResonanceMap || {}).forEach((c) => addC(c));
+  Object.keys(V49.auctionDualMap || {}).forEach((c) => addC(c));
+  Object.keys(V49.antiNukeLongLegMap || {}).forEach((c) => addC(c));
+  Object.keys(V49.darkInflowMap || {}).forEach((c) => addC(c));
+  ((STATE && STATE.rows) || []).forEach((r) => { if (r && r.code) addC(r.code, r.name); });
+  Object.keys(V49.holdingsMap || {}).forEach((c) => { if (V49.holdingsMap[c] && !V49.holdingsMap[c].sold) addC(c); });
+  if (V49.starSet) V49.starSet.forEach((c) => addC(c));
+
+  // 2) 实时拉取东财全主板涨幅适中/温和放量/主力资金净流入前排
+  if (typeof fetchEastmoneyJsonWithJsonpV51 === "function") {
+    const fs = "m:0+t:6,m:0+t:13,m:1+t:2";
+    const flds = "f12,f14,f2,f3,f6,f8,f10,f62";
+    const ts = Date.now();
+    const urls = [
+      `https://push2.eastmoney.com/api/qt/clist/get?pn=1&pz=90&po=1&np=1&fltt=2&invt=2&fid=f62&fs=${encodeURIComponent(fs)}&fields=${flds}&_=${ts}`,
+      `https://push2.eastmoney.com/api/qt/clist/get?pn=1&pz=90&po=1&np=1&fltt=2&invt=2&fid=f10&fs=${encodeURIComponent(fs)}&fields=${flds}&_=${ts + 1}`,
+      `https://push2.eastmoney.com/api/qt/clist/get?pn=1&pz=90&po=1&np=1&fltt=2&invt=2&fid=f3&fs=${encodeURIComponent(fs)}&fields=${flds}&_=${ts + 2}`
+    ];
+    const rs = await Promise.allSettled(urls.map((u) => fetchEastmoneyJsonWithJsonpV51(u, 2800)));
+    rs.forEach((r) => {
+      const diff = (r.status === "fulfilled" && r.value && r.value.data && r.value.data.diff) || [];
+      const arr = Array.isArray(diff) ? diff : Object.values(diff || {});
+      arr.forEach((d) => {
+        if (!d) return;
+        const chg = Number(d.f3 || 0);
+        const amtW = Number(d.f6 || 0) / 10000;
+        if (chg >= -1.2 && chg <= 8.8 && amtW >= 3000) addC(d.f12, d.f14);
+      });
+    });
+  }
+
+  // 3) 补齐 ANCHOR_MAP 中低位轻套(g60<35 & ov05<=18)且高流动性(amt20>=6000)的主板股，确保海外/代理环境也能跑出高质量结果
+  if (typeof ANCHOR_MAP === "object" && ANCHOR_MAP) {
+    const ancCands = Object.keys(ANCHOR_MAP)
+      .filter((c) => {
+        const a = ANCHOR_MAP[c];
+        if (!a || seedSet.has(c)) return false;
+        if (!classifyStockBoardV49(c, a.name || "").isMainboardNonSt) return false;
+        return Number(a.amt20 || 0) >= 5000 && Number(a.g60 ?? 20) <= 35 && Number(a.ov05 ?? 15) <= 20;
+      })
+      .sort((a, b) => Number(ANCHOR_MAP[a].ov05 ?? 18) - Number(ANCHOR_MAP[b].ov05 ?? 18) || Number(ANCHOR_MAP[b].amt20 || 0) - Number(ANCHOR_MAP[a].amt20 || 0))
+      .slice(0, 80);
+    ancCands.forEach((c) => seedSet.add(c));
+  }
+
+  return Array.from(seedSet).slice(0, 180);
+}
+
+/**
+ * 一键实时选股（按钮触发）：腾讯五档初筛 -> 8路并发280日K线 -> 通达信蓄势+筹码/压力位/吃墙融合评分 -> 实时出榜
+ */
+async function runXushi401RealtimeScanV5839() {
+  if (X401_STATE.scanning) return;
+  X401_STATE.scanning = true;
+  X401_STATE.progDone = 0;
+  X401_STATE.progTotal = 100;
+  X401_STATE.progMsg = "正在抓取全主板实时资金/量比种子与腾讯五档盘口…";
+  _x401RerenderIfActiveV5839();
+
+  try {
+    const rawSeeds = await _x401CollectSeedsV5839();
+    if (!rawSeeds.length) {
+      if (typeof showToast === "function") showToast("⚠️ 未拉取到主板候选股，请稍后重试", "warn", 2400);
+      return;
+    }
+
+    // 1) 批量腾讯 L1 五档盘口精验
+    const l1Map = (typeof fetchTencentL1Batch === "function") ? await fetchTencentL1Batch(rawSeeds) : {};
+    Object.keys(l1Map || {}).forEach((c) => {
+      if (l1Map[c]) mergeFourSourceQuoteV49(c, l1Map[c], null);
+    });
+
+    // 初筛过滤：主板非ST、非停牌、现价>=3元、今日涨幅在 -1.5%~+8.8%（不过度透支）、成交额>=2500万
+    const liveCands = rawSeeds.filter((c) => {
+      const q = (V49.liveQt && V49.liveQt[c]) || l1Map[c] || {};
+      const a = ANCHOR_MAP[c] || {};
+      const nm = String(q.name || a.name || "");
+      if (!classifyStockBoardV49(c, nm).isMainboardNonSt) return false;
+      const px = Number(q.price || a.c || 0);
+      if (!(px >= 3.0)) return false;
+      if (q.isSuspended) return false;
+      const chg = Number(q.chg ?? 0);
+      if (chg < -1.5 || chg > 9.3) return false;
+      const amtW = Number(q.amtWan || a.amt20 || 0);
+      if (amtW > 0 && amtW < 2500) return false;
+      return true;
+    });
+
+    // 优先测涨幅>0、贴套轻、成交活跃的前 88 只（约 5~7 秒完成全量日K+蓄势计算）
+    liveCands.sort((c1, c2) => {
+      const q1 = (V49.liveQt && V49.liveQt[c1]) || {}, q2 = (V49.liveQt && V49.liveQt[c2]) || {};
+      const a1 = ANCHOR_MAP[c1] || {}, a2 = ANCHOR_MAP[c2] || {};
+      const s1 = (Number(q1.chg || 0) > 0 && Number(q1.chg || 0) <= 6.5 ? 20 : 0) - Number(a1.ov05 ?? 14) * 0.5 + Math.min(15, Number(q1.amtWan || a1.amt20 || 0) / 5000);
+      const s2 = (Number(q2.chg || 0) > 0 && Number(q2.chg || 0) <= 6.5 ? 20 : 0) - Number(a2.ov05 ?? 14) * 0.5 + Math.min(15, Number(q2.amtWan || a2.amt20 || 0) / 5000);
+      return s2 - s1;
+    });
+    const scanList = liveCands.slice(0, 88);
+    X401_STATE.progTotal = scanList.length;
+    X401_STATE.progDone = 0;
+    X401_STATE.progMsg = `已初筛 ${scanList.length} 只活跃主板股，并发计算通达信蓄势 + CYQ_V2 筹码/吃墙…`;
+    _x401RerenderIfActiveV5839();
+
+    const results = [];
+    const CONC = 8;
+    for (let i = 0; i < scanList.length; i += CONC) {
+      const batch = scanList.slice(i, i + CONC);
+      await Promise.all(batch.map(async (code) => {
+        try {
+          const bars = await fetchDailyKline280dV49(code, false);
+          if (!bars || bars.length < 60) return;
+          const workBars = _x401MergeLiveBarV5839(code, bars);
+          const xsRes = computeXushi401SeriesV5839(workBars);
+          if (!xsRes) return;
+          // 至少满足 4 项蓄势条件且现价在合理区间才入榜，保证榜单高纯度
+          if (xsRes.last.passCnt >= 4) {
+            const scored = scoreXushi401FusionV5839(code, xsRes, V49.liveQt[code], ANCHOR_MAP[code], null);
+            results.push(scored);
+          }
+        } catch (_) {}
+      }));
+      X401_STATE.progDone = Math.min(scanList.length, i + batch.length);
+      X401_STATE.progMsg = `实时计算中 ${X401_STATE.progDone}/${scanList.length} 只（已命中蓄势 ${results.length} 只）…`;
+      _x401UpdateProgDomV5839();
+    }
+
+    results.sort((a, b) => (b.fusionScore - a.fusionScore) || (b.passCnt - a.passCnt) || (b.xs401Val - a.xs401Val));
+    X401_STATE.items = results;
+    X401_STATE.lastScanAt = getBjNow().full;
+    if (results.length && (!X401_STATE.selectedCode || !results.some((x) => x.code === X401_STATE.selectedCode))) {
+      X401_STATE.selectedCode = results[0].code;
+    }
+    _x401SaveCacheV5839();
+    if (typeof renderFilterCabinCountsV49 === "function") renderFilterCabinCountsV49();
+    if (typeof showToast === "function") {
+      const p7 = results.filter((x) => x.passCnt === 7 && !x.isIronWall && x.wallTag !== "HEAVY").length;
+      showToast(`✅ 蓄势401实时选股完成：扫${scanList.length}只，入榜${results.length}只（7项全过且无墙 ${p7} 只）`, "ok", 3400);
+    }
+  } finally {
+    X401_STATE.scanning = false;
+    X401_STATE.progMsg = "";
+    _x401RerenderIfActiveV5839();
+    if (X401_STATE.selectedCode) selectXushi401StockV5839(X401_STATE.selectedCode, true);
+  }
+}
+
+function _x401MergeLiveBarV5839(code, bars) {
+  const work = bars.slice();
+  const q = V49.liveQt && V49.liveQt[code];
+  if (q && q.price > 0 && q.tradeDate && work.length) {
+    const last = work[work.length - 1];
+    const fbHsl = Number(q.hsl || last[7] || 1.0);
+    if (String(last[0]) === q.tradeDate) {
+      work[work.length - 1] = [
+        q.tradeDate,
+        q.open || last[1],
+        q.price,
+        Math.max(q.high || q.price, last[3]),
+        Math.min(q.low || q.price, last[4] > 0 ? last[4] : q.price),
+        q.volHands || last[5],
+        (q.amtWan || 0) * 10000 || last[6],
+        fbHsl
+      ];
+    } else if (q.tradeDate > String(last[0])) {
+      work.push([q.tradeDate, q.open || q.price, q.price, q.high || q.price, q.low || q.price, q.volHands || 0, (q.amtWan || 0) * 10000, fbHsl]);
+    }
+  }
+  return work;
+}
+
+async function addSingleStockToXushi401V5839() {
+  const inp = document.getElementById("x401SingleCodeInp");
+  const raw = String((inp && inp.value) || "").trim();
+  const c = normalizeCode6(raw);
+  if (!c) {
+    if (typeof showToast === "function") showToast("⚠️ 请输入 6 位股票代码（如 600519）", "warn", 2000);
+    return;
+  }
+  if (typeof showToast === "function") showToast(`🔍 正在实时体检 ${c} 蓄势401 + 筹码 + 吃墙…`, "info", 2000);
+  try {
+    const [l1, bars, cyq] = await Promise.all([
+      typeof fetchTencentL1Batch === "function" ? fetchTencentL1Batch([c]) : Promise.resolve({}),
+      fetchDailyKline280dV49(c, false),
+      typeof getOrCompute300dCyqFast === "function" ? getOrCompute300dCyqFast(c, false).catch(() => null) : Promise.resolve(null)
+    ]);
+    if (l1 && l1[c]) mergeFourSourceQuoteV49(c, l1[c], null);
+    if (!bars || bars.length < 60) {
+      if (typeof showToast === "function") showToast("⚠️ 该股日K不足60日，无法计算蓄势指标", "warn", 2200);
+      return;
+    }
+    const xsRes = computeXushi401SeriesV5839(_x401MergeLiveBarV5839(c, bars));
+    if (!xsRes) return;
+    const item = scoreXushi401FusionV5839(c, xsRes, V49.liveQt[c], ANCHOR_MAP[c], cyq);
+    _x401LoadCacheV5839();
+    const idx = X401_STATE.items.findIndex((x) => x.code === c);
+    if (idx >= 0) X401_STATE.items[idx] = item;
+    else X401_STATE.items.unshift(item);
+    X401_STATE.selectedCode = c;
+    if (inp) inp.value = "";
+    _x401SaveCacheV5839();
+    _x401RerenderIfActiveV5839();
+    selectXushi401StockV5839(c, true);
+  } catch (e) {
+    if (typeof showToast === "function") showToast("⚠️ 单股体检失败：" + String(e && e.message || e), "warn", 2400);
+  }
+}
+
+function setXushi401SortV5839(mode) {
+  X401_STATE.sortBy = mode || "FUSION";
+  _x401RerenderIfActiveV5839();
+}
+
+function setXushi401FilterV5839(mode) {
+  X401_STATE.filterMode = mode || "ALL";
+  _x401RerenderIfActiveV5839();
+}
+
+function switchXushi401LeftTabV5839(tab) {
+  X401_STATE.leftTab = tab === "fs" ? "fs" : "kline";
+  document.querySelectorAll(".x401-ltab").forEach((b) => {
+    b.classList.toggle("on", b.getAttribute("data-ltab") === X401_STATE.leftTab);
+  });
+  if (X401_STATE.selectedCode) renderXushi401ChartsV5839(X401_STATE.selectedCode);
+}
+
+function _x401UpdateProgDomV5839() {
+  const txt = document.getElementById("x401ProgTxt");
+  const fill = document.getElementById("x401ProgFill");
+  if (txt) txt.textContent = X401_STATE.progMsg || "";
+  if (fill) {
+    const pct = X401_STATE.progTotal > 0 ? Math.min(100, Math.round((X401_STATE.progDone / X401_STATE.progTotal) * 100)) : 0;
+    fill.style.width = pct + "%";
+  }
+}
+
+function _x401RerenderIfActiveV5839() {
+  if (V49.masterPool === "XUSHI_401") {
+    const listEl = document.getElementById("leftPoolList");
+    const titleEl = document.getElementById("leftPoolTitle");
+    if (listEl) renderXushi401WorkbenchV5839(listEl, titleEl);
+  }
+}
+
+function _x401GetSortedFilteredV5839() {
+  const raw = _x401LoadCacheV5839().slice();
+  let arr = raw;
+  if (X401_STATE.filterMode === "PASS7") {
+    arr = arr.filter((x) => x.passCnt >= 7);
+  } else if (X401_STATE.filterMode === "CLEAN_WALL") {
+    arr = arr.filter((x) => !x.isIronWall && x.wallTag !== "HEAVY" && Number(x.ov05 ?? 99) <= 12.0 && Number(x.distRes ?? 0) >= 3.5);
+  }
+  if (X401_STATE.sortBy === "XS401") {
+    arr.sort((a, b) => (b.xs401Val - a.xs401Val) || (b.passCnt - a.passCnt));
+  } else if (X401_STATE.sortBy === "CHIP") {
+    arr.sort((a, b) => (Number(a.ov05 ?? 99) - Number(b.ov05 ?? 99)) || (Number(b.distRes ?? 0) - Number(a.distRes ?? 0)));
+  } else if (X401_STATE.sortBy === "CHG") {
+    arr.sort((a, b) => (b.chg - a.chg) || (b.fusionScore - a.fusionScore));
+  } else {
+    arr.sort((a, b) => (b.fusionScore - a.fusionScore) || (b.passCnt - a.passCnt) || (b.xs401Val - a.xs401Val));
+  }
+  if (X401_STATE.filterMode === "TOP20") arr = arr.slice(0, 20);
+  return arr;
+}
+
+function renderXushi401WorkbenchV5839(listEl, titleEl) {
+  const items = _x401GetSortedFilteredV5839();
+  const totalRaw = _x401LoadCacheV5839().length;
+  const pass7Cnt = _x401LoadCacheV5839().filter((x) => x.passCnt === 7).length;
+  const cleanCnt = _x401LoadCacheV5839().filter((x) => !x.isIronWall && x.wallTag !== "HEAVY" && Number(x.ov05 ?? 99) <= 12 && Number(x.distRes ?? 0) >= 3.5).length;
+
+  if (titleEl) {
+    titleEl.textContent = `📊 蓄势401 融合终端 (展示 ${items.length} / 总 ${totalRaw} 只)`;
+  }
+
+  if (items.length && (!X401_STATE.selectedCode || !items.some((x) => x.code === X401_STATE.selectedCode))) {
+    X401_STATE.selectedCode = items[0].code;
+  }
+  const selItem = items.find((x) => x.code === X401_STATE.selectedCode) || items[0] || null;
+
+  const progHtml = X401_STATE.scanning ? `
+    <div style="display:flex;flex-direction:column;gap:4px;">
+      <div id="x401ProgTxt" style="font-size:11px;font-weight:800;color:var(--gold);">${esc(X401_STATE.progMsg || "正在实时扫描…")}</div>
+      <div class="x401-prog-bar"><div id="x401ProgFill" class="x401-prog-fill" style="width:${X401_STATE.progTotal > 0 ? Math.round((X401_STATE.progDone / X401_STATE.progTotal) * 100) : 10}%;"></div></div>
+    </div>` : "";
+
+  const rowsHtml = items.length ? items.map((it, idx) => {
+    const isSel = selItem && it.code === selItem.code;
+    const rkCls = idx === 0 ? "top1" : (idx === 1 ? "top2" : (idx === 2 ? "top3" : ""));
+    const scCls = it.fusionScore >= 75 ? "hi" : (it.fusionScore >= 55 ? "mid" : "lo");
+    const chgCls = it.chg > 0 ? "up" : (it.chg < 0 ? "dn" : "");
+    const ovClr = it.isIronWall ? "color:#f87171;font-weight:900;" : (it.ov05 <= 5 ? "color:#34d399;font-weight:800;" : (it.ov05 <= 12 ? "color:#fbbf24;font-weight:800;" : "color:#fb923c;"));
+    const wallClr = it.wallTag === "HEAVY" ? "color:#f87171;font-weight:900;" : (it.wallTag === "LIGHT" || it.wallTag === "EAT" ? "color:#34d399;font-weight:800;" : "color:var(--txt-2);");
+    return `<tr class="${isSel ? "active" : ""} ${it.isIronWall || it.wallTag === "HEAVY" ? "iron-ban" : ""}" onclick="selectXushi401StockV5839('${esc(it.code)}', false)">
+      <td><span class="x401-rk ${rkCls}">${idx + 1}</span></td>
+      <td>
+        <div style="font-weight:900;color:var(--txt-1);">${esc(it.name)} ${it.isGoldCross ? '<span style="font-size:9.5px;color:#fbbf24;">★金叉</span>' : ""}</div>
+        <div style="font-size:10px;color:var(--txt-3);">${esc(it.code)} · ${esc(String(it.ind || "主板").slice(0, 6))}</div>
+      </td>
+      <td>
+        <div style="font-weight:900;">${it.px.toFixed(2)}</div>
+        <div class="${chgCls}" style="font-size:10.5px;font-weight:800;">${it.chg >= 0 ? "+" : ""}${it.chg.toFixed(2)}%</div>
+      </td>
+      <td>
+        <span class="x401-score-pill ${scCls}">${it.fusionScore}分</span>
+        ${it.vetoTag ? `<div style="font-size:9.5px;color:#f87171;font-weight:800;margin-top:2px;">${esc(it.vetoTag)}</div>` : ""}
+      </td>
+      <td>
+        <div style="font-weight:900;color:var(--gold);">${it.xs401Val >= 0 ? "+" : ""}${it.xs401Val.toFixed(2)}</div>
+        <div style="font-size:10px;color:var(--txt-3);">CC ${it.cc.toFixed(1)}% · ${it.passCnt}/7</div>
+      </td>
+      <td>
+        <div style="${ovClr}">套${it.ov05.toFixed(1)}% / 垫${it.sup08.toFixed(0)}%</div>
+        <div style="font-size:10px;color:var(--txt-3);">SCR ${it.scr.toFixed(1)} · 60日${it.g60 >= 0 ? "+" : ""}${it.g60.toFixed(0)}%</div>
+      </td>
+      <td>
+        <div style="font-weight:800;color:${it.isVacuum ? "#34d399" : (it.distRes < 3 ? "#f87171" : "var(--blue)")};">${it.isVacuum ? "👑真空" : "距压"}+${it.distRes.toFixed(1)}%</div>
+        <div style="font-size:10px;color:var(--txt-3);">压${it.res1Px > 0 ? it.res1Px.toFixed(2) : "--"} / 撑${it.sup1Px > 0 ? it.sup1Px.toFixed(2) : "--"}</div>
+      </td>
+      <td>
+        <div style="${wallClr}">${esc(it.wallLabel)}</div>
+        <div style="font-size:10px;color:var(--txt-3);">外盘${it.outerR}% · 换${it.hsl}%</div>
+      </td>
+      <td onclick="event.stopPropagation()">
+        <div style="display:flex;gap:4px;">
+          <button type="button" class="v5827-mini-btn" onclick="openBrokerAppWithCodeV50(event,'${esc(it.code)}','ths')" style="color:#fda4af;">同花顺</button>
+          <button type="button" class="v5827-mini-btn" onclick="selectFocusStockV49('${esc(it.code)}',true)" style="color:var(--gold);">详情</button>
+        </div>
+      </td>
+    </tr>`;
+  }).join("") : `<tr><td colspan="9" style="padding:26px;text-align:center;color:var(--txt-3);white-space:normal;">
+    暂无蓄势401实时选股结果。点击上方 <b style="color:var(--gold);">「⚡ 一键实时选股」</b> 按钮，5~8 秒即可实时扫描全主板并按【蓄势形态 + 筹码分 + 压力位 + 五档吃墙】综合排序出榜！
+  </td></tr>`;
+
+  const stageHtml = selItem ? _x401BuildStageHtmlV5839(selItem) : "";
+
+  listEl.innerHTML = `
+    <div class="x401-wrap num">
+      <div class="x401-hero">
+        <div class="x401-hero-top">
+          <div class="x401-title">
+            <span>📊 蓄势401 实时选股终端</span>
+            <span style="font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:999px;background:rgba(16,185,129,0.16);color:#6ee7b7;border:1px solid rgba(52,211,153,0.45);">通达信1:1蓄势 × CYQ筹码 × 压力位 × 五档吃墙</span>
+            ${X401_STATE.lastScanAt ? `<span style="font-size:10.4px;color:var(--txt-3);">最近扫描：${esc(X401_STATE.lastScanAt)}</span>` : ""}
+          </div>
+          <div class="x401-add-row">
+            <input type="text" id="x401SingleCodeInp" class="x401-add-inp" placeholder="输入6位代码单股测蓄势…" onkeydown="if(event.key==='Enter'){event.preventDefault();addSingleStockToXushi401V5839();}">
+            <button type="button" class="pill-btn" onclick="addSingleStockToXushi401V5839()">🔍 测单股</button>
+            <button type="button" class="x401-scan-btn" id="btnX401RealtimeScan" ${X401_STATE.scanning ? "disabled" : ""} onclick="runXushi401RealtimeScanV5839()">
+              ${X401_STATE.scanning ? "⏳ 实时扫描中…" : "⚡ 一键实时选股"}
+            </button>
+          </div>
+        </div>
+        <div class="x401-ctrl-bar">
+          <div class="x401-seg-grp">
+            <span style="font-size:10.6px;color:var(--txt-3);font-weight:800;">筛选：</span>
+            <button type="button" class="x401-pill ${X401_STATE.filterMode === "ALL" ? "on" : ""}" onclick="setXushi401FilterV5839('ALL')">全部(${totalRaw})</button>
+            <button type="button" class="x401-pill ${X401_STATE.filterMode === "PASS7" ? "on" : ""}" onclick="setXushi401FilterV5839('PASS7')">✅7项全过(${pass7Cnt})</button>
+            <button type="button" class="x401-pill ${X401_STATE.filterMode === "CLEAN_WALL" ? "on" : ""}" onclick="setXushi401FilterV5839('CLEAN_WALL')">👑轻套无墙(${cleanCnt})</button>
+            <button type="button" class="x401-pill ${X401_STATE.filterMode === "TOP20" ? "on" : ""}" onclick="setXushi401FilterV5839('TOP20')">前20强</button>
+          </div>
+          <div class="x401-seg-grp">
+            <span style="font-size:10.6px;color:var(--txt-3);font-weight:800;">排序：</span>
+            <button type="button" class="x401-pill ${X401_STATE.sortBy === "FUSION" ? "on" : ""}" onclick="setXushi401SortV5839('FUSION')">🏆融合总分</button>
+            <button type="button" class="x401-pill ${X401_STATE.sortBy === "XS401" ? "on" : ""}" onclick="setXushi401SortV5839('XS401')">📊.401原值</button>
+            <button type="button" class="x401-pill ${X401_STATE.sortBy === "CHIP" ? "on" : ""}" onclick="setXushi401SortV5839('CHIP')">🪶轻套真空</button>
+            <button type="button" class="x401-pill ${X401_STATE.sortBy === "CHG" ? "on" : ""}" onclick="setXushi401SortV5839('CHG')">📈今日涨幅</button>
+          </div>
+        </div>
+        ${progHtml}
+      </div>
+
+      <div class="x401-tbl-wrap">
+        <table class="x401-tbl">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>标的 / 行业</th>
+              <th>现价 / 涨幅</th>
+              <th>融合总分</th>
+              <th>.401蓄势值</th>
+              <th>筹码结构</th>
+              <th>压力位 / 空间</th>
+              <th>五档吃墙</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+      </div>
+
+      <div id="x401StageContainer">${stageHtml}</div>
+    </div>
+  `;
+
+  if (selItem) {
+    setTimeout(() => renderXushi401ChartsV5839(selItem.code), 30);
+  }
+}
+
+function _x401BuildStageHtmlV5839(it) {
+  const chgCls = it.chg > 0 ? "up" : (it.chg < 0 ? "dn" : "");
+  const scCls = it.fusionScore >= 75 ? "hi" : (it.fusionScore >= 55 ? "mid" : "lo");
+  const s = it.subScores || { xushi: 0, chip: 0, res: 0, wall: 0, posAdj: 0 };
+  const c7Html = (it.cond7 || []).map((c) => `
+    <div class="x401-c7-item ${c.ok ? "ok" : "bad"}">
+      <div style="display:flex;justify-content:space-between;font-weight:900;color:${c.ok ? "#34d399" : "#f87171"};">
+        <span>${c.ok ? "✅" : "❌"} ${esc(c.name)}</span>
+      </div>
+      <div style="font-weight:800;color:var(--txt-1);">${esc(c.val)}</div>
+      <div style="font-size:9.6px;color:var(--txt-3);">${esc(c.rule)}</div>
+    </div>
+  `).join("");
+
+  return `
+    <div class="x401-stage">
+      <div class="x401-stage-hd">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <b style="font-size:16px;color:var(--txt-1);">${esc(it.name)}</b>
+          <span style="font-size:12px;color:var(--txt-3);">${esc(it.code)} · ${esc(it.ind)}</span>
+          <span class="${chgCls}" style="font-size:15px;font-weight:900;">${it.px.toFixed(2)} (${it.chg >= 0 ? "+" : ""}${it.chg.toFixed(2)}%)</span>
+          <span class="x401-score-pill ${scCls}">融合 ${it.fusionScore}分</span>
+          <span style="font-size:11px;font-weight:900;color:var(--gold);">.401=${it.xs401Val >= 0 ? "+" : ""}${it.xs401Val.toFixed(2)} (${it.passCnt}/7项)</span>
+          ${it.vetoTag ? `<span style="font-size:10.5px;font-weight:900;padding:1px 7px;border-radius:99px;background:rgba(239,68,68,0.2);color:#fca5a5;">${esc(it.vetoTag)}</span>` : ""}
+        </div>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;">
+          <button type="button" class="pill-btn gold-act" onclick="selectFocusStockV49('${esc(it.code)}',true)">📈 进完整详情</button>
+          <button type="button" class="pill-btn" onclick="openPaperTradeModalV5831(event,'${esc(it.code)}','${esc(it.name)}',${it.px},'📊蓄势401')">🎮 模拟</button>
+          <button type="button" class="pill-btn" onclick="openBrokerAppWithCodeV50(event,'${esc(it.code)}','ths')" style="color:#fda4af;">📈 同花顺</button>
+          <button type="button" class="pill-btn" onclick="openBrokerAppWithCodeV50(event,'${esc(it.code)}','tdx')" style="color:#7dd3fc;">💹 通达信</button>
+        </div>
+      </div>
+
+      <div class="x401-fusion-strip">
+        <div class="x401-f-box">
+          <div style="color:var(--txt-3);">① 蓄势形态 (${s.xushi}/45)</div>
+          <div style="font-weight:900;color:var(--gold);margin-top:2px;">T1=${it.t1} · CC=${it.cc}%</div>
+          <div style="font-size:9.8px;color:var(--txt-3);">T2=${it.t2} / T3=${it.t3}</div>
+        </div>
+        <div class="x401-f-box">
+          <div style="color:var(--txt-3);">② 筹码结构 (${s.chip}/25)</div>
+          <div style="font-weight:900;color:${it.ov05 <= 8 ? "#34d399" : "#fbbf24"};margin-top:2px;">近套${it.ov05}% · 底垫${it.sup08}%</div>
+          <div style="font-size:9.8px;color:var(--txt-3);">多空比${it.chipRatio} · SCR ${it.scr} · Db ${it.dBreak}天</div>
+        </div>
+        <div class="x401-f-box">
+          <div style="color:var(--txt-3);">③ 压力位空间 (${s.res}/15)</div>
+          <div style="font-weight:900;color:${it.isVacuum ? "#34d399" : "var(--blue)"};margin-top:2px;">${it.isVacuum ? "👑真真空" : "距首压"} +${it.distRes}%</div>
+          <div style="font-size:9.8px;color:var(--txt-3);">首压 ${it.res1Px > 0 ? it.res1Px.toFixed(2) : "--"} · 地板 ${it.sup1Px > 0 ? it.sup1Px.toFixed(2) : "--"}</div>
+        </div>
+        <div class="x401-f-box">
+          <div style="color:var(--txt-3);">④ 五档吃墙 (${s.wall}/15)</div>
+          <div style="font-weight:900;color:${it.wallTag === "HEAVY" ? "#f87171" : "#34d399"};margin-top:2px;">${esc(it.wallLabel)}</div>
+          <div style="font-size:9.8px;color:var(--txt-3);">外盘${it.outerR}% · 60日${it.g60 >= 0 ? "+" : ""}${it.g60}%</div>
+        </div>
+      </div>
+
+      <div class="x401-charts-grid">
+        <div class="x401-chart-box">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
+            <div style="display:flex;gap:5px;">
+              <button type="button" class="x401-pill x401-ltab ${X401_STATE.leftTab === "kline" ? "on" : ""}" data-ltab="kline" onclick="switchXushi401LeftTabV5839('kline')">🕯️ 蓄势日K主副图</button>
+              <button type="button" class="x401-pill x401-ltab ${X401_STATE.leftTab === "fs" ? "on" : ""}" data-ltab="fs" onclick="switchXushi401LeftTabV5839('fs')">⚡ 实时分时图</button>
+            </div>
+            <span id="x401LeftChartNote" style="font-size:10px;color:var(--txt-3);">主图T1/AA/BB通道 + 副图T2/T3动量联动</span>
+          </div>
+          <div id="x401MainChartDom" class="x401-echart-main"></div>
+        </div>
+        <div class="x401-chart-box">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+            <span style="font-size:11.5px;font-weight:900;color:var(--gold);">📊 300日筹码峰分布 (CYQ_V2)</span>
+            <span id="x401CyqNote" style="font-size:10px;color:var(--txt-3);">实时对数筹码</span>
+          </div>
+          <div id="x401CyqChartDom" class="x401-echart-cyq"></div>
+          <div id="x401CyqFooter" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px;font-size:10.2px;color:var(--txt-2);font-weight:800;">
+            <span>获利盘: --%</span><span>近套: ${it.ov05}%</span><span>底垫: ${it.sup08}%</span><span>首压: ${it.res1Px > 0 ? it.res1Px.toFixed(2) : "--"}</span>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div style="font-size:11.2px;font-weight:900;color:var(--txt-2);margin-bottom:5px;">📋 通达信「蓄势」7 项选股条件实时自检（当前通过 ${it.passCnt} / 7 项）</div>
+        <div class="x401-cond7-grid">${c7Html}</div>
+      </div>
+    </div>
+  `;
+}
+
+async function selectXushi401StockV5839(code, forceRefreshCyq = false) {
+  const c = normalizeCode6(code);
+  if (!c) return;
+  X401_STATE.selectedCode = c;
+  // 高亮行
+  document.querySelectorAll(".x401-tbl tbody tr").forEach((tr) => {
+    const oc = tr.getAttribute("onclick") || "";
+    tr.classList.toggle("active", oc.includes(`'${c}'`));
+  });
+  const stageEl = document.getElementById("x401StageContainer");
+  let it = X401_STATE.items.find((x) => x.code === c);
+  if (it && stageEl) {
+    stageEl.innerHTML = _x401BuildStageHtmlV5839(it);
+  }
+  // 异步精算300日筹码峰并刷新筹码精准分
+  try {
+    if (typeof getOrCompute300dCyqFast === "function") {
+      const cyq = await getOrCompute300dCyqFast(c, forceRefreshCyq);
+      if (cyq && it && it.series) {
+        const updated = scoreXushi401FusionV5839(c, it.series, V49.liveQt[c], ANCHOR_MAP[c], cyq);
+        const idx = X401_STATE.items.findIndex((x) => x.code === c);
+        if (idx >= 0) X401_STATE.items[idx] = updated;
+        it = updated;
+        if (X401_STATE.selectedCode === c && stageEl) {
+          stageEl.innerHTML = _x401BuildStageHtmlV5839(it);
+        }
+      }
+    }
+  } catch (_) {}
+  if (X401_STATE.selectedCode === c) {
+    renderXushi401ChartsV5839(c);
+  }
+}
+
+async function renderXushi401ChartsV5839(code) {
+  if (typeof echarts === "undefined") return;
+  const c = normalizeCode6(code);
+  const mainDom = document.getElementById("x401MainChartDom");
+  const cyqDom = document.getElementById("x401CyqChartDom");
+  if (!mainDom || !cyqDom) return;
+
+  const it = X401_STATE.items.find((x) => x.code === c);
+  const cs = getComputedStyle(document.documentElement);
+  const axisClr = (cs.getPropertyValue("--chart-axis") || "#94a3b8").trim();
+  const splitClr = (cs.getPropertyValue("--chart-split") || "rgba(148,163,184,0.12)").trim();
+
+  // 1) 渲染左侧：蓄势日K主副图 或 实时分时图
+  if (X401_STATE.leftTab === "fs") {
+    await _x401RenderFsChartV5839(c, mainDom, it, axisClr, splitClr);
+  } else {
+    let series = it && it.series;
+    if (!series) {
+      const bars = await fetchDailyKline280dV49(c, false);
+      if (bars && bars.length >= 60) {
+        series = computeXushi401SeriesV5839(_x401MergeLiveBarV5839(c, bars));
+        if (it) it.series = series;
+      }
+    }
+    if (series) _x401RenderKlineSubChartV5839(c, mainDom, it, series, axisClr, splitClr);
+  }
+
+  // 2) 渲染右侧：300日筹码峰分布
+  _x401RenderCyqChartV5839(c, cyqDom, it, axisClr, splitClr);
+}
+
+function _x401RenderKlineSubChartV5839(code, dom, it, sr, axisClr, splitClr) {
+  const showN = Math.min(75, sr.dates.length);
+  const st = sr.dates.length - showN;
+  const dates = sr.dates.slice(st).map((d) => String(d).slice(5));
+  const kData = [];
+  const t1Data = [], aaData = [], bbData = [], t2Data = [], t3Data = [], barData = [];
+  const markPts = [];
+  const sigSet = new Set(sr.sigIdxs || []);
+
+  for (let i = st; i < sr.dates.length; i++) {
+    const idx = i - st;
+    kData.push([sr.O[i], sr.C[i], sr.L[i], sr.H[i]]);
+    t1Data.push(Number(sr.T1[i].toFixed(2)));
+    aaData.push(Number(sr.AA[i].toFixed(2)));
+    bbData.push(Number(sr.BB[i].toFixed(2)));
+    t2Data.push(Number(sr.T2[i].toFixed(2)));
+    t3Data.push(Number(sr.T3[i].toFixed(2)));
+    const diff = Number((sr.T2[i] - sr.T3[i]).toFixed(2));
+    barData.push({ value: diff, itemStyle: { color: diff >= 0 ? "rgba(255,92,108,0.78)" : "rgba(45,212,191,0.72)" } });
+    if (sigSet.has(i)) {
+      markPts.push({
+        name: "蓄势",
+        coord: [idx, sr.L[i]],
+        value: "蓄",
+        symbol: "triangle",
+        symbolSize: 10,
+        symbolOffset: [0, 8],
+        itemStyle: { color: "#fbbf24" },
+        label: { show: true, position: "bottom", color: "#fbbf24", fontSize: 9.5, fontWeight: "bold", formatter: "蓄" }
+      });
+    }
+  }
+
+  const markLines = [];
+  if (it && it.res1Px > 0) {
+    markLines.push({ yAxis: it.res1Px, lineStyle: { color: "#ff5c6c", type: "dashed", width: 1.3 }, label: { formatter: `首压 ${it.res1Px.toFixed(2)}`, color: "#fca5a5", fontSize: 9.5, position: "insideEndTop" } });
+  }
+  if (it && it.sup1Px > 0) {
+    markLines.push({ yAxis: it.sup1Px, lineStyle: { color: "#2dd4bf", type: "dashed", width: 1.2 }, label: { formatter: `地板 ${it.sup1Px.toFixed(2)}`, color: "#6ee7b7", fontSize: 9.5, position: "insideEndBottom" } });
+  }
+
+  if (X401_STATE.mainChartInst && X401_STATE.mainChartInst.getDom() !== dom) {
+    try { X401_STATE.mainChartInst.dispose(); } catch (_) {}
+    X401_STATE.mainChartInst = null;
+  }
+  if (!X401_STATE.mainChartInst) X401_STATE.mainChartInst = echarts.init(dom);
+
+  const noteEl = document.getElementById("x401LeftChartNote");
+  if (noteEl) noteEl.textContent = `近${showN}日蓄势主图(T1黄/AA蓝/BB白) + 副图(T2红/T3黄/动量柱)`;
+
+  X401_STATE.mainChartInst.setOption({
+    animation: false,
+    tooltip: { trigger: "axis", axisPointer: { type: "cross" }, backgroundColor: "rgba(10,15,26,0.94)", borderColor: "#fbbf24", textStyle: { color: "#f8fafc", fontSize: 11 } },
+    axisPointer: { link: [{ xAxisIndex: "all" }] },
+    legend: { top: 0, textStyle: { color: axisClr, fontSize: 10 }, itemWidth: 12, itemHeight: 6, data: ["日K", "T1生命线", "AA通道", "BB通道", "T2强弱", "T3均线"] },
+    grid: [
+      { left: 46, right: 14, top: 26, height: "54%" },
+      { left: 46, right: 14, top: "68%", height: "24%" }
+    ],
+    xAxis: [
+      { type: "category", data: dates, boundaryGap: true, axisLine: { lineStyle: { color: splitClr } }, axisLabel: { show: false } },
+      { type: "category", gridIndex: 1, data: dates, boundaryGap: true, axisLine: { lineStyle: { color: splitClr } }, axisLabel: { color: axisClr, fontSize: 9.5 } }
+    ],
+    yAxis: [
+      { scale: true, splitLine: { lineStyle: { color: splitClr } }, axisLabel: { color: axisClr, fontSize: 9.5 } },
+      { gridIndex: 1, scale: true, splitNumber: 3, splitLine: { lineStyle: { color: splitClr } }, axisLabel: { color: axisClr, fontSize: 9.5 } }
+    ],
+    dataZoom: [{ type: "inside", xAxisIndex: [0, 1], start: 20, end: 100 }],
+    series: [
+      {
+        name: "日K", type: "candlestick", data: kData,
+        itemStyle: { color: "#ff5c6c", color0: "#2dd4bf", borderColor: "#ff5c6c", borderColor0: "#2dd4bf" },
+        markPoint: { data: markPts },
+        markLine: { silent: true, symbol: "none", data: markLines }
+      },
+      { name: "T1生命线", type: "line", data: t1Data, smooth: true, showSymbol: false, lineStyle: { color: "#fbbf24", width: 2 } },
+      { name: "AA通道", type: "line", data: aaData, smooth: true, showSymbol: false, lineStyle: { color: "#38bdf8", width: 1.3 } },
+      { name: "BB通道", type: "line", data: bbData, smooth: true, showSymbol: false, lineStyle: { color: "#e2e8f0", width: 1.1, type: "dashed" } },
+      { name: "动量柱", type: "bar", xAxisIndex: 1, yAxisIndex: 1, data: barData, barMaxWidth: 6 },
+      { name: "T2强弱", type: "line", xAxisIndex: 1, yAxisIndex: 1, data: t2Data, smooth: true, showSymbol: false, lineStyle: { color: "#ff5c6c", width: 1.8 } },
+      { name: "T3均线", type: "line", xAxisIndex: 1, yAxisIndex: 1, data: t3Data, smooth: true, showSymbol: false, lineStyle: { color: "#fbbf24", width: 1.4 } }
+    ]
+  }, true);
+}
+
+async function _x401RenderFsChartV5839(code, dom, it, axisClr, splitClr) {
+  const noteEl = document.getElementById("x401LeftChartNote");
+  if (noteEl) noteEl.textContent = "⏳ 正在拉取实时分时走势…";
+  let fs = V49.fsCache && V49.fsCache[code];
+  if (!fs || !Array.isArray(fs.pts) || !fs.pts.length || (Date.now() - (fs.ts || 0) > 25000)) {
+    try {
+      const fastRes = await Promise.any([fetchTencentMinFast(code), fetchEastmoneyMinFast(code)]);
+      fs = { prevClose: fastRes.prevClose, pts: fastRes.pts, ts: Date.now(), src: fastRes.src };
+      V49.fsCache[code] = fs;
+    } catch (_) {}
+  }
+  const pts = (fs && Array.isArray(fs.pts)) ? fs.pts : [];
+  const prevC = Number((fs && fs.prevClose) || (it && it.prevC) || (it && it.px) || 0);
+  if (noteEl) noteEl.textContent = pts.length ? `⚡ ${fs.src || "实时分时"} (${pts.length}分钟 · 白现价 / 黄均价)` : "暂无分时数据";
+
+  const hms = pts.map((p) => p[0]);
+  const pxs = pts.map((p) => Number(p[1] || 0));
+  const vws = pts.map((p) => Number(p[2] || 0));
+  const vols = pts.map((p, idx) => {
+    const up = idx === 0 ? (pxs[0] >= prevC) : (pxs[idx] >= pxs[idx - 1]);
+    return { value: Number(p[3] || 0), itemStyle: { color: up ? "rgba(255,92,108,0.75)" : "rgba(45,212,191,0.72)" } };
+  });
+
+  let maxDev = 0.015;
+  pxs.forEach((p) => { if (prevC > 0 && p > 0) maxDev = Math.max(maxDev, Math.abs(p - prevC) / prevC); });
+  const yMin = prevC > 0 ? Number((prevC * (1 - maxDev * 1.12)).toFixed(2)) : undefined;
+  const yMax = prevC > 0 ? Number((prevC * (1 + maxDev * 1.12)).toFixed(2)) : undefined;
+
+  if (X401_STATE.mainChartInst && X401_STATE.mainChartInst.getDom() !== dom) {
+    try { X401_STATE.mainChartInst.dispose(); } catch (_) {}
+    X401_STATE.mainChartInst = null;
+  }
+  if (!X401_STATE.mainChartInst) X401_STATE.mainChartInst = echarts.init(dom);
+
+  X401_STATE.mainChartInst.setOption({
+    animation: false,
+    tooltip: { trigger: "axis", axisPointer: { type: "cross" }, backgroundColor: "rgba(10,15,26,0.94)", borderColor: "#38bdf8", textStyle: { color: "#f8fafc", fontSize: 11 } },
+    axisPointer: { link: [{ xAxisIndex: "all" }] },
+    grid: [
+      { left: 48, right: 48, top: 18, height: "58%" },
+      { left: 48, right: 48, top: "70%", height: "22%" }
+    ],
+    xAxis: [
+      { type: "category", data: hms, boundaryGap: false, axisLine: { lineStyle: { color: splitClr } }, axisLabel: { show: false } },
+      { type: "category", gridIndex: 1, data: hms, boundaryGap: false, axisLine: { lineStyle: { color: splitClr } }, axisLabel: { color: axisClr, fontSize: 9.5 } }
+    ],
+    yAxis: [
+      { min: yMin, max: yMax, splitLine: { lineStyle: { color: splitClr } }, axisLabel: { color: axisClr, fontSize: 9.5, formatter: (v) => Number(v).toFixed(2) } },
+      { gridIndex: 1, splitNumber: 2, splitLine: { show: false }, axisLabel: { show: false } }
+    ],
+    series: [
+      {
+        name: "分时现价", type: "line", data: pxs, showSymbol: false,
+        lineStyle: { color: "#f8fafc", width: 1.8 },
+        areaStyle: { color: "rgba(56,189,248,0.10)" },
+        markLine: prevC > 0 ? { silent: true, symbol: "none", data: [{ yAxis: prevC, lineStyle: { color: "#94a3b8", type: "dashed", width: 1 }, label: { formatter: `昨收 ${prevC.toFixed(2)}`, color: "#94a3b8", fontSize: 9.5 } }] } : undefined
+      },
+      { name: "分时均价", type: "line", data: vws, showSymbol: false, lineStyle: { color: "#fbbf24", width: 1.5 } },
+      { name: "成交量", type: "bar", xAxisIndex: 1, yAxisIndex: 1, data: vols }
+    ]
+  }, true);
+}
+
+async function _x401RenderCyqChartV5839(code, dom, it, axisClr, splitClr) {
+  let cyq = V49.cyqMemCache && V49.cyqMemCache[code] && V49.cyqMemCache[code].res;
+  if (!cyq && typeof getOrCompute300dCyqFast === "function") {
+    try { cyq = await getOrCompute300dCyqFast(code, false); } catch (_) {}
+  }
+  const noteEl = document.getElementById("x401CyqNote");
+  const footEl = document.getElementById("x401CyqFooter");
+  if (!cyq || !Array.isArray(cyq.prices) || !Array.isArray(cyq.weights)) {
+    if (noteEl) noteEl.textContent = "筹码计算中…";
+    return;
+  }
+  const curPx = Number((it && it.px) || cyq.curPx || 0);
+  if (noteEl) noteEl.textContent = `${cyq.turnSrc || "CYQ_V2"} · 均成本 ${cyq.mainPeakPx}`;
+  if (footEl) {
+    footEl.innerHTML = `<span>获利盘: <b class="${cyq.winnerPct >= 50 ? "up" : "dn"}">${cyq.winnerPct}%</b></span><span>近套0~5%: <b>${cyq.ov05Pct}%</b></span><span>底垫: <b>${cyq.sup08Pct}%</b></span><span>首压: <b>${cyq.firstResPx}</b></span>`;
+  }
+
+  // 压缩120档到40档柱条展示更清晰美观
+  const step = Math.max(1, Math.floor(cyq.prices.length / 40));
+  const yLabels = [];
+  const barVals = [];
+  let curIdx = 0, minDiff = Infinity;
+  for (let j = 0; j < cyq.prices.length; j += step) {
+    let wSum = 0, pSum = 0, cnt = 0;
+    for (let k = j; k < Math.min(cyq.prices.length, j + step); k++) {
+      wSum += Number(cyq.weights[k] || 0);
+      pSum += Number(cyq.prices[k] || 0);
+      cnt++;
+    }
+    const pAvg = cnt > 0 ? pSum / cnt : 0;
+    const rel = curPx > 0 ? ((pAvg - curPx) / curPx) * 100 : 0;
+    if (Math.abs(pAvg - curPx) < minDiff) { minDiff = Math.abs(pAvg - curPx); curIdx = yLabels.length; }
+    yLabels.push(pAvg.toFixed(2));
+    barVals.push({
+      value: Number((wSum * 100).toFixed(2)),
+      itemStyle: { color: pAvg <= curPx * 1.001 ? "rgba(255,92,108,0.82)" : (rel <= 5.0 ? "rgba(251,191,36,0.88)" : "rgba(56,189,248,0.75)") }
+    });
+  }
+
+  if (X401_STATE.cyqChartInst && X401_STATE.cyqChartInst.getDom() !== dom) {
+    try { X401_STATE.cyqChartInst.dispose(); } catch (_) {}
+    X401_STATE.cyqChartInst = null;
+  }
+  if (!X401_STATE.cyqChartInst) X401_STATE.cyqChartInst = echarts.init(dom);
+
+  X401_STATE.cyqChartInst.setOption({
+    animation: false,
+    tooltip: { trigger: "axis", axisPointer: { type: "shadow" }, formatter: (ps) => {
+      const p0 = ps && ps[0];
+      if (!p0) return "";
+      const pNum = Number(p0.name || 0);
+      const diff = curPx > 0 ? ((pNum - curPx) / curPx) * 100 : 0;
+      return `价格 ${p0.name} (${diff >= 0 ? "+" : ""}${diff.toFixed(1)}%)<br/>筹码占比：<b>${p0.value}%</b>`;
+    }},
+    grid: { left: 46, right: 12, top: 10, bottom: 20 },
+    xAxis: { type: "value", splitLine: { lineStyle: { color: splitClr } }, axisLabel: { color: axisClr, fontSize: 9, formatter: "{value}%" } },
+    yAxis: { type: "category", data: yLabels, axisLine: { lineStyle: { color: splitClr } }, axisLabel: { color: axisClr, fontSize: 9 } },
+    series: [{
+      name: "筹码分布",
+      type: "bar",
+      data: barVals,
+      barWidth: "72%",
+      markLine: {
+        silent: true,
+        symbol: "none",
+        data: [{ yAxis: curIdx, lineStyle: { color: "#fbbf24", width: 1.6 }, label: { formatter: `现价 ${curPx.toFixed(2)}`, color: "#fbbf24", fontSize: 9.5, position: "insideEndTop" } }]
+      }
+    }]
+  }, true);
+}
+
+
 function renderPaperTradeModalV5831() {
   const tabsEl = document.getElementById("paperTradeTabsV5831");
   const bodyEl = document.getElementById("paperTradeBodyV5831");
