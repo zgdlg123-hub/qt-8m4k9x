@@ -2153,6 +2153,11 @@ function renderRadarCardHtmlV570(it, kind) {
   } else if (!isSealedCard && it.radarWallState === "BLOCKED") {
     badges.unshift(`<span class="radar-badge" style="background:rgba(239,68,68,0.24);color:#fca5a5;border:1px solid rgba(248,113,113,0.75);font-weight:900;">🧱顶墙禁追(距压+${Number(it.radarLiveDistRes1 || 0).toFixed(1)}%)</span>`);
   }
+  if (!isSealedCard && it.radarBoxBroken) {
+    badges.unshift(`<span class="radar-badge" style="background:rgba(16,185,129,0.24);color:#6ee7b7;border:1px solid rgba(52,211,153,0.8);font-weight:900;">⚡放量破横盘箱体</span>`);
+  } else if (!isSealedCard && it.radarDormant) {
+    badges.push(`<span class="radar-badge" style="background:rgba(148,163,184,0.20);color:#cbd5e1;border:1px solid rgba(148,163,184,0.5);">🧊横盘休眠·托而不攻</span>`);
+  }
   const _sup08V = Number(it.radarSup08 ?? -1);
   if (_sup08V >= 25.0) badges.push(`<span class="radar-badge" style="background:rgba(16,185,129,0.16);color:#6ee7b7;border:1px solid rgba(52,211,153,0.45);">🛡️厚底垫${_sup08V.toFixed(0)}%</span>`);
   else if (_sup08V >= 0 && _sup08V < 10.0) badges.push(`<span class="radar-badge" style="background:rgba(239,68,68,0.16);color:#fca5a5;border:1px solid rgba(248,113,113,0.45);">⚠️薄底垫${_sup08V.toFixed(0)}%</span>`);
@@ -2183,7 +2188,7 @@ function renderRadarCardHtmlV570(it, kind) {
   } else if (Array.isArray(it.radarMissing) && it.radarMissing.length) {
     verdictHtml = `<div style="margin-top:4px;padding:3px 7px;border-radius:6px;background:rgba(245,158,11,0.10);border:1px solid rgba(251,191,36,0.35);font-size:10.2px;color:#fde68a;">🟡验真差：${esc(it.radarMissing.slice(0, 3).join(" / "))}</div>`;
   }
-  const hitChainHtml = (typeof getTodayDynHitChainHtmlV5834 === "function") ? getTodayDynHitChainHtmlV5834(it.code) : "";
+  const hitChainHtml = (typeof getTodayDynHitChainHtmlV5834 === "function") ? getTodayDynHitChainHtmlV5834(it.code, it) : "";
   const cardDimStyle = (rTier === "FAKE" || rTier === "SEALED") ? ' style="opacity:0.68;border-style:dashed;"' : "";
   const aiStrip = (typeof buildGeminiIntelCardStripV56 === "function") ? buildGeminiIntelCardStripV56(it.code) : "";
   const indStr = it.ind ? esc(it.ind.slice(0, 6)) : "主板";
@@ -2325,7 +2330,7 @@ function renderLiveSurgeRadarPageV570(preserveScroll = false) {
     return `<button type="button" onclick="toggleRadarTierFilterV571('${tier}')" title="点击只看${m.lbl}（再次点击显示全部）" style="display:inline-flex;align-items:center;gap:2px;padding:1px 6px;border-radius:999px;font-size:10.5px;font-weight:800;cursor:pointer;line-height:1.35;border:1px solid ${active ? m.bd : "rgba(148,163,184,0.28)"};background:${active ? m.bg : "rgba(15,23,42,0.45)"};color:${active ? m.fg : "var(--txt-2)"};">${icon}${n}</button>`;
   };
   const _isWallBlocked5824 = (x) => Boolean(x && x.radarTier !== "SEALED" && (x.radarHardReject || x.radarThinPad || x.radarHeavyOv || x.radarWallState === "BLOCKED" || x.radarStallWall || x.radarWallTag === "HEAVY" || x.radarFundDiverge));
-  const actionTop = (Array.isArray(V49.radarActionTopListV579) ? V49.radarActionTopListV579 : []).filter((x) => !_isWallBlocked5824(x));
+  const actionTop = (Array.isArray(V49.radarActionTopListV579) ? V49.radarActionTopListV579 : []).filter((x) => !_isWallBlocked5824(x) && !x.radarDormant);
   const _allRadarNow5831 = [...actionTop, ...s, ...p, ...u];
   if (typeof recordDynamicPicksV5831 === "function") {
     try { recordDynamicPicksV5831(_allRadarNow5831); } catch (_) {}
@@ -2423,8 +2428,31 @@ function toggleRadarStrongAlertMuteV572() {
 
 function triggerRadarTrueStrongAlertV572(trueList) {
   if (!Array.isArray(trueList) || !trueList.length || V49.radarStrongAlertMutedV572) return;
+  // V58.35 边缘触发去重（解决同一只横盘股每10秒反复响铃骚扰）：
+  // 仅当：①首次进TRUE / ②距上次提醒>=60s且价格创新高>=+1.0% / ③新发生🚀真破墙或⚡破横盘箱体跃迁 时才响铃！
+  if (!V49._alertedEdgeMapV5835) V49._alertedEdgeMapV5835 = {};
+  const nowA = Date.now();
+  const freshList = trueList.filter((x) => {
+    if (!x || !x.code || x.radarDormant || x.radarHardReject) return false;
+    const prev = V49._alertedEdgeMapV5835[x.code];
+    const px = Number(x.px || 0);
+    const isWallBrk = x.radarWallState === "BROKEN";
+    const isBoxBrk = Boolean(x.radarBoxBroken);
+    if (!prev) {
+      V49._alertedEdgeMapV5835[x.code] = { ts: nowA, px, wallBrk: isWallBrk, boxBrk: isBoxBrk };
+      return true;
+    }
+    const newBreakout = (isWallBrk && !prev.wallBrk) || (isBoxBrk && !prev.boxBrk);
+    const newHighStep = (nowA - prev.ts >= 60000) && px > 0 && prev.px > 0 && (px >= prev.px * 1.01);
+    if (newBreakout || newHighStep) {
+      V49._alertedEdgeMapV5835[x.code] = { ts: nowA, px: Math.max(px, prev.px), wallBrk: prev.wallBrk || isWallBrk, boxBrk: prev.boxBrk || isBoxBrk };
+      return true;
+    }
+    return false;
+  });
+  if (!freshList.length) return;
   // V58.5 选项 B 四级全响铃区分音效：P0急促3连 / P1清脆双音 / P2高音单鸣 / P3低沉警示
-  const topPrio = Math.min(...trueList.map((x) => Number(x.radarPrio ?? 3)));
+  const topPrio = Math.min(...freshList.map((x) => Number(x.radarPrio ?? 3)));
   const hasP0 = topPrio === 0;
   const hasP1 = topPrio === 1;
   const hasP3 = topPrio === 3;
@@ -2454,8 +2482,9 @@ function triggerRadarTrueStrongAlertV572(trueList) {
       });
     }
   } catch (_) {}
-  const tag = hasP0 ? "🎯P0王炸点火" : (hasP1 ? "🚀P1马前炮点火" : (hasP3 ? "🟣P3妖王撬板哨" : "⚡P2主升加速"));
-  const msg = `${tag}(${trueList.length}只)：${trueList.slice(0, 3).map((x) => `${x.name} ${x.chg >= 0 ? "+" : ""}${Number(x.chg || 0).toFixed(1)}%`).join(" · ")}`;
+  const hasBrk = freshList.some((x) => x.radarWallState === "BROKEN" || x.radarBoxBroken);
+  const tag = hasBrk ? "🚀真破墙/破箱体" : (hasP0 ? "🎯P0王炸点火" : (hasP1 ? "🚀P1马前炮点火" : (hasP3 ? "🟣P3妖王撬板哨" : "⚡P2主升加速")));
+  const msg = `${tag}(${freshList.length}只)：${freshList.slice(0, 3).map((x) => `${x.name} ${x.chg >= 0 ? "+" : ""}${Number(x.chg || 0).toFixed(1)}%`).join(" · ")}`;
   if (typeof showToast === "function") showToast(msg, "ok", 7000);
   try {
     if (typeof Notification !== "undefined" && Notification.permission === "granted") {

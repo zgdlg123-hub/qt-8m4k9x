@@ -1149,7 +1149,7 @@
 
     /* 抽屉与弹窗通用样式 */
     .modal-bg {
-      position: fixed; inset: 0; z-index: 200; background: rgba(0,0,0,0.72);
+      position: fixed; inset: 0; z-index: 520; background: rgba(0,0,0,0.72);
       backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; padding: 10px;
     }
     .modal-bg.show { display: flex; }

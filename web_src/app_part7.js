@@ -945,29 +945,59 @@ function _v5834RenderEventChainHtml(r, compact = false) {
     const num = _v5834SeqBadge(ev.seq || 1);
     const rel = Number(ev.relPct || 0);
     const relStr = ev.seq > 1 ? `(${rel >= 0 ? "+" : ""}${rel.toFixed(1)}%)` : "";
-    const ico = ev.kind === "PUSH" ? "📈" : (ev.kind === "DIP_HOLD" ? "🛡️" : (ev.kind === "REIGNITE" ? "🔄" : ""));
-    const clr = ev.kind === "DIP_HOLD" ? "var(--blue)" : (ev.seq > 1 && rel > 0 ? "var(--up)" : "var(--txt-1)");
+    const ico = ev.kind === "PUSH" ? "📈"
+      : (ev.kind === "DIP_HOLD" ? "🛡️"
+      : (ev.kind === "WALL_HIT" ? "🧱"
+      : (ev.kind === "WALL_BREAK" ? "🚀"
+      : (ev.kind === "REIGNITE" ? "🔄" : ""))));
+    const clr = ev.kind === "WALL_HIT" ? "var(--warn)"
+      : (ev.kind === "WALL_BREAK" ? "var(--dn)"
+      : (ev.kind === "DIP_HOLD" ? "var(--blue)" : (ev.seq > 1 && rel > 0 ? "var(--up)" : "var(--txt-1)")));
     return `<span style="display:inline-flex;align-items:center;gap:1px;padding:1px 5px;border-radius:6px;background:rgba(148,163,184,0.12);color:${clr};font-weight:800;white-space:nowrap;">${num}${compact ? "" : esc(ev.hm) + " "}${Number(ev.px || 0).toFixed(2)}${relStr}${ico}</span>`;
   });
   return parts.join(`<span style="color:var(--txt-3);font-size:9.5px;">→</span>`);
 }
 
-function getTodayDynHitChainHtmlV5834(code) {
+function getTodayDynHitChainHtmlV5834(code, liveIt = null) {
   const c = String(code || "");
   if (!c) return "";
   const { ymd } = _v5831BjParts();
   const rec = _v5831LoadDynLog().find((r) => r.date === ymd && String(r.code) === c);
   if (!rec) return "";
   const evs = _v5834NormEvents(rec);
-  const lastPx = Number(rec.lastPx || rec.firstPx || 0);
+  const lastPx = Number((liveIt && liveIt.px) || rec.lastPx || rec.firstPx || 0);
   const firstPx = Number(rec.firstPx || lastPx || 1);
   const curRel = firstPx > 0 ? ((lastPx - firstPx) / firstPx) * 100 : 0;
   const brokeFirst = lastPx < firstPx * 0.999;
-  const statusBadge = rec.confirmedEntry && !brokeFirst
-    ? `<span style="padding:1px 6px;border-radius:99px;font-size:9.8px;font-weight:900;background:rgba(16,185,129,0.22);color:var(--dn);border:1px solid rgba(52,211,153,0.55);">${rec.entryKind === "DIP_HOLD" ? "✅回踩承接·可入场" : "✅连推确认·可入场"}</span>`
-    : (brokeFirst
-      ? `<span style="padding:1px 6px;border-radius:99px;font-size:9.8px;font-weight:900;background:rgba(239,68,68,0.18);color:var(--up);border:1px solid rgba(248,113,113,0.45);">⚠️跌破首捕(${curRel.toFixed(1)}%)</span>`
-      : `<span style="padding:1px 6px;border-radius:99px;font-size:9.8px;font-weight:800;background:rgba(245,158,11,0.16);color:var(--gold);border:1px solid rgba(245,158,11,0.4);">👀首捕观察</span>`);
+  const isWallNow = Boolean(
+    (liveIt && (liveIt.radarHeavyWall || liveIt.radarWallState === "BLOCKED" || liveIt.radarStallWall || liveIt.radarWallTag === "HEAVY")) ||
+    (!liveIt && rec.wallPaused)
+  );
+  const isBrokenNow = Boolean(liveIt && (liveIt.radarWallState === "BROKEN" || liveIt.radarBoxBroken));
+  const isFakeNow = Boolean(liveIt && (liveIt.radarFundDiverge || liveIt.radarTier === "FAKE"));
+  const isDormantNow = Boolean(liveIt && liveIt.radarDormant);
+  const hasMissingNow = Boolean(liveIt && liveIt.radarTier !== "TRUE" && liveIt.radarTier !== "SEALED" && Array.isArray(liveIt.radarMissing) && liveIt.radarMissing.length > 0);
+
+  let statusBadge = "";
+  if (isFakeNow) {
+    statusBadge = `<span style="padding:1px 6px;border-radius:99px;font-size:9.8px;font-weight:900;background:rgba(239,68,68,0.22);color:var(--up);border:1px solid rgba(248,113,113,0.6);">🔴背离/骗炮·禁买</span>`;
+  } else if (isWallNow) {
+    const wNote = rec.wallReason ? `(${esc(rec.wallReason)})` : "";
+    statusBadge = `<span style="padding:1px 6px;border-radius:99px;font-size:9.8px;font-weight:900;background:rgba(245,158,11,0.22);color:var(--warn);border:1px solid rgba(245,158,11,0.65);">🧱遇墙暂停·禁追买${wNote}</span>`;
+  } else if (isDormantNow) {
+    statusBadge = `<span style="padding:1px 6px;border-radius:99px;font-size:9.8px;font-weight:900;background:rgba(148,163,184,0.22);color:var(--txt-2);border:1px solid rgba(148,163,184,0.5);">🧊横盘休眠·待突破</span>`;
+  } else if (brokeFirst) {
+    statusBadge = `<span style="padding:1px 6px;border-radius:99px;font-size:9.8px;font-weight:900;background:rgba(239,68,68,0.18);color:var(--up);border:1px solid rgba(248,113,113,0.45);">⚠️跌破首捕(${curRel.toFixed(1)}%)</span>`;
+  } else if (isBrokenNow) {
+    statusBadge = `<span style="padding:1px 6px;border-radius:99px;font-size:9.8px;font-weight:900;background:rgba(16,185,129,0.26);color:var(--dn);border:1px solid rgba(52,211,153,0.8);">🚀真破墙·加速确认</span>`;
+  } else if (hasMissingNow) {
+    // V58.35 消除自相矛盾：下方显示“验真差/偏离均线”时，上方绝不亮绿灯喊可入场！
+    statusBadge = `<span style="padding:1px 6px;border-radius:99px;font-size:9.8px;font-weight:800;background:rgba(245,158,11,0.16);color:var(--gold);border:1px solid rgba(245,158,11,0.45);">⚠️暂缓入场(见下方验真)</span>`;
+  } else if (rec.confirmedEntry) {
+    statusBadge = `<span style="padding:1px 6px;border-radius:99px;font-size:9.8px;font-weight:900;background:rgba(16,185,129,0.22);color:var(--dn);border:1px solid rgba(52,211,153,0.55);">${rec.entryKind === "DIP_HOLD" ? "✅回踩承接·可入场" : "✅连推确认·可入场"}</span>`;
+  } else {
+    statusBadge = `<span style="padding:1px 6px;border-radius:99px;font-size:9.8px;font-weight:800;background:rgba(245,158,11,0.16);color:var(--gold);border:1px solid rgba(245,158,11,0.4);">👀首捕观察</span>`;
+  }
   return `<div class="v5834-hit-chain">
     <div style="display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap;margin-bottom:3px;">
       <span style="font-size:10px;font-weight:900;color:var(--txt-2);">🔥 第${evs.length}次捕捉轨迹</span>
@@ -990,18 +1020,19 @@ function recordDynamicPicksV5831(list) {
     if (!(px > 0)) return;
     const chg = Number(it.chg || 0);
     const tier = String(it.radarTier || "WATCH");
-    // V58.34 严格只记干净过关票：薄底垫/重套牢/死墙/冰山滞涨/资金背离/骗炮绝不污染捕捉日记
-    if (tier === "FAKE" || it.radarHardReject) return;
-    const pool = it.radarIsSTier ? "🔥09:25早盘抢板" : (it.radarTrack === "DT_REV" ? "🪝撬板观察" : (chg < 0 ? "🌊水下拉升" : "⚡急涨异动"));
-    const sup08 = Number(it.radarSup08 ?? 12);
-    const ov05 = Number(it.radarOv05 ?? 10);
-    const chipRatio = Number(it.radarChipRatio ?? (sup08 / Math.max(ov05, 1)));
-    const mainFlowPct = Number(it.radarMainFlowPct ?? 0);
-    const wallTag = String(it.radarWallTag || "LIGHT");
-    const g60 = Number(it.radarG60 ?? 0);
-    const posFund = Boolean(it.radarHasPosFund || Number(it.mainNetWan || 0) > 0);
     const idx = log.findIndex((r) => r.date === ymd && r.code === code);
+    const isWallNow = Boolean(it.radarHeavyWall || it.radarWallState === "BLOCKED" || it.radarStallWall || it.radarWallTag === "HEAVY");
+    const isBreakNow = Boolean(it.radarWallState === "BROKEN" || it.radarBoxBroken);
+    // V58.35 新票必须 100% 干净过关（绝不录薄底垫/重套牢/死墙/横盘休眠/背离/骗炮）；已录老票持续追踪遇墙与破墙！
     if (idx === -1) {
+      if (tier === "FAKE" || it.radarHardReject || it.radarDormant) return;
+      const pool = it.radarIsSTier ? "🔥09:25早盘抢板" : (it.radarTrack === "DT_REV" ? "🪝撬板观察" : (chg < 0 ? "🌊水下拉升" : "⚡急涨异动"));
+      const sup08 = Number(it.radarSup08 ?? 12);
+      const ov05 = Number(it.radarOv05 ?? 10);
+      const chipRatio = Number(it.radarChipRatio ?? (sup08 / Math.max(ov05, 1)));
+      const mainFlowPct = Number(it.radarMainFlowPct ?? 0);
+      const wallTag = String(it.radarWallTag || "LIGHT");
+      const g60 = Number(it.radarG60 ?? 0);
       log.unshift({
         date: ymd,
         firstTime: hms.slice(0, 5),
@@ -1037,6 +1068,8 @@ function recordDynamicPicksV5831(list) {
         entryPx: 0,
         entryTime: "",
         entryKind: "",
+        wallPaused: false,
+        wallReason: "",
         lastEventEpoch: nowMs,
         lastSeenEpoch: nowMs,
         hits: 1
@@ -1050,6 +1083,8 @@ function recordDynamicPicksV5831(list) {
       const lastEv = r.events[r.events.length - 1];
       const dtEv = nowMs - prevEvMs;
       const dtSeen = nowMs - prevSeen;
+      const posFund = Boolean(it.radarHasPosFund || Number(it.mainNetWan || 0) > 0);
+      const relFromFirst = r.firstPx > 0 ? Number((((px - r.firstPx) / r.firstPx) * 100).toFixed(2)) : 0;
       if (r.lastPx !== px || r.lastChg !== chg || r.lastTime !== hms.slice(0, 5)) {
         r.lastPx = px;
         r.lastChg = chg;
@@ -1061,20 +1096,63 @@ function recordDynamicPicksV5831(list) {
         changed = true;
       }
       r.lastSeenEpoch = nowMs;
-      // V58.34 永不覆盖：冷却>=28秒，按真实盘口事件追加节点（📈推升不卡0.4% / 🛡️高于首捕+站稳均线+大资金回踩承接 / 🔄冷却再启）
+      // 1) 实时遇墙状态同步：确认后再遇墙 -> 立刻置 wallPaused=true 并追加 🧱遇墙 警示节点（永不覆盖历史）
+      if (isWallNow) {
+        const wReason = it.radarStallWall ? "冰山滞涨" : (it.radarWallTag === "HEAVY" ? "五档死墙" : `距压+${Number(it.radarLiveDistRes1 || 0).toFixed(1)}%`);
+        if (!r.wallPaused || r.wallReason !== wReason) {
+          r.wallPaused = true;
+          r.wallReason = wReason;
+          changed = true;
+        }
+        if (dtEv >= 28000 && lastEv.kind !== "WALL_HIT" && r.events.length < 10) {
+          r.events.push({ seq: r.events.length + 1, hm: hms.slice(0, 5), px, chg, relPct: relFromFirst, kind: "WALL_HIT", lbl: "🧱遇墙" });
+          r.hits = r.events.length;
+          r.lastEventEpoch = nowMs;
+          changed = true;
+        }
+        return;
+      }
+      // 2) 遇墙后真破墙/破箱体复活：解除暂停并追加 🚀破墙 节点
+      if (isBreakNow) {
+        if (r.wallPaused) {
+          r.wallPaused = false;
+          r.wallReason = "";
+          changed = true;
+        }
+        if (dtEv >= 28000 && lastEv.kind !== "WALL_BREAK" && r.events.length < 10) {
+          r.events.push({ seq: r.events.length + 1, hm: hms.slice(0, 5), px, chg, relPct: relFromFirst, kind: "WALL_BREAK", lbl: "🚀破墙" });
+          r.hits = r.events.length;
+          r.lastEventEpoch = nowMs;
+          if (!r.confirmedEntry && px > Number(r.firstPx || 0)) {
+            r.confirmedEntry = true;
+            r.entryPx = px;
+            r.entryTime = hms.slice(0, 5);
+            r.entryKind = "WALL_BREAK";
+          }
+          changed = true;
+        }
+        return;
+      }
+      if (r.wallPaused && !isWallNow) {
+        r.wallPaused = false;
+        r.wallReason = "";
+        changed = true;
+      }
+      // 3) 干净状态下，防 1 分钱碎刷：推升需走出实质台阶 >= max(0.03元, 上次价*0.3%)
+      if (tier === "FAKE" || it.radarHardReject || it.radarDormant) return;
       if (dtEv >= 28000 && r.events.length < 10) {
-        const relFromFirst = r.firstPx > 0 ? Number((((px - r.firstPx) / r.firstPx) * 100).toFixed(2)) : 0;
+        const minPushStep = Math.max(0.03, Number(lastEv.px || px) * 0.003);
         let newKind = "";
         let newLbl = "";
-        if (px > Number(lastEv.px || 0) && posFund) {
+        if ((px - Number(lastEv.px || 0)) >= minPushStep && posFund) {
           newKind = "PUSH";
           newLbl = "📈推升";
         } else if (
-          px < Number(lastEv.px || 0) &&
+          (Number(lastEv.px || 0) - px) >= Math.max(0.02, px * 0.002) &&
           px > Number(r.firstPx || 0) &&
           it.aboveVwap &&
           posFund &&
-          !(lastEv.kind === "DIP_HOLD" && Math.abs(px - Number(lastEv.px || 0)) / Math.max(px, 1) < 0.004)
+          !(lastEv.kind === "DIP_HOLD" && Math.abs(px - Number(lastEv.px || 0)) < minPushStep)
         ) {
           newKind = "DIP_HOLD";
           newLbl = "🛡️回踩承接";
@@ -1095,7 +1173,7 @@ function recordDynamicPicksV5831(list) {
           });
           r.hits = r.events.length;
           r.lastEventEpoch = nowMs;
-          if (!r.confirmedEntry && px > Number(r.firstPx || 0)) {
+          if (!r.confirmedEntry && px > Number(r.firstPx || 0) && (!Array.isArray(it.radarMissing) || !it.radarMissing.length || tier === "TRUE")) {
             r.confirmedEntry = true;
             r.entryPx = px;
             r.entryTime = hms.slice(0, 5);
@@ -1120,13 +1198,17 @@ function renderStickyDynLogStripV5831(liveList) {
     const ret = r.firstPx > 0 ? ((Number(r.lastPx || r.firstPx) - r.firstPx) / r.firstPx) * 100 : 0;
     const peakRet = r.firstPx > 0 ? ((Number(r.peakPx || r.firstPx) - r.firstPx) / r.firstPx) * 100 : 0;
     const rCls = ret >= 0 ? "up" : "dn";
-    const statusTxt = r.confirmedEntry
-      ? (r.entryKind === "DIP_HOLD" ? "✅回踩入场" : "✅连推入场")
-      : (inLive ? "🔥在榜" : "📌留痕");
-    return `<div class="v5831-sticky-card ${inLive || r.confirmedEntry ? "live" : ""}" onclick="openStockFromRadarV570('${esc(r.code)}')">
+    const statusTxt = r.wallPaused
+      ? "🧱遇墙暂停"
+      : (r.confirmedEntry
+        ? (r.entryKind === "DIP_HOLD" ? "✅回踩入场" : (r.entryKind === "WALL_BREAK" ? "🚀破墙入场" : "✅连推入场"))
+        : (inLive ? "🔥在榜" : "📌留痕"));
+    const badgeBg = r.wallPaused ? "rgba(245,158,11,0.22)" : (r.confirmedEntry ? "rgba(16,185,129,0.22)" : (inLive ? "rgba(245,158,11,0.20)" : "rgba(148,163,184,0.18)"));
+    const badgeClr = r.wallPaused ? "var(--warn)" : (r.confirmedEntry ? "var(--dn)" : (inLive ? "var(--gold)" : "var(--txt-3)"));
+    return `<div class="v5831-sticky-card ${inLive || (r.confirmedEntry && !r.wallPaused) ? "live" : ""}" onclick="openStockFromRadarV570('${esc(r.code)}')">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
         <b style="color:var(--txt-1);font-size:12px;">${esc(r.name)}</b>
-        <span style="font-size:9.6px;font-weight:900;padding:1px 6px;border-radius:99px;background:${r.confirmedEntry ? "rgba(16,185,129,0.22)" : (inLive ? "rgba(245,158,11,0.20)" : "rgba(148,163,184,0.18)")};color:${r.confirmedEntry ? "var(--dn)" : (inLive ? "var(--gold)" : "var(--txt-3)")};">${statusTxt}</span>
+        <span style="font-size:9.6px;font-weight:900;padding:1px 6px;border-radius:99px;background:${badgeBg};color:${badgeClr};">${statusTxt}</span>
       </div>
       <div style="display:flex;flex-wrap:wrap;gap:2px;font-size:9.8px;margin-top:2px;">${_v5834RenderEventChainHtml(r, true)}</div>
       <div style="display:flex;justify-content:space-between;font-size:10.5px;font-weight:800;margin-top:2px;">
