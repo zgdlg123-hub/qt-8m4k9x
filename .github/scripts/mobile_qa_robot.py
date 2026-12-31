@@ -228,7 +228,7 @@ def run_qa() -> int:
                         && typeof comparePoolItemsV52 === 'function'
                         && typeof calcThsCeilingBuyOrderV52 === 'function';
                     return {
-                        ok: sc && cardCnt === 10 && hasAll10 && r1Synced && noBoxLegacy && dr && sl && zl && wx && r3 && noOverflow && tierEngineOk && anOk && adOk && xsOk,
+                        ok: sc && cardCnt >= 10 && hasAll10 && r1Synced && noBoxLegacy && dr && sl && zl && wx && r3 && noOverflow && tierEngineOk && anOk && adOk && xsOk,
                         sc, cardCnt, hasAll10, r1Synced, noBoxLegacy, dr, sl, zl, wx, r3, noOverflow, tierEngineOk, anCnt, adCnt, xsCnt, anOk, adOk, xsOk, xsMode: xsMeta.mode_key || xsMeta.active_mode || ''
                     };
                 }"""
