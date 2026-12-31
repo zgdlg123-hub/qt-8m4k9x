@@ -15,7 +15,7 @@ const REPO = (() => {
     : "zgdlg123-hub/qt-8m4k9x";
 })();
 const INITIAL_DATA = __INITIAL_DATA_JSON__;
-const EMBEDDED_TPL_VER_SHORT = "V58.35";
+const EMBEDDED_TPL_VER_SHORT = "V58.36";
 const DWL_RELEASE_BUNDLE_V1 = "V49.0_FOUR_IN_ONE_SUPER_COCKPIT";
 
 let UPGRADE_BUSY = false;
@@ -3006,7 +3006,11 @@ async function runHunterPulse6s(forceRun = false) {
       const _hitCashoutR = Boolean(_ev514R && Array.isArray(_ev514R.riskTags) && _ev514R.riskTags.includes("CASHOUT"));
       const isLoomDead = !isSealed && ((it.px > 0 && it.px < 2.5 && it.tr < 3.0) || it.amtWan < _minAmtFloorV585);
       const isLightChipShrink = !isSealed && !isLoomDead && it.amtWan >= _minAmtFloorV585 && it.px >= 2.5 && it.vr > 0 && it.vr < 1.2 && ov05 <= 8.0 && wallTag !== "HEAVY" && (wallEatSec == null || wallEatSec <= 90);
-      const isOverextendedV585 = !isSealed && (it.chg >= 6.8 || vwapBias >= 3.5);
+      const _bjNow5836 = new Date(Date.now() + 8 * 3600 * 1000);
+      const _bjHr5836 = _bjNow5836.getUTCHours();
+      const _bjHm5836 = `${String(_bjHr5836).padStart(2, "0")}:${String(_bjNow5836.getUTCMinutes()).padStart(2, "0")}`;
+      const _isAfternoonV5836 = _bjHr5836 >= 13;
+      const isOverextendedV585 = !isSealed && (_isAfternoonV5836 ? (it.chg >= 7.6 || vwapBias >= 4.2) : (it.chg >= 6.8 || vwapBias >= 3.5));
       const isDeltaDumpingV585 = (dOuterRatio != null && dOuterRatio < 45.0);
       const isSelfZt = it.chg >= 9.85;
       const isSelfSurge = it.speed >= 0.8 && it.chg >= 1.5;
@@ -3027,10 +3031,10 @@ async function runHunterPulse6s(forceRun = false) {
       const fakeReasons = [];
       if (hasRedSwan) fakeReasons.push("公告硬雷");
       if (_hitCashoutR) fakeReasons.push("高位兑现(-1.55%红牌)");
-      // V58.34 科学去一刀切重构：
+      // V58.34/V58.36 科学去一刀切重构：
       // ① 取消 g60>=35%/45% 一刀切（仅极端高位 g60>=60% 且高换手派发/资金背离时拦截）
       // ② 资金背离改用无量纲「占成交额比例」(小盘大盘同一把尺子)
-      // ③ 薄底垫(sup08<10%) + 重套牢/多空筹码失衡(ov05>20% 或 ov05>15%且sup08<ov05*1.15) + 显性死墙/冰山滞涨墙 统一硬排除
+      // ③ 薄底垫(sup08<10%) + 重套牢/多空筹码失衡(ov05>20% 或 ov05>15%且sup08<ov05*1.15) + 真铁墙/冰山滞涨墙 统一硬排除
       const _amtBase5834 = Math.max(Number(it.amtWan || 0), 1000);
       const mainFlowPct = Number(((Number(it.mainNetWan || 0) / _amtBase5834) * 100).toFixed(2));
       const darkFlowPct = hasDark ? Number(((darkW / _amtBase5834) * 100).toFixed(2)) : 0;
@@ -3055,11 +3059,15 @@ async function runHunterPulse6s(forceRun = false) {
         else if (track === "WATER_UP" && hasDark && outerR != null && outerR < 50.0 && dOuterRatio == null) fakeReasons.push(`外盘弱${outerR.toFixed(0)}%`);
       }
       if (hasDark && it.mainNetWan > 0 && darkW < -100 && darkFlowPct <= -1.2) fakeReasons.push("明拉暗出");
-      // V58.34 显性卖墙 + 隐性冰山滞涨墙 + 筹码多空博弈比
+      // V58.36 墙体三态防抖 + 铁墙/薄纸墙分离：
+      // ① 堵死墙顶 0%~+0.8% 假突破灰区（liveDistRes1 介于 -0.8% ~ +2.0% 统归贴墙攻坚区，未站稳 +0.8% 前绝不提前解除禁买）
+      // ② 区分铁墙(ov05>=8% 或 五档厚/慢 或 冰山滞涨) vs 薄纸墙(ov05<8% 且 sup08>=15% 且 五档轻/25s内可吃掉 -> 仅软提示不硬藏)
       const isStallAtWallV5823 = !isSealed && pulseMult != null && pulseMult >= 2.5 && dPxPct10s != null && dPxPct10s < 0.15 && dOuterRatio != null && dOuterRatio < 60.0;
-      const isWallBlockedV5823 = !isSealed && res1Px > 0 && liveDistRes1 > 0 && liveDistRes1 < 2.0;
-      const isWallBrokenV5823 = !isSealed && res1Px > 0 && it.px >= res1Px * 1.008 && wallTag !== "HEAVY" && (dOuterRatio == null || dOuterRatio >= 68.0) && it.pbFromHi <= 0.6 && it.tr <= 18.0 && !isStallAtWallV5823 && hasPosFundV5825;
-      const radarWallState = isWallBlockedV5823 ? "BLOCKED" : (isWallBrokenV5823 ? "BROKEN" : "CLEAR");
+      const isInWallZoneV5836 = !isSealed && res1Px > 0 && liveDistRes1 > -0.8 && liveDistRes1 < 2.0;
+      const isPaperWallV5836 = !isSealed && isInWallZoneV5836 && ov05 < 8.0 && sup08 >= 15.0 && !isStallAtWallV5823 && wallTag !== "HEAVY" && (wallTag === "LIGHT" || (wallTag === "EAT" && wallEatSec != null && wallEatSec <= 25));
+      const isWallBrokenV5823 = !isSealed && res1Px > 0 && it.px >= res1Px * 1.008 && wallTag !== "HEAVY" && (dOuterRatio == null || dOuterRatio >= 62.0) && it.pbFromHi <= 0.7 && it.tr <= 18.0 && !isStallAtWallV5823 && hasPosFundV5825;
+      const isWallBlockedV5823 = !isSealed && !isWallBrokenV5823 && isInWallZoneV5836 && !isPaperWallV5836;
+      const radarWallState = isWallBrokenV5823 ? "BROKEN" : (isWallBlockedV5823 ? "BLOCKED" : (isPaperWallV5836 ? "PAPER_NEAR" : "CLEAR"));
       const radarPadTag = sup08 >= 25.0 ? "THICK" : (sup08 >= 10.0 ? "MID" : "THIN");
       const radarChipRatio = Number((sup08 / Math.max(ov05, 1.0)).toFixed(2));
       const isThinPadV5834 = !isSealed && sup08 < 10.0;
@@ -3068,11 +3076,11 @@ async function runHunterPulse6s(forceRun = false) {
       const rejectReasons5834 = [];
       if (isThinPadV5834) rejectReasons5834.push(`薄底垫(${sup08.toFixed(0)}%<10%)`);
       if (isHeavyOvV5834) rejectReasons5834.push(`重套牢(ov${ov05.toFixed(0)}%/比${radarChipRatio.toFixed(1)})`);
-      if (isHeavyWallV5834) rejectReasons5834.push(isStallAtWallV5823 ? "冰山放量滞涨" : (wallTag === "HEAVY" ? "五档死墙难破" : `贴墙禁追(+${liveDistRes1.toFixed(1)}%)`));
+      if (isHeavyWallV5834) rejectReasons5834.push(isStallAtWallV5823 ? "冰山放量滞涨" : (wallTag === "HEAVY" ? "五档死墙难破" : (liveDistRes1 <= 0 ? "初破未站稳+0.8%" : `贴铁墙禁追(+${liveDistRes1.toFixed(1)}%)`)));
       if (isFundDivergeV5825) rejectReasons5834.push(`资金背离(${mainFlowPct.toFixed(1)}%)`);
       const radarHardReject = !isSealed && (rejectReasons5834.length > 0 || fakeReasons.length > 0);
       if (isStallAtWallV5823) fakeReasons.push("放量滞涨·冰山墙");
-      // V58.35 自基准「横盘休眠 ↔ 放量破箱体复活」滑动时间窗 + 实时微分动量（彻底解决早盘放量后死横一早上还拿90分）
+      // V58.35/V58.36 自基准「横盘休眠 ↔ 放量破箱体复活」3~5分钟滑动窗（废除单帧10秒脉冲一票否决，防东睦/金帝喘气10秒被误杀！）
       if (!V49._pxWinMapV5835) V49._pxWinMapV5835 = {};
       const _winArr5835 = (V49._pxWinMapV5835[it.code] || []).filter((x) => (_nowTsV585 - x.ts) <= 300000);
       const _prevWinHi5835 = _winArr5835.length ? Math.max(..._winArr5835.map((x) => x.px)) : it.px;
@@ -3086,32 +3094,42 @@ async function runHunterPulse6s(forceRun = false) {
       const _minStep5835 = Math.max(0.03, it.px * 0.005);
       const isBoxBrokenV5835 = !isSealed && _winSpanMs5835 >= 120000 && it.px > _prevWinHi5835 && (pulseMult != null && pulseMult >= 1.5) && (dOuterRatio == null || dOuterRatio >= 60.0);
       const isDormantLoomV5835 = !isSealed && !isBoxBrokenV5835 && _winSpanMs5835 >= 180000 && (_winHi5835 - _winLo5835) <= _minStep5835 && (pulseMult == null || pulseMult < 1.0) && (it.speed <= 0.12) && (dPxPct10s == null || dPxPct10s <= 0.05);
-      // V58.35 实时微分动量：开盘15分钟后，不能单靠早盘累计量比 vr 吃老本，此刻脉冲须 >= 自身均速 1.0x（或主动买占优且价在推）
-      const _hasLivePulse5835 = (_openSecV585 < 900) || (pulseMult == null) || (pulseMult >= 1.0) || (dOuterRatio != null && dOuterRatio >= 62.0 && dPxPct10s != null && dPxPct10s > 0) || isBoxBrokenV5835 || isWallBrokenV5823;
-      const _hasVolIgnite = ((it.vr >= 1.5 && _hasLivePulse5835) || (pulseMult != null && pulseMult >= 2.2) || (isLightChipShrink && indRes && _hasLivePulse5835) || isBoxBrokenV5835);
+      // V58.36：10秒瞬时脉冲仅作正向加速器，不再因10秒喘气一票否决；真正熄火由3~5分钟滑动窗 isDormantLoomV5835 兜底！
+      const _hasLivePulse5835 = !isDormantLoomV5835;
+      // V58.36 缩量锁仓轻拉真豁免：厚底垫/高多空比 + 资金净流入 + 盘口无死墙 + 价格活跃 -> 哪怕量比 0.5~1.2 且无板块助攻也不再误杀东方精工/香山股份！
+      const isLockChipLightPullV5836 = !isSealed && !isLoomDead && it.amtWan >= _minAmtFloorV585 && it.px >= 2.5
+        && it.vr >= 0.5 && wallTag !== "HEAVY" && (wallEatSec == null || wallEatSec <= 90)
+        && ((ov05 <= 10.0 && sup08 >= 15.0) || radarChipRatio >= 2.0)
+        && hasPosFundV5825 && (it.speed >= 0.4 || (dOuterRatio != null && dOuterRatio >= 60.0) || it.chg >= 1.5);
+      const _hasVolIgnite = !isDormantLoomV5835 && (it.vr >= 1.35 || (pulseMult != null && pulseMult >= 2.0) || isLightChipShrink || isLockChipLightPullV5836 || isBoxBrokenV5835 || isWallBrokenV5823);
+      const _p1VwapCap5836 = _isAfternoonV5836 ? 2.2 : 1.8;
+      const _p2VwapCap5836 = _isAfternoonV5836 ? 3.8 : 2.6;
       const rawP1Ignite = !isSealed && !isLoomDead && !isDormantLoomV5835 && !isOverextendedV585 && !isDeltaDumpingV585 && !isFundDivergeV5825 && hasPosFundV5825 && !hasRedSwan && !_hitCashoutR && !_g60MissingR
         && !isThinPadV5834 && !isHeavyOvV5834 && !isHeavyWallV5834
         && track !== "DT_REV" && it.tr <= 18.0 && wallTag !== "HEAVY"
         && it.chg >= -3.0 && it.chg <= 3.2
-        && vwapBias >= -1.0 && vwapBias <= 1.6
+        && vwapBias >= -1.0 && vwapBias <= _p1VwapCap5836
         && it.pbFromHi <= 0.65 && _hasVolIgnite
-        && (!_isChopMidV585 || (it.vr >= 1.8 && _hasLivePulse5835) || (pulseMult != null && pulseMult >= 2.5));
+        && (!_isChopMidV585 || it.vr >= 1.5 || isLockChipLightPullV5836 || (pulseMult != null && pulseMult >= 2.2));
       const rawP2Accel = !isSealed && !isLoomDead && !isDormantLoomV5835 && !isOverextendedV585 && !isDeltaDumpingV585 && !isFundDivergeV5825 && hasPosFundV5825 && !hasRedSwan && !_hitCashoutR && !_g60MissingR
         && !isThinPadV5834 && !isHeavyOvV5834 && !isHeavyWallV5834
         && track !== "DT_REV" && it.tr <= 18.0 && wallTag !== "HEAVY"
         && it.chg > 3.2 && it.chg <= 7.2
-        && vwapBias >= -0.2 && vwapBias <= 2.6
-        && it.pbFromHi <= 0.7 && (_hasVolIgnite || isWallBrokenV5823);
-      // V58.35 连续2帧(20秒)真推升确认：第2帧必须实打实推高（现价 > 首帧价，哪怕+0.01元），原地趴着不动不再混过确认！
+        && vwapBias >= -0.2 && vwapBias <= _p2VwapCap5836
+        && it.pbFromHi <= 0.75 && (_hasVolIgnite || isWallBrokenV5823);
+      // V58.36 打通「连续2帧防钓鱼确认」与「今日捕捉二次转正」：已二次转正的票不再反过来卡 1/2 帧
       if (!V49._igniteConfirmMapV5825) V49._igniteConfirmMapV5825 = {};
-      const _hmNow5825 = new Date().toTimeString().slice(0, 5);
-      const _needFrames5825 = (_hmNow5825 >= "09:30" && _hmNow5825 < "09:33") ? 3 : 2;
+      const _needFrames5825 = (_bjHm5836 >= "09:30" && _bjHm5836 < "09:33") ? 3 : 2;
+      const _dynConfirmed5836 = typeof hasTodayDynConfirmedV5836 === "function" && hasTodayDynConfirmedV5836(it.code);
       let radarConfirmCnt = 0;
       let radarConfirmPending = false;
       if (rawP1Ignite || rawP2Accel) {
         const _prevC = V49._igniteConfirmMapV5825[it.code];
-        const _pushedUp5835 = _prevC ? (it.px > _prevC.firstPx || isBoxBrokenV5835 || isWallBrokenV5823) : false;
-        if (_prevC && (_nowTsV585 - _prevC.lastTs) <= 65000 && _pushedUp5835 && (dOuterRatio == null || dOuterRatio >= 60.0)) {
+        const _pushedUp5835 = _prevC ? (it.px > _prevC.firstPx || isBoxBrokenV5835 || isWallBrokenV5823 || _dynConfirmed5836) : _dynConfirmed5836;
+        if (_dynConfirmed5836) {
+          radarConfirmCnt = Math.max(_needFrames5825, Number((_prevC && _prevC.cnt) || 0));
+          V49._igniteConfirmMapV5825[it.code] = { cnt: radarConfirmCnt, firstPx: (_prevC && _prevC.firstPx) || it.px, lastTs: _nowTsV585 };
+        } else if (_prevC && (_nowTsV585 - _prevC.lastTs) <= 65000 && _pushedUp5835 && (dOuterRatio == null || dOuterRatio >= 60.0)) {
           const _dtSinceLast = _nowTsV585 - _prevC.lastTs;
           const _nextCnt = _dtSinceLast >= 7000 ? (_prevC.cnt + 1) : _prevC.cnt;
           V49._igniteConfirmMapV5825[it.code] = { cnt: _nextCnt, firstPx: _prevC.firstPx, lastTs: _nowTsV585 };
@@ -3132,15 +3150,16 @@ async function runHunterPulse6s(forceRun = false) {
       const isMonsterUnsealWatch = !isSealed && track === "DT_REV" && !hasRedSwan && !isDeltaDumpingV585 && !isThinPadV5834
         && it.amtWan >= 4000 && it.offLimitPct >= 0.5 && it.offLimitPct <= 3.5 && wallTag !== "HEAVY" && it.pbFromHi <= 2.5;
       const isSTierBurst = isP1Ignite;
+      // V58.36 软硬分层：missing 只装真正硬门槛；softNotes 装节奏提醒（不撤绿灯！）
       const missing = [];
+      const softNotes = [];
       if (!isSealed) {
         if (radarConfirmPending) missing.push(`防钓鱼确认中(${radarConfirmCnt}/${_needFrames5825}帧·等实质推升)`);
         if (isDormantLoomV5835) missing.push(`横盘休眠·托而不攻(待放量破${_winHi5835.toFixed(2)})`);
-        if (!_hasLivePulse5835 && !isDormantLoomV5835) missing.push(`此刻量能熄火(脉冲${pulseMult != null ? pulseMult.toFixed(1) : "0"}x<1.0x)`);
         if (isThinPadV5834) missing.push(`薄底垫排除(sup08=${sup08.toFixed(0)}%<10%)`);
         if (isHeavyOvV5834) missing.push(`上方重套排除(ov05=${ov05.toFixed(0)}%/筹码比${radarChipRatio.toFixed(1)})`);
         if (!hasPosFundV5825 && !isFundDivergeV5825) missing.push("明暗盘尚未转净流入");
-        if (isWallBlockedV5823) missing.push(`顶墙无空间(距压+${liveDistRes1.toFixed(1)}%<2.0%·待破墙)`);
+        if (isWallBlockedV5823) missing.push(liveDistRes1 <= 0 ? `初破压力未站稳+0.8%(距压${liveDistRes1.toFixed(1)}%)` : `顶铁墙无空间(距压+${liveDistRes1.toFixed(1)}%<2.0%·待破墙)`);
         if (isStallAtWallV5823) missing.push("冰山墙放量滞涨");
         if (_g60MissingR) missing.push("次新缺60日锚(MNAR高危)");
         if (isLoomDead) missing.push(it.amtWan < _minAmtFloorV585 ? `成交低于时段门槛(${Math.round(it.amtWan)}万<${_minAmtFloorV585}万)` : `低价织布机(${it.px.toFixed(2)}元/换${it.tr.toFixed(1)}%)`);
@@ -3153,11 +3172,16 @@ async function runHunterPulse6s(forceRun = false) {
             else if (it.amtWan < 4000) missing.push(`撬板额不足(${Math.round(it.amtWan)}万<4000万)`);
             else missing.push("待卖墙松动/主动买确认");
           } else {
-            if (vwapBias > 1.6 && it.chg <= 3.2) missing.push(`偏离均线+${vwapBias.toFixed(1)}%>1.6%`);
-            if (vwapBias > 2.6) missing.push(`偏离均线+${vwapBias.toFixed(1)}%>2.6%`);
-            if (!_hasVolIgnite && _hasLivePulse5835) missing.push(`量能不足(量比${it.vr.toFixed(1)})`);
+            if (vwapBias > _p1VwapCap5836 && it.chg <= 3.2) missing.push(`偏离均线+${vwapBias.toFixed(1)}%>${_p1VwapCap5836}%`);
+            if (vwapBias > _p2VwapCap5836) missing.push(`偏离均线+${vwapBias.toFixed(1)}%>${_p2VwapCap5836}%`);
+            if (!_hasVolIgnite && !isDormantLoomV5835) missing.push(`量能不足(量比${it.vr.toFixed(1)}·非锁仓轻拉)`);
           }
         }
+        // 软提示（保留绿灯，温柔提醒买点节奏）
+        if (isPaperWallV5836) softNotes.push(`薄压逼近(${liveDistRes1 >= 0 ? "+" : ""}${liveDistRes1.toFixed(1)}%·轻筹易破)`);
+        if (_isAfternoonV5836 && vwapBias > 2.6 && vwapBias <= _p2VwapCap5836) softNotes.push(`午后略偏均线+${vwapBias.toFixed(1)}%(宜分批/等小回踩)`);
+        if (isLockChipLightPullV5836 && it.vr < 1.35) softNotes.push(`缩量锁仓轻拉(量比${it.vr.toFixed(1)}·已豁免)`);
+        if (flowTag === "LONE" && (isP1Ignite || isP2Accel)) softNotes.push("独立强攻(无板块助攻·勿满仓)");
       }
       // V58.34/V58.35 100分期望收益分（去 g60 一刀切 + 强化多空筹码博弈比 + 吃墙效率 + 破横盘箱体加分）
       let evScore = 30;
@@ -3251,7 +3275,7 @@ async function runHunterPulse6s(forceRun = false) {
       if (flowTag === "MAIN" && leaderTag === "LEAD") surgePower += 8;
       else if (flowTag === "MAIN") surgePower += 4;
       surgePower = Math.round(surgePower * 10) / 10;
-      return Object.assign({}, it, { radarTier: tier, radarTrack: track, radarEvScore: evScore, radarPrio, radarSurgePower: surgePower, radarIsSTier: isSTierBurst, radarMonsterWatch: isMonsterUnsealWatch, radarWallTag: wallTag, radarAskBidR: askBidRatio5, radarWallEatSec: wallEatSec, radarFakeReasons: fakeReasons, radarMissing: missing, radarStreak: streak, radarLimitPx: limPx, radarG60: g60, radarOv05: ov05, radarSup08: sup08, radarPadTag, radarChipRatio, radarMainFlowPct: mainFlowPct, radarDarkFlowPct: darkFlowPct, radarHardReject, radarRejectReason: rejectReasons5834.join(" · "), radarThinPad: isThinPadV5834, radarHeavyOv: isHeavyOvV5834, radarHeavyWall: isHeavyWallV5834, radarDormant: isDormantLoomV5835, radarDormantHi: _winHi5835, radarBoxBroken: isBoxBrokenV5835, radarLivePulseOk: _hasLivePulse5835, radarRes1Px: res1Px, radarLiveDistRes1: liveDistRes1, radarWallState, radarStallWall: isStallAtWallV5823, radarConfirmCnt, radarConfirmNeed: _needFrames5825, radarConfirmPending, radarBenignWash: isBenignWashV5825, radarFundDiverge: isFundDivergeV5825, radarHasPosFund: hasPosFundV5825, radarDb: dBreak, radarDRes: liveDistRes1, radarSecZt: otherSecZt, radarSecSurge: otherSecSurge, radarFlowTag: flowTag, radarLeaderTag: leaderTag, radarVolTag: volTag, radarResonance: resonance, radarDOuterR: dOuterRatio, radarPulseMult: pulseMult, radarVwapBias: Number(vwapBias.toFixed(2)) });
+      return Object.assign({}, it, { radarTier: tier, radarTrack: track, radarEvScore: evScore, radarPrio, radarSurgePower: surgePower, radarIsSTier: isSTierBurst, radarMonsterWatch: isMonsterUnsealWatch, radarWallTag: wallTag, radarAskBidR: askBidRatio5, radarWallEatSec: wallEatSec, radarFakeReasons: fakeReasons, radarMissing: missing, radarSoftNotes: softNotes, radarPaperWall: isPaperWallV5836, radarLockChipExempt: isLockChipLightPullV5836, radarStreak: streak, radarLimitPx: limPx, radarG60: g60, radarOv05: ov05, radarSup08: sup08, radarPadTag, radarChipRatio, radarMainFlowPct: mainFlowPct, radarDarkFlowPct: darkFlowPct, radarHardReject, radarRejectReason: rejectReasons5834.join(" · "), radarThinPad: isThinPadV5834, radarHeavyOv: isHeavyOvV5834, radarHeavyWall: isHeavyWallV5834, radarDormant: isDormantLoomV5835, radarDormantHi: _winHi5835, radarBoxBroken: isBoxBrokenV5835, radarLivePulseOk: _hasLivePulse5835, radarRes1Px: res1Px, radarLiveDistRes1: liveDistRes1, radarWallState, radarStallWall: isStallAtWallV5823, radarConfirmCnt, radarConfirmNeed: _needFrames5825, radarConfirmPending, radarBenignWash: isBenignWashV5825, radarFundDiverge: isFundDivergeV5825, radarHasPosFund: hasPosFundV5825, radarDb: dBreak, radarDRes: liveDistRes1, radarSecZt: otherSecZt, radarSecSurge: otherSecSurge, radarFlowTag: flowTag, radarLeaderTag: leaderTag, radarVolTag: volTag, radarResonance: resonance, radarDOuterR: dOuterRatio, radarPulseMult: pulseMult, radarVwapBias: Number(vwapBias.toFixed(2)) });
     };
     const _radarTierSort = (a, b) => {
       const pa = Number(a.radarPrio ?? 5), pb = Number(b.radarPrio ?? 5);

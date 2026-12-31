@@ -2151,7 +2151,10 @@ function renderRadarCardHtmlV570(it, kind) {
   if (!isSealedCard && it.radarWallState === "BROKEN") {
     badges.unshift(`<span class="radar-badge" style="background:rgba(16,185,129,0.26);color:#86efac;border:1px solid rgba(52,211,153,0.85);font-weight:900;">🚀强资金真破墙·压变撑</span>`);
   } else if (!isSealedCard && it.radarWallState === "BLOCKED") {
-    badges.unshift(`<span class="radar-badge" style="background:rgba(239,68,68,0.24);color:#fca5a5;border:1px solid rgba(248,113,113,0.75);font-weight:900;">🧱顶墙禁追(距压+${Number(it.radarLiveDistRes1 || 0).toFixed(1)}%)</span>`);
+    const _blkLbl = Number(it.radarLiveDistRes1 || 0) <= 0 ? `🧱初破未稳·待+0.8%` : `🧱顶铁墙禁追(距压+${Number(it.radarLiveDistRes1 || 0).toFixed(1)}%)`;
+    badges.unshift(`<span class="radar-badge" style="background:rgba(239,68,68,0.24);color:#fca5a5;border:1px solid rgba(248,113,113,0.75);font-weight:900;">${_blkLbl}</span>`);
+  } else if (!isSealedCard && it.radarWallState === "PAPER_NEAR") {
+    badges.push(`<span class="radar-badge" style="background:rgba(56,189,248,0.18);color:#7dd3fc;border:1px solid rgba(56,189,248,0.5);font-weight:800;">⚡薄压逼近(轻筹易破)</span>`);
   }
   if (!isSealedCard && it.radarBoxBroken) {
     badges.unshift(`<span class="radar-badge" style="background:rgba(16,185,129,0.24);color:#6ee7b7;border:1px solid rgba(52,211,153,0.8);font-weight:900;">⚡放量破横盘箱体</span>`);
@@ -2187,6 +2190,9 @@ function renderRadarCardHtmlV570(it, kind) {
     verdictHtml = `<div style="margin-top:4px;padding:3px 7px;border-radius:6px;background:rgba(239,68,68,0.14);border:1px solid rgba(239,68,68,0.45);font-size:10.3px;color:#fca5a5;font-weight:800;">🔴骗炮隔离：${esc(fTxt)}</div>`;
   } else if (Array.isArray(it.radarMissing) && it.radarMissing.length) {
     verdictHtml = `<div style="margin-top:4px;padding:3px 7px;border-radius:6px;background:rgba(245,158,11,0.10);border:1px solid rgba(251,191,36,0.35);font-size:10.2px;color:#fde68a;">🟡验真差：${esc(it.radarMissing.slice(0, 3).join(" / "))}</div>`;
+  }
+  if (!isSealedCard && rTier !== "FAKE" && Array.isArray(it.radarSoftNotes) && it.radarSoftNotes.length) {
+    verdictHtml += `<div style="margin-top:3px;padding:2.5px 7px;border-radius:6px;background:rgba(56,189,248,0.10);border:1px solid rgba(56,189,248,0.32);font-size:10px;color:#7dd3fc;">💡节奏提示：${esc(it.radarSoftNotes.slice(0, 2).join(" · "))}</div>`;
   }
   const hitChainHtml = (typeof getTodayDynHitChainHtmlV5834 === "function") ? getTodayDynHitChainHtmlV5834(it.code, it) : "";
   const cardDimStyle = (rTier === "FAKE" || rTier === "SEALED") ? ' style="opacity:0.68;border-style:dashed;"' : "";
@@ -2334,6 +2340,9 @@ function renderLiveSurgeRadarPageV570(preserveScroll = false) {
   const _allRadarNow5831 = [...actionTop, ...s, ...p, ...u];
   if (typeof recordDynamicPicksV5831 === "function") {
     try { recordDynamicPicksV5831(_allRadarNow5831); } catch (_) {}
+  }
+  if (typeof syncOffboardDynWallStateV5836 === "function") {
+    try { syncOffboardDynWallStateV5836(_allRadarNow5831); } catch (_) {}
   }
   const actionZoneHtml = actionTop.length
     ? `<div style="margin-bottom:10px;padding:10px 10px 8px;border-radius:12px;background:linear-gradient(135deg,rgba(16,185,129,0.12),rgba(250,204,21,0.08));border:1px solid rgba(52,211,153,0.65);">
