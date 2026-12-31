@@ -14643,7 +14643,7 @@
     "recorded_at": "2026-12-28 10:19:34 CST",
     "slot": "intraday",
     "t1_backfilled": true,
-    "t3_backfilled": false,
+    "t3_backfilled": true,
     "items": [
       {
         "code": "003036",
@@ -14661,8 +14661,9 @@
         "em_small_wan": 21661.2,
         "em_net_ratio": 15.08,
         "t1_ret_pct": -3.21,
-        "t3_ret_pct": null,
-        "t1_close_px": 24.4
+        "t3_ret_pct": -8.13,
+        "t1_close_px": 24.4,
+        "t3_close_px": 23.16
       },
       {
         "code": "002490",
@@ -14680,8 +14681,9 @@
         "em_small_wan": 85714.2,
         "em_net_ratio": 48.05,
         "t1_ret_pct": 1.85,
-        "t3_ret_pct": null,
-        "t1_close_px": 4.95
+        "t3_ret_pct": 3.29,
+        "t1_close_px": 4.95,
+        "t3_close_px": 5.02
       },
       {
         "code": "002245",
@@ -14696,8 +14698,9 @@
         "sina_netamount_wan": 21440.6,
         "sina_ratioamount": 18.09,
         "t1_ret_pct": -5.78,
-        "t3_ret_pct": null,
-        "t1_close_px": 10.6
+        "t3_ret_pct": -4.71,
+        "t1_close_px": 10.6,
+        "t3_close_px": 10.72
       },
       {
         "code": "603200",
@@ -14709,8 +14712,9 @@
         "weibi_pct": -8.4,
         "amt_wan": 49479.0,
         "t1_ret_pct": -4.13,
-        "t3_ret_pct": null,
-        "t1_close_px": 45.01
+        "t3_ret_pct": -2.07,
+        "t1_close_px": 45.01,
+        "t3_close_px": 45.98
       },
       {
         "code": "002912",
@@ -14722,8 +14726,9 @@
         "weibi_pct": 72.3,
         "amt_wan": 30635.0,
         "t1_ret_pct": 9.91,
-        "t3_ret_pct": null,
-        "t1_close_px": 25.85
+        "t3_ret_pct": 32.99,
+        "t1_close_px": 25.85,
+        "t3_close_px": 31.28
       },
       {
         "code": "002733",
@@ -14735,8 +14740,9 @@
         "weibi_pct": -35.7,
         "amt_wan": 25205.0,
         "t1_ret_pct": -6.1,
-        "t3_ret_pct": null,
-        "t1_close_px": 13.71
+        "t3_ret_pct": -7.74,
+        "t1_close_px": 13.71,
+        "t3_close_px": 13.47
       },
       {
         "code": "002212",
@@ -14751,8 +14757,9 @@
         "sina_netamount_wan": 136186.6,
         "sina_ratioamount": 59.64,
         "t1_ret_pct": 9.98,
-        "t3_ret_pct": null,
-        "t1_close_px": 10.25
+        "t3_ret_pct": 23.07,
+        "t1_close_px": 10.25,
+        "t3_close_px": 11.47
       },
       {
         "code": "000837",
@@ -14767,8 +14774,9 @@
         "sina_netamount_wan": 137815.4,
         "sina_ratioamount": 64.66,
         "t1_ret_pct": 12.13,
-        "t3_ret_pct": null,
-        "t1_close_px": 16.08
+        "t3_ret_pct": 6.62,
+        "t1_close_px": 16.08,
+        "t3_close_px": 15.29
       },
       {
         "code": "603906",
@@ -14783,8 +14791,9 @@
         "sina_netamount_wan": 79135.8,
         "sina_ratioamount": 54.43,
         "t1_ret_pct": -4.44,
-        "t3_ret_pct": null,
-        "t1_close_px": 15.27
+        "t3_ret_pct": 8.01,
+        "t1_close_px": 15.27,
+        "t3_close_px": 17.26
       },
       {
         "code": "002045",
@@ -14799,8 +14808,9 @@
         "sina_netamount_wan": 80140.6,
         "sina_ratioamount": 39.73,
         "t1_ret_pct": -5.85,
-        "t3_ret_pct": null,
-        "t1_close_px": 12.08
+        "t3_ret_pct": -17.93,
+        "t1_close_px": 12.08,
+        "t3_close_px": 10.53
       },
       {
         "code": "600120",
@@ -14815,8 +14825,9 @@
         "sina_netamount_wan": 45779.3,
         "sina_ratioamount": 100.23,
         "t1_ret_pct": 0.0,
-        "t3_ret_pct": null,
-        "t1_close_px": 5.25
+        "t3_ret_pct": -3.81,
+        "t1_close_px": 5.25,
+        "t3_close_px": 5.05
       },
       {
         "code": "600392",
@@ -14831,8 +14842,9 @@
         "sina_netamount_wan": 36435.0,
         "sina_ratioamount": 17.97,
         "t1_ret_pct": -4.29,
-        "t3_ret_pct": null,
-        "t1_close_px": 15.84
+        "t3_ret_pct": 7.37,
+        "t1_close_px": 15.84,
+        "t3_close_px": 17.77
       },
       {
         "code": "002645",
@@ -14847,8 +14859,9 @@
         "sina_netamount_wan": 30180.0,
         "sina_ratioamount": 59.05,
         "t1_ret_pct": -1.88,
-        "t3_ret_pct": null,
-        "t1_close_px": 14.61
+        "t3_ret_pct": -3.09,
+        "t1_close_px": 14.61,
+        "t3_close_px": 14.43
       },
       {
         "code": "600868",
@@ -14863,8 +14876,9 @@
         "sina_netamount_wan": 28356.2,
         "sina_ratioamount": 52.53,
         "t1_ret_pct": -1.73,
-        "t3_ret_pct": null,
-        "t1_close_px": 2.84
+        "t3_ret_pct": -12.11,
+        "t1_close_px": 2.84,
+        "t3_close_px": 2.54
       },
       {
         "code": "002520",
@@ -14879,8 +14893,9 @@
         "sina_netamount_wan": 30925.6,
         "sina_ratioamount": 88.31,
         "t1_ret_pct": 9.96,
-        "t3_ret_pct": null,
-        "t1_close_px": 8.72
+        "t3_ret_pct": 6.81,
+        "t1_close_px": 8.72,
+        "t3_close_px": 8.47
       },
       {
         "code": "600259",
@@ -14895,8 +14910,9 @@
         "sina_netamount_wan": 17711.0,
         "sina_ratioamount": 28.15,
         "t1_ret_pct": -3.44,
-        "t3_ret_pct": null,
-        "t1_close_px": 55.92
+        "t3_ret_pct": 1.19,
+        "t1_close_px": 55.92,
+        "t3_close_px": 58.6
       },
       {
         "code": "002432",
@@ -14911,8 +14927,9 @@
         "sina_netamount_wan": 16141.4,
         "sina_ratioamount": 13.16,
         "t1_ret_pct": -3.36,
-        "t3_ret_pct": null,
-        "t1_close_px": 61.78
+        "t3_ret_pct": -4.25,
+        "t1_close_px": 61.78,
+        "t3_close_px": 61.21
       },
       {
         "code": "603232",
@@ -14927,8 +14944,9 @@
         "sina_netamount_wan": 19364.8,
         "sina_ratioamount": 14.71,
         "t1_ret_pct": 4.27,
-        "t3_ret_pct": null,
-        "t1_close_px": 27.12
+        "t3_ret_pct": 8.34,
+        "t1_close_px": 27.12,
+        "t3_close_px": 28.18
       },
       {
         "code": "002579",
@@ -14943,8 +14961,9 @@
         "sina_netamount_wan": 20518.9,
         "sina_ratioamount": 31.94,
         "t1_ret_pct": -0.07,
-        "t3_ret_pct": null,
-        "t1_close_px": 13.93
+        "t3_ret_pct": -5.31,
+        "t1_close_px": 13.93,
+        "t3_close_px": 13.2
       },
       {
         "code": "000795",
@@ -14959,8 +14978,9 @@
         "sina_netamount_wan": 12978.7,
         "sina_ratioamount": 11.13,
         "t1_ret_pct": -7.36,
-        "t3_ret_pct": null,
-        "t1_close_px": 10.19
+        "t3_ret_pct": -0.27,
+        "t1_close_px": 10.19,
+        "t3_close_px": 10.97
       },
       {
         "code": "601169",
@@ -14975,8 +14995,9 @@
         "sina_netamount_wan": 14649.4,
         "sina_ratioamount": 31.89,
         "t1_ret_pct": 0.0,
-        "t3_ret_pct": null,
-        "t1_close_px": 6.21
+        "t3_ret_pct": -1.13,
+        "t1_close_px": 6.21,
+        "t3_close_px": 6.14
       },
       {
         "code": "002371",
@@ -14991,8 +15012,9 @@
         "sina_netamount_wan": 13313.0,
         "sina_ratioamount": 10.47,
         "t1_ret_pct": 1.92,
-        "t3_ret_pct": null,
-        "t1_close_px": 503.5
+        "t3_ret_pct": 4.98,
+        "t1_close_px": 503.5,
+        "t3_close_px": 518.6
       },
       {
         "code": "600900",
@@ -15007,8 +15029,9 @@
         "sina_netamount_wan": 12797.0,
         "sina_ratioamount": 16.09,
         "t1_ret_pct": -0.23,
-        "t3_ret_pct": null,
-        "t1_close_px": 30.9
+        "t3_ret_pct": 0.65,
+        "t1_close_px": 30.9,
+        "t3_close_px": 31.17
       },
       {
         "code": "600031",
@@ -15023,8 +15046,9 @@
         "sina_netamount_wan": 11842.7,
         "sina_ratioamount": 24.84,
         "t1_ret_pct": 0.77,
-        "t3_ret_pct": null,
-        "t1_close_px": 18.39
+        "t3_ret_pct": 5.53,
+        "t1_close_px": 18.39,
+        "t3_close_px": 19.26
       },
       {
         "code": "600050",
@@ -15039,8 +15063,9 @@
         "sina_netamount_wan": 12726.4,
         "sina_ratioamount": 42.08,
         "t1_ret_pct": 0.0,
-        "t3_ret_pct": null,
-        "t1_close_px": 4.29
+        "t3_ret_pct": 3.03,
+        "t1_close_px": 4.29,
+        "t3_close_px": 4.42
       },
       {
         "code": "002436",
@@ -15055,8 +15080,9 @@
         "sina_netamount_wan": 14743.1,
         "sina_ratioamount": 17.4,
         "t1_ret_pct": 1.61,
-        "t3_ret_pct": null,
-        "t1_close_px": 26.52
+        "t3_ret_pct": 0.23,
+        "t1_close_px": 26.52,
+        "t3_close_px": 26.16
       },
       {
         "code": "002058",
@@ -15071,8 +15097,9 @@
         "sina_netamount_wan": 13748.8,
         "sina_ratioamount": 33.52,
         "t1_ret_pct": -7.37,
-        "t3_ret_pct": null,
-        "t1_close_px": 22.0
+        "t3_ret_pct": -6.4,
+        "t1_close_px": 22.0,
+        "t3_close_px": 22.23
       },
       {
         "code": "603169",
@@ -15087,8 +15114,9 @@
         "sina_netamount_wan": 17170.3,
         "sina_ratioamount": 51.13,
         "t1_ret_pct": 10.03,
-        "t3_ret_pct": null,
-        "t1_close_px": 6.91
+        "t3_ret_pct": 13.22,
+        "t1_close_px": 6.91,
+        "t3_close_px": 7.11
       },
       {
         "code": "600176",
@@ -15103,8 +15131,9 @@
         "sina_netamount_wan": 12229.5,
         "sina_ratioamount": 17.82,
         "t1_ret_pct": -1.0,
-        "t3_ret_pct": null,
-        "t1_close_px": 25.72
+        "t3_ret_pct": -0.54,
+        "t1_close_px": 25.72,
+        "t3_close_px": 25.84
       },
       {
         "code": "603083",
@@ -15119,8 +15148,9 @@
         "sina_netamount_wan": 10151.1,
         "sina_ratioamount": 18.64,
         "t1_ret_pct": 3.3,
-        "t3_ret_pct": null,
-        "t1_close_px": 84.19
+        "t3_ret_pct": 0.98,
+        "t1_close_px": 84.19,
+        "t3_close_px": 82.3
       },
       {
         "code": "000560",
@@ -15135,8 +15165,9 @@
         "sina_netamount_wan": 11987.7,
         "sina_ratioamount": 29.51,
         "t1_ret_pct": -1.82,
-        "t3_ret_pct": null,
-        "t1_close_px": 2.69
+        "t3_ret_pct": -6.57,
+        "t1_close_px": 2.69,
+        "t3_close_px": 2.56
       },
       {
         "code": "000725",
@@ -15151,8 +15182,9 @@
         "sina_netamount_wan": 12825.0,
         "sina_ratioamount": 29.39,
         "t1_ret_pct": 0.97,
-        "t3_ret_pct": null,
-        "t1_close_px": 4.18
+        "t3_ret_pct": 1.45,
+        "t1_close_px": 4.18,
+        "t3_close_px": 4.2
       },
       {
         "code": "601006",
@@ -15167,8 +15199,9 @@
         "sina_netamount_wan": 9753.8,
         "sina_ratioamount": 34.83,
         "t1_ret_pct": 0.41,
-        "t3_ret_pct": null,
-        "t1_close_px": 4.84
+        "t3_ret_pct": 2.49,
+        "t1_close_px": 4.84,
+        "t3_close_px": 4.94
       },
       {
         "code": "600519",
@@ -15183,18 +15216,20 @@
         "sina_netamount_wan": 13262.6,
         "sina_ratioamount": 7.94,
         "t1_ret_pct": 0.3,
-        "t3_ret_pct": null,
-        "t1_close_px": 1528.39
+        "t3_ret_pct": 2.9,
+        "t1_close_px": 1528.39,
+        "t3_close_px": 1568.0
       }
     ],
-    "t1_backfill_date": "2026-12-29"
+    "t1_backfill_date": "2026-12-29",
+    "t3_backfill_date": "2026-12-31"
   },
   {
     "trade_date": "2026-12-28",
     "recorded_at": "2026-12-28 10:41:54 CST",
     "slot": "intraday",
     "t1_backfilled": true,
-    "t3_backfilled": false,
+    "t3_backfilled": true,
     "items": [
       {
         "code": "003036",
@@ -15212,8 +15247,9 @@
         "em_small_wan": 21661.2,
         "em_net_ratio": 15.08,
         "t1_ret_pct": -3.21,
-        "t3_ret_pct": null,
-        "t1_close_px": 24.4
+        "t3_ret_pct": -8.13,
+        "t1_close_px": 24.4,
+        "t3_close_px": 23.16
       },
       {
         "code": "002490",
@@ -15225,8 +15261,9 @@
         "weibi_pct": 21.0,
         "amt_wan": 3994.0,
         "t1_ret_pct": 0.61,
-        "t3_ret_pct": null,
-        "t1_close_px": 4.95
+        "t3_ret_pct": 2.03,
+        "t1_close_px": 4.95,
+        "t3_close_px": 5.02
       },
       {
         "code": "002245",
@@ -15241,8 +15278,9 @@
         "sina_netamount_wan": 23315.4,
         "sina_ratioamount": 17.29,
         "t1_ret_pct": -6.53,
-        "t3_ret_pct": null,
-        "t1_close_px": 10.6
+        "t3_ret_pct": -5.47,
+        "t1_close_px": 10.6,
+        "t3_close_px": 10.72
       },
       {
         "code": "002912",
@@ -15254,8 +15292,9 @@
         "weibi_pct": -6.1,
         "amt_wan": 33864.0,
         "t1_ret_pct": 10.52,
-        "t3_ret_pct": null,
-        "t1_close_px": 25.85
+        "t3_ret_pct": 33.73,
+        "t1_close_px": 25.85,
+        "t3_close_px": 31.28
       },
       {
         "code": "002733",
@@ -15267,8 +15306,9 @@
         "weibi_pct": 15.1,
         "amt_wan": 33152.0,
         "t1_ret_pct": -7.61,
-        "t3_ret_pct": null,
-        "t1_close_px": 13.71
+        "t3_ret_pct": -9.23,
+        "t1_close_px": 13.71,
+        "t3_close_px": 13.47
       },
       {
         "code": "603200",
@@ -15280,8 +15320,9 @@
         "weibi_pct": -6.2,
         "amt_wan": 54584.0,
         "t1_ret_pct": -4.4,
-        "t3_ret_pct": null,
-        "t1_close_px": 45.01
+        "t3_ret_pct": -2.34,
+        "t1_close_px": 45.01,
+        "t3_close_px": 45.98
       },
       {
         "code": "000837",
@@ -15296,8 +15337,9 @@
         "sina_netamount_wan": 155981.9,
         "sina_ratioamount": 64.86,
         "t1_ret_pct": 9.99,
-        "t3_ret_pct": null,
-        "t1_close_px": 16.08
+        "t3_ret_pct": 4.58,
+        "t1_close_px": 16.08,
+        "t3_close_px": 15.29
       },
       {
         "code": "002212",
@@ -15312,8 +15354,9 @@
         "sina_netamount_wan": 137740.1,
         "sina_ratioamount": 59.92,
         "t1_ret_pct": 9.98,
-        "t3_ret_pct": null,
-        "t1_close_px": 10.25
+        "t3_ret_pct": 23.07,
+        "t1_close_px": 10.25,
+        "t3_close_px": 11.47
       },
       {
         "code": "000555",
@@ -15328,8 +15371,9 @@
         "sina_netamount_wan": 75373.1,
         "sina_ratioamount": 33.38,
         "t1_ret_pct": 6.06,
-        "t3_ret_pct": null,
-        "t1_close_px": 14.69
+        "t3_ret_pct": 8.3,
+        "t1_close_px": 14.69,
+        "t3_close_px": 15.0
       },
       {
         "code": "603906",
@@ -15344,8 +15388,9 @@
         "sina_netamount_wan": 78909.6,
         "sina_ratioamount": 50.88,
         "t1_ret_pct": -6.89,
-        "t3_ret_pct": null,
-        "t1_close_px": 15.27
+        "t3_ret_pct": 5.24,
+        "t1_close_px": 15.27,
+        "t3_close_px": 17.26
       },
       {
         "code": "002045",
@@ -15360,8 +15405,9 @@
         "sina_netamount_wan": 81461.1,
         "sina_ratioamount": 40.12,
         "t1_ret_pct": -5.85,
-        "t3_ret_pct": null,
-        "t1_close_px": 12.08
+        "t3_ret_pct": -17.93,
+        "t1_close_px": 12.08,
+        "t3_close_px": 10.53
       },
       {
         "code": "600392",
@@ -15376,8 +15422,9 @@
         "sina_netamount_wan": 42361.0,
         "sina_ratioamount": 18.23,
         "t1_ret_pct": -2.7,
-        "t3_ret_pct": null,
-        "t1_close_px": 15.84
+        "t3_ret_pct": 9.15,
+        "t1_close_px": 15.84,
+        "t3_close_px": 17.77
       },
       {
         "code": "601869",
@@ -15392,8 +15439,9 @@
         "sina_netamount_wan": 44605.8,
         "sina_ratioamount": 39.35,
         "t1_ret_pct": -0.42,
-        "t3_ret_pct": null,
-        "t1_close_px": 223.52
+        "t3_ret_pct": -1.68,
+        "t1_close_px": 223.52,
+        "t3_close_px": 220.68
       },
       {
         "code": "600120",
@@ -15408,8 +15456,9 @@
         "sina_netamount_wan": 46863.1,
         "sina_ratioamount": 100.23,
         "t1_ret_pct": 0.0,
-        "t3_ret_pct": null,
-        "t1_close_px": 5.25
+        "t3_ret_pct": -3.81,
+        "t1_close_px": 5.25,
+        "t3_close_px": 5.05
       },
       {
         "code": "600487",
@@ -15424,8 +15473,9 @@
         "sina_netamount_wan": 35740.6,
         "sina_ratioamount": 20.95,
         "t1_ret_pct": 1.09,
-        "t3_ret_pct": null,
-        "t1_close_px": 35.23
+        "t3_ret_pct": 0.72,
+        "t1_close_px": 35.23,
+        "t3_close_px": 35.1
       },
       {
         "code": "600105",
@@ -15440,8 +15490,9 @@
         "sina_netamount_wan": 34799.7,
         "sina_ratioamount": 31.18,
         "t1_ret_pct": 3.26,
-        "t3_ret_pct": null,
-        "t1_close_px": 20.93
+        "t3_ret_pct": -0.69,
+        "t1_close_px": 20.93,
+        "t3_close_px": 20.13
       },
       {
         "code": "603690",
@@ -15456,8 +15507,9 @@
         "sina_netamount_wan": 28624.1,
         "sina_ratioamount": 46.09,
         "t1_ret_pct": -4.42,
-        "t3_ret_pct": null,
-        "t1_close_px": 18.58
+        "t3_ret_pct": -5.97,
+        "t1_close_px": 18.58,
+        "t3_close_px": 18.28
       },
       {
         "code": "002491",
@@ -15472,8 +15524,9 @@
         "sina_netamount_wan": 33942.7,
         "sina_ratioamount": 52.84,
         "t1_ret_pct": 9.99,
-        "t3_ret_pct": null,
-        "t1_close_px": 13.54
+        "t3_ret_pct": 9.75,
+        "t1_close_px": 13.54,
+        "t3_close_px": 13.51
       },
       {
         "code": "002384",
@@ -15488,8 +15541,9 @@
         "sina_netamount_wan": 23123.5,
         "sina_ratioamount": 9.16,
         "t1_ret_pct": 1.59,
-        "t3_ret_pct": null,
-        "t1_close_px": 65.95
+        "t3_ret_pct": -0.06,
+        "t1_close_px": 65.95,
+        "t3_close_px": 64.88
       },
       {
         "code": "600259",
@@ -15504,8 +15558,9 @@
         "sina_netamount_wan": 24309.4,
         "sina_ratioamount": 28.64,
         "t1_ret_pct": -2.29,
-        "t3_ret_pct": null,
-        "t1_close_px": 55.92
+        "t3_ret_pct": 2.39,
+        "t1_close_px": 55.92,
+        "t3_close_px": 58.6
       },
       {
         "code": "002645",
@@ -15520,8 +15575,9 @@
         "sina_netamount_wan": 30692.1,
         "sina_ratioamount": 59.46,
         "t1_ret_pct": -1.88,
-        "t3_ret_pct": null,
-        "t1_close_px": 14.61
+        "t3_ret_pct": -3.09,
+        "t1_close_px": 14.61,
+        "t3_close_px": 14.43
       },
       {
         "code": "002463",
@@ -15536,8 +15592,9 @@
         "sina_netamount_wan": 16688.4,
         "sina_ratioamount": 12.82,
         "t1_ret_pct": 2.27,
-        "t3_ret_pct": null,
-        "t1_close_px": 69.42
+        "t3_ret_pct": -0.29,
+        "t1_close_px": 69.42,
+        "t3_close_px": 67.68
       },
       {
         "code": "002371",
@@ -15552,8 +15609,9 @@
         "sina_netamount_wan": 22235.1,
         "sina_ratioamount": 13.13,
         "t1_ret_pct": 2.1,
-        "t3_ret_pct": null,
-        "t1_close_px": 503.5
+        "t3_ret_pct": 5.16,
+        "t1_close_px": 503.5,
+        "t3_close_px": 518.6
       },
       {
         "code": "600868",
@@ -15568,8 +15626,9 @@
         "sina_netamount_wan": 29617.0,
         "sina_ratioamount": 53.62,
         "t1_ret_pct": -1.73,
-        "t3_ret_pct": null,
-        "t1_close_px": 2.84
+        "t3_ret_pct": -12.11,
+        "t1_close_px": 2.84,
+        "t3_close_px": 2.54
       },
       {
         "code": "002436",
@@ -15584,8 +15643,9 @@
         "sina_netamount_wan": 24143.7,
         "sina_ratioamount": 15.2,
         "t1_ret_pct": 1.03,
-        "t3_ret_pct": null,
-        "t1_close_px": 26.52
+        "t3_ret_pct": -0.34,
+        "t1_close_px": 26.52,
+        "t3_close_px": 26.16
       },
       {
         "code": "600176",
@@ -15600,8 +15660,9 @@
         "sina_netamount_wan": 23309.6,
         "sina_ratioamount": 20.03,
         "t1_ret_pct": -0.04,
-        "t3_ret_pct": null,
-        "t1_close_px": 25.72
+        "t3_ret_pct": 0.43,
+        "t1_close_px": 25.72,
+        "t3_close_px": 25.84
       },
       {
         "code": "000657",
@@ -15616,8 +15677,9 @@
         "sina_netamount_wan": 17196.1,
         "sina_ratioamount": 20.29,
         "t1_ret_pct": -1.06,
-        "t3_ret_pct": null,
-        "t1_close_px": 32.6
+        "t3_ret_pct": 2.82,
+        "t1_close_px": 32.6,
+        "t3_close_px": 33.88
       },
       {
         "code": "002520",
@@ -15632,8 +15694,9 @@
         "sina_netamount_wan": 32018.9,
         "sina_ratioamount": 88.67,
         "t1_ret_pct": 9.96,
-        "t3_ret_pct": null,
-        "t1_close_px": 8.72
+        "t3_ret_pct": 6.81,
+        "t1_close_px": 8.72,
+        "t3_close_px": 8.47
       },
       {
         "code": "601169",
@@ -15648,8 +15711,9 @@
         "sina_netamount_wan": 17165.6,
         "sina_ratioamount": 27.22,
         "t1_ret_pct": -0.64,
-        "t3_ret_pct": null,
-        "t1_close_px": 6.21
+        "t3_ret_pct": -1.76,
+        "t1_close_px": 6.21,
+        "t3_close_px": 6.14
       },
       {
         "code": "600522",
@@ -15664,8 +15728,9 @@
         "sina_netamount_wan": 19545.6,
         "sina_ratioamount": 25.45,
         "t1_ret_pct": 0.92,
-        "t3_ret_pct": null,
-        "t1_close_px": 20.93
+        "t3_ret_pct": 0.82,
+        "t1_close_px": 20.93,
+        "t3_close_px": 20.91
       },
       {
         "code": "002432",
@@ -15680,8 +15745,9 @@
         "sina_netamount_wan": 15592.7,
         "sina_ratioamount": 11.3,
         "t1_ret_pct": -2.63,
-        "t3_ret_pct": null,
-        "t1_close_px": 61.78
+        "t3_ret_pct": -3.53,
+        "t1_close_px": 61.78,
+        "t3_close_px": 61.21
       },
       {
         "code": "600183",
@@ -15696,8 +15762,9 @@
         "sina_netamount_wan": 14802.1,
         "sina_ratioamount": 11.06,
         "t1_ret_pct": 1.26,
-        "t3_ret_pct": null,
-        "t1_close_px": 56.37
+        "t3_ret_pct": 1.15,
+        "t1_close_px": 56.37,
+        "t3_close_px": 56.31
       },
       {
         "code": "002579",
@@ -15712,18 +15779,20 @@
         "sina_netamount_wan": 27623.9,
         "sina_ratioamount": 38.72,
         "t1_ret_pct": -0.07,
-        "t3_ret_pct": null,
-        "t1_close_px": 13.93
+        "t3_ret_pct": -5.31,
+        "t1_close_px": 13.93,
+        "t3_close_px": 13.2
       }
     ],
-    "t1_backfill_date": "2026-12-29"
+    "t1_backfill_date": "2026-12-29",
+    "t3_backfill_date": "2026-12-31"
   },
   {
     "trade_date": "2026-12-28",
     "recorded_at": "2026-12-28 14:00:56 CST",
     "slot": "intraday",
     "t1_backfilled": true,
-    "t3_backfilled": false,
+    "t3_backfilled": true,
     "items": [
       {
         "code": "003036",
@@ -15735,8 +15804,9 @@
         "weibi_pct": 100.0,
         "amt_wan": 8593.0,
         "t1_ret_pct": -3.21,
-        "t3_ret_pct": null,
-        "t1_close_px": 24.4
+        "t3_ret_pct": -8.13,
+        "t1_close_px": 24.4,
+        "t3_close_px": 23.16
       },
       {
         "code": "002490",
@@ -15748,8 +15818,9 @@
         "weibi_pct": 68.7,
         "amt_wan": 5417.0,
         "t1_ret_pct": 2.06,
-        "t3_ret_pct": null,
-        "t1_close_px": 4.95
+        "t3_ret_pct": 3.51,
+        "t1_close_px": 4.95,
+        "t3_close_px": 5.02
       },
       {
         "code": "002245",
@@ -15764,8 +15835,9 @@
         "sina_netamount_wan": 32498.6,
         "sina_ratioamount": 15.76,
         "t1_ret_pct": -5.86,
-        "t3_ret_pct": null,
-        "t1_close_px": 10.6
+        "t3_ret_pct": -4.8,
+        "t1_close_px": 10.6,
+        "t3_close_px": 10.72
       },
       {
         "code": "002912",
@@ -15777,8 +15849,9 @@
         "weibi_pct": 13.6,
         "amt_wan": 42265.0,
         "t1_ret_pct": 11.61,
-        "t3_ret_pct": null,
-        "t1_close_px": 25.85
+        "t3_ret_pct": 35.06,
+        "t1_close_px": 25.85,
+        "t3_close_px": 31.28
       },
       {
         "code": "002733",
@@ -15790,8 +15863,9 @@
         "weibi_pct": 36.9,
         "amt_wan": 47365.0,
         "t1_ret_pct": -8.05,
-        "t3_ret_pct": null,
-        "t1_close_px": 13.71
+        "t3_ret_pct": -9.66,
+        "t1_close_px": 13.71,
+        "t3_close_px": 13.47
       },
       {
         "code": "603200",
@@ -15803,8 +15877,9 @@
         "weibi_pct": 17.5,
         "amt_wan": 72791.0,
         "t1_ret_pct": -5.14,
-        "t3_ret_pct": null,
-        "t1_close_px": 45.01
+        "t3_ret_pct": -3.1,
+        "t1_close_px": 45.01,
+        "t3_close_px": 45.98
       },
       {
         "code": "000837",
@@ -15819,8 +15894,9 @@
         "sina_netamount_wan": 186482.5,
         "sina_ratioamount": 67.95,
         "t1_ret_pct": 9.99,
-        "t3_ret_pct": null,
-        "t1_close_px": 16.08
+        "t3_ret_pct": 4.58,
+        "t1_close_px": 16.08,
+        "t3_close_px": 15.29
       },
       {
         "code": "002212",
@@ -15835,8 +15911,9 @@
         "sina_netamount_wan": 144212.6,
         "sina_ratioamount": 61.02,
         "t1_ret_pct": 9.98,
-        "t3_ret_pct": null,
-        "t1_close_px": 10.25
+        "t3_ret_pct": 23.07,
+        "t1_close_px": 10.25,
+        "t3_close_px": 11.47
       },
       {
         "code": "000555",
@@ -15851,8 +15928,9 @@
         "sina_netamount_wan": 107510.1,
         "sina_ratioamount": 36.83,
         "t1_ret_pct": 4.93,
-        "t3_ret_pct": null,
-        "t1_close_px": 14.69
+        "t3_ret_pct": 7.14,
+        "t1_close_px": 14.69,
+        "t3_close_px": 15.0
       },
       {
         "code": "600105",
@@ -15867,8 +15945,9 @@
         "sina_netamount_wan": 119220.7,
         "sina_ratioamount": 48.57,
         "t1_ret_pct": 1.26,
-        "t3_ret_pct": null,
-        "t1_close_px": 20.93
+        "t3_ret_pct": -2.61,
+        "t1_close_px": 20.93,
+        "t3_close_px": 20.13
       },
       {
         "code": "603906",
@@ -15883,8 +15962,9 @@
         "sina_netamount_wan": 99431.7,
         "sina_ratioamount": 46.86,
         "t1_ret_pct": -4.68,
-        "t3_ret_pct": null,
-        "t1_close_px": 15.27
+        "t3_ret_pct": 7.74,
+        "t1_close_px": 15.27,
+        "t3_close_px": 17.26
       },
       {
         "code": "002045",
@@ -15899,8 +15979,9 @@
         "sina_netamount_wan": 85627.0,
         "sina_ratioamount": 41.32,
         "t1_ret_pct": -5.85,
-        "t3_ret_pct": null,
-        "t1_close_px": 12.08
+        "t3_ret_pct": -17.93,
+        "t1_close_px": 12.08,
+        "t3_close_px": 10.53
       },
       {
         "code": "601869",
@@ -15915,8 +15996,9 @@
         "sina_netamount_wan": 56673.3,
         "sina_ratioamount": 27.22,
         "t1_ret_pct": -0.32,
-        "t3_ret_pct": null,
-        "t1_close_px": 223.52
+        "t3_ret_pct": -1.58,
+        "t1_close_px": 223.52,
+        "t3_close_px": 220.68
       },
       {
         "code": "600120",
@@ -15931,8 +16013,9 @@
         "sina_netamount_wan": 48765.9,
         "sina_ratioamount": 100.22,
         "t1_ret_pct": 0.0,
-        "t3_ret_pct": null,
-        "t1_close_px": 5.25
+        "t3_ret_pct": -3.81,
+        "t1_close_px": 5.25,
+        "t3_close_px": 5.05
       },
       {
         "code": "002371",
@@ -15947,8 +16030,9 @@
         "sina_netamount_wan": 32711.1,
         "sina_ratioamount": 11.77,
         "t1_ret_pct": 1.1,
-        "t3_ret_pct": null,
-        "t1_close_px": 503.5
+        "t3_ret_pct": 4.14,
+        "t1_close_px": 503.5,
+        "t3_close_px": 518.6
       },
       {
         "code": "600392",
@@ -15963,8 +16047,9 @@
         "sina_netamount_wan": 44677.3,
         "sina_ratioamount": 15.52,
         "t1_ret_pct": -2.7,
-        "t3_ret_pct": null,
-        "t1_close_px": 15.84
+        "t3_ret_pct": 9.15,
+        "t1_close_px": 15.84,
+        "t3_close_px": 17.77
       },
       {
         "code": "600487",
@@ -15979,8 +16064,9 @@
         "sina_netamount_wan": 29574.2,
         "sina_ratioamount": 10.82,
         "t1_ret_pct": 1.18,
-        "t3_ret_pct": null,
-        "t1_close_px": 35.23
+        "t3_ret_pct": 0.8,
+        "t1_close_px": 35.23,
+        "t3_close_px": 35.1
       },
       {
         "code": "603690",
@@ -15995,8 +16081,9 @@
         "sina_netamount_wan": 44944.8,
         "sina_ratioamount": 48.89,
         "t1_ret_pct": -2.21,
-        "t3_ret_pct": null,
-        "t1_close_px": 18.58
+        "t3_ret_pct": -3.79,
+        "t1_close_px": 18.58,
+        "t3_close_px": 18.28
       },
       {
         "code": "002491",
@@ -16011,8 +16098,9 @@
         "sina_netamount_wan": 51529.6,
         "sina_ratioamount": 62.98,
         "t1_ret_pct": 9.99,
-        "t3_ret_pct": null,
-        "t1_close_px": 13.54
+        "t3_ret_pct": 9.75,
+        "t1_close_px": 13.54,
+        "t3_close_px": 13.51
       },
       {
         "code": "002645",
@@ -16027,8 +16115,9 @@
         "sina_netamount_wan": 32956.8,
         "sina_ratioamount": 61.16,
         "t1_ret_pct": -1.88,
-        "t3_ret_pct": null,
-        "t1_close_px": 14.61
+        "t3_ret_pct": -3.09,
+        "t1_close_px": 14.61,
+        "t3_close_px": 14.43
       },
       {
         "code": "600050",
@@ -16043,8 +16132,9 @@
         "sina_netamount_wan": 28715.2,
         "sina_ratioamount": 38.18,
         "t1_ret_pct": -0.92,
-        "t3_ret_pct": null,
-        "t1_close_px": 4.29
+        "t3_ret_pct": 2.08,
+        "t1_close_px": 4.29,
+        "t3_close_px": 4.42
       },
       {
         "code": "603083",
@@ -16059,8 +16149,9 @@
         "sina_netamount_wan": 24326.8,
         "sina_ratioamount": 16.09,
         "t1_ret_pct": 3.2,
-        "t3_ret_pct": null,
-        "t1_close_px": 84.19
+        "t3_ret_pct": 0.88,
+        "t1_close_px": 84.19,
+        "t3_close_px": 82.3
       },
       {
         "code": "601006",
@@ -16075,8 +16166,9 @@
         "sina_netamount_wan": 20090.3,
         "sina_ratioamount": 30.81,
         "t1_ret_pct": 0.0,
-        "t3_ret_pct": null,
-        "t1_close_px": 4.84
+        "t3_ret_pct": 2.07,
+        "t1_close_px": 4.84,
+        "t3_close_px": 4.94
       },
       {
         "code": "600259",
@@ -16091,8 +16183,9 @@
         "sina_netamount_wan": 20409.1,
         "sina_ratioamount": 18.84,
         "t1_ret_pct": -0.82,
-        "t3_ret_pct": null,
-        "t1_close_px": 55.92
+        "t3_ret_pct": 3.94,
+        "t1_close_px": 55.92,
+        "t3_close_px": 58.6
       },
       {
         "code": "002487",
@@ -16107,8 +16200,9 @@
         "sina_netamount_wan": 31021.7,
         "sina_ratioamount": 33.22,
         "t1_ret_pct": 0.78,
-        "t3_ret_pct": null,
-        "t1_close_px": 25.84
+        "t3_ret_pct": -1.6,
+        "t1_close_px": 25.84,
+        "t3_close_px": 25.23
       },
       {
         "code": "002463",
@@ -16123,8 +16217,9 @@
         "sina_netamount_wan": 11814.8,
         "sina_ratioamount": 5.22,
         "t1_ret_pct": 2.68,
-        "t3_ret_pct": null,
-        "t1_close_px": 69.42
+        "t3_ret_pct": 0.1,
+        "t1_close_px": 69.42,
+        "t3_close_px": 67.68
       },
       {
         "code": "600868",
@@ -16139,8 +16234,9 @@
         "sina_netamount_wan": 31809.8,
         "sina_ratioamount": 55.39,
         "t1_ret_pct": -1.73,
-        "t3_ret_pct": null,
-        "t1_close_px": 2.84
+        "t3_ret_pct": -12.11,
+        "t1_close_px": 2.84,
+        "t3_close_px": 2.54
       },
       {
         "code": "601169",
@@ -16155,8 +16251,9 @@
         "sina_netamount_wan": 14824.9,
         "sina_ratioamount": 12.33,
         "t1_ret_pct": -0.8,
-        "t3_ret_pct": null,
-        "t1_close_px": 6.21
+        "t3_ret_pct": -1.92,
+        "t1_close_px": 6.21,
+        "t3_close_px": 6.14
       },
       {
         "code": "002520",
@@ -16171,8 +16268,9 @@
         "sina_netamount_wan": 34080.5,
         "sina_ratioamount": 89.28,
         "t1_ret_pct": 9.96,
-        "t3_ret_pct": null,
-        "t1_close_px": 8.72
+        "t3_ret_pct": 6.81,
+        "t1_close_px": 8.72,
+        "t3_close_px": 8.47
       },
       {
         "code": "600183",
@@ -16187,8 +16285,9 @@
         "sina_netamount_wan": 14131.4,
         "sina_ratioamount": 6.08,
         "t1_ret_pct": 1.57,
-        "t3_ret_pct": null,
-        "t1_close_px": 56.37
+        "t3_ret_pct": 1.46,
+        "t1_close_px": 56.37,
+        "t3_close_px": 56.31
       },
       {
         "code": "601919",
@@ -16203,8 +16302,9 @@
         "sina_netamount_wan": 24847.1,
         "sina_ratioamount": 20.52,
         "t1_ret_pct": -0.11,
-        "t3_ret_pct": null,
-        "t1_close_px": 18.79
+        "t3_ret_pct": 1.7,
+        "t1_close_px": 18.79,
+        "t3_close_px": 19.13
       },
       {
         "code": "600522",
@@ -16219,8 +16319,9 @@
         "sina_netamount_wan": 18401.2,
         "sina_ratioamount": 14.9,
         "t1_ret_pct": 1.26,
-        "t3_ret_pct": null,
-        "t1_close_px": 20.93
+        "t3_ret_pct": 1.16,
+        "t1_close_px": 20.93,
+        "t3_close_px": 20.91
       },
       {
         "code": "002432",
@@ -16235,18 +16336,20 @@
         "sina_netamount_wan": 10745.5,
         "sina_ratioamount": 5.36,
         "t1_ret_pct": -0.05,
-        "t3_ret_pct": null,
-        "t1_close_px": 61.78
+        "t3_ret_pct": -0.97,
+        "t1_close_px": 61.78,
+        "t3_close_px": 61.21
       }
     ],
-    "t1_backfill_date": "2026-12-29"
+    "t1_backfill_date": "2026-12-29",
+    "t3_backfill_date": "2026-12-31"
   },
   {
     "trade_date": "2026-12-28",
     "recorded_at": "2026-12-28 16:09:51 CST",
     "slot": "postclose_backfill",
     "t1_backfilled": true,
-    "t3_backfilled": false,
+    "t3_backfilled": true,
     "items": [
       {
         "code": "603969",
@@ -16264,8 +16367,9 @@
         "em_small_wan": 87153.4,
         "em_net_ratio": 2.63,
         "t1_ret_pct": 2.11,
-        "t3_ret_pct": null,
-        "t1_close_px": 5.81
+        "t3_ret_pct": -2.99,
+        "t1_close_px": 5.81,
+        "t3_close_px": 5.52
       },
       {
         "code": "000837",
@@ -16286,8 +16390,9 @@
         "em_small_wan": 102314.6,
         "em_net_ratio": 10.05,
         "t1_ret_pct": 9.99,
-        "t3_ret_pct": null,
-        "t1_close_px": 16.08
+        "t3_ret_pct": 4.58,
+        "t1_close_px": 16.08,
+        "t3_close_px": 15.29
       },
       {
         "code": "002212",
@@ -16308,8 +16413,9 @@
         "em_small_wan": 117945.4,
         "em_net_ratio": -29.28,
         "t1_ret_pct": 9.98,
-        "t3_ret_pct": null,
-        "t1_close_px": 10.25
+        "t3_ret_pct": 23.07,
+        "t1_close_px": 10.25,
+        "t3_close_px": 11.47
       },
       {
         "code": "000555",
@@ -16324,8 +16430,9 @@
         "sina_netamount_wan": 117355.6,
         "sina_ratioamount": 38.56,
         "t1_ret_pct": 3.89,
-        "t3_ret_pct": null,
-        "t1_close_px": 14.69
+        "t3_ret_pct": 6.08,
+        "t1_close_px": 14.69,
+        "t3_close_px": 15.0
       },
       {
         "code": "600105",
@@ -16340,8 +16447,9 @@
         "sina_netamount_wan": 125598.2,
         "sina_ratioamount": 49.74,
         "t1_ret_pct": 1.26,
-        "t3_ret_pct": null,
-        "t1_close_px": 20.93
+        "t3_ret_pct": -2.61,
+        "t1_close_px": 20.93,
+        "t3_close_px": 20.13
       },
       {
         "code": "603906",
@@ -16356,8 +16464,9 @@
         "sina_netamount_wan": 98877.4,
         "sina_ratioamount": 41.94,
         "t1_ret_pct": -4.2,
-        "t3_ret_pct": null,
-        "t1_close_px": 15.27
+        "t3_ret_pct": 8.28,
+        "t1_close_px": 15.27,
+        "t3_close_px": 17.26
       },
       {
         "code": "002045",
@@ -16372,8 +16481,9 @@
         "sina_netamount_wan": 87223.4,
         "sina_ratioamount": 41.77,
         "t1_ret_pct": -5.85,
-        "t3_ret_pct": null,
-        "t1_close_px": 12.08
+        "t3_ret_pct": -17.93,
+        "t1_close_px": 12.08,
+        "t3_close_px": 10.53
       },
       {
         "code": "601869",
@@ -16388,8 +16498,9 @@
         "sina_netamount_wan": 57570.7,
         "sina_ratioamount": 23.88,
         "t1_ret_pct": -0.55,
-        "t3_ret_pct": null,
-        "t1_close_px": 223.52
+        "t3_ret_pct": -1.81,
+        "t1_close_px": 223.52,
+        "t3_close_px": 220.68
       },
       {
         "code": "600392",
@@ -16404,8 +16515,9 @@
         "sina_netamount_wan": 55408.2,
         "sina_ratioamount": 17.03,
         "t1_ret_pct": -3.06,
-        "t3_ret_pct": null,
-        "t1_close_px": 15.84
+        "t3_ret_pct": 8.75,
+        "t1_close_px": 15.84,
+        "t3_close_px": 17.77
       },
       {
         "code": "600120",
@@ -16420,8 +16532,9 @@
         "sina_netamount_wan": 49755.7,
         "sina_ratioamount": 100.21,
         "t1_ret_pct": 0.0,
-        "t3_ret_pct": null,
-        "t1_close_px": 5.25
+        "t3_ret_pct": -3.81,
+        "t1_close_px": 5.25,
+        "t3_close_px": 5.05
       },
       {
         "code": "600487",
@@ -16436,8 +16549,9 @@
         "sina_netamount_wan": 33748.4,
         "sina_ratioamount": 10.61,
         "t1_ret_pct": 0.86,
-        "t3_ret_pct": null,
-        "t1_close_px": 35.23
+        "t3_ret_pct": 0.49,
+        "t1_close_px": 35.23,
+        "t3_close_px": 35.1
       },
       {
         "code": "603690",
@@ -16452,8 +16566,9 @@
         "sina_netamount_wan": 43405.4,
         "sina_ratioamount": 43.07,
         "t1_ret_pct": -1.69,
-        "t3_ret_pct": null,
-        "t1_close_px": 18.58
+        "t3_ret_pct": -3.28,
+        "t1_close_px": 18.58,
+        "t3_close_px": 18.28
       },
       {
         "code": "601006",
@@ -16468,8 +16583,9 @@
         "sina_netamount_wan": 31937.0,
         "sina_ratioamount": 35.33,
         "t1_ret_pct": -0.41,
-        "t3_ret_pct": null,
-        "t1_close_px": 4.84
+        "t3_ret_pct": 1.65,
+        "t1_close_px": 4.84,
+        "t3_close_px": 4.94
       },
       {
         "code": "002384",
@@ -16484,8 +16600,9 @@
         "sina_netamount_wan": 25325.0,
         "sina_ratioamount": 5.34,
         "t1_ret_pct": 2.45,
-        "t3_ret_pct": null,
-        "t1_close_px": 65.95
+        "t3_ret_pct": 0.79,
+        "t1_close_px": 65.95,
+        "t3_close_px": 64.88
       },
       {
         "code": "600050",
@@ -16500,8 +16617,9 @@
         "sina_netamount_wan": 36742.9,
         "sina_ratioamount": 39.37,
         "t1_ret_pct": -1.15,
-        "t3_ret_pct": null,
-        "t1_close_px": 4.29
+        "t3_ret_pct": 1.84,
+        "t1_close_px": 4.29,
+        "t3_close_px": 4.42
       },
       {
         "code": "002491",
@@ -16516,8 +16634,9 @@
         "sina_netamount_wan": 56693.6,
         "sina_ratioamount": 65.17,
         "t1_ret_pct": 9.99,
-        "t3_ret_pct": null,
-        "t1_close_px": 13.54
+        "t3_ret_pct": 9.75,
+        "t1_close_px": 13.54,
+        "t3_close_px": 13.51
       },
       {
         "code": "002487",
@@ -16532,8 +16651,9 @@
         "sina_netamount_wan": 40330.1,
         "sina_ratioamount": 36.71,
         "t1_ret_pct": -0.73,
-        "t3_ret_pct": null,
-        "t1_close_px": 25.84
+        "t3_ret_pct": -3.07,
+        "t1_close_px": 25.84,
+        "t3_close_px": 25.23
       },
       {
         "code": "601169",
@@ -16548,8 +16668,9 @@
         "sina_netamount_wan": 21113.8,
         "sina_ratioamount": 13.77,
         "t1_ret_pct": -1.11,
-        "t3_ret_pct": null,
-        "t1_close_px": 6.21
+        "t3_ret_pct": -2.23,
+        "t1_close_px": 6.21,
+        "t3_close_px": 6.14
       },
       {
         "code": "002371",
@@ -16564,8 +16685,9 @@
         "sina_netamount_wan": 22269.9,
         "sina_ratioamount": 6.55,
         "t1_ret_pct": 1.66,
-        "t3_ret_pct": null,
-        "t1_close_px": 503.5
+        "t3_ret_pct": 4.7,
+        "t1_close_px": 503.5,
+        "t3_close_px": 518.6
       },
       {
         "code": "002645",
@@ -16580,8 +16702,9 @@
         "sina_netamount_wan": 34500.5,
         "sina_ratioamount": 62.24,
         "t1_ret_pct": -1.88,
-        "t3_ret_pct": null,
-        "t1_close_px": 14.61
+        "t3_ret_pct": -3.09,
+        "t1_close_px": 14.61,
+        "t3_close_px": 14.43
       },
       {
         "code": "603083",
@@ -16596,8 +16719,9 @@
         "sina_netamount_wan": 25577.9,
         "sina_ratioamount": 14.84,
         "t1_ret_pct": 2.82,
-        "t3_ret_pct": null,
-        "t1_close_px": 84.19
+        "t3_ret_pct": 0.51,
+        "t1_close_px": 84.19,
+        "t3_close_px": 82.3
       },
       {
         "code": "600259",
@@ -16612,8 +16736,9 @@
         "sina_netamount_wan": 19326.2,
         "sina_ratioamount": 15.84,
         "t1_ret_pct": -0.96,
-        "t3_ret_pct": null,
-        "t1_close_px": 55.92
+        "t3_ret_pct": 3.79,
+        "t1_close_px": 55.92,
+        "t3_close_px": 58.6
       },
       {
         "code": "601919",
@@ -16628,8 +16753,9 @@
         "sina_netamount_wan": 28945.5,
         "sina_ratioamount": 18.65,
         "t1_ret_pct": -0.32,
-        "t3_ret_pct": null,
-        "t1_close_px": 18.79
+        "t3_ret_pct": 1.49,
+        "t1_close_px": 18.79,
+        "t3_close_px": 19.13
       },
       {
         "code": "600868",
@@ -16644,8 +16770,9 @@
         "sina_netamount_wan": 32432.8,
         "sina_ratioamount": 55.59,
         "t1_ret_pct": -1.73,
-        "t3_ret_pct": null,
-        "t1_close_px": 2.84
+        "t3_ret_pct": -12.11,
+        "t1_close_px": 2.84,
+        "t3_close_px": 2.54
       },
       {
         "code": "002432",
@@ -16660,8 +16787,9 @@
         "sina_netamount_wan": 10684.0,
         "sina_ratioamount": 4.2,
         "t1_ret_pct": 1.25,
-        "t3_ret_pct": null,
-        "t1_close_px": 61.78
+        "t3_ret_pct": 0.31,
+        "t1_close_px": 61.78,
+        "t3_close_px": 61.21
       },
       {
         "code": "600522",
@@ -16676,8 +16804,9 @@
         "sina_netamount_wan": 20887.0,
         "sina_ratioamount": 14.69,
         "t1_ret_pct": 1.11,
-        "t3_ret_pct": null,
-        "t1_close_px": 20.93
+        "t3_ret_pct": 1.01,
+        "t1_close_px": 20.93,
+        "t3_close_px": 20.91
       },
       {
         "code": "002245",
@@ -16692,18 +16821,20 @@
         "sina_netamount_wan": 39825.8,
         "sina_ratioamount": 15.55,
         "t1_ret_pct": -6.11,
-        "t3_ret_pct": null,
-        "t1_close_px": 10.6
+        "t3_ret_pct": -5.05,
+        "t1_close_px": 10.6,
+        "t3_close_px": 10.72
       }
     ],
-    "t1_backfill_date": "2026-12-29"
+    "t1_backfill_date": "2026-12-29",
+    "t3_backfill_date": "2026-12-31"
   },
   {
     "trade_date": "2026-12-28",
     "recorded_at": "2026-12-28 16:37:37 CST",
     "slot": "postclose_backfill",
     "t1_backfilled": true,
-    "t3_backfilled": false,
+    "t3_backfilled": true,
     "items": [
       {
         "code": "603969",
@@ -16721,8 +16852,9 @@
         "em_small_wan": 87153.4,
         "em_net_ratio": 2.63,
         "t1_ret_pct": 2.11,
-        "t3_ret_pct": null,
-        "t1_close_px": 5.81
+        "t3_ret_pct": -2.99,
+        "t1_close_px": 5.81,
+        "t3_close_px": 5.52
       },
       {
         "code": "000837",
@@ -16743,8 +16875,9 @@
         "em_small_wan": 102314.6,
         "em_net_ratio": 10.05,
         "t1_ret_pct": 9.99,
-        "t3_ret_pct": null,
-        "t1_close_px": 16.08
+        "t3_ret_pct": 4.58,
+        "t1_close_px": 16.08,
+        "t3_close_px": 15.29
       },
       {
         "code": "002212",
@@ -16765,8 +16898,9 @@
         "em_small_wan": 117945.4,
         "em_net_ratio": -29.28,
         "t1_ret_pct": 9.98,
-        "t3_ret_pct": null,
-        "t1_close_px": 10.25
+        "t3_ret_pct": 23.07,
+        "t1_close_px": 10.25,
+        "t3_close_px": 11.47
       },
       {
         "code": "000555",
@@ -16787,8 +16921,9 @@
         "em_small_wan": 97577.4,
         "em_net_ratio": -24.15,
         "t1_ret_pct": 3.89,
-        "t3_ret_pct": null,
-        "t1_close_px": 14.69
+        "t3_ret_pct": 6.08,
+        "t1_close_px": 14.69,
+        "t3_close_px": 15.0
       },
       {
         "code": "600105",
@@ -16809,8 +16944,9 @@
         "em_small_wan": 146199.5,
         "em_net_ratio": 49.57,
         "t1_ret_pct": 1.26,
-        "t3_ret_pct": null,
-        "t1_close_px": 20.93
+        "t3_ret_pct": -2.61,
+        "t1_close_px": 20.93,
+        "t3_close_px": 20.13
       },
       {
         "code": "603906",
@@ -16831,8 +16967,9 @@
         "em_small_wan": 79111.2,
         "em_net_ratio": 110.72,
         "t1_ret_pct": -4.2,
-        "t3_ret_pct": null,
-        "t1_close_px": 15.27
+        "t3_ret_pct": 8.28,
+        "t1_close_px": 15.27,
+        "t3_close_px": 17.26
       },
       {
         "code": "002045",
@@ -16853,8 +16990,9 @@
         "em_small_wan": 56248.3,
         "em_net_ratio": -13.56,
         "t1_ret_pct": -5.85,
-        "t3_ret_pct": null,
-        "t1_close_px": 12.08
+        "t3_ret_pct": -17.93,
+        "t1_close_px": 12.08,
+        "t3_close_px": 10.53
       },
       {
         "code": "601869",
@@ -16875,8 +17013,9 @@
         "em_small_wan": 82790.5,
         "em_net_ratio": 86.12,
         "t1_ret_pct": -0.55,
-        "t3_ret_pct": null,
-        "t1_close_px": 223.52
+        "t3_ret_pct": -1.81,
+        "t1_close_px": 223.52,
+        "t3_close_px": 220.68
       },
       {
         "code": "600392",
@@ -16897,8 +17036,9 @@
         "em_small_wan": 175282.7,
         "em_net_ratio": 30.85,
         "t1_ret_pct": -3.06,
-        "t3_ret_pct": null,
-        "t1_close_px": 15.84
+        "t3_ret_pct": 8.75,
+        "t1_close_px": 15.84,
+        "t3_close_px": 17.77
       },
       {
         "code": "600120",
@@ -16919,8 +17059,9 @@
         "em_small_wan": 341538.1,
         "em_net_ratio": 17.56,
         "t1_ret_pct": 0.0,
-        "t3_ret_pct": null,
-        "t1_close_px": 5.25
+        "t3_ret_pct": -3.81,
+        "t1_close_px": 5.25,
+        "t3_close_px": 5.05
       },
       {
         "code": "600487",
@@ -16941,8 +17082,9 @@
         "em_small_wan": 246631.1,
         "em_net_ratio": 29.72,
         "t1_ret_pct": 0.86,
-        "t3_ret_pct": null,
-        "t1_close_px": 35.23
+        "t3_ret_pct": 0.49,
+        "t1_close_px": 35.23,
+        "t3_close_px": 35.1
       },
       {
         "code": "603690",
@@ -16963,8 +17105,9 @@
         "em_small_wan": 38296.4,
         "em_net_ratio": -30.66,
         "t1_ret_pct": -1.69,
-        "t3_ret_pct": null,
-        "t1_close_px": 18.58
+        "t3_ret_pct": -3.28,
+        "t1_close_px": 18.58,
+        "t3_close_px": 18.28
       },
       {
         "code": "601006",
@@ -16985,8 +17128,9 @@
         "em_small_wan": 1975971.3,
         "em_net_ratio": 2.06,
         "t1_ret_pct": -0.41,
-        "t3_ret_pct": null,
-        "t1_close_px": 4.84
+        "t3_ret_pct": 1.65,
+        "t1_close_px": 4.84,
+        "t3_close_px": 4.94
       },
       {
         "code": "002384",
@@ -17007,8 +17151,9 @@
         "em_small_wan": 194700.9,
         "em_net_ratio": 67.63,
         "t1_ret_pct": 2.45,
-        "t3_ret_pct": null,
-        "t1_close_px": 65.95
+        "t3_ret_pct": 0.79,
+        "t1_close_px": 65.95,
+        "t3_close_px": 64.88
       },
       {
         "code": "600050",
@@ -17029,8 +17174,9 @@
         "em_small_wan": 3126442.5,
         "em_net_ratio": 0.57,
         "t1_ret_pct": -1.15,
-        "t3_ret_pct": null,
-        "t1_close_px": 4.29
+        "t3_ret_pct": 1.84,
+        "t1_close_px": 4.29,
+        "t3_close_px": 4.42
       },
       {
         "code": "002491",
@@ -17051,8 +17197,9 @@
         "em_small_wan": 122999.4,
         "em_net_ratio": 55.67,
         "t1_ret_pct": 9.99,
-        "t3_ret_pct": null,
-        "t1_close_px": 13.54
+        "t3_ret_pct": 9.75,
+        "t1_close_px": 13.54,
+        "t3_close_px": 13.51
       },
       {
         "code": "002487",
@@ -17073,8 +17220,9 @@
         "em_small_wan": 74008.6,
         "em_net_ratio": -5.05,
         "t1_ret_pct": -0.73,
-        "t3_ret_pct": null,
-        "t1_close_px": 25.84
+        "t3_ret_pct": -3.07,
+        "t1_close_px": 25.84,
+        "t3_close_px": 25.23
       },
       {
         "code": "601169",
@@ -17095,8 +17243,9 @@
         "em_small_wan": 2114298.4,
         "em_net_ratio": 6.26,
         "t1_ret_pct": -1.11,
-        "t3_ret_pct": null,
-        "t1_close_px": 6.21
+        "t3_ret_pct": -2.23,
+        "t1_close_px": 6.21,
+        "t3_close_px": 6.14
       },
       {
         "code": "002371",
@@ -17117,8 +17266,9 @@
         "em_small_wan": 72795.4,
         "em_net_ratio": 15.26,
         "t1_ret_pct": 1.66,
-        "t3_ret_pct": null,
-        "t1_close_px": 503.5
+        "t3_ret_pct": 4.7,
+        "t1_close_px": 503.5,
+        "t3_close_px": 518.6
       },
       {
         "code": "002645",
@@ -17139,8 +17289,9 @@
         "em_small_wan": 75312.0,
         "em_net_ratio": 56.64,
         "t1_ret_pct": -1.88,
-        "t3_ret_pct": null,
-        "t1_close_px": 14.61
+        "t3_ret_pct": -3.09,
+        "t1_close_px": 14.61,
+        "t3_close_px": 14.43
       },
       {
         "code": "603083",
@@ -17161,8 +17312,9 @@
         "em_small_wan": 39415.8,
         "em_net_ratio": 46.46,
         "t1_ret_pct": 2.82,
-        "t3_ret_pct": null,
-        "t1_close_px": 84.19
+        "t3_ret_pct": 0.51,
+        "t1_close_px": 84.19,
+        "t3_close_px": 82.3
       },
       {
         "code": "600259",
@@ -17183,8 +17335,9 @@
         "em_small_wan": 33643.6,
         "em_net_ratio": -20.47,
         "t1_ret_pct": -0.96,
-        "t3_ret_pct": null,
-        "t1_close_px": 55.92
+        "t3_ret_pct": 3.79,
+        "t1_close_px": 55.92,
+        "t3_close_px": 58.6
       },
       {
         "code": "601919",
@@ -17205,8 +17358,9 @@
         "em_small_wan": 1521832.5,
         "em_net_ratio": 11.94,
         "t1_ret_pct": -0.32,
-        "t3_ret_pct": null,
-        "t1_close_px": 18.79
+        "t3_ret_pct": 1.49,
+        "t1_close_px": 18.79,
+        "t3_close_px": 19.13
       },
       {
         "code": "600868",
@@ -17227,8 +17381,9 @@
         "em_small_wan": 189814.9,
         "em_net_ratio": 60.77,
         "t1_ret_pct": -1.73,
-        "t3_ret_pct": null,
-        "t1_close_px": 2.84
+        "t3_ret_pct": -12.11,
+        "t1_close_px": 2.84,
+        "t3_close_px": 2.54
       },
       {
         "code": "002432",
@@ -17249,8 +17404,9 @@
         "em_small_wan": 46625.9,
         "em_net_ratio": -24.67,
         "t1_ret_pct": 1.25,
-        "t3_ret_pct": null,
-        "t1_close_px": 61.78
+        "t3_ret_pct": 0.31,
+        "t1_close_px": 61.78,
+        "t3_close_px": 61.21
       },
       {
         "code": "600522",
@@ -17265,8 +17421,9 @@
         "sina_netamount_wan": 20887.0,
         "sina_ratioamount": 14.69,
         "t1_ret_pct": 1.11,
-        "t3_ret_pct": null,
-        "t1_close_px": 20.93
+        "t3_ret_pct": 1.01,
+        "t1_close_px": 20.93,
+        "t3_close_px": 20.91
       },
       {
         "code": "002245",
@@ -17281,11 +17438,13 @@
         "sina_netamount_wan": 39825.8,
         "sina_ratioamount": 15.55,
         "t1_ret_pct": -6.11,
-        "t3_ret_pct": null,
-        "t1_close_px": 10.6
+        "t3_ret_pct": -5.05,
+        "t1_close_px": 10.6,
+        "t3_close_px": 10.72
       }
     ],
-    "t1_backfill_date": "2026-12-29"
+    "t1_backfill_date": "2026-12-29",
+    "t3_backfill_date": "2026-12-31"
   },
   {
     "trade_date": "2026-12-29",
@@ -19537,7 +19696,7 @@
     "trade_date": "2026-12-30",
     "recorded_at": "2026-12-30 16:06:41 CST",
     "slot": "postclose_backfill",
-    "t1_backfilled": false,
+    "t1_backfilled": true,
     "t3_backfilled": false,
     "items": [
       {
@@ -19555,8 +19714,9 @@
         "em_mid_wan": 0.0,
         "em_small_wan": 65360.1,
         "em_net_ratio": 28.98,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": -3.15,
+        "t3_ret_pct": null,
+        "t1_close_px": 10.45
       },
       {
         "code": "002439",
@@ -19576,8 +19736,9 @@
         "em_mid_wan": 0.0,
         "em_small_wan": 121140.0,
         "em_net_ratio": 12.21,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": 7.14,
+        "t3_ret_pct": null,
+        "t1_close_px": 22.82
       },
       {
         "code": "002594",
@@ -19591,8 +19752,9 @@
         "sina_r0_net_wan": 143102.1,
         "sina_netamount_wan": 122069.5,
         "sina_ratioamount": 24.98,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": 0.85,
+        "t3_ret_pct": null,
+        "t1_close_px": 78.59
       },
       {
         "code": "600519",
@@ -19606,8 +19768,9 @@
         "sina_r0_net_wan": 128612.7,
         "sina_netamount_wan": 151163.1,
         "sina_ratioamount": 23.74,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": 0.0,
+        "t3_ret_pct": null,
+        "t1_close_px": 1568.0
       },
       {
         "code": "002212",
@@ -19621,8 +19784,9 @@
         "sina_r0_net_wan": 97577.5,
         "sina_netamount_wan": 115389.1,
         "sina_ratioamount": 19.27,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": 9.97,
+        "t3_ret_pct": null,
+        "t1_close_px": 11.47
       },
       {
         "code": "002474",
@@ -19636,8 +19800,9 @@
         "sina_r0_net_wan": 72430.3,
         "sina_netamount_wan": 96315.9,
         "sina_ratioamount": 94.19,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": 3.16,
+        "t3_ret_pct": null,
+        "t1_close_px": 7.84
       },
       {
         "code": "601318",
@@ -19651,8 +19816,9 @@
         "sina_r0_net_wan": 65175.1,
         "sina_netamount_wan": 51376.5,
         "sina_ratioamount": 15.38,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": 0.78,
+        "t3_ret_pct": null,
+        "t1_close_px": 56.66
       },
       {
         "code": "002812",
@@ -19666,8 +19832,9 @@
         "sina_r0_net_wan": 57244.1,
         "sina_netamount_wan": 67379.2,
         "sina_ratioamount": 42.0,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": 0.21,
+        "t3_ret_pct": null,
+        "t1_close_px": 43.38
       },
       {
         "code": "600150",
@@ -19681,8 +19848,9 @@
         "sina_r0_net_wan": 50251.0,
         "sina_netamount_wan": 50945.8,
         "sina_ratioamount": 15.11,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": 1.44,
+        "t3_ret_pct": null,
+        "t1_close_px": 38.8
       },
       {
         "code": "601899",
@@ -19696,8 +19864,9 @@
         "sina_r0_net_wan": 45066.0,
         "sina_netamount_wan": 39704.4,
         "sina_ratioamount": 9.6,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": 8.9,
+        "t3_ret_pct": null,
+        "t1_close_px": 27.05
       },
       {
         "code": "600309",
@@ -19711,8 +19880,9 @@
         "sina_r0_net_wan": 44334.6,
         "sina_netamount_wan": 40913.0,
         "sina_ratioamount": 22.01,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": 0.98,
+        "t3_ret_pct": null,
+        "t1_close_px": 69.94
       },
       {
         "code": "601166",
@@ -19726,8 +19896,9 @@
         "sina_r0_net_wan": 43246.8,
         "sina_netamount_wan": 51658.9,
         "sina_ratioamount": 19.58,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": -1.99,
+        "t3_ret_pct": null,
+        "t1_close_px": 20.21
       },
       {
         "code": "000938",
@@ -19741,8 +19912,9 @@
         "sina_r0_net_wan": 41064.0,
         "sina_netamount_wan": 43823.8,
         "sina_ratioamount": 8.52,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": 10.02,
+        "t3_ret_pct": null,
+        "t1_close_px": 27.9
       },
       {
         "code": "002709",
@@ -19756,8 +19928,9 @@
         "sina_r0_net_wan": 40407.6,
         "sina_netamount_wan": 44973.6,
         "sina_ratioamount": 15.68,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": -1.09,
+        "t3_ret_pct": null,
+        "t1_close_px": 25.34
       },
       {
         "code": "601360",
@@ -19771,8 +19944,9 @@
         "sina_r0_net_wan": 38599.8,
         "sina_netamount_wan": 42898.3,
         "sina_ratioamount": 9.34,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": 9.96,
+        "t3_ret_pct": null,
+        "t1_close_px": 11.04
       },
       {
         "code": "600036",
@@ -19786,8 +19960,9 @@
         "sina_r0_net_wan": 36043.9,
         "sina_netamount_wan": 54321.1,
         "sina_ratioamount": 11.97,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": -0.97,
+        "t3_ret_pct": null,
+        "t1_close_px": 44.85
       },
       {
         "code": "603169",
@@ -19801,8 +19976,9 @@
         "sina_r0_net_wan": 35502.2,
         "sina_netamount_wan": 42961.1,
         "sina_ratioamount": 31.88,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": 2.16,
+        "t3_ret_pct": null,
+        "t1_close_px": 7.11
       },
       {
         "code": "600016",
@@ -19816,8 +19992,9 @@
         "sina_r0_net_wan": 34588.5,
         "sina_netamount_wan": 48208.1,
         "sina_ratioamount": 38.93,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": -1.12,
+        "t3_ret_pct": null,
+        "t1_close_px": 3.52
       },
       {
         "code": "601398",
@@ -19831,8 +20008,9 @@
         "sina_r0_net_wan": 33619.3,
         "sina_netamount_wan": 41890.8,
         "sina_ratioamount": 16.29,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": -1.55,
+        "t3_ret_pct": null,
+        "t1_close_px": 8.9
       },
       {
         "code": "600028",
@@ -19846,8 +20024,9 @@
         "sina_r0_net_wan": 31749.8,
         "sina_netamount_wan": 45891.2,
         "sina_ratioamount": 33.89,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": -0.33,
+        "t3_ret_pct": null,
+        "t1_close_px": 5.98
       },
       {
         "code": "000721",
@@ -19861,8 +20040,9 @@
         "sina_r0_net_wan": 31274.6,
         "sina_netamount_wan": 34834.9,
         "sina_ratioamount": 20.15,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": -6.91,
+        "t3_ret_pct": null,
+        "t1_close_px": 8.08
       },
       {
         "code": "601006",
@@ -19876,8 +20056,9 @@
         "sina_r0_net_wan": 31037.1,
         "sina_netamount_wan": 30502.1,
         "sina_ratioamount": 30.79,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": 0.0,
+        "t3_ret_pct": null,
+        "t1_close_px": 4.94
       },
       {
         "code": "600111",
@@ -19891,8 +20072,9 @@
         "sina_r0_net_wan": 30289.7,
         "sina_netamount_wan": 28009.3,
         "sina_ratioamount": 10.17,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": 1.08,
+        "t3_ret_pct": null,
+        "t1_close_px": 36.47
       },
       {
         "code": "000839",
@@ -19906,8 +20088,9 @@
         "sina_r0_net_wan": 29504.9,
         "sina_netamount_wan": 50570.5,
         "sina_ratioamount": 85.78,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": 0.0,
+        "t3_ret_pct": null,
+        "t1_close_px": 2.6
       },
       {
         "code": "002842",
@@ -19921,8 +20104,9 @@
         "sina_r0_net_wan": 29223.2,
         "sina_netamount_wan": 43928.0,
         "sina_ratioamount": 39.81,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": -1.92,
+        "t3_ret_pct": null,
+        "t1_close_px": 21.41
       },
       {
         "code": "600019",
@@ -19936,8 +20120,9 @@
         "sina_r0_net_wan": 28079.2,
         "sina_netamount_wan": 40833.6,
         "sina_ratioamount": 47.28,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": -0.16,
+        "t3_ret_pct": null,
+        "t1_close_px": 6.15
       },
       {
         "code": "600406",
@@ -19951,8 +20136,9 @@
         "sina_r0_net_wan": 24203.0,
         "sina_netamount_wan": 31210.1,
         "sina_ratioamount": 29.68,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": 0.6,
+        "t3_ret_pct": null,
+        "t1_close_px": 25.31
       },
       {
         "code": "002378",
@@ -19966,8 +20152,9 @@
         "sina_r0_net_wan": 23999.4,
         "sina_netamount_wan": 40546.8,
         "sina_ratioamount": 56.41,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": 2.75,
+        "t3_ret_pct": null,
+        "t1_close_px": 17.16
       },
       {
         "code": "600654",
@@ -19981,16 +20168,18 @@
         "sina_r0_net_wan": 23037.0,
         "sina_netamount_wan": 45527.1,
         "sina_ratioamount": 72.74,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": 3.1,
+        "t3_ret_pct": null,
+        "t1_close_px": 3.33
       }
-    ]
+    ],
+    "t1_backfill_date": "2026-12-31"
   },
   {
     "trade_date": "2026-12-30",
     "recorded_at": "2026-12-30 16:52:34 CST",
     "slot": "postclose_backfill",
-    "t1_backfilled": false,
+    "t1_backfilled": true,
     "t3_backfilled": false,
     "items": [
       {
@@ -20008,8 +20197,9 @@
         "em_mid_wan": 0.0,
         "em_small_wan": 65360.1,
         "em_net_ratio": 28.98,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": -3.15,
+        "t3_ret_pct": null,
+        "t1_close_px": 10.45
       },
       {
         "code": "002439",
@@ -20029,8 +20219,9 @@
         "em_mid_wan": 0.0,
         "em_small_wan": 121140.0,
         "em_net_ratio": 12.21,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": 7.14,
+        "t3_ret_pct": null,
+        "t1_close_px": 22.82
       },
       {
         "code": "002594",
@@ -20050,8 +20241,9 @@
         "em_mid_wan": 0.0,
         "em_small_wan": 911719.8,
         "em_net_ratio": 0.01,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": 0.85,
+        "t3_ret_pct": null,
+        "t1_close_px": 78.59
       },
       {
         "code": "600519",
@@ -20071,8 +20263,9 @@
         "em_mid_wan": 0.0,
         "em_small_wan": 125008.2,
         "em_net_ratio": 1.82,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": 0.0,
+        "t3_ret_pct": null,
+        "t1_close_px": 1568.0
       },
       {
         "code": "002212",
@@ -20092,8 +20285,9 @@
         "em_mid_wan": 0.0,
         "em_small_wan": 117945.4,
         "em_net_ratio": -29.28,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": 9.97,
+        "t3_ret_pct": null,
+        "t1_close_px": 11.47
       },
       {
         "code": "002474",
@@ -20113,8 +20307,9 @@
         "em_mid_wan": 0.0,
         "em_small_wan": 62220.0,
         "em_net_ratio": -27.91,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": 3.16,
+        "t3_ret_pct": null,
+        "t1_close_px": 7.84
       },
       {
         "code": "601318",
@@ -20134,8 +20329,9 @@
         "em_mid_wan": 0.0,
         "em_small_wan": 1810764.2,
         "em_net_ratio": -12.58,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": 0.78,
+        "t3_ret_pct": null,
+        "t1_close_px": 56.66
       },
       {
         "code": "002812",
@@ -20155,8 +20351,9 @@
         "em_mid_wan": 0.0,
         "em_small_wan": 98101.7,
         "em_net_ratio": 49.07,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": 0.21,
+        "t3_ret_pct": null,
+        "t1_close_px": 43.38
       },
       {
         "code": "600150",
@@ -20176,8 +20373,9 @@
         "em_mid_wan": 0.0,
         "em_small_wan": 752562.1,
         "em_net_ratio": 22.08,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": 1.44,
+        "t3_ret_pct": null,
+        "t1_close_px": 38.8
       },
       {
         "code": "601899",
@@ -20197,8 +20395,9 @@
         "em_mid_wan": 0.0,
         "em_small_wan": 2659564.8,
         "em_net_ratio": 11.51,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": 8.9,
+        "t3_ret_pct": null,
+        "t1_close_px": 27.05
       },
       {
         "code": "600309",
@@ -20218,8 +20417,9 @@
         "em_mid_wan": 0.0,
         "em_small_wan": 313047.2,
         "em_net_ratio": 28.87,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": 0.98,
+        "t3_ret_pct": null,
+        "t1_close_px": 69.94
       },
       {
         "code": "601166",
@@ -20239,8 +20439,9 @@
         "em_mid_wan": 0.0,
         "em_small_wan": 2116286.5,
         "em_net_ratio": 0.22,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": -1.99,
+        "t3_ret_pct": null,
+        "t1_close_px": 20.21
       },
       {
         "code": "000938",
@@ -20260,8 +20461,9 @@
         "em_mid_wan": 0.0,
         "em_small_wan": 286008.0,
         "em_net_ratio": 32.12,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": 10.02,
+        "t3_ret_pct": null,
+        "t1_close_px": 27.9
       },
       {
         "code": "002709",
@@ -20281,8 +20483,9 @@
         "em_mid_wan": 0.0,
         "em_small_wan": 203856.2,
         "em_net_ratio": 117.12,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": -1.09,
+        "t3_ret_pct": null,
+        "t1_close_px": 25.34
       },
       {
         "code": "601360",
@@ -20302,8 +20505,9 @@
         "em_mid_wan": 0.0,
         "em_small_wan": 699955.8,
         "em_net_ratio": 4.23,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": 9.96,
+        "t3_ret_pct": null,
+        "t1_close_px": 11.04
       },
       {
         "code": "600036",
@@ -20323,8 +20527,9 @@
         "em_mid_wan": 0.0,
         "em_small_wan": 2521984.6,
         "em_net_ratio": 5.34,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": -0.97,
+        "t3_ret_pct": null,
+        "t1_close_px": 44.85
       },
       {
         "code": "603169",
@@ -20344,8 +20549,9 @@
         "em_mid_wan": 0.0,
         "em_small_wan": 130629.2,
         "em_net_ratio": -34.74,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": 2.16,
+        "t3_ret_pct": null,
+        "t1_close_px": 7.11
       },
       {
         "code": "600016",
@@ -20365,8 +20571,9 @@
         "em_mid_wan": 0.0,
         "em_small_wan": 4378241.9,
         "em_net_ratio": 1.88,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": -1.12,
+        "t3_ret_pct": null,
+        "t1_close_px": 3.52
       },
       {
         "code": "601398",
@@ -20386,8 +20593,9 @@
         "em_mid_wan": 0.0,
         "em_small_wan": 35640625.7,
         "em_net_ratio": 8.74,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": -1.55,
+        "t3_ret_pct": null,
+        "t1_close_px": 8.9
       },
       {
         "code": "600028",
@@ -20407,8 +20615,9 @@
         "em_mid_wan": 0.0,
         "em_small_wan": 12071447.9,
         "em_net_ratio": 4.39,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": -0.33,
+        "t3_ret_pct": null,
+        "t1_close_px": 5.98
       },
       {
         "code": "000721",
@@ -20428,8 +20637,9 @@
         "em_mid_wan": 0.0,
         "em_small_wan": 57391.4,
         "em_net_ratio": -14.05,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": -6.91,
+        "t3_ret_pct": null,
+        "t1_close_px": 8.08
       },
       {
         "code": "601006",
@@ -20449,8 +20659,9 @@
         "em_mid_wan": 0.0,
         "em_small_wan": 1975971.3,
         "em_net_ratio": 2.06,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": 0.0,
+        "t3_ret_pct": null,
+        "t1_close_px": 4.94
       },
       {
         "code": "600111",
@@ -20470,8 +20681,9 @@
         "em_mid_wan": 0.0,
         "em_small_wan": 361506.6,
         "em_net_ratio": 36.45,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": 1.08,
+        "t3_ret_pct": null,
+        "t1_close_px": 36.47
       },
       {
         "code": "000839",
@@ -20491,8 +20703,9 @@
         "em_mid_wan": 0.0,
         "em_small_wan": 391982.6,
         "em_net_ratio": 15.48,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": 0.0,
+        "t3_ret_pct": null,
+        "t1_close_px": 2.6
       },
       {
         "code": "002842",
@@ -20512,8 +20725,9 @@
         "em_mid_wan": 0.0,
         "em_small_wan": 34363.8,
         "em_net_ratio": 139.3,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": -1.92,
+        "t3_ret_pct": null,
+        "t1_close_px": 21.41
       },
       {
         "code": "600019",
@@ -20527,8 +20741,9 @@
         "sina_r0_net_wan": 28079.2,
         "sina_netamount_wan": 40833.6,
         "sina_ratioamount": 47.28,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": -0.16,
+        "t3_ret_pct": null,
+        "t1_close_px": 6.15
       },
       {
         "code": "600406",
@@ -20542,8 +20757,9 @@
         "sina_r0_net_wan": 24203.0,
         "sina_netamount_wan": 31210.1,
         "sina_ratioamount": 29.68,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": 0.6,
+        "t3_ret_pct": null,
+        "t1_close_px": 25.31
       },
       {
         "code": "002378",
@@ -20557,8 +20773,9 @@
         "sina_r0_net_wan": 23999.4,
         "sina_netamount_wan": 40546.8,
         "sina_ratioamount": 56.41,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": 2.75,
+        "t3_ret_pct": null,
+        "t1_close_px": 17.16
       },
       {
         "code": "600654",
@@ -20572,16 +20789,18 @@
         "sina_r0_net_wan": 23037.0,
         "sina_netamount_wan": 45527.1,
         "sina_ratioamount": 72.74,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": 3.1,
+        "t3_ret_pct": null,
+        "t1_close_px": 3.33
       }
-    ]
+    ],
+    "t1_backfill_date": "2026-12-31"
   },
   {
     "trade_date": "2026-12-30",
     "recorded_at": "2026-12-30 20:44:30 CST",
     "slot": "postclose_backfill",
-    "t1_backfilled": false,
+    "t1_backfilled": true,
     "t3_backfilled": false,
     "items": [
       {
@@ -20599,8 +20818,9 @@
         "em_mid_wan": 0.0,
         "em_small_wan": 65360.1,
         "em_net_ratio": 28.98,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": -3.15,
+        "t3_ret_pct": null,
+        "t1_close_px": 10.45
       },
       {
         "code": "002439",
@@ -20620,8 +20840,9 @@
         "em_mid_wan": 0.0,
         "em_small_wan": 121140.0,
         "em_net_ratio": 12.21,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": 7.14,
+        "t3_ret_pct": null,
+        "t1_close_px": 22.82
       },
       {
         "code": "002594",
@@ -20641,8 +20862,9 @@
         "em_mid_wan": 0.0,
         "em_small_wan": 911719.8,
         "em_net_ratio": 0.01,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": 0.85,
+        "t3_ret_pct": null,
+        "t1_close_px": 78.59
       },
       {
         "code": "600519",
@@ -20662,8 +20884,9 @@
         "em_mid_wan": 0.0,
         "em_small_wan": 125008.2,
         "em_net_ratio": 1.82,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": 0.0,
+        "t3_ret_pct": null,
+        "t1_close_px": 1568.0
       },
       {
         "code": "002212",
@@ -20683,8 +20906,9 @@
         "em_mid_wan": 0.0,
         "em_small_wan": 117945.4,
         "em_net_ratio": -29.28,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": 9.97,
+        "t3_ret_pct": null,
+        "t1_close_px": 11.47
       },
       {
         "code": "002474",
@@ -20704,8 +20928,9 @@
         "em_mid_wan": 0.0,
         "em_small_wan": 62220.0,
         "em_net_ratio": -27.91,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": 3.16,
+        "t3_ret_pct": null,
+        "t1_close_px": 7.84
       },
       {
         "code": "601318",
@@ -20725,8 +20950,9 @@
         "em_mid_wan": 0.0,
         "em_small_wan": 1810764.2,
         "em_net_ratio": -12.58,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": 0.78,
+        "t3_ret_pct": null,
+        "t1_close_px": 56.66
       },
       {
         "code": "002812",
@@ -20746,8 +20972,9 @@
         "em_mid_wan": 0.0,
         "em_small_wan": 98101.7,
         "em_net_ratio": 49.07,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": 0.21,
+        "t3_ret_pct": null,
+        "t1_close_px": 43.38
       },
       {
         "code": "600150",
@@ -20767,8 +20994,9 @@
         "em_mid_wan": 0.0,
         "em_small_wan": 752562.1,
         "em_net_ratio": 22.08,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": 1.44,
+        "t3_ret_pct": null,
+        "t1_close_px": 38.8
       },
       {
         "code": "601899",
@@ -20788,8 +21016,9 @@
         "em_mid_wan": 0.0,
         "em_small_wan": 2659564.8,
         "em_net_ratio": 11.51,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": 8.9,
+        "t3_ret_pct": null,
+        "t1_close_px": 27.05
       },
       {
         "code": "600309",
@@ -20809,8 +21038,9 @@
         "em_mid_wan": 0.0,
         "em_small_wan": 313047.2,
         "em_net_ratio": 28.87,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": 0.98,
+        "t3_ret_pct": null,
+        "t1_close_px": 69.94
       },
       {
         "code": "601166",
@@ -20830,8 +21060,9 @@
         "em_mid_wan": 0.0,
         "em_small_wan": 2116286.5,
         "em_net_ratio": 0.22,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": -1.99,
+        "t3_ret_pct": null,
+        "t1_close_px": 20.21
       },
       {
         "code": "000938",
@@ -20851,8 +21082,9 @@
         "em_mid_wan": 0.0,
         "em_small_wan": 286008.0,
         "em_net_ratio": 32.12,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": 10.02,
+        "t3_ret_pct": null,
+        "t1_close_px": 27.9
       },
       {
         "code": "002709",
@@ -20872,8 +21104,9 @@
         "em_mid_wan": 0.0,
         "em_small_wan": 203856.2,
         "em_net_ratio": 117.12,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": -1.09,
+        "t3_ret_pct": null,
+        "t1_close_px": 25.34
       },
       {
         "code": "601360",
@@ -20893,8 +21126,9 @@
         "em_mid_wan": 0.0,
         "em_small_wan": 699955.8,
         "em_net_ratio": 4.23,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": 9.96,
+        "t3_ret_pct": null,
+        "t1_close_px": 11.04
       },
       {
         "code": "600036",
@@ -20914,8 +21148,9 @@
         "em_mid_wan": 0.0,
         "em_small_wan": 2521984.6,
         "em_net_ratio": 5.34,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": -0.97,
+        "t3_ret_pct": null,
+        "t1_close_px": 44.85
       },
       {
         "code": "603169",
@@ -20935,8 +21170,9 @@
         "em_mid_wan": 0.0,
         "em_small_wan": 130629.2,
         "em_net_ratio": -34.74,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": 2.16,
+        "t3_ret_pct": null,
+        "t1_close_px": 7.11
       },
       {
         "code": "600016",
@@ -20956,8 +21192,9 @@
         "em_mid_wan": 0.0,
         "em_small_wan": 4378241.9,
         "em_net_ratio": 1.88,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": -1.12,
+        "t3_ret_pct": null,
+        "t1_close_px": 3.52
       },
       {
         "code": "601398",
@@ -20977,8 +21214,9 @@
         "em_mid_wan": 0.0,
         "em_small_wan": 36695478.0,
         "em_net_ratio": 8.74,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": -1.55,
+        "t3_ret_pct": null,
+        "t1_close_px": 8.9
       },
       {
         "code": "600028",
@@ -20998,8 +21236,9 @@
         "em_mid_wan": 0.0,
         "em_small_wan": 12071447.9,
         "em_net_ratio": 4.39,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": -0.33,
+        "t3_ret_pct": null,
+        "t1_close_px": 5.98
       },
       {
         "code": "000721",
@@ -21019,8 +21258,9 @@
         "em_mid_wan": 0.0,
         "em_small_wan": 57391.4,
         "em_net_ratio": -14.05,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": -6.91,
+        "t3_ret_pct": null,
+        "t1_close_px": 8.08
       },
       {
         "code": "601006",
@@ -21040,8 +21280,9 @@
         "em_mid_wan": 0.0,
         "em_small_wan": 1975971.3,
         "em_net_ratio": 2.06,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": 0.0,
+        "t3_ret_pct": null,
+        "t1_close_px": 4.94
       },
       {
         "code": "600111",
@@ -21061,8 +21302,9 @@
         "em_mid_wan": 0.0,
         "em_small_wan": 361506.6,
         "em_net_ratio": 36.45,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": 1.08,
+        "t3_ret_pct": null,
+        "t1_close_px": 36.47
       },
       {
         "code": "000839",
@@ -21082,8 +21324,9 @@
         "em_mid_wan": 0.0,
         "em_small_wan": 391982.6,
         "em_net_ratio": 15.48,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": 0.0,
+        "t3_ret_pct": null,
+        "t1_close_px": 2.6
       },
       {
         "code": "002842",
@@ -21103,8 +21346,9 @@
         "em_mid_wan": 0.0,
         "em_small_wan": 34363.8,
         "em_net_ratio": 139.3,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": -1.92,
+        "t3_ret_pct": null,
+        "t1_close_px": 21.41
       },
       {
         "code": "600019",
@@ -21118,8 +21362,9 @@
         "sina_r0_net_wan": 28079.2,
         "sina_netamount_wan": 40833.6,
         "sina_ratioamount": 47.28,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": -0.16,
+        "t3_ret_pct": null,
+        "t1_close_px": 6.15
       },
       {
         "code": "600406",
@@ -21133,8 +21378,9 @@
         "sina_r0_net_wan": 24203.0,
         "sina_netamount_wan": 31210.1,
         "sina_ratioamount": 29.68,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": 0.6,
+        "t3_ret_pct": null,
+        "t1_close_px": 25.31
       },
       {
         "code": "002378",
@@ -21148,8 +21394,9 @@
         "sina_r0_net_wan": 23999.4,
         "sina_netamount_wan": 40546.8,
         "sina_ratioamount": 56.41,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": 2.75,
+        "t3_ret_pct": null,
+        "t1_close_px": 17.16
       },
       {
         "code": "600654",
@@ -21163,16 +21410,18 @@
         "sina_r0_net_wan": 23037.0,
         "sina_netamount_wan": 45527.1,
         "sina_ratioamount": 72.74,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": 3.1,
+        "t3_ret_pct": null,
+        "t1_close_px": 3.33
       }
-    ]
+    ],
+    "t1_backfill_date": "2026-12-31"
   },
   {
     "trade_date": "2026-12-30",
     "recorded_at": "2026-12-30 22:44:29 CST",
     "slot": "postclose_backfill",
-    "t1_backfilled": false,
+    "t1_backfilled": true,
     "t3_backfilled": false,
     "items": [
       {
@@ -21184,8 +21433,9 @@
         "outer_ratio": 44.0,
         "weibi_pct": -23.1,
         "amt_wan": 34665.0,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": -3.15,
+        "t3_ret_pct": null,
+        "t1_close_px": 10.45
       },
       {
         "code": "002439",
@@ -21199,8 +21449,9 @@
         "sina_r0_net_wan": 165410.3,
         "sina_netamount_wan": 207623.9,
         "sina_ratioamount": 36.28,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": 7.14,
+        "t3_ret_pct": null,
+        "t1_close_px": 22.82
       },
       {
         "code": "002594",
@@ -21214,8 +21465,9 @@
         "sina_r0_net_wan": 143102.1,
         "sina_netamount_wan": 122069.5,
         "sina_ratioamount": 24.98,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": 0.85,
+        "t3_ret_pct": null,
+        "t1_close_px": 78.59
       },
       {
         "code": "600519",
@@ -21229,8 +21481,9 @@
         "sina_r0_net_wan": 128612.7,
         "sina_netamount_wan": 151163.1,
         "sina_ratioamount": 23.74,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": 0.0,
+        "t3_ret_pct": null,
+        "t1_close_px": 1568.0
       },
       {
         "code": "002212",
@@ -21244,8 +21497,9 @@
         "sina_r0_net_wan": 97577.5,
         "sina_netamount_wan": 115389.1,
         "sina_ratioamount": 19.27,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": 9.97,
+        "t3_ret_pct": null,
+        "t1_close_px": 11.47
       },
       {
         "code": "002474",
@@ -21259,8 +21513,9 @@
         "sina_r0_net_wan": 72430.3,
         "sina_netamount_wan": 96315.9,
         "sina_ratioamount": 94.19,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": 3.16,
+        "t3_ret_pct": null,
+        "t1_close_px": 7.84
       },
       {
         "code": "601318",
@@ -21274,8 +21529,9 @@
         "sina_r0_net_wan": 65175.1,
         "sina_netamount_wan": 51376.5,
         "sina_ratioamount": 15.38,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": 0.78,
+        "t3_ret_pct": null,
+        "t1_close_px": 56.66
       },
       {
         "code": "002812",
@@ -21289,8 +21545,9 @@
         "sina_r0_net_wan": 57244.1,
         "sina_netamount_wan": 67379.2,
         "sina_ratioamount": 42.0,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": 0.21,
+        "t3_ret_pct": null,
+        "t1_close_px": 43.38
       },
       {
         "code": "600150",
@@ -21304,8 +21561,9 @@
         "sina_r0_net_wan": 50251.0,
         "sina_netamount_wan": 50945.8,
         "sina_ratioamount": 15.11,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": 1.44,
+        "t3_ret_pct": null,
+        "t1_close_px": 38.8
       },
       {
         "code": "601899",
@@ -21319,8 +21577,9 @@
         "sina_r0_net_wan": 45066.0,
         "sina_netamount_wan": 39704.4,
         "sina_ratioamount": 9.6,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": 8.9,
+        "t3_ret_pct": null,
+        "t1_close_px": 27.05
       },
       {
         "code": "600309",
@@ -21334,8 +21593,9 @@
         "sina_r0_net_wan": 44334.6,
         "sina_netamount_wan": 40913.0,
         "sina_ratioamount": 22.01,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": 0.98,
+        "t3_ret_pct": null,
+        "t1_close_px": 69.94
       },
       {
         "code": "601166",
@@ -21349,8 +21609,9 @@
         "sina_r0_net_wan": 43246.8,
         "sina_netamount_wan": 51658.9,
         "sina_ratioamount": 19.58,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": -1.99,
+        "t3_ret_pct": null,
+        "t1_close_px": 20.21
       },
       {
         "code": "000938",
@@ -21364,8 +21625,9 @@
         "sina_r0_net_wan": 41064.0,
         "sina_netamount_wan": 43823.8,
         "sina_ratioamount": 8.52,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": 10.02,
+        "t3_ret_pct": null,
+        "t1_close_px": 27.9
       },
       {
         "code": "002709",
@@ -21379,8 +21641,9 @@
         "sina_r0_net_wan": 40407.6,
         "sina_netamount_wan": 44973.6,
         "sina_ratioamount": 15.68,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": -1.09,
+        "t3_ret_pct": null,
+        "t1_close_px": 25.34
       },
       {
         "code": "601360",
@@ -21394,8 +21657,9 @@
         "sina_r0_net_wan": 38599.8,
         "sina_netamount_wan": 42898.3,
         "sina_ratioamount": 9.34,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": 9.96,
+        "t3_ret_pct": null,
+        "t1_close_px": 11.04
       },
       {
         "code": "600036",
@@ -21409,8 +21673,9 @@
         "sina_r0_net_wan": 36043.9,
         "sina_netamount_wan": 54321.1,
         "sina_ratioamount": 11.97,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": -0.97,
+        "t3_ret_pct": null,
+        "t1_close_px": 44.85
       },
       {
         "code": "603169",
@@ -21424,8 +21689,9 @@
         "sina_r0_net_wan": 35502.2,
         "sina_netamount_wan": 42961.1,
         "sina_ratioamount": 31.88,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": 2.16,
+        "t3_ret_pct": null,
+        "t1_close_px": 7.11
       },
       {
         "code": "600016",
@@ -21439,8 +21705,9 @@
         "sina_r0_net_wan": 34588.5,
         "sina_netamount_wan": 48208.1,
         "sina_ratioamount": 38.93,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": -1.12,
+        "t3_ret_pct": null,
+        "t1_close_px": 3.52
       },
       {
         "code": "601398",
@@ -21454,8 +21721,9 @@
         "sina_r0_net_wan": 33619.3,
         "sina_netamount_wan": 41890.8,
         "sina_ratioamount": 16.29,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": -1.55,
+        "t3_ret_pct": null,
+        "t1_close_px": 8.9
       },
       {
         "code": "600028",
@@ -21469,8 +21737,9 @@
         "sina_r0_net_wan": 31749.8,
         "sina_netamount_wan": 45891.2,
         "sina_ratioamount": 33.89,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": -0.33,
+        "t3_ret_pct": null,
+        "t1_close_px": 5.98
       },
       {
         "code": "000721",
@@ -21484,8 +21753,9 @@
         "sina_r0_net_wan": 31274.6,
         "sina_netamount_wan": 34834.9,
         "sina_ratioamount": 20.15,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": -6.91,
+        "t3_ret_pct": null,
+        "t1_close_px": 8.08
       },
       {
         "code": "601006",
@@ -21499,8 +21769,9 @@
         "sina_r0_net_wan": 31037.1,
         "sina_netamount_wan": 30502.1,
         "sina_ratioamount": 30.79,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": 0.0,
+        "t3_ret_pct": null,
+        "t1_close_px": 4.94
       },
       {
         "code": "600111",
@@ -21514,8 +21785,9 @@
         "sina_r0_net_wan": 30289.7,
         "sina_netamount_wan": 28009.3,
         "sina_ratioamount": 10.17,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": 1.08,
+        "t3_ret_pct": null,
+        "t1_close_px": 36.47
       },
       {
         "code": "000839",
@@ -21529,8 +21801,9 @@
         "sina_r0_net_wan": 29504.9,
         "sina_netamount_wan": 50570.5,
         "sina_ratioamount": 85.78,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": 0.0,
+        "t3_ret_pct": null,
+        "t1_close_px": 2.6
       },
       {
         "code": "002842",
@@ -21544,8 +21817,9 @@
         "sina_r0_net_wan": 29223.2,
         "sina_netamount_wan": 43928.0,
         "sina_ratioamount": 39.81,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": -1.92,
+        "t3_ret_pct": null,
+        "t1_close_px": 21.41
       },
       {
         "code": "600019",
@@ -21559,8 +21833,9 @@
         "sina_r0_net_wan": 28079.2,
         "sina_netamount_wan": 40833.6,
         "sina_ratioamount": 47.28,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": -0.16,
+        "t3_ret_pct": null,
+        "t1_close_px": 6.15
       },
       {
         "code": "600406",
@@ -21574,8 +21849,9 @@
         "sina_r0_net_wan": 24203.0,
         "sina_netamount_wan": 31210.1,
         "sina_ratioamount": 29.68,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": 0.6,
+        "t3_ret_pct": null,
+        "t1_close_px": 25.31
       },
       {
         "code": "002378",
@@ -21589,8 +21865,9 @@
         "sina_r0_net_wan": 23999.4,
         "sina_netamount_wan": 40546.8,
         "sina_ratioamount": 56.41,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": 2.75,
+        "t3_ret_pct": null,
+        "t1_close_px": 17.16
       },
       {
         "code": "600654",
@@ -21604,16 +21881,18 @@
         "sina_r0_net_wan": 23037.0,
         "sina_netamount_wan": 45527.1,
         "sina_ratioamount": 72.74,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": 3.1,
+        "t3_ret_pct": null,
+        "t1_close_px": 3.33
       }
-    ]
+    ],
+    "t1_backfill_date": "2026-12-31"
   },
   {
     "trade_date": "2026-12-30",
     "recorded_at": "2026-12-30 23:18:28 CST",
     "slot": "postclose_backfill",
-    "t1_backfilled": false,
+    "t1_backfilled": true,
     "t3_backfilled": false,
     "items": [
       {
@@ -21631,8 +21910,9 @@
         "em_mid_wan": 0.0,
         "em_small_wan": 65360.1,
         "em_net_ratio": 28.98,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": -3.15,
+        "t3_ret_pct": null,
+        "t1_close_px": 10.45
       },
       {
         "code": "002439",
@@ -21652,8 +21932,9 @@
         "em_mid_wan": 0.0,
         "em_small_wan": 121140.0,
         "em_net_ratio": 12.21,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": 7.14,
+        "t3_ret_pct": null,
+        "t1_close_px": 22.82
       },
       {
         "code": "002594",
@@ -21673,8 +21954,9 @@
         "em_mid_wan": 0.0,
         "em_small_wan": 911719.8,
         "em_net_ratio": 0.01,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": 0.85,
+        "t3_ret_pct": null,
+        "t1_close_px": 78.59
       },
       {
         "code": "600519",
@@ -21694,8 +21976,9 @@
         "em_mid_wan": 0.0,
         "em_small_wan": 125008.2,
         "em_net_ratio": 1.82,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": 0.0,
+        "t3_ret_pct": null,
+        "t1_close_px": 1568.0
       },
       {
         "code": "002212",
@@ -21715,8 +21998,9 @@
         "em_mid_wan": 0.0,
         "em_small_wan": 117945.4,
         "em_net_ratio": -29.28,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": 9.97,
+        "t3_ret_pct": null,
+        "t1_close_px": 11.47
       },
       {
         "code": "002474",
@@ -21736,8 +22020,9 @@
         "em_mid_wan": 0.0,
         "em_small_wan": 62220.0,
         "em_net_ratio": -27.91,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": 3.16,
+        "t3_ret_pct": null,
+        "t1_close_px": 7.84
       },
       {
         "code": "601318",
@@ -21757,8 +22042,9 @@
         "em_mid_wan": 0.0,
         "em_small_wan": 1810764.2,
         "em_net_ratio": -12.58,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": 0.78,
+        "t3_ret_pct": null,
+        "t1_close_px": 56.66
       },
       {
         "code": "002812",
@@ -21778,8 +22064,9 @@
         "em_mid_wan": 0.0,
         "em_small_wan": 98101.7,
         "em_net_ratio": 49.07,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": 0.21,
+        "t3_ret_pct": null,
+        "t1_close_px": 43.38
       },
       {
         "code": "600150",
@@ -21799,8 +22086,9 @@
         "em_mid_wan": 0.0,
         "em_small_wan": 752562.1,
         "em_net_ratio": 22.08,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": 1.44,
+        "t3_ret_pct": null,
+        "t1_close_px": 38.8
       },
       {
         "code": "601899",
@@ -21820,8 +22108,9 @@
         "em_mid_wan": 0.0,
         "em_small_wan": 2659564.8,
         "em_net_ratio": 11.51,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": 8.9,
+        "t3_ret_pct": null,
+        "t1_close_px": 27.05
       },
       {
         "code": "600309",
@@ -21841,8 +22130,9 @@
         "em_mid_wan": 0.0,
         "em_small_wan": 313047.2,
         "em_net_ratio": 28.87,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": 0.98,
+        "t3_ret_pct": null,
+        "t1_close_px": 69.94
       },
       {
         "code": "601166",
@@ -21862,8 +22152,9 @@
         "em_mid_wan": 0.0,
         "em_small_wan": 2116286.5,
         "em_net_ratio": 0.22,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": -1.99,
+        "t3_ret_pct": null,
+        "t1_close_px": 20.21
       },
       {
         "code": "000938",
@@ -21883,8 +22174,9 @@
         "em_mid_wan": 0.0,
         "em_small_wan": 286008.0,
         "em_net_ratio": 32.12,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": 10.02,
+        "t3_ret_pct": null,
+        "t1_close_px": 27.9
       },
       {
         "code": "002709",
@@ -21904,8 +22196,9 @@
         "em_mid_wan": 0.0,
         "em_small_wan": 203856.2,
         "em_net_ratio": 117.12,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": -1.09,
+        "t3_ret_pct": null,
+        "t1_close_px": 25.34
       },
       {
         "code": "601360",
@@ -21919,8 +22212,9 @@
         "sina_r0_net_wan": 38599.8,
         "sina_netamount_wan": 42898.3,
         "sina_ratioamount": 9.34,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": 9.96,
+        "t3_ret_pct": null,
+        "t1_close_px": 11.04
       },
       {
         "code": "600036",
@@ -21940,8 +22234,9 @@
         "em_mid_wan": 0.0,
         "em_small_wan": 2521984.6,
         "em_net_ratio": 5.34,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": -0.97,
+        "t3_ret_pct": null,
+        "t1_close_px": 44.85
       },
       {
         "code": "603169",
@@ -21961,8 +22256,9 @@
         "em_mid_wan": 0.0,
         "em_small_wan": 130629.2,
         "em_net_ratio": -34.74,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": 2.16,
+        "t3_ret_pct": null,
+        "t1_close_px": 7.11
       },
       {
         "code": "600016",
@@ -21982,8 +22278,9 @@
         "em_mid_wan": 0.0,
         "em_small_wan": 4378241.9,
         "em_net_ratio": 1.88,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": -1.12,
+        "t3_ret_pct": null,
+        "t1_close_px": 3.52
       },
       {
         "code": "601398",
@@ -22003,8 +22300,9 @@
         "em_mid_wan": 0.0,
         "em_small_wan": 36695478.0,
         "em_net_ratio": 8.74,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": -1.55,
+        "t3_ret_pct": null,
+        "t1_close_px": 8.9
       },
       {
         "code": "600028",
@@ -22024,8 +22322,9 @@
         "em_mid_wan": 0.0,
         "em_small_wan": 12071447.9,
         "em_net_ratio": 4.39,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": -0.33,
+        "t3_ret_pct": null,
+        "t1_close_px": 5.98
       },
       {
         "code": "000721",
@@ -22045,8 +22344,9 @@
         "em_mid_wan": 0.0,
         "em_small_wan": 57391.4,
         "em_net_ratio": -14.05,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": -6.91,
+        "t3_ret_pct": null,
+        "t1_close_px": 8.08
       },
       {
         "code": "601006",
@@ -22066,8 +22366,9 @@
         "em_mid_wan": 0.0,
         "em_small_wan": 1975971.3,
         "em_net_ratio": 2.06,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": 0.0,
+        "t3_ret_pct": null,
+        "t1_close_px": 4.94
       },
       {
         "code": "600111",
@@ -22087,8 +22388,9 @@
         "em_mid_wan": 0.0,
         "em_small_wan": 361506.6,
         "em_net_ratio": 36.45,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": 1.08,
+        "t3_ret_pct": null,
+        "t1_close_px": 36.47
       },
       {
         "code": "000839",
@@ -22108,8 +22410,9 @@
         "em_mid_wan": 0.0,
         "em_small_wan": 391982.6,
         "em_net_ratio": 15.48,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": 0.0,
+        "t3_ret_pct": null,
+        "t1_close_px": 2.6
       },
       {
         "code": "002842",
@@ -22129,8 +22432,9 @@
         "em_mid_wan": 0.0,
         "em_small_wan": 34363.8,
         "em_net_ratio": 139.3,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": -1.92,
+        "t3_ret_pct": null,
+        "t1_close_px": 21.41
       },
       {
         "code": "600019",
@@ -22144,8 +22448,9 @@
         "sina_r0_net_wan": 28079.2,
         "sina_netamount_wan": 40833.6,
         "sina_ratioamount": 47.28,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": -0.16,
+        "t3_ret_pct": null,
+        "t1_close_px": 6.15
       },
       {
         "code": "600406",
@@ -22159,8 +22464,9 @@
         "sina_r0_net_wan": 24203.0,
         "sina_netamount_wan": 31210.1,
         "sina_ratioamount": 29.68,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": 0.6,
+        "t3_ret_pct": null,
+        "t1_close_px": 25.31
       },
       {
         "code": "002378",
@@ -22174,8 +22480,9 @@
         "sina_r0_net_wan": 23999.4,
         "sina_netamount_wan": 40546.8,
         "sina_ratioamount": 56.41,
-        "t1_ret_pct": null,
-        "t3_ret_pct": null
+        "t1_ret_pct": 2.75,
+        "t3_ret_pct": null,
+        "t1_close_px": 17.16
       },
       {
         "code": "600654",
@@ -22189,6 +22496,518 @@
         "sina_r0_net_wan": 23037.0,
         "sina_netamount_wan": 45527.1,
         "sina_ratioamount": 72.74,
+        "t1_ret_pct": 3.1,
+        "t3_ret_pct": null,
+        "t1_close_px": 3.33
+      }
+    ],
+    "t1_backfill_date": "2026-12-31"
+  },
+  {
+    "trade_date": "2026-12-31",
+    "recorded_at": "2026-12-31 16:08:29 CST",
+    "slot": "postclose_backfill",
+    "t1_backfilled": false,
+    "t3_backfilled": false,
+    "items": [
+      {
+        "code": "605006",
+        "name": "山东玻纤",
+        "px": 10.45,
+        "chg_pct": -3.15,
+        "open_pct": -1.2,
+        "outer_ratio": 49.1,
+        "weibi_pct": 21.5,
+        "amt_wan": 25276.0,
+        "em_main_wan": 0.0,
+        "em_super_wan": 0.0,
+        "em_big_wan": 0.0,
+        "em_mid_wan": 0.0,
+        "em_small_wan": 65360.1,
+        "em_net_ratio": 28.98,
+        "t1_ret_pct": null,
+        "t3_ret_pct": null
+      },
+      {
+        "code": "000158",
+        "name": "常山北明",
+        "px": 16.1,
+        "chg_pct": 9.97,
+        "open_pct": 0.75,
+        "outer_ratio": 37.0,
+        "weibi_pct": 100.0,
+        "amt_wan": 327809.0,
+        "sina_r0_net_wan": 173283.8,
+        "sina_netamount_wan": 201194.5,
+        "sina_ratioamount": 61.38,
+        "em_main_wan": 0.0,
+        "em_super_wan": 0.0,
+        "em_big_wan": 0.0,
+        "em_mid_wan": 0.0,
+        "em_small_wan": 159861.7,
+        "em_net_ratio": 3.57,
+        "t1_ret_pct": null,
+        "t3_ret_pct": null
+      },
+      {
+        "code": "601899",
+        "name": "紫金矿业",
+        "px": 27.05,
+        "chg_pct": 8.9,
+        "open_pct": -0.56,
+        "outer_ratio": 57.7,
+        "weibi_pct": -20.5,
+        "amt_wan": 1301041.0,
+        "sina_r0_net_wan": 167683.0,
+        "sina_netamount_wan": 170038.1,
+        "sina_ratioamount": 13.16,
+        "em_main_wan": 0.0,
+        "em_super_wan": 0.0,
+        "em_big_wan": 0.0,
+        "em_mid_wan": 0.0,
+        "em_small_wan": 2659579.8,
+        "em_net_ratio": 11.51,
+        "t1_ret_pct": null,
+        "t3_ret_pct": null
+      },
+      {
+        "code": "000938",
+        "name": "紫光股份",
+        "px": 27.9,
+        "chg_pct": 10.02,
+        "open_pct": 1.38,
+        "outer_ratio": 47.2,
+        "weibi_pct": 100.0,
+        "amt_wan": 407988.0,
+        "sina_r0_net_wan": 163538.7,
+        "sina_netamount_wan": 211288.9,
+        "sina_ratioamount": 51.79,
+        "em_main_wan": 0.0,
+        "em_super_wan": 0.0,
+        "em_big_wan": 0.0,
+        "em_mid_wan": 0.0,
+        "em_small_wan": 286008.0,
+        "em_net_ratio": 32.12,
+        "t1_ret_pct": null,
+        "t3_ret_pct": null
+      },
+      {
+        "code": "002212",
+        "name": "天融信",
+        "px": 11.47,
+        "chg_pct": 9.97,
+        "open_pct": 3.55,
+        "outer_ratio": 50.7,
+        "weibi_pct": 100.0,
+        "amt_wan": 439382.0,
+        "sina_r0_net_wan": 163155.7,
+        "sina_netamount_wan": 180802.3,
+        "sina_ratioamount": 41.15,
+        "em_main_wan": 0.0,
+        "em_super_wan": 0.0,
+        "em_big_wan": 0.0,
+        "em_mid_wan": 0.0,
+        "em_small_wan": 117945.4,
+        "em_net_ratio": -29.28,
+        "t1_ret_pct": null,
+        "t3_ret_pct": null
+      },
+      {
+        "code": "601360",
+        "name": "三六零",
+        "px": 11.04,
+        "chg_pct": 9.96,
+        "open_pct": 1.89,
+        "outer_ratio": 53.3,
+        "weibi_pct": 100.0,
+        "amt_wan": 411139.0,
+        "sina_r0_net_wan": 156031.3,
+        "sina_netamount_wan": 189719.4,
+        "sina_ratioamount": 46.24,
+        "em_main_wan": 0.0,
+        "em_super_wan": 0.0,
+        "em_big_wan": 0.0,
+        "em_mid_wan": 0.0,
+        "em_small_wan": 699955.8,
+        "em_net_ratio": 4.23,
+        "t1_ret_pct": null,
+        "t3_ret_pct": null
+      },
+      {
+        "code": "603993",
+        "name": "洛阳钼业",
+        "px": 13.38,
+        "chg_pct": 10.03,
+        "open_pct": -0.82,
+        "outer_ratio": 49.1,
+        "weibi_pct": 100.0,
+        "amt_wan": 530886.0,
+        "sina_r0_net_wan": 151529.7,
+        "sina_netamount_wan": 188611.7,
+        "sina_ratioamount": 35.59,
+        "em_main_wan": 0.0,
+        "em_super_wan": 0.0,
+        "em_big_wan": 0.0,
+        "em_mid_wan": 0.0,
+        "em_small_wan": 2139431.0,
+        "em_net_ratio": 42.48,
+        "t1_ret_pct": null,
+        "t3_ret_pct": null
+      },
+      {
+        "code": "601168",
+        "name": "西部矿业",
+        "px": 28.18,
+        "chg_pct": 9.99,
+        "open_pct": -0.35,
+        "outer_ratio": 43.2,
+        "weibi_pct": 100.0,
+        "amt_wan": 230304.0,
+        "sina_r0_net_wan": 82865.8,
+        "sina_netamount_wan": 98761.7,
+        "sina_ratioamount": 42.95,
+        "em_main_wan": 0.0,
+        "em_super_wan": 0.0,
+        "em_big_wan": 0.0,
+        "em_mid_wan": 0.0,
+        "em_small_wan": 238300.0,
+        "em_net_ratio": 23.42,
+        "t1_ret_pct": null,
+        "t3_ret_pct": null
+      },
+      {
+        "code": "000063",
+        "name": "中兴通讯",
+        "px": 28.19,
+        "chg_pct": 4.41,
+        "open_pct": -0.15,
+        "outer_ratio": 63.8,
+        "weibi_pct": -73.9,
+        "amt_wan": 266561.0,
+        "sina_r0_net_wan": 65894.5,
+        "sina_netamount_wan": 59103.0,
+        "sina_ratioamount": 22.17,
+        "em_main_wan": 0.0,
+        "em_super_wan": 0.0,
+        "em_big_wan": 0.0,
+        "em_mid_wan": 0.0,
+        "em_small_wan": 493147.9,
+        "em_net_ratio": 16.23,
+        "t1_ret_pct": null,
+        "t3_ret_pct": null
+      },
+      {
+        "code": "600362",
+        "name": "江西铜业",
+        "px": 31.28,
+        "chg_pct": 9.56,
+        "open_pct": -0.49,
+        "outer_ratio": 55.7,
+        "weibi_pct": -67.5,
+        "amt_wan": 262022.0,
+        "sina_r0_net_wan": 58085.5,
+        "sina_netamount_wan": 63392.6,
+        "sina_ratioamount": 24.19,
+        "em_main_wan": 0.0,
+        "em_super_wan": 0.0,
+        "em_big_wan": 0.0,
+        "em_mid_wan": 0.0,
+        "em_small_wan": 346272.9,
+        "em_net_ratio": 11.71,
+        "t1_ret_pct": null,
+        "t3_ret_pct": null
+      },
+      {
+        "code": "000725",
+        "name": "京东方Ａ",
+        "px": 4.2,
+        "chg_pct": 3.19,
+        "open_pct": 1.97,
+        "outer_ratio": 57.9,
+        "weibi_pct": -42.5,
+        "amt_wan": 323704.0,
+        "sina_r0_net_wan": 57901.4,
+        "sina_netamount_wan": 65939.3,
+        "sina_ratioamount": 20.58,
+        "em_main_wan": 0.0,
+        "em_super_wan": 0.0,
+        "em_big_wan": 0.0,
+        "em_mid_wan": 0.0,
+        "em_small_wan": 3672458.1,
+        "em_net_ratio": -1.77,
+        "t1_ret_pct": null,
+        "t3_ret_pct": null
+      },
+      {
+        "code": "603626",
+        "name": "科森科技",
+        "px": 32.89,
+        "chg_pct": 10.0,
+        "open_pct": -1.07,
+        "outer_ratio": 52.4,
+        "weibi_pct": 100.0,
+        "amt_wan": 119562.0,
+        "sina_r0_net_wan": 55404.3,
+        "sina_netamount_wan": 65308.1,
+        "sina_ratioamount": 54.71,
+        "em_main_wan": 0.0,
+        "em_super_wan": 0.0,
+        "em_big_wan": 0.0,
+        "em_mid_wan": 0.0,
+        "em_small_wan": 55488.0,
+        "em_net_ratio": -28.94,
+        "t1_ret_pct": null,
+        "t3_ret_pct": null
+      },
+      {
+        "code": "000547",
+        "name": "航天发展",
+        "px": 10.66,
+        "chg_pct": 10.01,
+        "open_pct": 1.65,
+        "outer_ratio": 46.5,
+        "weibi_pct": 100.0,
+        "amt_wan": 106781.0,
+        "sina_r0_net_wan": 55132.8,
+        "sina_netamount_wan": 77568.5,
+        "sina_ratioamount": 72.64,
+        "em_main_wan": 0.0,
+        "em_super_wan": 0.0,
+        "em_big_wan": 0.0,
+        "em_mid_wan": 0.0,
+        "em_small_wan": 159846.8,
+        "em_net_ratio": -15.11,
+        "t1_ret_pct": null,
+        "t3_ret_pct": null
+      },
+      {
+        "code": "002708",
+        "name": "光洋股份",
+        "px": 33.5,
+        "chg_pct": 8.66,
+        "open_pct": -2.27,
+        "outer_ratio": 51.4,
+        "weibi_pct": 58.7,
+        "amt_wan": 265147.0,
+        "sina_r0_net_wan": 53970.4,
+        "sina_netamount_wan": 65025.3,
+        "sina_ratioamount": 24.69,
+        "em_main_wan": 0.0,
+        "em_super_wan": 0.0,
+        "em_big_wan": 0.0,
+        "em_mid_wan": 0.0,
+        "em_small_wan": 56209.8,
+        "em_net_ratio": 24.95,
+        "t1_ret_pct": null,
+        "t3_ret_pct": null
+      },
+      {
+        "code": "600588",
+        "name": "用友网络",
+        "px": 10.76,
+        "chg_pct": 10.02,
+        "open_pct": 0.2,
+        "outer_ratio": 51.0,
+        "weibi_pct": 100.0,
+        "amt_wan": 130794.0,
+        "sina_r0_net_wan": 53683.3,
+        "sina_netamount_wan": 70964.3,
+        "sina_ratioamount": 54.35,
+        "em_main_wan": 0.0,
+        "em_super_wan": 0.0,
+        "em_big_wan": 0.0,
+        "em_mid_wan": 0.0,
+        "em_small_wan": 341699.7,
+        "em_net_ratio": 3.06,
+        "t1_ret_pct": null,
+        "t3_ret_pct": null
+      },
+      {
+        "code": "002230",
+        "name": "科大讯飞",
+        "px": 36.99,
+        "chg_pct": 5.32,
+        "open_pct": 0.65,
+        "outer_ratio": 64.2,
+        "weibi_pct": -74.7,
+        "amt_wan": 192494.0,
+        "sina_r0_net_wan": 51680.4,
+        "sina_netamount_wan": 51957.9,
+        "sina_ratioamount": 27.24,
+        "em_main_wan": 0.0,
+        "em_super_wan": 0.0,
+        "em_big_wan": 0.0,
+        "em_mid_wan": 0.0,
+        "em_small_wan": 240208.0,
+        "em_net_ratio": 7.05,
+        "t1_ret_pct": null,
+        "t3_ret_pct": null
+      },
+      {
+        "code": "002439",
+        "name": "启明星辰",
+        "px": 22.82,
+        "chg_pct": 7.14,
+        "open_pct": -1.13,
+        "outer_ratio": 52.6,
+        "weibi_pct": 76.1,
+        "amt_wan": 662237.0,
+        "sina_r0_net_wan": 49097.5,
+        "sina_netamount_wan": 61211.2,
+        "sina_ratioamount": 9.24,
+        "em_main_wan": 0.0,
+        "em_super_wan": 0.0,
+        "em_big_wan": 0.0,
+        "em_mid_wan": 0.0,
+        "em_small_wan": 121140.0,
+        "em_net_ratio": 12.21,
+        "t1_ret_pct": null,
+        "t3_ret_pct": null
+      },
+      {
+        "code": "000700",
+        "name": "模塑科技",
+        "px": 20.35,
+        "chg_pct": 10.0,
+        "open_pct": -1.3,
+        "outer_ratio": 52.7,
+        "weibi_pct": 100.0,
+        "amt_wan": 203189.0,
+        "sina_r0_net_wan": 48709.4,
+        "sina_netamount_wan": 52172.7,
+        "sina_ratioamount": 25.69,
+        "em_main_wan": 0.0,
+        "em_super_wan": 0.0,
+        "em_big_wan": 0.0,
+        "em_mid_wan": 0.0,
+        "em_small_wan": 91801.5,
+        "em_net_ratio": -6.48,
+        "t1_ret_pct": null,
+        "t3_ret_pct": null
+      },
+      {
+        "code": "601689",
+        "name": "拓普集团",
+        "px": 51.23,
+        "chg_pct": 6.51,
+        "open_pct": 0.0,
+        "outer_ratio": 62.6,
+        "weibi_pct": 65.7,
+        "amt_wan": 176812.0,
+        "sina_r0_net_wan": 48510.0,
+        "sina_netamount_wan": 49479.1,
+        "sina_ratioamount": 28.39,
+        "em_main_wan": 0.0,
+        "em_super_wan": 0.0,
+        "em_big_wan": 0.0,
+        "em_mid_wan": 0.0,
+        "em_small_wan": 173783.6,
+        "em_net_ratio": 8.06,
+        "t1_ret_pct": null,
+        "t3_ret_pct": null
+      },
+      {
+        "code": "002292",
+        "name": "奥飞娱乐",
+        "px": 8.91,
+        "chg_pct": 10.0,
+        "open_pct": 0.62,
+        "outer_ratio": 49.7,
+        "weibi_pct": 100.0,
+        "amt_wan": 130064.0,
+        "sina_r0_net_wan": 43292.9,
+        "sina_netamount_wan": 59479.5,
+        "sina_ratioamount": 45.73,
+        "em_main_wan": 0.0,
+        "em_super_wan": 0.0,
+        "em_big_wan": 0.0,
+        "em_mid_wan": 0.0,
+        "em_small_wan": 147870.0,
+        "em_net_ratio": 8.96,
+        "t1_ret_pct": null,
+        "t3_ret_pct": null
+      },
+      {
+        "code": "002050",
+        "name": "三花智控",
+        "px": 34.95,
+        "chg_pct": 5.43,
+        "open_pct": 0.03,
+        "outer_ratio": 60.9,
+        "weibi_pct": -93.4,
+        "amt_wan": 231870.0,
+        "sina_r0_net_wan": 41303.3,
+        "sina_netamount_wan": 42124.5,
+        "sina_ratioamount": 18.17,
+        "em_main_wan": 0.0,
+        "em_super_wan": 0.0,
+        "em_big_wan": 0.0,
+        "em_mid_wan": 0.0,
+        "em_small_wan": 420736.5,
+        "em_net_ratio": 5.18,
+        "t1_ret_pct": null,
+        "t3_ret_pct": null
+      },
+      {
+        "code": "000408",
+        "name": "藏格矿业",
+        "px": 70.2,
+        "chg_pct": 10.0,
+        "open_pct": 0.42,
+        "outer_ratio": 48.1,
+        "weibi_pct": 100.0,
+        "amt_wan": 168748.0,
+        "sina_r0_net_wan": 40862.5,
+        "sina_netamount_wan": 59927.6,
+        "sina_ratioamount": 35.55,
+        "em_main_wan": 0.0,
+        "em_super_wan": 0.0,
+        "em_big_wan": 0.0,
+        "em_mid_wan": 0.0,
+        "em_small_wan": 156891.5,
+        "em_net_ratio": 38.23,
+        "t1_ret_pct": null,
+        "t3_ret_pct": null
+      },
+      {
+        "code": "002164",
+        "name": "宁波东力",
+        "px": 28.58,
+        "chg_pct": 10.01,
+        "open_pct": -2.19,
+        "outer_ratio": 49.7,
+        "weibi_pct": 100.0,
+        "amt_wan": 172552.0,
+        "sina_r0_net_wan": 40374.1,
+        "sina_netamount_wan": 54390.6,
+        "sina_ratioamount": 31.52,
+        "em_main_wan": 0.0,
+        "em_super_wan": 0.0,
+        "em_big_wan": 0.0,
+        "em_mid_wan": 0.0,
+        "em_small_wan": 53217.4,
+        "em_net_ratio": 9.42,
+        "t1_ret_pct": null,
+        "t3_ret_pct": null
+      },
+      {
+        "code": "002049",
+        "name": "紫光国微",
+        "px": 56.58,
+        "chg_pct": 6.15,
+        "open_pct": -0.11,
+        "outer_ratio": 63.3,
+        "weibi_pct": -33.7,
+        "amt_wan": 182843.0,
+        "sina_r0_net_wan": 40367.6,
+        "sina_netamount_wan": 49859.3,
+        "sina_ratioamount": 27.27,
+        "em_main_wan": 0.0,
+        "em_super_wan": 0.0,
+        "em_big_wan": 0.0,
+        "em_mid_wan": 0.0,
+        "em_small_wan": 84323.4,
+        "em_net_ratio": -0.95,
         "t1_ret_pct": null,
         "t3_ret_pct": null
       }
