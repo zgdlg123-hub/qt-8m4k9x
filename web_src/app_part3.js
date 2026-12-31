@@ -2897,7 +2897,8 @@ function renderFilterCabinCountsV49() {
     <button type="button" class="f-pill ${V49.masterPool === "ANTI_NUKE_LONGLEG" && V49.subCond === "LL_LONG_LEG" ? "active" : ""}" id="btnLongLegOnlyTab" onclick="setSubCondFilterV49('ANTI_NUKE_LONGLEG','LL_LONG_LEG')" style="border-color:rgba(251,191,36,0.62);color:#fde68a;">🦵低吸大长腿(${cntLlOnly})</button>
     <button type="button" class="f-pill ${V49.masterPool === "XUSHI_TAIL" ? "active" : ""}" id="btnXushiTailTab" onclick="setMasterFilterV49('XUSHI_TAIL')" style="border-color:rgba(6,182,212,0.68);color:#67e8f9;">🌊尾盘蓄势(${cntXushi})</button>
     <button type="button" class="f-pill ${V49.masterPool === "XUSHI_401" ? "active" : ""}" id="btnXushi401Tab" onclick="setMasterFilterV49('XUSHI_401')" style="border-color:rgba(245,158,11,0.72);color:#fde68a;">📊蓄势401(${(typeof X401_STATE !== "undefined" && X401_STATE.items) ? X401_STATE.items.length : 0})</button>
-    <button type="button" class="f-pill ${V49.masterPool === "HOLD" ? "active" : ""}" onclick="setMasterFilterV49('HOLD')" style="border-color:rgba(239,68,68,0.58);color:#fca5a5;">💰持仓(${cntHold})</button>
+    <button type="button" class="f-pill ${V49.masterPool === "XUSHI_401" ? "active" : ""}" id="btnXushi401TabV5839" onclick="setMasterFilterV49('XUSHI_401')" style="border-color:rgba(245,158,11,0.75);color:#fde68a;font-weight:900;">📊蓄势401(${typeof getXushi401HitCountV5839 === "function" ? getXushi401HitCountV5839() : "⚡"})</button>
+ <button type="button" class="f-pill ${V49.masterPool === "HOLD" ? "active" : ""}" onclick="setMasterFilterV49('HOLD')" style="border-color:rgba(239,68,68,0.58);color:#fca5a5;">💰持仓(${cntHold})</button>
     <button type="button" class="f-pill ${V49.masterPool === "STAR" ? "active" : ""}" onclick="setMasterFilterV49('STAR')">⭐自选(${cntStar})</button>
     <button type="button" class="f-pill ${V49.masterPool === "DIAG" ? "active" : ""}" onclick="setMasterFilterV49('DIAG')">🩺新诊(${cntDiag})</button>
     <button type="button" class="pill-btn gold-act" id="btnRefreshAllPoolsV517" onclick="refreshAllPoolsV517()" style="border-color:rgba(248,207,92,0.85);background:rgba(248,207,92,0.18);color:#fde68a;font-weight:900;">${V49.allRefreshing ? "⏳全池刷新中…" : "⚡一键全刷新"}</button>
@@ -2906,7 +2907,7 @@ function renderFilterCabinCountsV49() {
     <button type="button" class="pill-btn gold-act" id="btnCloudRescreenV5121" onclick="triggerCloudWorkflowV49('screen_and_watch')" style="border-color:rgba(168,85,247,0.65);color:#d8b4fe;">🚀云端重选全池</button>
   `;
   if (r2) {
-    if (V49.masterPool === "XUSHI_TAIL") {
+    if (V49.masterPool === "XUSHI_401") { r2.innerHTML = (typeof renderXushi401SubBarV5839 === "function") ? renderXushi401SubBarV5839() : ""; r2.style.display = r2.innerHTML ? "flex" : "none"; } else if (V49.masterPool === "XUSHI_TAIL") {
       const xsMeta = V49.xushiTailMeta || (STATE && STATE.xushi_tail_meta) || {};
       const xsMode = String(xsMeta.active_mode || "待14:50扫描");
       const xsClean = Number(xsMeta.clean_cnt ?? Object.values(V49.xushiTailMap || {}).filter(x => !x.is_gray).length);
@@ -2942,7 +2943,7 @@ function renderFilterCabinCountsV49() {
         <button type="button" class="f-pill ${V49.subCond === "NONE" ? "active" : ""}" onclick="setMasterFilterV49('XUSHI_TAIL')">全部(${cntXushi})</button>
         ${xsBtns}
         <button type="button" class="pill-btn gold-act" onclick="refreshSinglePoolV534('XUSHI_TAIL')" style="margin-left:auto;border-color:rgba(6,182,212,0.68);color:#67e8f9;" title="拉取最新云端文件并同步盘中实时均价/破底状态">🔄刷行情+快筛</button>
-        <button type="button" class="pill-btn" onclick="triggerXushiTailCloudRescreenV570()" style="border-color:rgba(168,85,247,0.68);color:#d8b4fe;" title="立即触发云端Python重算今日28维尾盘蓄势选股，约1~2分钟写回">🚀云端重算今日</button>
+        <button type="button" class="pill-btn gold-act" onclick="setMasterFilterV49('XUSHI_401')" style="border-color:rgba(245,158,11,0.72);color:#fde68a;">📊蓄势401实时选</button><button type="button" class="pill-btn" onclick="triggerXushiTailCloudRescreenV570()" style="border-color:rgba(168,85,247,0.68);color:#d8b4fe;" title="立即触发云端Python重算今日28维尾盘蓄势选股，约1~2分钟写回">🚀云端重算今日</button>
         <button type="button" class="pill-btn" onclick="openHistoryVerifyPageV534('XUSHI_TAIL')" style="border-color:rgba(52,211,153,0.55);color:#6ee7b7;">📜回看本池历史</button>
       `;
       r2.style.display = "flex";
@@ -4107,7 +4108,7 @@ function comparePoolItemsV52(a, b, masterPool, sortMode) {
   return compareWithinPoolV52(a, b, "THREE_LINE");
 }
 
-function renderLeftPoolCardsV49(autoSelectFirst = false) {
+function renderLeftPoolCardsV49(autoSelectFirst = false) { if (V49.masterPool === "XUSHI_401" && typeof renderXushi401WorkspaceV5839 === "function") { renderXushi401WorkspaceV5839(); return; }
   if (V49.masterPool === "XUSHI_401" && typeof renderXushi401WorkbenchV5839 === "function") {
     const _l401 = document.getElementById("leftPoolList");
     const _t401 = document.getElementById("leftPoolTitle");

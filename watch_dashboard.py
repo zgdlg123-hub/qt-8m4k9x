@@ -263,6 +263,7 @@ HTML_OUT = "docs/index.html"
 DATA_OUT = "docs/data.json"
 CHARTS_OUT = "docs/charts.json"
 DAILY_ANCHOR_LITE_OUT = "docs/daily_anchor_lite.json"
+XUSHI_401_BASE_OUT = "docs/xushi_401_base.json"
 TEMPLATE_FILE = "dashboard_template.html"
 
 GITHUB_REPO = os.environ.get("GITHUB_REPOSITORY", "").strip()
@@ -5111,10 +5112,194 @@ def build_v567_xushi_tail_pool_py(state_obj: dict) -> None:
         state_obj.setdefault("xushi_tail_meta", {"version": "V56.7", "count": 0, "clean_cnt": 0, "gray_cnt": 0, "active_mode": "待扫描"})
 
 
+def export_xushi_401_base_json(state_obj: dict) -> None:
+    """V58.39 蓄势401全主板实时选股预筛种子底座 (docs/xushi_401_base.json)"""
+    t0_xs = time.time()
+    try:
+        import numpy as _np
+        vault_dir = os.environ.get("DWL_VAULT_DIR", "market_data_vault")
+        trade_date = str((state_obj or {}).get("trade_date") or "").strip()[:10]
+        now_s = v98.get_bj_now().strftime("%Y-%m-%d %H:%M:%S")
+        name_map, ind_map, mv_map = {}, {}, {}
+        fund_fp = os.path.join(vault_dir, "stock_fundamentals.parquet")
+        if os.path.isfile(fund_fp):
+            try:
+                _fdf = v98.pd.read_parquet(fund_fp)
+                for _rf in _fdf.itertuples(index=False):
+                    _cs = str(getattr(_rf, "code", "") or "").strip().zfill(6)
+                    if not _is_mainboard_safe(_cs):
+                        continue
+                    _nm = str(getattr(_rf, "name", "") or "").strip()
+                    if _nm:
+                        name_map[_cs] = _nm
+                    _ind = str(getattr(_rf, "industry", "") or "").strip()
+                    if _ind and _ind not in ("-", "None", "nan"):
+                        ind_map[_cs] = _ind
+                    _fmv = getattr(_rf, "float_mv", None)
+                    if _fmv is not None and _fmv == _fmv:
+                        _fv = float(_fmv)
+                        if _fv > 1e5:
+                            _fv = _fv / 1e8
+                        if _fv > 0:
+                            mv_map[_cs] = round(_fv, 1)
+            except Exception:
+                pass
+        k_files = []
+        if os.path.isdir(vault_dir):
+            k_files = sorted(
+                os.path.join(vault_dir, fn)
+                for fn in os.listdir(vault_dir)
+                if fn.startswith("kline_") and fn.endswith(".parquet") and (not fn.startswith("kline_5m_")) and (not fn.endswith("_5m.parquet"))
+            )[-2:]
+        if not k_files:
+            return
+        frames = []
+        want_cols = ["code", "date", "open_qfq", "high_qfq", "low_qfq", "close_qfq", "close_raw", "is_st_day"]
+        for _kf in k_files:
+            try:
+                _dfk = v98.pd.read_parquet(_kf)
+                _uc = [c for c in want_cols if c in _dfk.columns]
+                frames.append(_dfk[_uc])
+            except Exception:
+                pass
+        if not frames:
+            return
+        kdf = v98.pd.concat(frames, ignore_index=True)
+        if kdf.empty:
+            return
+        max_kd = str(kdf["date"].max())[:10]
+        base_td = max_kd or trade_date
+        kdf = kdf.sort_values(["code", "date"]).drop_duplicates(subset=["code", "date"], keep="last")
+        c_col = kdf["code"].astype(str).to_numpy()
+        oq_all = kdf["open_qfq"].to_numpy(dtype=float)
+        hq_all = kdf["high_qfq"].to_numpy(dtype=float)
+        lq_all = kdf["low_qfq"].to_numpy(dtype=float)
+        cq_all = kdf["close_qfq"].to_numpy(dtype=float)
+        cr_all = kdf["close_raw"].to_numpy(dtype=float) if "close_raw" in kdf.columns else cq_all
+        st_all = kdf["is_st_day"].to_numpy(dtype=float) if "is_st_day" in kdf.columns else None
+        if len(c_col) == 0:
+            return
+        chg_idx = _np.flatnonzero(c_col[1:] != c_col[:-1]) + 1
+        starts = _np.concatenate(([0], chg_idx))
+        ends = _np.concatenate((chg_idx, [len(c_col)]))
+
+        def _ema_vec(arr, span):
+            a = 2.0 / (span + 1.0)
+            out = _np.empty(len(arr), dtype=float)
+            out[0] = float(arr[0])
+            for k in range(1, len(arr)):
+                out[k] = a * float(arr[k]) + (1.0 - a) * out[k - 1]
+            return out
+
+        seeds = []
+        for s_i, e_i in zip(starts, ends):
+            n_g = int(e_i - s_i)
+            if n_g < 65:
+                continue
+            cs = str(c_col[s_i]).strip().zfill(6)
+            if not _is_mainboard_safe(cs):
+                continue
+            nm = name_map.get(cs, cs)
+            nm_u = nm.upper()
+            if "ST" in nm_u or nm_u.startswith("S") or "退" in nm_u:
+                continue
+            if st_all is not None and float(st_all[e_i - 1] or 0) > 0:
+                continue
+            oq = oq_all[s_i:e_i]
+            hq = hq_all[s_i:e_i]
+            lq = lq_all[s_i:e_i]
+            cq = cq_all[s_i:e_i]
+            cr = cr_all[s_i:e_i]
+            cq_last = float(cq[-1])
+            cr_last = float(cr[-1]) if float(cr[-1]) > 0 else cq_last
+            if cq_last <= 0 or cr_last <= 0 or cr_last >= 55.0:
+                continue
+            ratio_r = cr_last / cq_last
+            e5_a = _ema_vec(cq, 5)
+            e10_a = _ema_vec(cq, 10)
+            e30_a = _ema_vec(cq, 30)
+            e112_a = _ema_vec(cq, 112)
+
+            def _pack_ref(idx_ref):
+                if idx_ref < 60:
+                    return None
+                c20 = cq[idx_ref - 19 : idx_ref + 1]
+                hhv_c20 = float(_np.max(c20))
+                llv_c20 = float(_np.min(c20))
+                if llv_c20 <= 0:
+                    return None
+                x1 = 1 if (hhv_c20 / llv_c20) < 1.25 else 0
+                m20p = float(_np.mean(c20))
+                x5p = 1 if float(cq[idx_ref]) > m20p else 0
+                x3p = 1
+                for k in (idx_ref - 2, idx_ref - 1, idx_ref):
+                    ck, ok = float(cq[k]), float(oq[k])
+                    mn = min(ck, ok)
+                    mx = max(ck, ok)
+                    if mn <= 0 or (mx / mn) >= 1.036:
+                        x3p = 0
+                        break
+                s19 = float(_np.sum(cq[idx_ref - 18 : idx_ref + 1]))
+                l9 = float(_np.min(lq[idx_ref - 8 : idx_ref + 1]))
+                h19 = float(_np.max(hq[idx_ref - 18 : idx_ref + 1]))
+                return {
+                    "pc": round(float(cq[idx_ref]) * ratio_r, 4),
+                    "m20p": round(m20p * ratio_r, 4),
+                    "s19": round(s19 * ratio_r, 4),
+                    "l9": round(l9 * ratio_r, 4),
+                    "h19": round(h19 * ratio_r, 4),
+                    "e5": round(float(e5_a[idx_ref]) * ratio_r, 4),
+                    "e10": round(float(e10_a[idx_ref]) * ratio_r, 4),
+                    "e30": round(float(e30_a[idx_ref]) * ratio_r, 4),
+                    "e112": round(float(e112_a[idx_ref]) * ratio_r, 4),
+                    "x1": x1,
+                    "x3p": x3p,
+                    "x5p": x5p,
+                }
+
+            st_next = _pack_ref(n_g - 1)
+            st_prev = _pack_ref(n_g - 2)
+            r10_n = float(e10_a[-1]) / max(float(e112_a[-1]), 1e-6)
+            r10_p = float(e10_a[-2]) / max(float(e112_a[-2]), 1e-6)
+            keep_next = bool(st_next and st_next["x1"] == 1 and st_next["x3p"] == 1 and st_next["x5p"] == 1 and 0.96 <= r10_n <= 1.20)
+            keep_prev = bool(st_prev and st_prev["x1"] == 1 and st_prev["x3p"] == 1 and st_prev["x5p"] == 1 and 0.96 <= r10_p <= 1.20)
+            if not (keep_next or keep_prev):
+                continue
+            seeds.append({
+                "c": cs,
+                "n": nm,
+                "i": ind_map.get(cs, "主板"),
+                "mv": mv_map.get(cs, 0.0),
+                "d0": [
+                    round(float(oq[-1]) * ratio_r, 3),
+                    round(float(hq[-1]) * ratio_r, 3),
+                    round(float(lq[-1]) * ratio_r, 3),
+                    round(cr_last, 3),
+                ],
+                "nx": st_next if keep_next else None,
+                "pv": st_prev if keep_prev else None,
+            })
+
+        payload = {
+            "schema": "XUSHI_401_BASE_V1",
+            "trade_date": base_td,
+            "updated_at": now_s,
+            "count": len(seeds),
+            "seeds": seeds,
+        }
+        os.makedirs(os.path.dirname(XUSHI_401_BASE_OUT), exist_ok=True)
+        with open(XUSHI_401_BASE_OUT, "w", encoding="utf-8") as wf:
+            json.dump(payload, wf, ensure_ascii=False, separators=(",", ":"))
+        sz_kb = os.path.getsize(XUSHI_401_BASE_OUT) / 1024.0
+        print(f"📊 [V58.39 蓄势401底座] 已导出 {XUSHI_401_BASE_OUT}: {len(seeds)} 只预筛种子 ({sz_kb:.1f} KB | {time.time() - t0_xs:.2f}s)", flush=True)
+    except Exception as _xs401_err:
+        print(f"ℹ️ [V58.39 蓄势401底座] 导出跳过: {_xs401_err}", flush=True)
+
+
 def render_outputs(state_obj, charts_map):
     state_obj = apply_v496_news_lhb_and_yesterday_py(state_obj)
     state_obj = attach_pre_launch_pool_to_state(state_obj)
-    export_daily_anchor_lite_json(state_obj)
+    export_daily_anchor_lite_json(state_obj); export_xushi_401_base_json(state_obj)
     # V51.8 独立实战池（🌊浅水低开金矿 + 🧲水下暗吸）与竞价双核三灰显服务端预组装
     build_dark_inflow_and_shallow_gold_pools_py(state_obj)
     attach_phase2_auction_dual_core_py(state_obj)
