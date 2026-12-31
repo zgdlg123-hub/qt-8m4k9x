@@ -1,6 +1,8 @@
 /* ==================== V58.39 📊 蓄势401 · 100%复刻通达信公式 × 筹码/压力/墙融合 × 三图联动工作台 ==================== */
 (function initXushi401ModuleV5839() {
-  const LS_XS401_CACHE_KEY = "DWL_V5839_XUSHI401_CACHE_V2";
+  const LS_XS401_CACHE_KEY = "DWL_V5839_XUSHI401_CACHE_V3";
+  const ELITE_MAX_CNT = 3;
+  const RAW_TOP_CNT = 5;
   const XS401 = {
     base: null,
     baseLoading: false,
@@ -212,9 +214,11 @@
     const xs13Raw = (r10_112 - 1.0) * 1000.0;
     const xs13 = hit ? Number(xs13Raw.toFixed(2)) : 0;
 
-    // 融合筹码 / 压力位 / 实时五档压单墙打分 (0~100分)，缺失时用种子底座真实值兜底
+    // 融合筹码 / 压力位 / 实时五档压单墙打分 (0~100分)
+    // 优先采用底座真实 CYQ_V2 压力距离(seed.rl===1)，杜绝 ANCHOR_MAP 合成 +15.0% 假真空把蓝筹误判成 P1
     const anc = (typeof ANCHOR_MAP === "object" && ANCHOR_MAP && ANCHOR_MAP[c]) ? ANCHOR_MAP[c] : {};
-    const ov05 = Number(anc.ov05 ?? seed.ov ?? 12.0);
+    const useRealSeed = Number(seed.rl || 0) === 1;
+    const ov05 = Number(useRealSeed ? (seed.ov ?? anc.ov05 ?? 12.0) : (anc.ov05 ?? seed.ov ?? 12.0));
     const sup08 = Number(anc.sup08 ?? seed.sp ?? 15.0);
     const dBrk = Number(anc.d_brk ?? 1.2);
     const res1 = Number(anc.res1 || anc.res || 0);
@@ -222,9 +226,10 @@
     const sup1 = Number(anc.sup1 || 0);
     const isVac = Number(anc.vac || 0) === 1;
     const isRwall = Number(anc.rwall || 0) === 1;
-    const g60 = Number(anc.g60 ?? seed.g60 ?? 15.0);
+    const g60 = Number(useRealSeed ? (seed.g60 ?? anc.g60 ?? 15.0) : (anc.g60 ?? seed.g60 ?? 15.0));
     const mv = Number(anc.mv || seed.mv || 0);
-    const liveDistRes1 = (res1 > 0 && C > 0) ? Number((((res1 - C) / C) * 100).toFixed(2)) : Number(anc.d_res1 ?? seed.dr ?? 8.0);
+    const ancLiveDist = (res1 > 0 && C > 0) ? Number((((res1 - C) / C) * 100).toFixed(2)) : Number(anc.d_res1 ?? 8.0);
+    const liveDistRes1 = useRealSeed && seed.dr != null ? Number(seed.dr) : ancLiveDist;
     const isIronChip = Boolean(ov05 >= 24.0 && liveDistRes1 < 3.5);
 
     const amtWan = Number((qt && qt.amtWan) || 0);
@@ -260,28 +265,28 @@
 
     const blocked = Boolean(isIronChip || isHeavyWall || (isNearWall && ov05 > 12));
 
-    // V58.39 实证优先尾盘必买 4 档（仅高亮且排除五档死卖墙，按 P1→P4 严格排序）
+    // V58.39 实证精品必买 4 档（仅高亮且排除五档死卖墙，P1 买红优选 / P2-P4 买绿低吸）
     const mainNetPct = Number((qt && (qt.mainNetPct ?? qt.main_net_pct)) ?? (anc && anc.main_net_pct) ?? 0);
-    const strongBuy = Boolean(mainNetPct >= 5.0 || wb.wallTag === "EAT" || (wb.wallTag === "LIGHT" && Number(wb.askBidRatio5 || 1) <= 0.65));
+    const strongBuy = Boolean(mainNetPct >= 5.0 || wb.wallTag === "EAT");
     let prioTier = 0;
     let prioBadge = "";
     let sellTarget = "+1.5%";
     if (!blocked) {
-      if (xs1 && xs15 && xs18 && liveDistRes1 >= 10.0 && mv >= 100.0) {
+      if (xs1 && xs15 && xs18 && liveDistRes1 >= 10.0 && ov05 <= 8.0 && mv >= 100.0 && xs12 > 0.0) {
         prioTier = 1;
-        prioBadge = "🥇P1 真空大中盘蓄势";
+        prioBadge = "🥇P1 真空大中盘(买红)";
         sellTarget = "+1.5%";
       } else if (xs2 && xs5 && xs12 >= -2.0 && xs12 < 0.0 && liveDistRes1 >= 6.0 && strongBuy) {
         prioTier = 2;
-        prioBadge = "🥈P2 趋势微跌+吃货";
+        prioBadge = "🥈P2 趋势微跌+吃货(买绿)";
         sellTarget = "+1.5%";
       } else if (xs3 && xs12 >= -2.0 && xs12 < 0.0 && ov05 <= 5.0 && vr >= 1.5) {
         prioTier = 3;
-        prioBadge = "🥉P3 小实体放量洗盘";
+        prioBadge = "🥉P3 小实体放量洗盘(买绿)";
         sellTarget = "+1.5%";
-      } else if (hit && fusedScore >= 70 && xs12 > -1.0 && xs12 < 0.0) {
+      } else if (hit && fusedScore >= 70 && xs12 > -1.0 && xs12 < 0.0 && (C < 20.0 || ov05 <= 10.0)) {
         prioTier = 4;
-        prioBadge = "4️⃣P4 蓄势高分微跌";
+        prioBadge = "4️⃣P4 蓄势高分微跌(买绿)";
         sellTarget = "+1.0%";
       }
     }
@@ -374,17 +379,25 @@
         else if (r.isNear) nears.push(r);
       });
 
-      XS401.primeItems = primes;
-      XS401.items = hits;
-      XS401.nearItems = nears;
+      // 严格截断：精选必买最多 3 只（按 P1→P4 优中选优），原版只取高亮蓄势13分前 5 名
+      const eliteTop = _getSortedItems(primes).slice(0, ELITE_MAX_CNT);
+      const rawTop5 = hits.filter((x) => !x.blocked).sort((a, b) => (b.xs13Raw - a.xs13Raw) || (b.fusedScore - a.fusedScore)).slice(0, RAW_TOP_CNT);
+      XS401.primeItems = eliteTop;
+      XS401.items = rawTop5;
+      XS401.nearItems = [];
       XS401.scannedCnt = seeds.length;
       XS401.scanTime = _bjHms();
       _saveCache();
+      // 自动同步写入全池捕捉记录台账（精选 + 原版Top5 分别建档，次日自动回填 T+1 真实收益）
+      if (typeof recordPoolCaptureBatchV5839 === "function") {
+        if (eliteTop.length) recordPoolCaptureBatchV5839("📊蓄势401·精品", eliteTop, "xs401_elite");
+        if (rawTop5.length) recordPoolCaptureBatchV5839("📊蓄势401·原版Top5", rawTop5, "xs401_top5");
+      }
       if (typeof renderFilterCabinCountsV49 === "function") renderFilterCabinCountsV49();
       if (typeof showToast === "function") {
-        showToast(`✅ 蓄势401扫描完成：尾盘必买精选 ${primes.length} 只（P1→P4）｜原版全量 ${hits.length} 只`, "ok", 3000);
+        showToast(`✅ 蓄势401扫描完成：精品必买 ${eliteTop.length} 只（限Top${ELITE_MAX_CNT}）｜原版蓄势分Top5：${rawTop5.length} 只（已记入捕捉台账）`, "ok", 3200);
       }
-      const firstList = primes.length ? _getSortedItems(primes) : _getSortedItems(hits);
+      const firstList = eliteTop.length ? eliteTop : rawTop5;
       if (firstList.length > 0 && !XS401.focusCode) {
         XS401.focusCode = firstList[0].code;
         setTimeout(() => openXushi401TriChartsV5839(XS401.focusCode, true), 120);
@@ -799,44 +812,40 @@
     const listEl = document.getElementById("leftPoolList");
     const titleEl = document.getElementById("leftPoolTitle");
     if (!listEl) return;
-    const sortedPrimes = _getSortedItems(XS401.primeItems);
-    const sortedHits = _getSortedItems(XS401.items);
-    const rawShown = XS401.hideBlocked ? sortedHits.filter((x) => !x.blocked) : sortedHits;
-    const shownList = XS401.viewMode === "RAW" ? rawShown : sortedPrimes;
-    if (titleEl) titleEl.textContent = `📊 蓄势401尾盘必买 (${sortedPrimes.length}只精选 / ${rawShown.length}只全量)`;
+    const sortedPrimes = _getSortedItems(XS401.primeItems).slice(0, ELITE_MAX_CNT);
+    const rawTop5 = (XS401.items || []).filter((x) => !x.blocked).sort((a, b) => (b.xs13Raw - a.xs13Raw) || (b.fusedScore - a.fusedScore)).slice(0, RAW_TOP_CNT);
+    const shownList = XS401.viewMode === "RAW" ? rawTop5 : sortedPrimes;
+    if (titleEl) titleEl.textContent = `📊 蓄势401精品 (${sortedPrimes.length}只必买 / 原版Top${rawTop5.length})`;
 
     const statusTxt = XS401.scanTime
-      ? `${XS401.modeLabel} · 已扫 ${XS401.scannedCnt} 种子 · ${XS401.scanTime} · 尾盘精选 ${sortedPrimes.length} 只`
-      : "点击右侧「⚡一键实时选股」，按 P1真空大中盘 → P2趋势微跌吃货 → P3小实体放量洗盘 → P4蓄势高分微跌 优先级直出尾盘可买标的";
+      ? `${XS401.modeLabel} · 已扫 ${XS401.scannedCnt} 种子 · ${XS401.scanTime} · 精品必买 ${sortedPrimes.length}/${ELITE_MAX_CNT} 只（已自动入捕捉台账）`
+      : "点击右侧「⚡一键实时选股」，每日严选最多 3 只精品必买（P1买红真空大中盘 → P2~P4买绿低吸）+ 原版蓄势13分Top5";
 
     const secTitle = XS401.viewMode === "RAW"
-      ? `📋 原版蓄势401全量（${shownList.length}只）`
-      : `🎯 尾盘可直接买精选（P1→P4 优先级 · 自动踢灰卡与五档死墙 · ${shownList.length}只）`;
+      ? `📋 原版蓄势401 · 蓄势13分前 5 名（高亮精选 · ${shownList.length}只）`
+      : `🎯 尾盘精品必买（最多${ELITE_MAX_CNT}只 · P1买红 / P2~P4买绿 · 自动踢灰卡死墙 · ${shownList.length}只）`;
 
     const hitsHtml = shownList.length
-      ? `<div class="xs401-sec-hd"><span>${secTitle}</span><span style="font-size:10.5px;color:var(--txt-3);">点击任意卡片立即展开 日K / 分时 / 筹码 三图</span></div>
+      ? `<div class="xs401-sec-hd"><span>${secTitle}</span><span style="font-size:10.5px;color:var(--txt-3);">点击任意卡片展开三图 · 已自动记入「📒捕捉记录」</span></div>
          <div class="xs401-grid">${shownList.map((it, i) => _renderCardHtml(it, i)).join("")}</div>`
       : `<div style="padding:24px 12px;text-align:center;border-radius:11px;background:var(--inset);border:1px dashed var(--border);color:var(--txt-2);font-size:12px;line-height:1.75;">
-          ${XS401.scanning ? "⏳ 正在并发拉取全主板蓄势种子实时盘口与五档卖墙…" : (XS401.scanTime ? "当前时刻暂无满足 P1~P4 严苛尾盘必买条件的标的（宁缺毋滥，不买杂毛；也可切换「原版全量」查看）" : "尚未运行今日实时扫描，点击上方「⚡ 一键实时选股」即可秒出结果")}
+          ${XS401.scanning ? "⏳ 正在并发拉取全主板蓄势种子实时盘口与五档卖墙…" : (XS401.scanTime ? "当前时刻暂无满足严苛精品条件的标的（宁缺毋滥，不买杂毛；可切换「原版Top5」查看蓄势分前5）" : "尚未运行今日实时扫描，点击上方「⚡ 一键实时选股」即可秒出结果")}
         </div>`;
 
     listEl.innerHTML = `<div class="xs401-wrap num">
       <div class="xs401-hero">
         <div class="xs401-hero-top">
-          <div class="xs401-title">📊 蓄势401 · 尾盘必买精选（次日高抛）</div>
+          <div class="xs401-title">📊 蓄势401 · 尾盘精品必买（次日高抛）</div>
           <div class="xs401-bar">
             <button type="button" class="xs401-btn-run" ${XS401.scanning ? "disabled" : ""} onclick="runXushi401LiveScreenV5839(true)">${XS401.scanning ? "⏳ 正在实时选股…" : "⚡ 一键实时选股"}</button>
             <div class="xs401-seg">
-              <button type="button" class="${XS401.viewMode === "PRIME" ? "on" : ""}" onclick="setXushi401ViewModeV5839('PRIME')">🎯精选必买(${sortedPrimes.length})</button>
-              <button type="button" class="${XS401.viewMode === "RAW" ? "on" : ""}" onclick="setXushi401ViewModeV5839('RAW')">📋原版全量(${rawShown.length})</button>
+              <button type="button" class="${XS401.viewMode === "PRIME" ? "on" : ""}" onclick="setXushi401ViewModeV5839('PRIME')">🎯精品必买(${sortedPrimes.length})</button>
+              <button type="button" class="${XS401.viewMode === "RAW" ? "on" : ""}" onclick="setXushi401ViewModeV5839('RAW')">📋原版Top5(${rawTop5.length})</button>
             </div>
-            <div class="xs401-seg">
-              <button type="button" class="${XS401.sortMode === "PRIO" ? "on" : ""}" onclick="setXushi401SortV5839('PRIO')">🥇P1→P4优先</button>
-              <button type="button" class="${XS401.sortMode === "FUSED" ? "on" : ""}" onclick="setXushi401SortV5839('FUSED')">🏆融合分</button>
-            </div>
+            <button type="button" class="pill-btn" onclick="openDynPickLogModalV5831()" style="border-color:rgba(248,207,92,0.62);color:#fde68a;">📒 捕捉记录</button>
           </div>
         </div>
-        <div class="xs401-sub">${_esc(statusTxt)}<br/>优先级：<b>🥇P1真空大中盘</b>(箱体&lt;25%+E10&gt;E112+距压≥10%+市值≥100亿) → <b>🥈P2趋势微跌吃货</b>(MA20向上+微跌+距压≥6%+吃货) → <b>🥉P3小实体放量洗盘</b>(4日小实体+微跌+近套≤5%+量比≥1.5) → <b>4️⃣P4高分微跌</b>(蓄势≥70分+微跌)。</div>
+        <div class="xs401-sub">${_esc(statusTxt)}<br/>买红/买绿纪律：<b>🥇P1真空大中盘</b>(买红+真实距压≥10%+近套≤8%+市值≥100亿) → <b>🥈P2趋势微跌吃货</b>(买绿+MA20向上+距压≥6%+吃货) → <b>🥉P3小实体放量洗盘</b>(买绿+近套≤5%+量比≥1.5) → <b>4️⃣P4高分微跌</b>(买绿+≥70分)。</div>
       </div>
       ${_renderTriStageHtml()}
       ${hitsHtml}

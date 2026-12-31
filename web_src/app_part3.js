@@ -2871,6 +2871,7 @@ function renderFilterCabinCountsV49() {
   const cntAnOnly = filterCodesByActiveCabinV49("ANTI_NUKE_LONGLEG", "AN_ANTI_NUKE", "ALL").length;
   const cntLlOnly = filterCodesByActiveCabinV49("ANTI_NUKE_LONGLEG", "LL_LONG_LEG", "ALL").length;
   const cntXushi = filterCodesByActiveCabinV49("XUSHI_TAIL", "NONE", "ALL").length;
+  if (typeof syncAllStaticPoolsToCaptureLogV5839 === "function") syncAllStaticPoolsToCaptureLogV5839(false);
   const cntShadow = filterCodesByActiveCabinV49("SHADOW", "NONE", "ALL").length;
   const cntLwStandby = filterCodesByActiveCabinV49("THREE_LINE", "LW_STANDBY_ONLY", "ALL").length;
   const cntYA = filterCodesByActiveCabinV49("YEST_ALL", "NONE", "ALL").length;

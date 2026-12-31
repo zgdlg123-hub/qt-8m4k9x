@@ -1614,7 +1614,129 @@ function renderStickyDynLogStripV5831(liveList) {
   </div>`;
 }
 
+let _dynLogPoolFilterV5839 = "ALL";
+function setDynLogPoolFilterV5839(poolKey) {
+  _dynLogPoolFilterV5839 = String(poolKey || "ALL");
+  renderDynPickLogModalV5831();
+}
+
+// V58.39 统一全池捕捉台账：任意静态池/蓄势401选出的高亮票均自动写入捕捉记录并享受收盘+T+1自动回填
+function recordPoolCaptureBatchV5839(poolName, items, seedTag = "static_pool") {
+  if (!poolName || !Array.isArray(items) || !items.length) return 0;
+  const { ymd, hms } = _v5831BjParts();
+  const hmNow = hms.slice(0, 5);
+  const nowMs = Date.now();
+  const log = _v5831LoadDynLog();
+  let added = 0;
+  items.forEach((it) => {
+    if (!it || !it.code) return;
+    const code = String(it.code).trim();
+    const px = Number(it.C ?? it.price ?? it.px ?? it.close ?? 0);
+    if (!(px > 0)) return;
+    const exists = log.some((r) => r.date === ymd && String(r.code) === code && String(r.pool) === String(poolName));
+    if (exists) return;
+    const chg = Number(it.chg ?? it.pct ?? 0);
+    log.unshift({
+      date: ymd,
+      firstTime: hmNow,
+      lastTime: hmNow,
+      code,
+      name: String(it.name || code),
+      ind: String(it.ind || "主板"),
+      pool: String(poolName),
+      seedTag: String(seedTag || "static_pool"),
+      tier: it.prioTier ? `P${it.prioTier}` : "STATIC",
+      score: Number(it.fusedScore ?? it.score ?? 0),
+      firstPx: px,
+      peakPx: px,
+      lowPx: px,
+      lastPx: px,
+      closePx: hmNow >= "15:00" ? px : 0,
+      firstChg: chg,
+      lastChg: chg,
+      sup08: Number(it.sup08 ?? 0),
+      ov05: Number(it.ov05 ?? 0),
+      chipRatio: Number(it.chipRatio ?? 1.2),
+      wallTag: String(it.wbTag || it.wallTag || "POOL"),
+      mainFlowPct: Number(it.mainFlowPct ?? 0),
+      g60: Number(it.g60 ?? 0),
+      events: [
+        { seq: 1, hm: hmNow, px, chg, relPct: 0, kind: "FIRST", lbl: it.prioBadge ? it.prioBadge : "📌入池" },
+        { seq: 2, hm: hmNow, px, chg, relPct: 0, kind: "PUSH", lbl: it.sellTarget ? `🎯次日${it.sellTarget}` : "✅入选确认" }
+      ],
+      confirmedEntry: true,
+      entryPx: px,
+      entryChg: chg,
+      entryVwapBias: 0,
+      maxDrawdownPct: 0,
+      entryTime: hmNow,
+      entryKind: "POOL_PICK",
+      entryPlan: chg <= 4.5 ? "LOW_IGNITE" : "WAIT_DIP",
+      sealedDone: false,
+      wallPaused: false,
+      wallReason: "",
+      lastEventEpoch: nowMs,
+      lastSeenEpoch: nowMs,
+      hits: 2
+    });
+    added++;
+  });
+  if (added > 0) _v5831SaveDynLog(log);
+  return added;
+}
+
+let _lastStaticPoolCaptureYmdV5839 = "";
+function syncAllStaticPoolsToCaptureLogV5839(force = false) {
+  try {
+    const { ymd } = _v5831BjParts();
+    if (!force && _lastStaticPoolCaptureYmdV5839 === ymd) return;
+    if (typeof filterCodesByActiveCabinV49 !== "function") return;
+    const poolSpecs = [
+      { m: "KW_RESONANCE", s: "NONE", lbl: "🔑关键词共振", map: V49.kwResonanceMap },
+      { m: "THREE_LINE", s: "P2_GAP_K3", lbl: "🟢P2跳空双盾", map: null },
+      { m: "THREE_LINE", s: "P4_QUAD_K3", lbl: "🌱P3微盘双盾", map: null },
+      { m: "AUCTION_DUAL", s: "NONE", lbl: "⚡竞价双核", map: V49.auctionDualMap },
+      { m: "ANTI_NUKE_LONGLEG", s: "AN_ANTI_NUKE", lbl: "💥急跌反核", map: V49.antiNukeLongLegMap },
+      { m: "ANTI_NUKE_LONGLEG", s: "LL_LONG_LEG", lbl: "🦵低吸大长腿", map: V49.antiNukeLongLegMap },
+      { m: "HUNTER", s: "NONE", lbl: "👑严苛追击", map: null },
+      { m: "XUSHI_TAIL", s: "NONE", lbl: "🌊尾盘蓄势", map: V49.xushiTailMap },
+      { m: "DARK_INFLOW", s: "NONE", lbl: "🧲水下暗吸", map: V49.darkInflowMap }
+    ];
+    let anyLogged = 0;
+    poolSpecs.forEach((sp) => {
+      const codes = filterCodesByActiveCabinV49(sp.m, sp.s, "ALL", false) || [];
+      const hiItems = [];
+      codes.forEach((c) => {
+        const rec = sp.map && sp.map[c];
+        if (rec && rec.is_gray) return;
+        const row = (typeof findRowByCodeV49 === "function") ? findRowByCodeV49(c) : null;
+        if (row && row.v525_is_gray && sp.m === "THREE_LINE") return;
+        const qt = (V49.liveQt && V49.liveQt[c]) || {};
+        const px = Number(qt.price || qt.px || (rec && rec.price) || (row && (row.price || row.close)) || 0);
+        if (!(px > 0)) return;
+        const anc = (typeof ANCHOR_MAP === "object" && ANCHOR_MAP && ANCHOR_MAP[c]) || {};
+        hiItems.push({
+          code: c,
+          name: String((rec && rec.name) || (row && row.name) || qt.name || c),
+          ind: String((rec && rec.ind) || (row && row.ind) || anc.ind || "主板"),
+          price: px,
+          chg: Number(qt.chg ?? (row && row.chg) ?? 0),
+          ov05: Number(anc.ov05 ?? (rec && rec.ov05) ?? 0),
+          sup08: Number(anc.sup08 ?? 0),
+          score: Number((rec && rec.score) || (row && row.score) || 0)
+        });
+      });
+      if (hiItems.length) anyLogged += recordPoolCaptureBatchV5839(sp.lbl, hiItems, "static_pool");
+    });
+    if (anyLogged > 0 || (STATE && STATE.trade_date)) _lastStaticPoolCaptureYmdV5839 = ymd;
+  } catch (_) {}
+}
+window.recordPoolCaptureBatchV5839 = recordPoolCaptureBatchV5839;
+window.syncAllStaticPoolsToCaptureLogV5839 = syncAllStaticPoolsToCaptureLogV5839;
+window.setDynLogPoolFilterV5839 = setDynLogPoolFilterV5839;
+
 function openDynPickLogModalV5831() {
+  syncAllStaticPoolsToCaptureLogV5839(true);
   const m = document.getElementById("dynPickLogModalV5831");
   if (m) m.style.display = "flex";
   renderDynPickLogModalV5831();
@@ -1645,8 +1767,19 @@ function renderDynPickLogModalV5831() {
   const { ymd } = _v5831BjParts();
   const rawLog = _v5831LoadDynLog();
   const legacy1Cnt = rawLog.filter((r) => _v5834NormEvents(r).length < 2).length;
-  // V58.36/V58.38 仅展示与统计「已二次转正(>=2次)」的干净票
-  const log = rawLog.filter((r) => _v5834NormEvents(r).length >= 2);
+  // V58.36/V58.38/V58.39 展示已二次转正 + 全池入池确认票，并支持按池子一键筛选
+  const allCleanLog = rawLog.filter((r) => _v5834NormEvents(r).length >= 2);
+  const poolCounts = {};
+  allCleanLog.forEach((r) => {
+    const pk = String(r.pool || "动态雷达");
+    poolCounts[pk] = (poolCounts[pk] || 0) + 1;
+  });
+  if (_dynLogPoolFilterV5839 !== "ALL" && !poolCounts[_dynLogPoolFilterV5839]) _dynLogPoolFilterV5839 = "ALL";
+  const log = _dynLogPoolFilterV5839 === "ALL" ? allCleanLog : allCleanLog.filter((r) => String(r.pool || "动态雷达") === _dynLogPoolFilterV5839);
+  const poolFilterBarHtml = `<div style="grid-column:1/-1;display:flex;flex-wrap:wrap;gap:5px;margin-bottom:4px;">
+    <button type="button" class="f-pill ${_dynLogPoolFilterV5839 === "ALL" ? "active" : ""}" onclick="setDynLogPoolFilterV5839('ALL')">🌐全部池(${allCleanLog.length})</button>
+    ${Object.keys(poolCounts).map((pk) => `<button type="button" class="f-pill ${_dynLogPoolFilterV5839 === pk ? "active" : ""}" onclick="setDynLogPoolFilterV5839('${esc(pk)}')">${esc(pk)}(${poolCounts[pk]})</button>`).join("")}
+  </div>`;
   const pendCnt = Object.keys(_v5836LoadPending()).length;
   const todayCnt = log.filter((r) => r.date === ymd).length;
   const allStat = _v5834CalcGroupStat(log, false);
@@ -1668,8 +1801,8 @@ function renderDynPickLogModalV5831() {
   const hiStat = _v5834CalcGroupStat(hiRows5837, true);
   const tStat = _v5834CalcGroupStat(thickRows, false);
   const lStat = _v5834CalcGroupStat(lightOvRows, false);
-  statsEl.innerHTML = `
-    <div class="v5831-kpi"><div class="v5831-kpi-k">二次转正捕捉</div><div class="v5831-kpi-v">${log.length} <span style="font-size:11px;color:var(--txt-3);">(今日${todayCnt}${pendCnt ? `·观察${pendCnt}` : ""}${legacy1Cnt ? `·旧1次${legacy1Cnt}` : ""})</span></div></div>
+  statsEl.innerHTML = poolFilterBarHtml + `
+    <div class="v5831-kpi"><div class="v5831-kpi-k">捕捉总笔数(${_dynLogPoolFilterV5839 === "ALL" ? "全池" : esc(_dynLogPoolFilterV5839)})</div><div class="v5831-kpi-v">${log.length} <span style="font-size:11px;color:var(--txt-3);">(今日${todayCnt}${pendCnt ? `·观察${pendCnt}` : ""}${legacy1Cnt ? `·旧1次${legacy1Cnt}` : ""})</span></div></div>
     <div class="v5831-kpi"><div class="v5831-kpi-k">①首捕 / ②入场起算均盈</div><div class="v5831-kpi-v ${entryStat.avg >= 0 ? "up" : "dn"}" style="font-size:13px;">${allStat.avg >= 0 ? "+" : ""}${allStat.avg.toFixed(2)}% / ${entryStat.avg >= 0 ? "+" : ""}${entryStat.avg.toFixed(2)}%</div></div>
     <div class="v5831-kpi"><div class="v5831-kpi-k">📅T+1隔日真实胜率/均盈 (${t1Rows5838.length})</div><div class="v5831-kpi-v ${t1Avg >= 0 ? "up" : "dn"}" style="font-size:13px;">${t1Rows5838.length ? `${t1Wr.toFixed(0)}% · ${t1Avg >= 0 ? "+" : ""}${t1Avg.toFixed(2)}%` : "次日自动回填"}</div></div>
     <div class="v5831-kpi"><div class="v5831-kpi-k">🎯低位≤4.5%(${lowStat.n}) vs 🧲回踩(${dStat.n}) vs ⚠️高位(${hiStat.n})</div><div class="v5831-kpi-v" style="font-size:12.5px;">${lowStat.avg >= 0 ? "+" : ""}${lowStat.avg.toFixed(1)}% / ${dStat.avg >= 0 ? "+" : ""}${dStat.avg.toFixed(1)}% / ${hiStat.avg >= 0 ? "+" : ""}${hiStat.avg.toFixed(1)}%</div></div>
@@ -1697,7 +1830,7 @@ function renderDynPickLogModalV5831() {
           return `<span style="font-size:9.8px;font-weight:800;padding:1px 6px;border-radius:99px;background:rgba(56,189,248,0.16);color:${t1c >= 0 ? "var(--up)" : "var(--dn)"};">T+1收${t1c >= 0 ? "+" : ""}${t1c.toFixed(1)}% / 高${t1h >= 0 ? "+" : ""}${t1h.toFixed(1)}%</span>`;
         })()
       : "";
-    const seedLbl = r.seedTag === "em_fund" ? "💧资金在价先" : (r.seedTag === "em_vr" ? "📊量比先动" : "⚡急涨榜");
+    const seedLbl = r.seedTag === "xs401_elite" ? "🎯蓄势401精品" : (r.seedTag === "xs401_top5" ? "📋蓄势401前5" : (r.seedTag === "static_pool" ? "📌静态策略池" : (r.seedTag === "em_fund" ? "💧资金在价先" : (r.seedTag === "em_vr" ? "📊量比先动" : "⚡急涨榜"))));
     const extraMeta = ` · 来源 <b>${seedLbl}</b>${r.entryVwapBias != null ? ` · 偏均 <b>${Number(r.entryVwapBias) >= 0 ? "+" : ""}${Number(r.entryVwapBias).toFixed(1)}%</b>` : ""}${r.maxDrawdownPct != null && Number(r.maxDrawdownPct) < 0 ? ` · 最大回撤 <b>${Number(r.maxDrawdownPct).toFixed(1)}%</b>` : ""}`;
     return `<div class="v5831-row" style="flex-direction:column;align-items:stretch;">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">

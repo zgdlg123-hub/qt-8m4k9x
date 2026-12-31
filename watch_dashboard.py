@@ -5284,14 +5284,30 @@ def export_xushi_401_base_json(state_obj: dict) -> None:
             r10_n = float(e10_a[-1]) / max(float(e112_a[-1]), 1e-6)
             r10_p = float(e10_a[-2]) / max(float(e112_a[-2]), 1e-6)
             mv_v = float(mv_map.get(cs, 0.0) or 0.0)
+            has_real_ind = cs in ind_last_map
             ov05_v, sup60_v, d_res1_v, g60_v = ind_last_map.get(cs, (12.0, 15.0, 8.0, 15.0))
+            if not has_real_ind:
+                # 云端无 indicators_*.parquet 时直接用 CYQ_V2 因果引擎算真实 ov05 与 eff_res_dist，杜绝假 +15% 真空误判
+                try:
+                    _cyq = v98.calc_cyq_v2_dual_ruler_arrays(oq, hq, lq, cq, vol_all[s_i:e_i], mv_yi=mv_v, idx=-1)
+                    ov05_v = round(float(_cyq.get("ov05_v2", 12.0) or 12.0), 1)
+                    sup60_v = round(float(_cyq.get("sup08_v2", 15.0) or 15.0), 1)
+                    _dr_raw = float(_cyq.get("dist_res1_pct", 8.0) or 8.0)
+                    # 若 CYQ_V2 未找到近压，再核对近120日前高阻力作为保守上限
+                    _h120 = float(_np.max(hq[max(0, n_g - 120):n_g]))
+                    _dh120 = round((_h120 / cq_last - 1.0) * 100.0, 1) if cq_last > 0 and _h120 > cq_last else _dr_raw
+                    d_res1_v = round(min(_dr_raw, _dh120) if _dh120 >= 0.5 else _dr_raw, 1)
+                    g60_v = round((cq_last / float(cq[max(0, n_g - 61)]) - 1.0) * 100.0, 1) if n_g > 60 and float(cq[max(0, n_g - 61)]) > 0 else 15.0
+                    has_real_ind = True
+                except Exception:
+                    pass
             # 覆盖 P1(真空大中盘蓄势) / P2(趋势微跌主力吃货) / P3(4日小实体微跌放量极轻套) / P4(原版蓄势401)
-            p1_n = bool(st_next and st_next["x1"] == 1 and 0.98 <= r10_n <= 1.17 and mv_v >= 95.0 and d_res1_v >= 8.0)
-            p1_p = bool(st_prev and st_prev["x1"] == 1 and 0.98 <= r10_p <= 1.17 and mv_v >= 95.0 and d_res1_v >= 8.0)
-            p2_n = bool(st_next and st_next["x5p"] == 1 and d_res1_v >= 5.0)
-            p2_p = bool(st_prev and st_prev["x5p"] == 1 and d_res1_v >= 5.0)
-            p3_n = bool(st_next and st_next["x3p"] == 1 and ov05_v <= 6.5)
-            p3_p = bool(st_prev and st_prev["x3p"] == 1 and ov05_v <= 6.5)
+            p1_n = bool(st_next and st_next["x1"] == 1 and 0.98 <= r10_n <= 1.17 and mv_v >= 95.0 and d_res1_v >= 9.0 and ov05_v <= 9.0)
+            p1_p = bool(st_prev and st_prev["x1"] == 1 and 0.98 <= r10_p <= 1.17 and mv_v >= 95.0 and d_res1_v >= 9.0 and ov05_v <= 9.0)
+            p2_n = bool(st_next and st_next["x5p"] == 1 and d_res1_v >= 5.5)
+            p2_p = bool(st_prev and st_prev["x5p"] == 1 and d_res1_v >= 5.5)
+            p3_n = bool(st_next and st_next["x3p"] == 1 and ov05_v <= 6.0)
+            p3_p = bool(st_prev and st_prev["x3p"] == 1 and ov05_v <= 6.0)
             p4_n = bool(st_next and st_next["x1"] == 1 and st_next["x3p"] == 1 and st_next["x5p"] == 1 and 0.96 <= r10_n <= 1.20)
             p4_p = bool(st_prev and st_prev["x1"] == 1 and st_prev["x3p"] == 1 and st_prev["x5p"] == 1 and 0.96 <= r10_p <= 1.20)
             keep_next = p1_n or p2_n or p3_n or p4_n
@@ -5309,6 +5325,7 @@ def export_xushi_401_base_json(state_obj: dict) -> None:
                 "sp": sup60_v,
                 "dr": d_res1_v,
                 "g60": g60_v,
+                "rl": 1 if has_real_ind else 0,
                 "d0": [
                     round(float(oq[-1]) * ratio_r, 3),
                     round(float(hq[-1]) * ratio_r, 3),
