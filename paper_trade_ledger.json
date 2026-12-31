@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-30 20:21:36",
-  "trade_date": "2026-12-30",
+  "updated_at": "2026-12-31 16:59:33",
+  "trade_date": "2026-12-31",
   "open": [
     {
       "code": "001259",
@@ -8,10 +8,10 @@
       "group": "MAIN",
       "cond_key": "P4_QUAD_K3",
       "entry_date": "2026-12-29",
-      "last_date": "2026-12-30",
+      "last_date": "2026-12-31",
       "entry_px": 33.26,
       "last_px": 33.28,
-      "hold_days": 1,
+      "hold_days": 2,
       "half_sold": false,
       "cur_ret_pct": 0.06,
       "v525_tier": "S",
@@ -23,19 +23,38 @@
       "name": "山东玻纤",
       "group": "MAIN",
       "cond_key": "P2_GAP_K3",
-      "entry_date": "2026-12-30",
-      "last_date": "2026-12-30",
-      "entry_px": 10.64,
+      "entry_date": "2026-12-31",
+      "last_date": "2026-12-31",
+      "entry_px": 10.79,
       "last_px": 10.79,
       "hold_days": 0,
       "half_sold": false,
-      "cur_ret_pct": 1.41,
-      "v525_tier": "DEFENSE",
-      "v525_is_s": false,
-      "peak_px": 11.29
+      "cur_ret_pct": 0.0,
+      "v525_tier": "S",
+      "v525_is_s": true
     }
   ],
   "closed": [
+    {
+      "code": "605006",
+      "name": "山东玻纤",
+      "group": "MAIN",
+      "cond_key": "P2_GAP_K3",
+      "entry_date": "2026-12-30",
+      "last_date": "2026-12-31",
+      "entry_px": 10.64,
+      "last_px": 10.79,
+      "hold_days": 1,
+      "half_sold": true,
+      "cur_ret_pct": 1.41,
+      "v525_tier": "DEFENSE",
+      "v525_is_s": false,
+      "peak_px": 11.29,
+      "exit_date": "2026-12-31",
+      "exit_px": 10.79,
+      "exit_reason": "卖半后保本+0.3%",
+      "net_ret_pct": 1.95
+    },
     {
       "code": "605006",
       "name": "山东玻纤",
@@ -745,11 +764,11 @@
   ],
   "stats": {
     "MAIN_ALL": {
-      "trades": 39,
-      "wins": 15,
-      "win_rate": 38.5,
-      "avg_ret": -0.36,
-      "total_ret": -14.19,
+      "trades": 40,
+      "wins": 16,
+      "win_rate": 40.0,
+      "avg_ret": -0.3,
+      "total_ret": -12.51,
       "max_dd": -15.37
     },
     "OBSERVE_ALL": {
@@ -769,19 +788,19 @@
       "max_dd": 0.0
     },
     "V525_DEFENSE": {
-      "trades": 2,
-      "wins": 0,
-      "win_rate": 0.0,
-      "avg_ret": -3.79,
-      "total_ret": -7.45,
-      "max_dd": -7.45
-    },
-    "P2_GAP_K3": {
       "trades": 3,
       "wins": 1,
       "win_rate": 33.3,
-      "avg_ret": -0.61,
-      "total_ret": -1.96,
+      "avg_ret": -1.88,
+      "total_ret": -5.64,
+      "max_dd": -7.45
+    },
+    "P2_GAP_K3": {
+      "trades": 4,
+      "wins": 2,
+      "win_rate": 50.0,
+      "avg_ret": 0.03,
+      "total_ret": -0.04,
       "max_dd": -4.82
     },
     "P1_ZT_LOW": {

@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-31 04:25",
-  "model": "gemini-helium",
+  "updated_at": "2026-12-31 16:59",
+  "model": "gemini-3.5-flash-lite",
   "mode": "gemini_api",
   "items": {
     "000890": {
@@ -1440,14 +1440,14 @@
       "badge": "⚪近期无硬雷",
       "theme_core": "分支",
       "catalyst_stage": "无",
-      "summary": "无公告及电报利空，仅12月29日有玻纤概念涨停新闻，但当日市场ICE_WARN30冰点且板块涨停数0，属情绪独立分支。",
+      "summary": "山东玻纤近期无重大风险公告，此前有玻纤概念股盘中走强的新闻，盘面缺乏持续强催化。",
       "risks": [],
       "catalysts": [
-        "2026-12-29玻纤概念股盘中走强，山东玻纤封上涨停"
+        "2026-12-29玻纤概念股盘中走强"
       ],
       "weekend_or_sector_catalyst": "无",
-      "action_hint": "冰点期不追高，仅观望能否逆势站稳10.79元。",
-      "hold_advice": "未持仓观望；若持仓冲高+4%卖半抬保本，破5日线离场。",
+      "action_hint": "板块未成主流，暂以观望为主。",
+      "hold_advice": "当前无持仓，若盘中无量拉升注意逢高兑现防回撤。",
       "is_holding": false,
       "announcements": [],
       "news": [
@@ -1461,8 +1461,8 @@
       "sector_telegraphs": [],
       "source_mode": "gemini_api",
       "search_grounded": false,
-      "model": "gemini-helium",
-      "analyzed_at": "2026-12-31 04:25"
+      "model": "gemini-3.5-flash-lite",
+      "analyzed_at": "2026-12-31 16:59"
     },
     "603138": {
       "code": "603138",
@@ -3278,6 +3278,237 @@
       "search_grounded": false,
       "model": "gemini-helium",
       "analyzed_at": "2026-12-31 04:25"
+    },
+    "002787": {
+      "code": "002787",
+      "name": "华源控股",
+      "verdict": "NEUTRAL",
+      "badge": "⚪股权激励落地",
+      "theme_core": "杂毛",
+      "catalyst_stage": "新催化",
+      "summary": "华源控股近期披露2026年限制性股票激励计划授予公告，属常规公司治理进展，无重大风险。",
+      "risks": [],
+      "catalysts": [
+        "2026-12-30披露限制性股票激励计划授予公告"
+      ],
+      "weekend_or_sector_catalyst": "无",
+      "action_hint": "属于日常激励进展，保持跟踪观察。",
+      "hold_advice": "无持仓无需操作，轻仓者以区间震荡看待。",
+      "is_holding": false,
+      "announcements": [
+        {
+          "date": "2026-12-30",
+          "title": "华源控股:董事会薪酬与考核委员会关于2026年限制性股票激励计划授予事项的核查意见",
+          "category": "专项说明/独立意见",
+          "age_days": "1"
+        },
+        {
+          "date": "2026-12-30",
+          "title": "华源控股:关于向激励对象授予限制性股票的公告",
+          "category": "股权激励进展公告",
+          "age_days": "1"
+        },
+        {
+          "date": "2026-12-30",
+          "title": "华源控股:上海荣正企业咨询服务(集团)股份有限公司关于苏州华源控股股份有限公司2026年限制性股票激励计划授予相关事项之独立财务顾问报告",
+          "category": "保荐/核查意见",
+          "age_days": "1"
+        },
+        {
+          "date": "2026-12-30",
+          "title": "华源控股:第五届董事会第二十次会议决议公告",
+          "category": "董事会决议公告",
+          "age_days": "1"
+        },
+        {
+          "date": "2026-12-30",
+          "title": "华源控股:中伦律所关于华源控股2026年限制性股票激励计划授予事项的法律意见书",
+          "category": "法律意见书",
+          "age_days": "1"
+        }
+      ],
+      "news": [],
+      "sector_telegraphs": [],
+      "source_mode": "gemini_api",
+      "search_grounded": false,
+      "model": "gemini-3.5-flash-lite",
+      "analyzed_at": "2026-12-31 16:59"
+    },
+    "601599": {
+      "code": "601599",
+      "name": "浙文影业",
+      "verdict": "NEUTRAL",
+      "badge": "⚪常规股东大会",
+      "theme_core": "杂毛",
+      "catalyst_stage": "无",
+      "summary": "浙文影业近期召开第四次临时股东会并披露相关决议公告，属于正常履行公司程序。",
+      "risks": [],
+      "catalysts": [],
+      "weekend_or_sector_catalyst": "无",
+      "action_hint": "题材热度一般，谨慎参与。",
+      "hold_advice": "无持仓建议多看少动。",
+      "is_holding": false,
+      "announcements": [
+        {
+          "date": "2026-12-29",
+          "title": "浙文影业:2026年第四次临时股东会的法律意见书",
+          "category": "法律意见书",
+          "age_days": "2"
+        },
+        {
+          "date": "2026-12-29",
+          "title": "浙文影业:2026年第四次临时股东会决议公告",
+          "category": "股东大会决议公告",
+          "age_days": "2"
+        }
+      ],
+      "news": [],
+      "sector_telegraphs": [],
+      "source_mode": "gemini_api",
+      "search_grounded": false,
+      "model": "gemini-3.5-flash-lite",
+      "analyzed_at": "2026-12-31 16:59"
+    },
+    "002995": {
+      "code": "002995",
+      "name": "天地在线",
+      "verdict": "NEUTRAL",
+      "badge": "⚪对外投资进展",
+      "theme_core": "杂毛",
+      "catalyst_stage": "无",
+      "summary": "天地在线近期发布关于与专业投资机构共同投资的进展公告，属于常规投资业务，无主线热度。",
+      "risks": [],
+      "catalysts": [
+        "2026-12-30披露与专业投资机构共同投资的进展公告"
+      ],
+      "weekend_or_sector_catalyst": "无",
+      "action_hint": "缺乏主线催化，建议场外观望。",
+      "hold_advice": "无持仓不急于入场，注意板块轮动节奏。",
+      "is_holding": false,
+      "announcements": [
+        {
+          "date": "2026-12-30",
+          "title": "天地在线:关于与专业投资机构共同投资的进展公告",
+          "category": "投资设立公司",
+          "age_days": "1"
+        }
+      ],
+      "news": [],
+      "sector_telegraphs": [],
+      "source_mode": "gemini_api",
+      "search_grounded": false,
+      "model": "gemini-3.5-flash-lite",
+      "analyzed_at": "2026-12-31 16:59"
+    },
+    "002824": {
+      "code": "002824",
+      "name": "和胜股份",
+      "verdict": "NEUTRAL",
+      "badge": "⚪汽车零部件平稳",
+      "theme_core": "杂毛",
+      "catalyst_stage": "无",
+      "summary": "和胜股份所属汽车零部件板块，近期无重大违规或黑天鹅事件，整体维持常规波动。",
+      "risks": [],
+      "catalysts": [],
+      "weekend_or_sector_catalyst": "无",
+      "action_hint": "量能未见爆发，保持谨慎。",
+      "hold_advice": "无持仓者等待板块出现放量大阳再行评估。",
+      "is_holding": false,
+      "announcements": [],
+      "news": [],
+      "sector_telegraphs": [],
+      "source_mode": "gemini_api",
+      "search_grounded": false,
+      "model": "gemini-3.5-flash-lite",
+      "analyzed_at": "2026-12-31 16:59"
+    },
+    "603682": {
+      "code": "603682",
+      "name": "锦和商管",
+      "verdict": "NEUTRAL",
+      "badge": "⚪高管任职变动",
+      "theme_core": "杂毛",
+      "catalyst_stage": "无",
+      "summary": "锦和商管近期发布增补第五届董事会成员及召开临时股东会通知，属正常人事与治理调整。",
+      "risks": [],
+      "catalysts": [],
+      "weekend_or_sector_catalyst": "无",
+      "action_hint": "日常治理公告，对股价直接催化较小。",
+      "hold_advice": "无持仓建议保持观望。",
+      "is_holding": false,
+      "announcements": [
+        {
+          "date": "2026-12-29",
+          "title": "锦和商管:上海锦和商业经营管理(集团)股份有限公司第五届董事会第十八次会议决议公告",
+          "category": "高管人员任职变动",
+          "age_days": "2"
+        },
+        {
+          "date": "2026-12-29",
+          "title": "锦和商管:独立董事提名人声明与承诺",
+          "category": "独立董事提名人声明",
+          "age_days": "2"
+        },
+        {
+          "date": "2026-12-29",
+          "title": "锦和商管:上海锦和商业经营管理(集团)股份有限公司关于召开2027年第一次临时股东会的通知",
+          "category": "召开股东大会通知",
+          "age_days": "2"
+        },
+        {
+          "date": "2026-12-29",
+          "title": "锦和商管:上海锦和商业经营管理(集团)股份有限公司会计师事务所选聘制度(2026年12月制定)",
+          "category": "管理办法/制度",
+          "age_days": "2"
+        },
+        {
+          "date": "2026-12-29",
+          "title": "锦和商管:上海锦和商业经营管理(集团)股份有限公司关于增补第五届董事会成员及董事会专门委员会委员的公告",
+          "category": "高管人员任职变动",
+          "age_days": "2"
+        }
+      ],
+      "news": [],
+      "sector_telegraphs": [],
+      "source_mode": "gemini_api",
+      "search_grounded": false,
+      "model": "gemini-3.5-flash-lite",
+      "analyzed_at": "2026-12-31 16:59"
+    },
+    "001393": {
+      "code": "001393",
+      "name": "维通利",
+      "verdict": "NEUTRAL",
+      "badge": "⚪次新解禁期过",
+      "theme_core": "杂毛",
+      "catalyst_stage": "无",
+      "summary": "维通利前期网下配售限售股已于11月中旬上市流通，近期无新近重大风险或利好披露。",
+      "risks": [],
+      "catalysts": [],
+      "weekend_or_sector_catalyst": "无",
+      "action_hint": "次新股波动较大，仓位宜轻。",
+      "hold_advice": "无持仓暂不考虑盲目进场。",
+      "is_holding": false,
+      "announcements": [
+        {
+          "date": "2026-11-12",
+          "title": "维通利:关于首次公开发行网下配售限售股上市流通的提示性公告",
+          "category": "限售股份上市流通",
+          "age_days": "49"
+        },
+        {
+          "date": "2026-11-12",
+          "title": "维通利:中泰证券股份有限公司关于北京维通利电气股份有限公司首次公开发行网下配售限售股上市流通的核查意见",
+          "category": "保荐/核查意见",
+          "age_days": "49"
+        }
+      ],
+      "news": [],
+      "sector_telegraphs": [],
+      "source_mode": "gemini_api",
+      "search_grounded": false,
+      "model": "gemini-3.5-flash-lite",
+      "analyzed_at": "2026-12-31 16:59"
     }
   },
   "search_grounded": false,
@@ -3285,33 +3516,33 @@
   "version": "V56.8",
   "search_grounded_cnt": 0,
   "market_context": {
-    "trade_date": "2026-12-30",
-    "up_ratio": 34.4,
-    "zt_cnt": 38,
-    "dt_cnt": 50,
+    "trade_date": "2026-12-31",
+    "up_ratio": 86.9,
+    "zt_cnt": 54,
+    "dt_cnt": 38,
     "hot_sectors": [
       {
         "industry": "电子信息",
-        "zt_cnt": 4
+        "zt_cnt": 6
       },
       {
-        "industry": "建筑建材",
+        "industry": "IT服务Ⅱ",
         "zt_cnt": 2
       },
       {
-        "industry": "房地产",
+        "industry": "工业金属",
         "zt_cnt": 2
       },
       {
-        "industry": "物资外贸",
+        "industry": "汽车制造",
         "zt_cnt": 2
       },
       {
-        "industry": "电池材料",
+        "industry": "消费电子",
         "zt_cnt": 2
       },
       {
-        "industry": "供水供气",
+        "industry": "专用设备",
         "zt_cnt": 1
       }
     ]
