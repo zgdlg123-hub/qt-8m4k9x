@@ -23012,5 +23012,32 @@
         "t3_ret_pct": null
       }
     ]
+  },
+  {
+    "trade_date": "2026-12-31",
+    "recorded_at": "2026-12-31 16:51:36 CST",
+    "slot": "postclose_backfill",
+    "t1_backfilled": false,
+    "t3_backfilled": false,
+    "items": [
+      {
+        "code": "605006",
+        "name": "山东玻纤",
+        "px": 10.45,
+        "chg_pct": -3.15,
+        "open_pct": -1.2,
+        "outer_ratio": 49.1,
+        "weibi_pct": 21.5,
+        "amt_wan": 25276.0,
+        "em_main_wan": 0.0,
+        "em_super_wan": 0.0,
+        "em_big_wan": 0.0,
+        "em_mid_wan": 0.0,
+        "em_small_wan": 65360.1,
+        "em_net_ratio": 28.98,
+        "t1_ret_pct": null,
+        "t3_ret_pct": null
+      }
+    ]
   }
 ]
