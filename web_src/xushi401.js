@@ -1,15 +1,17 @@
 /* ==================== V58.39 📊 蓄势401 · 100%复刻通达信公式 × 筹码/压力/墙融合 × 三图联动工作台 ==================== */
 (function initXushi401ModuleV5839() {
-  const LS_XS401_CACHE_KEY = "DWL_V5839_XUSHI401_CACHE";
+  const LS_XS401_CACHE_KEY = "DWL_V5839_XUSHI401_CACHE_V2";
   const XS401 = {
     base: null,
     baseLoading: false,
     scanning: false,
     items: [],
+    primeItems: [],
     nearItems: [],
-    sortMode: "FUSED",
-    hideBlocked: false,
-    showNear: true,
+    viewMode: "PRIME", // PRIME=尾盘可买精选(P1→P4) | RAW=原版蓄势全量
+    sortMode: "PRIO",  // PRIO=优先级P1→P4 | FUSED=融合分 | RAW13=蓄势13
+    hideBlocked: true,
+    showNear: false,
     modeLabel: "未扫描",
     scanTime: "",
     scannedCnt: 0,
@@ -92,6 +94,7 @@
       const raw = JSON.parse(localStorage.getItem(LS_XS401_CACHE_KEY) || "null");
       if (raw && raw.ymd === _bjYmd() && Array.isArray(raw.items)) {
         XS401.items = raw.items;
+        XS401.primeItems = Array.isArray(raw.primeItems) ? raw.primeItems : raw.items.filter((x) => x && x.prioTier > 0);
         XS401.nearItems = Array.isArray(raw.nearItems) ? raw.nearItems : [];
         XS401.modeLabel = String(raw.modeLabel || "本地缓存");
         XS401.scanTime = String(raw.scanTime || "");
@@ -108,6 +111,7 @@
         scanTime: XS401.scanTime,
         scannedCnt: XS401.scannedCnt,
         items: XS401.items.slice(0, 80),
+        primeItems: XS401.primeItems.slice(0, 40),
         nearItems: XS401.nearItems.slice(0, 30)
       }));
     } catch (_) {}
@@ -204,28 +208,32 @@
 
     const hit = failed.length === 0;
     const isNear = !hit && failed.length === 1 && xs1 && xs5 && xs15 && xs16 && xs18;
-    if (!hit && !isNear) return null;
 
     const xs13Raw = (r10_112 - 1.0) * 1000.0;
     const xs13 = hit ? Number(xs13Raw.toFixed(2)) : 0;
 
-    // 融合筹码 / 压力位 / 实时五档压单墙打分 (0~100分)
+    // 融合筹码 / 压力位 / 实时五档压单墙打分 (0~100分)，缺失时用种子底座真实值兜底
     const anc = (typeof ANCHOR_MAP === "object" && ANCHOR_MAP && ANCHOR_MAP[c]) ? ANCHOR_MAP[c] : {};
-    const ov05 = Number(anc.ov05 ?? 12.0);
-    const sup08 = Number(anc.sup08 ?? 15.0);
+    const ov05 = Number(anc.ov05 ?? seed.ov ?? 12.0);
+    const sup08 = Number(anc.sup08 ?? seed.sp ?? 15.0);
     const dBrk = Number(anc.d_brk ?? 1.2);
     const res1 = Number(anc.res1 || anc.res || 0);
     const res2 = Number(anc.res2 || 0);
     const sup1 = Number(anc.sup1 || 0);
     const isVac = Number(anc.vac || 0) === 1;
     const isRwall = Number(anc.rwall || 0) === 1;
-    const g60 = Number(anc.g60 ?? 15.0);
-    const liveDistRes1 = (res1 > 0 && C > 0) ? Number((((res1 - C) / C) * 100).toFixed(2)) : Number(anc.d_res1 ?? 8.0);
+    const g60 = Number(anc.g60 ?? seed.g60 ?? 15.0);
+    const mv = Number(anc.mv || seed.mv || 0);
+    const liveDistRes1 = (res1 > 0 && C > 0) ? Number((((res1 - C) / C) * 100).toFixed(2)) : Number(anc.d_res1 ?? seed.dr ?? 8.0);
     const isIronChip = Boolean(ov05 >= 24.0 && liveDistRes1 < 3.5);
 
     const amtWan = Number((qt && qt.amtWan) || 0);
     const turn = Number((qt && (qt.turn ?? qt.hsl)) || 0);
-    const vr = Number((qt && qt.vr) || 1.0);
+    let vr = Number((qt && qt.vr) || 0);
+    if (!(vr > 0) && qt && qt.volHands > 0 && seed.v5 > 0) {
+      vr = Number((qt.volHands / seed.v5).toFixed(2));
+    }
+    if (!(vr > 0)) vr = 1.0;
     const wb = (typeof computeOrderBookWallV575 === "function" && qt)
       ? computeOrderBookWallV575(qt, amtWan, vr, xs12 >= 9.5)
       : { hasBook5: false, wallTag: "", labelPlain: "盘后/待五档", askBidRatio5: 1.0 };
@@ -251,17 +259,50 @@
     fusedScore = Math.max(10, Math.min(99, Math.round(fusedScore)));
 
     const blocked = Boolean(isIronChip || isHeavyWall || (isNearWall && ov05 > 12));
+
+    // V58.39 实证优先尾盘必买 4 档（仅高亮且排除五档死卖墙，按 P1→P4 严格排序）
+    const mainNetPct = Number((qt && (qt.mainNetPct ?? qt.main_net_pct)) ?? (anc && anc.main_net_pct) ?? 0);
+    const strongBuy = Boolean(mainNetPct >= 5.0 || wb.wallTag === "EAT" || (wb.wallTag === "LIGHT" && Number(wb.askBidRatio5 || 1) <= 0.65));
+    let prioTier = 0;
+    let prioBadge = "";
+    let sellTarget = "+1.5%";
+    if (!blocked) {
+      if (xs1 && xs15 && xs18 && liveDistRes1 >= 10.0 && mv >= 100.0) {
+        prioTier = 1;
+        prioBadge = "🥇P1 真空大中盘蓄势";
+        sellTarget = "+1.5%";
+      } else if (xs2 && xs5 && xs12 >= -2.0 && xs12 < 0.0 && liveDistRes1 >= 6.0 && strongBuy) {
+        prioTier = 2;
+        prioBadge = "🥈P2 趋势微跌+吃货";
+        sellTarget = "+1.5%";
+      } else if (xs3 && xs12 >= -2.0 && xs12 < 0.0 && ov05 <= 5.0 && vr >= 1.5) {
+        prioTier = 3;
+        prioBadge = "🥉P3 小实体放量洗盘";
+        sellTarget = "+1.5%";
+      } else if (hit && fusedScore >= 70 && xs12 > -1.0 && xs12 < 0.0) {
+        prioTier = 4;
+        prioBadge = "4️⃣P4 蓄势高分微跌";
+        sellTarget = "+1.0%";
+      }
+    }
+
+    if (prioTier === 0 && !hit && !isNear) return null;
+
     let verdict = "🟢 蓄势达标·筹码洁净可盯";
     let verdictCls = "good";
-    if (isIronChip) { verdict = `🔴 贴身巨套墙(ov05=${ov05.toFixed(0)}%)·禁追`; verdictCls = "bad"; }
+    if (prioTier === 1) { verdict = `🥇 P1 真空大中盘(+${liveDistRes1.toFixed(1)}% · ${mv.toFixed(0)}亿) · 尾盘买→次日挂${sellTarget}`; verdictCls = "gold"; }
+    else if (prioTier === 2) { verdict = `🥈 P2 趋势微跌吃货(距压+${liveDistRes1.toFixed(1)}%) · 尾盘买→次日挂${sellTarget}`; verdictCls = "gold"; }
+    else if (prioTier === 3) { verdict = `🥉 P3 小实体放量洗盘(近套${ov05.toFixed(1)}% · 量比${vr.toFixed(1)}) · 次日挂${sellTarget}`; verdictCls = "good"; }
+    else if (prioTier === 4) { verdict = `4️⃣ P4 蓄势高分微跌(${fusedScore}分) · 尾盘买→次日挂${sellTarget}`; verdictCls = "good"; }
+    else if (isIronChip) { verdict = `🔴 贴身巨套墙(ov05=${ov05.toFixed(0)}%)·禁追`; verdictCls = "bad"; }
     else if (isHeavyWall) { verdict = `🧱 五档死卖墙(${wb.labelPlain})·先避让`; verdictCls = "bad"; }
     else if (isNearWall && ov05 > 10) { verdict = `🧱 贴近压力墙(+${liveDistRes1.toFixed(1)}%)·等放量过压`; verdictCls = "warn"; }
     else if (isVac || liveDistRes1 >= 10) { verdict = `👑 蓄势+真空无墙(+${liveDistRes1.toFixed(1)}%)·头号优选`; verdictCls = "gold"; }
     else if (ov05 <= 6 && sup08 >= 18) { verdict = "🔥 轻套厚底蓄势·随时点火"; verdictCls = "good"; }
 
     return {
-      code: c, name: nm, ind: String(anc.ind || seed.i || "主板"), mv: Number(anc.mv || seed.mv || 0),
-      hit, isNear, failed,
+      code: c, name: nm, ind: String(anc.ind || seed.i || "主板"), mv,
+      hit, isNear, failed, prioTier, prioBadge, sellTarget, vr: Number(vr.toFixed(2)),
       O, H, L, C, pc, chg: Number(xs12.toFixed(2)),
       ma20: Number(ma20.toFixed(2)), e10: Number(e10.toFixed(2)), e112: Number(e112.toFixed(2)),
       xs13, xs13Raw: Number(xs13Raw.toFixed(2)),
@@ -318,6 +359,7 @@
         : `🌙 收盘定格对齐 (${sampleQtDate || baseTd})`;
 
       const hits = [];
+      const primes = [];
       const nears = [];
       seeds.forEach((sd) => {
         const qt = qtAll[sd.c] || null;
@@ -327,10 +369,12 @@
         const st = isNewDayLive ? sd.nx : (sd.pv || sd.nx);
         const r = _evalOneXushi401(sd, st, qt);
         if (!r) return;
+        if (r.prioTier > 0) primes.push(r);
         if (r.hit) hits.push(r);
         else if (r.isNear) nears.push(r);
       });
 
+      XS401.primeItems = primes;
       XS401.items = hits;
       XS401.nearItems = nears;
       XS401.scannedCnt = seeds.length;
@@ -338,10 +382,11 @@
       _saveCache();
       if (typeof renderFilterCabinCountsV49 === "function") renderFilterCabinCountsV49();
       if (typeof showToast === "function") {
-        showToast(`✅ 蓄势401实时选股完成：扫描 ${seeds.length} 种子 → 精准命中 ${hits.length} 只 / 临门一脚 ${nears.length} 只`, "ok", 3000);
+        showToast(`✅ 蓄势401扫描完成：尾盘必买精选 ${primes.length} 只（P1→P4）｜原版全量 ${hits.length} 只`, "ok", 3000);
       }
-      if (hits.length > 0 && !XS401.focusCode) {
-        XS401.focusCode = _getSortedItems(hits)[0].code;
+      const firstList = primes.length ? _getSortedItems(primes) : _getSortedItems(hits);
+      if (firstList.length > 0 && !XS401.focusCode) {
+        XS401.focusCode = firstList[0].code;
         setTimeout(() => openXushi401TriChartsV5839(XS401.focusCode, true), 120);
       }
     } finally {
@@ -354,23 +399,39 @@
     const list = (arr || []).slice();
     if (XS401.sortMode === "RAW13") {
       list.sort((a, b) => (b.xs13Raw - a.xs13Raw) || (b.fusedScore - a.fusedScore));
-    } else {
+    } else if (XS401.sortMode === "FUSED") {
       list.sort((a, b) => {
         if (a.blocked !== b.blocked) return a.blocked ? 1 : -1;
         if (b.fusedScore !== a.fusedScore) return b.fusedScore - a.fusedScore;
-        return b.xs13Raw - a.xs13Raw;
+        return b.liveDistRes1 - a.liveDistRes1;
+      });
+    } else {
+      // 默认 PRIO：严格按 P1 → P2 → P3 → P4 优先级，同档按 距压空间大 → 近套低 → 融合分高
+      list.sort((a, b) => {
+        const pa = a.prioTier > 0 ? a.prioTier : 99;
+        const pb = b.prioTier > 0 ? b.prioTier : 99;
+        if (pa !== pb) return pa - pb;
+        if (a.blocked !== b.blocked) return a.blocked ? 1 : -1;
+        if (Math.abs(b.liveDistRes1 - a.liveDistRes1) > 0.3) return b.liveDistRes1 - a.liveDistRes1;
+        if (Math.abs(a.ov05 - b.ov05) > 0.5) return a.ov05 - b.ov05;
+        return b.fusedScore - a.fusedScore;
       });
     }
     return list;
   }
 
   function getXushi401HitCountV5839() {
-    if (!XS401.items.length && !XS401.scanTime) _restoreCache();
-    return XS401.scanTime ? XS401.items.length : "⚡";
+    if (!XS401.primeItems.length && !XS401.items.length && !XS401.scanTime) _restoreCache();
+    return XS401.scanTime ? XS401.primeItems.length : "⚡";
   }
 
   function setXushi401SortV5839(mode) {
-    XS401.sortMode = mode === "RAW13" ? "RAW13" : "FUSED";
+    XS401.sortMode = (mode === "RAW13" || mode === "FUSED") ? mode : "PRIO";
+    renderXushi401WorkspaceV5839();
+  }
+
+  function setXushi401ViewModeV5839(mode) {
+    XS401.viewMode = mode === "RAW" ? "RAW" : "PRIME";
     renderXushi401WorkspaceV5839();
   }
 
@@ -418,7 +479,11 @@
     if (!Array.isArray(rawBars)) return [];
     return rawBars.map((b) => {
       if (Array.isArray(b)) {
-        return { date: String(b[0] || ""), open: Number(b[1] || 0), close: Number(b[2] || 0), low: Number(b[3] || 0), high: Number(b[4] || 0), vol: Number(b[5] || 0) };
+        // fetchDailyKline280dV49 返回格式为 [date, open, close, high, low, volHands, amt, turn]
+        const o = Number(b[1] || 0), c = Number(b[2] || 0), a3 = Number(b[3] || 0), a4 = Number(b[4] || 0);
+        const hi = Math.max(a3, a4, o, c);
+        const lo = Math.min(a3 > 0 ? a3 : 1e9, a4 > 0 ? a4 : 1e9, o > 0 ? o : 1e9, c > 0 ? c : 1e9);
+        return { date: String(b[0] || ""), open: o, close: c, high: hi, low: lo < 1e8 ? lo : Math.min(o, c), vol: Number(b[5] || 0) };
       }
       return {
         date: String(b.date || b.d || ""),
@@ -495,12 +560,12 @@
       if (stg && stg.scrollIntoView) stg.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
     try {
-      const item = XS401.items.find((x) => x.code === c) || XS401.nearItems.find((x) => x.code === c) || { code: c, name: c, C: 0, pc: 0, res1: 0, sup1: 0 };
-      const [cyqPack, minPack] = await Promise.all([
-        (typeof getOrCompute300dCyqFast === "function" ? getOrCompute300dCyqFast(c, false).catch(() => null) : Promise.resolve(null)),
+      const item = XS401.primeItems.find((x) => x.code === c) || XS401.items.find((x) => x.code === c) || XS401.nearItems.find((x) => x.code === c) || { code: c, name: c, C: 0, pc: 0, res1: 0, sup1: 0 };
+      const [rawBars, minPack] = await Promise.all([
+        (typeof fetchDailyKline280dV49 === "function" ? fetchDailyKline280dV49(c, false).catch(() => null) : Promise.resolve(null)),
         (typeof fetchTencentMinFast === "function" ? fetchTencentMinFast(c).catch(() => null) : Promise.resolve(null))
       ]);
-      let bars = _normBars(cyqPack && cyqPack.bars);
+      let bars = _normBars(rawBars);
       if (bars.length < 30) bars = await _fetchKlineFallbackTencent(c);
       XS401.chartLoading = false;
       renderXushi401WorkspaceV5839();
@@ -549,18 +614,21 @@
             { name: "成交量", type: "bar", xAxisIndex: 1, yAxisIndex: 1, data: vols }
           ]
         });
+      } else if (dkDom) {
+        dkDom.innerHTML = `<div style="height:100%;display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--txt-3);">暂未拉到日K数据，请点右上「进完整详情舱」查看</div>`;
       }
 
-      // 2) 分时图
+      // 2) 分时图（兼容 fetchTencentMinFast 数组格式 [hm, px, vwap, dVol, dAmtWan] 与对象格式）
       const fsDom = document.getElementById("xs401ChartFs");
       const pts = (minPack && Array.isArray(minPack.pts)) ? minPack.pts : [];
       if (fsDom && pts.length) {
-        const prevC = Number(minPack.prevClose || item.pc || pts[0].p || 0);
-        const tLabels = pts.map((x) => x.t || x.hm || "");
-        const pVals = pts.map((x) => Number(x.p ?? x.px ?? x.price ?? 0));
-        const avgVals = pts.map((x) => Number(x.avg ?? x.vwap ?? x.p ?? 0));
+        const firstP = Array.isArray(pts[0]) ? Number(pts[0][1] || 0) : Number(pts[0].p ?? pts[0].px ?? 0);
+        const prevC = Number(minPack.prevClose || item.pc || firstP || 0);
+        const tLabels = pts.map((x) => Array.isArray(x) ? String(x[0] || "") : String(x.t || x.hm || ""));
+        const pVals = pts.map((x) => Array.isArray(x) ? Number(x[1] || 0) : Number(x.p ?? x.px ?? x.price ?? 0));
+        const avgVals = pts.map((x, idx) => Array.isArray(x) ? Number(x[2] || pVals[idx] || 0) : Number(x.avg ?? x.vwap ?? pVals[idx] ?? 0));
         const vVals = pts.map((x, idx) => ({
-          value: Number(x.v ?? x.vol ?? 0),
+          value: Array.isArray(x) ? Number(x[3] || 0) : Number(x.v ?? x.vol ?? 0),
           itemStyle: { color: (idx === 0 || pVals[idx] >= pVals[idx - 1]) ? "rgba(255,77,90,0.65)" : "rgba(16,185,129,0.65)" }
         }));
         const chFs = echarts.init(fsDom);
@@ -584,7 +652,7 @@
           ]
         });
       } else if (fsDom) {
-        fsDom.innerHTML = `<div style="height:100%;display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--txt-3);">当前暂未拉到分时数据（点右上「进完整详情」可切换15日分时）</div>`;
+        fsDom.innerHTML = `<div style="height:100%;display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--txt-3);">当前暂未拉到分时数据（点右上「进完整详情舱」可切换）</div>`;
       }
 
       // 3) 300日筹码峰图
@@ -616,7 +684,12 @@
             series: [{ name: "筹码分布", type: "bar", barWidth: "86%", data: barData, markLine: { symbol: "none", silent: true, data: ml } }]
           });
         }
+      } else if (cyqDom) {
+        cyqDom.innerHTML = `<div style="height:100%;display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--txt-3);">暂未拉到筹码峰数据</div>`;
       }
+      requestAnimationFrame(() => {
+        ["dk", "fs", "cyq"].forEach((k) => { if (XS401.charts[k]) { try { XS401.charts[k].resize(); } catch (_) {} } });
+      });
     } catch (_) {
       XS401.chartLoading = false;
     }
@@ -624,7 +697,7 @@
 
   function _renderTriStageHtml() {
     if (!XS401.focusCode) return "";
-    const it = XS401.items.find((x) => x.code === XS401.focusCode) || XS401.nearItems.find((x) => x.code === XS401.focusCode);
+    const it = XS401.primeItems.find((x) => x.code === XS401.focusCode) || XS401.items.find((x) => x.code === XS401.focusCode) || XS401.nearItems.find((x) => x.code === XS401.focusCode);
     if (!it) return "";
     const chgCls = it.chg >= 0 ? "up" : "dn";
     return `<div class="xs401-tri-stage" id="xs401TriChartStage">
@@ -668,9 +741,11 @@
     const blkCls = it.blocked ? "blocked" : "";
     const inStar = Boolean(typeof V49 === "object" && V49.starSet && V49.starSet.has(it.code));
     const rk = String(idx + 1).padStart(2, "0");
-    const missHtml = it.isNear && it.failed.length
-      ? `<span class="xs401-pill warn">差1项: ${_esc(it.failed[0])}</span>`
-      : `<span class="xs401-pill good">✅ 18条全过</span>`;
+    const missHtml = it.prioTier > 0
+      ? `<span class="xs401-pill gold">${_esc(it.prioBadge)} · 次日挂${_esc(it.sellTarget)}</span>`
+      : (it.isNear && it.failed.length
+          ? `<span class="xs401-pill warn">差1项: ${_esc(it.failed[0])}</span>`
+          : `<span class="xs401-pill good">✅ 18条全过</span>`);
     return `<div class="xs401-card ${selCls} ${blkCls}" onclick="openXushi401TriChartsV5839('${it.code}')">
       <div class="xs401-c-top">
         <div style="min-width:0;display:flex;align-items:baseline;flex-wrap:wrap;">
@@ -724,45 +799,47 @@
     const listEl = document.getElementById("leftPoolList");
     const titleEl = document.getElementById("leftPoolTitle");
     if (!listEl) return;
+    const sortedPrimes = _getSortedItems(XS401.primeItems);
     const sortedHits = _getSortedItems(XS401.items);
-    const shownHits = XS401.hideBlocked ? sortedHits.filter((x) => !x.blocked) : sortedHits;
-    const sortedNear = _getSortedItems(XS401.nearItems).slice(0, 12);
-    if (titleEl) titleEl.textContent = `📊 蓄势401实时选股 (${shownHits.length}只命中 / ${sortedNear.length}只临门)`;
+    const rawShown = XS401.hideBlocked ? sortedHits.filter((x) => !x.blocked) : sortedHits;
+    const shownList = XS401.viewMode === "RAW" ? rawShown : sortedPrimes;
+    if (titleEl) titleEl.textContent = `📊 蓄势401尾盘必买 (${sortedPrimes.length}只精选 / ${rawShown.length}只全量)`;
 
     const statusTxt = XS401.scanTime
-      ? `${XS401.modeLabel} · 已扫 ${XS401.scannedCnt} 种子 · ${XS401.scanTime}`
-      : "点击右侧「⚡一键实时选股」，约 1.5 秒完成全主板蓄势401实时公式计算 + 筹码/压力/五档墙融合排序";
+      ? `${XS401.modeLabel} · 已扫 ${XS401.scannedCnt} 种子 · ${XS401.scanTime} · 尾盘精选 ${sortedPrimes.length} 只`
+      : "点击右侧「⚡一键实时选股」，按 P1真空大中盘 → P2趋势微跌吃货 → P3小实体放量洗盘 → P4蓄势高分微跌 优先级直出尾盘可买标的";
 
-    const hitsHtml = shownHits.length
-      ? `<div class="xs401-sec-hd"><span>🎯 精准命中（蓄势1~18全过 · ${shownHits.length}只）</span><span style="font-size:10.5px;color:var(--txt-3);">点击任意卡片立即展开 日K / 分时 / 筹码 三图</span></div>
-         <div class="xs401-grid">${shownHits.map((it, i) => _renderCardHtml(it, i)).join("")}</div>`
+    const secTitle = XS401.viewMode === "RAW"
+      ? `📋 原版蓄势401全量（${shownList.length}只）`
+      : `🎯 尾盘可直接买精选（P1→P4 优先级 · 自动踢灰卡与五档死墙 · ${shownList.length}只）`;
+
+    const hitsHtml = shownList.length
+      ? `<div class="xs401-sec-hd"><span>${secTitle}</span><span style="font-size:10.5px;color:var(--txt-3);">点击任意卡片立即展开 日K / 分时 / 筹码 三图</span></div>
+         <div class="xs401-grid">${shownList.map((it, i) => _renderCardHtml(it, i)).join("")}</div>`
       : `<div style="padding:24px 12px;text-align:center;border-radius:11px;background:var(--inset);border:1px dashed var(--border);color:var(--txt-2);font-size:12px;line-height:1.75;">
-          ${XS401.scanning ? "⏳ 正在并发拉取全主板蓄势种子实时盘口与五档卖墙…" : (XS401.scanTime ? "当前时刻全主板暂无同时满足全部 18 条严苛条件的精准命中标的（可看下方临门一脚观察，或稍后再扫）" : "尚未运行今日实时扫描，点击上方「⚡ 一键实时选股」即可秒出结果")}
+          ${XS401.scanning ? "⏳ 正在并发拉取全主板蓄势种子实时盘口与五档卖墙…" : (XS401.scanTime ? "当前时刻暂无满足 P1~P4 严苛尾盘必买条件的标的（宁缺毋滥，不买杂毛；也可切换「原版全量」查看）" : "尚未运行今日实时扫描，点击上方「⚡ 一键实时选股」即可秒出结果")}
         </div>`;
-
-    const nearHtml = (XS401.showNear && sortedNear.length)
-      ? `<div class="xs401-sec-hd" style="margin-top:4px;"><span>👀 临门一脚观察区（仅差1条条件 · ${sortedNear.length}只）</span><span style="font-size:10.5px;color:var(--txt-3);">盘中微调即可转正命中</span></div>
-         <div class="xs401-grid">${sortedNear.map((it, i) => _renderCardHtml(it, i)).join("")}</div>`
-      : "";
 
     listEl.innerHTML = `<div class="xs401-wrap num">
       <div class="xs401-hero">
         <div class="xs401-hero-top">
-          <div class="xs401-title">📊 蓄势401 · 盘中/收盘一键实时选股</div>
+          <div class="xs401-title">📊 蓄势401 · 尾盘必买精选（次日高抛）</div>
           <div class="xs401-bar">
             <button type="button" class="xs401-btn-run" ${XS401.scanning ? "disabled" : ""} onclick="runXushi401LiveScreenV5839(true)">${XS401.scanning ? "⏳ 正在实时选股…" : "⚡ 一键实时选股"}</button>
             <div class="xs401-seg">
-              <button type="button" class="${XS401.sortMode === "FUSED" ? "on" : ""}" onclick="setXushi401SortV5839('FUSED')">🏆融合分排序</button>
-              <button type="button" class="${XS401.sortMode === "RAW13" ? "on" : ""}" onclick="setXushi401SortV5839('RAW13')">📐纯蓄势13</button>
+              <button type="button" class="${XS401.viewMode === "PRIME" ? "on" : ""}" onclick="setXushi401ViewModeV5839('PRIME')">🎯精选必买(${sortedPrimes.length})</button>
+              <button type="button" class="${XS401.viewMode === "RAW" ? "on" : ""}" onclick="setXushi401ViewModeV5839('RAW')">📋原版全量(${rawShown.length})</button>
             </div>
-            <button type="button" class="pill-btn ${XS401.hideBlocked ? "gold-act" : ""}" onclick="toggleXushi401HideBlockedV5839()">${XS401.hideBlocked ? "👁️显示撞墙/重套" : "🙈过滤撞墙/重套"}</button>
+            <div class="xs401-seg">
+              <button type="button" class="${XS401.sortMode === "PRIO" ? "on" : ""}" onclick="setXushi401SortV5839('PRIO')">🥇P1→P4优先</button>
+              <button type="button" class="${XS401.sortMode === "FUSED" ? "on" : ""}" onclick="setXushi401SortV5839('FUSED')">🏆融合分</button>
+            </div>
           </div>
         </div>
-        <div class="xs401-sub">${_esc(statusTxt)}<br/>规则：严格复刻通达信蓄势1~18（20日箱体<25% / MA20向上 / 4日小实体<3.6% / 涨幅-1%~+3.5% / 上下影<2.5% / EMA10>EMA112且<1.15 / 价<50），并叠加 <b>CYQ_V2筹码轻套 + 第一压力墙空间 + 实时五档压单墙</b> 融合打分。</div>
+        <div class="xs401-sub">${_esc(statusTxt)}<br/>优先级：<b>🥇P1真空大中盘</b>(箱体&lt;25%+E10&gt;E112+距压≥10%+市值≥100亿) → <b>🥈P2趋势微跌吃货</b>(MA20向上+微跌+距压≥6%+吃货) → <b>🥉P3小实体放量洗盘</b>(4日小实体+微跌+近套≤5%+量比≥1.5) → <b>4️⃣P4高分微跌</b>(蓄势≥70分+微跌)。</div>
       </div>
       ${_renderTriStageHtml()}
       ${hitsHtml}
-      ${nearHtml}
     </div>`;
 
     if (!XS401.scanTime && !XS401.scanning) {
@@ -778,6 +855,7 @@
   window.runXushi401LiveScreenV5839 = runXushi401LiveScreenV5839;
   window.getXushi401HitCountV5839 = getXushi401HitCountV5839;
   window.setXushi401SortV5839 = setXushi401SortV5839;
+  window.setXushi401ViewModeV5839 = setXushi401ViewModeV5839;
   window.toggleXushi401HideBlockedV5839 = toggleXushi401HideBlockedV5839;
   window.openXushi401TriChartsV5839 = openXushi401TriChartsV5839;
   window.closeXushi401TriChartsV5839 = closeXushi401TriChartsV5839;

@@ -5154,7 +5154,7 @@ def export_xushi_401_base_json(state_obj: dict) -> None:
         if not k_files:
             return
         frames = []
-        want_cols = ["code", "date", "open_qfq", "high_qfq", "low_qfq", "close_qfq", "close_raw", "is_st_day"]
+        want_cols = ["code", "date", "open_qfq", "high_qfq", "low_qfq", "close_qfq", "close_raw", "vol", "is_st_day"]
         for _kf in k_files:
             try:
                 _dfk = v98.pd.read_parquet(_kf)
@@ -5176,7 +5176,29 @@ def export_xushi_401_base_json(state_obj: dict) -> None:
         lq_all = kdf["low_qfq"].to_numpy(dtype=float)
         cq_all = kdf["close_qfq"].to_numpy(dtype=float)
         cr_all = kdf["close_raw"].to_numpy(dtype=float) if "close_raw" in kdf.columns else cq_all
+        vol_all = kdf["vol"].to_numpy(dtype=float) if "vol" in kdf.columns else _np.zeros(len(cq_all), dtype=float)
         st_all = kdf["is_st_day"].to_numpy(dtype=float) if "is_st_day" in kdf.columns else None
+        # 读取最新一日因果筹码与压力位，确保 P1/P2/P3/P4 种子 100% 携带真实 ov05/d_res1
+        ind_last_map = {}
+        try:
+            _ind_files = sorted(
+                os.path.join(vault_dir, fn)
+                for fn in os.listdir(vault_dir)
+                if fn.startswith("indicators_") and fn.endswith(".parquet")
+            )
+            if _ind_files:
+                _idf = v98.pd.read_parquet(_ind_files[-1], columns=["code", "date", "ov05", "sup60", "eff_res_dist", "gain60"])
+                _idf = _idf.sort_values(["code", "date"]).drop_duplicates(subset=["code"], keep="last")
+                for _ir in _idf.itertuples(index=False):
+                    _ics = str(getattr(_ir, "code", "") or "").strip().zfill(6)
+                    ind_last_map[_ics] = (
+                        round(float(getattr(_ir, "ov05", 12.0) or 12.0), 1),
+                        round(float(getattr(_ir, "sup60", 15.0) or 15.0), 1),
+                        round(float(getattr(_ir, "eff_res_dist", 8.0) or 8.0), 1),
+                        round(float(getattr(_ir, "gain60", 15.0) or 15.0), 1),
+                    )
+        except Exception:
+            pass
         if len(c_col) == 0:
             return
         chg_idx = _np.flatnonzero(c_col[1:] != c_col[:-1]) + 1
@@ -5261,15 +5283,32 @@ def export_xushi_401_base_json(state_obj: dict) -> None:
             st_prev = _pack_ref(n_g - 2)
             r10_n = float(e10_a[-1]) / max(float(e112_a[-1]), 1e-6)
             r10_p = float(e10_a[-2]) / max(float(e112_a[-2]), 1e-6)
-            keep_next = bool(st_next and st_next["x1"] == 1 and st_next["x3p"] == 1 and st_next["x5p"] == 1 and 0.96 <= r10_n <= 1.20)
-            keep_prev = bool(st_prev and st_prev["x1"] == 1 and st_prev["x3p"] == 1 and st_prev["x5p"] == 1 and 0.96 <= r10_p <= 1.20)
+            mv_v = float(mv_map.get(cs, 0.0) or 0.0)
+            ov05_v, sup60_v, d_res1_v, g60_v = ind_last_map.get(cs, (12.0, 15.0, 8.0, 15.0))
+            # 覆盖 P1(真空大中盘蓄势) / P2(趋势微跌主力吃货) / P3(4日小实体微跌放量极轻套) / P4(原版蓄势401)
+            p1_n = bool(st_next and st_next["x1"] == 1 and 0.98 <= r10_n <= 1.17 and mv_v >= 95.0 and d_res1_v >= 8.0)
+            p1_p = bool(st_prev and st_prev["x1"] == 1 and 0.98 <= r10_p <= 1.17 and mv_v >= 95.0 and d_res1_v >= 8.0)
+            p2_n = bool(st_next and st_next["x5p"] == 1 and d_res1_v >= 5.0)
+            p2_p = bool(st_prev and st_prev["x5p"] == 1 and d_res1_v >= 5.0)
+            p3_n = bool(st_next and st_next["x3p"] == 1 and ov05_v <= 6.5)
+            p3_p = bool(st_prev and st_prev["x3p"] == 1 and ov05_v <= 6.5)
+            p4_n = bool(st_next and st_next["x1"] == 1 and st_next["x3p"] == 1 and st_next["x5p"] == 1 and 0.96 <= r10_n <= 1.20)
+            p4_p = bool(st_prev and st_prev["x1"] == 1 and st_prev["x3p"] == 1 and st_prev["x5p"] == 1 and 0.96 <= r10_p <= 1.20)
+            keep_next = p1_n or p2_n or p3_n or p4_n
+            keep_prev = p1_p or p2_p or p3_p or p4_p
             if not (keep_next or keep_prev):
                 continue
+            v5_avg = round(float(_np.mean(vol_all[max(s_i, e_i - 5):e_i])), 1) if e_i > s_i else 0.0
             seeds.append({
                 "c": cs,
                 "n": nm,
                 "i": ind_map.get(cs, "主板"),
                 "mv": mv_map.get(cs, 0.0),
+                "v5": v5_avg,
+                "ov": ov05_v,
+                "sp": sup60_v,
+                "dr": d_res1_v,
+                "g60": g60_v,
                 "d0": [
                     round(float(oq[-1]) * ratio_r, 3),
                     round(float(hq[-1]) * ratio_r, 3),

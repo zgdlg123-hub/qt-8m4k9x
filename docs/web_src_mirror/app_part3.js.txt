@@ -2896,9 +2896,8 @@ function renderFilterCabinCountsV49() {
     <button type="button" class="f-pill ${V49.masterPool === "ANTI_NUKE_LONGLEG" && V49.subCond === "AN_ANTI_NUKE" ? "active" : ""}" id="btnAntiNukeOnlyTab" onclick="setSubCondFilterV49('ANTI_NUKE_LONGLEG','AN_ANTI_NUKE')" style="border-color:rgba(249,115,22,0.68);color:#fdba74;">💥急跌反核(${cntAnOnly})</button>
     <button type="button" class="f-pill ${V49.masterPool === "ANTI_NUKE_LONGLEG" && V49.subCond === "LL_LONG_LEG" ? "active" : ""}" id="btnLongLegOnlyTab" onclick="setSubCondFilterV49('ANTI_NUKE_LONGLEG','LL_LONG_LEG')" style="border-color:rgba(251,191,36,0.62);color:#fde68a;">🦵低吸大长腿(${cntLlOnly})</button>
     <button type="button" class="f-pill ${V49.masterPool === "XUSHI_TAIL" ? "active" : ""}" id="btnXushiTailTab" onclick="setMasterFilterV49('XUSHI_TAIL')" style="border-color:rgba(6,182,212,0.68);color:#67e8f9;">🌊尾盘蓄势(${cntXushi})</button>
-    <button type="button" class="f-pill ${V49.masterPool === "XUSHI_401" ? "active" : ""}" id="btnXushi401Tab" onclick="setMasterFilterV49('XUSHI_401')" style="border-color:rgba(245,158,11,0.72);color:#fde68a;">📊蓄势401(${(typeof X401_STATE !== "undefined" && X401_STATE.items) ? X401_STATE.items.length : 0})</button>
     <button type="button" class="f-pill ${V49.masterPool === "XUSHI_401" ? "active" : ""}" id="btnXushi401TabV5839" onclick="setMasterFilterV49('XUSHI_401')" style="border-color:rgba(245,158,11,0.75);color:#fde68a;font-weight:900;">📊蓄势401(${typeof getXushi401HitCountV5839 === "function" ? getXushi401HitCountV5839() : "⚡"})</button>
- <button type="button" class="f-pill ${V49.masterPool === "HOLD" ? "active" : ""}" onclick="setMasterFilterV49('HOLD')" style="border-color:rgba(239,68,68,0.58);color:#fca5a5;">💰持仓(${cntHold})</button>
+    <button type="button" class="f-pill ${V49.masterPool === "HOLD" ? "active" : ""}" onclick="setMasterFilterV49('HOLD')" style="border-color:rgba(239,68,68,0.58);color:#fca5a5;">💰持仓(${cntHold})</button>
     <button type="button" class="f-pill ${V49.masterPool === "STAR" ? "active" : ""}" onclick="setMasterFilterV49('STAR')">⭐自选(${cntStar})</button>
     <button type="button" class="f-pill ${V49.masterPool === "DIAG" ? "active" : ""}" onclick="setMasterFilterV49('DIAG')">🩺新诊(${cntDiag})</button>
     <button type="button" class="pill-btn gold-act" id="btnRefreshAllPoolsV517" onclick="refreshAllPoolsV517()" style="border-color:rgba(248,207,92,0.85);background:rgba(248,207,92,0.18);color:#fde68a;font-weight:900;">${V49.allRefreshing ? "⏳全池刷新中…" : "⚡一键全刷新"}</button>
@@ -3177,6 +3176,10 @@ function renderFilterCabinCountsV49() {
         return { m: "XUSHI_TAIL", s: "NONE", rKey: "XUSHI_TAIL", dot: "#06b6d4", tierBadge: "🏆主力层", tierTone: "main", act: V49.masterPool === "XUSHI_TAIL", ttl: "🌊 14:50 尾盘蓄势(3模式)", cnt: _xsCodes.length, rule: "14:50尾盘买 · M1抱团/M2水下/M3空仓 · 📌T+1未涨不破底→拿至T+2", stat: `${_xsDtLbl} · ${_xsModeShort} · 亮${_xsClean}/灰${Math.max(0, _xsCodes.length - _xsClean)} · 6年+74%` };
       })(),
       (() => {
+        const _x401Cnt = (typeof getXushi401HitCountV5839 === "function") ? getXushi401HitCountV5839() : "⚡";
+        return { m: "XUSHI_401", s: "NONE", rKey: "XUSHI_401", dot: "#f59e0b", tierBadge: "🎯次日高抛", tierTone: "main", act: V49.masterPool === "XUSHI_401", ttl: "📊 蓄势401(尾盘必买)", cnt: _x401Cnt, rule: "P1真空大中盘 → P2趋势微跌主力吃货 → P3小实体放量极轻套 → P4高分微跌 · 自动踢灰卡与死卖墙", stat: "14:45尾盘买 · 次日挂+1.5%高抛(P4挂+1.0%)" };
+      })(),
+      (() => {
         const holdUrgCnt = cntHold > 0
           ? Object.keys(V49.holdingsMap || {}).filter((c) => {
               const hh = V49.holdingsMap[c];
@@ -3190,11 +3193,10 @@ function renderFilterCabinCountsV49() {
     ];
     const laneF = V49.staticLaneFilterV5828 || "ALL";
     const laneBarHtml = `<div class="v5828-lane-bar" style="grid-column:1/-1;">
-      <button type="button" class="v5828-lp ${laneF === "ALL" ? "on" : ""}" onclick="setStaticLaneFilterV5828('ALL')">全部 10 池</button>
+      <button type="button" class="v5828-lp ${laneF === "ALL" ? "on" : ""}" onclick="setStaticLaneFilterV5828('ALL')">全部 11 池</button>
       <button type="button" class="v5828-lp am ${laneF === "lane-am" ? "on" : ""}" onclick="setStaticLaneFilterV5828('lane-am')">🌅 明早09:25 (6)</button>
-      <button type="button" class="v5828-lp pm ${laneF === "lane-pm" ? "on" : ""}" onclick="setStaticLaneFilterV5828('lane-pm')">🌇 今日14:50 (2)</button>
+      <button type="button" class="v5828-lp pm ${laneF === "lane-pm" ? "on" : ""}" onclick="setStaticLaneFilterV5828('lane-pm')">🌇 今日14:50 (3)</button>
       <button type="button" class="v5828-lp lv ${laneF === "lane-lv" ? "on" : ""}" onclick="setStaticLaneFilterV5828('lane-lv')">⚡ 盘中&持仓 (2)</button>
-      <button type="button" class="v5828-lp x401-lp ${V49.masterPool === "XUSHI_401" ? "on" : ""}" onclick="setMasterFilterV49('XUSHI_401')">📊 蓄势401${(typeof X401_STATE !== "undefined" && X401_STATE.items && X401_STATE.items.length) ? ` (${X401_STATE.items.length})` : ""}</button>
     </div>`;
     gridEl.innerHTML = laneBarHtml + cards.map(cd => {
       const tbSt = cd.tierTone === "main"
@@ -3204,7 +3206,7 @@ function renderFilterCabinCountsV49() {
           : "background:rgba(239,68,68,0.14);color:#fca5a5;border:1px solid rgba(239,68,68,0.42);");
       const tbHtml = cd.tierBadge ? `<span style="font-size:9.6px;font-weight:800;padding:1px 5px;border-radius:99px;white-space:nowrap;${tbSt}">${cd.tierBadge}</span>` : "";
       const isThisRef = Boolean(V49.singleRefreshingKey === cd.rKey || (cd.rKey === "DARK_INFLOW" && V49.darkScanning) || (cd.rKey === "HUNTER" && V49.hunterScanning) || (cd.rKey === "AUCTION_DUAL" && V49.auctionDualRefreshing));
-      const isPmPool = (cd.m === "XUSHI_TAIL" || cd.m === "DARK_INFLOW");
+      const isPmPool = (cd.m === "XUSHI_TAIL" || cd.m === "DARK_INFLOW" || cd.m === "XUSHI_401");
       const isHoldPool = (cd.m === "HOLD");
       const isLivePool = (cd.m === "HUNTER");
       const laneCls = isHoldPool ? "lane-hd" : (isLivePool ? "lane-lv" : (isPmPool ? "lane-pm" : "lane-am"));
