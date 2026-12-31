@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-31 22:58",
+  "updated_at": "2026-12-31 23:14",
   "model": "gemini-3.5-flash-lite",
   "mode": "gemini_api",
   "items": {
@@ -194,15 +194,15 @@
       "code": "002490",
       "name": "山东墨龙",
       "verdict": "NEUTRAL",
-      "badge": "⚪无重大消息",
+      "badge": "⚪近期无硬雷",
       "theme_core": "杂毛",
       "catalyst_stage": "无",
-      "summary": "山东墨龙处于低吸长腿技术池，无近期立案调查及大额减持等黑天鹅公告，基本面维持平稳。",
+      "summary": "山东墨龙基本面平稳，无近期立案或大额减持等硬黑天鹅，属低吸长腿盘整形态。",
       "risks": [],
       "catalysts": [],
       "weekend_or_sector_catalyst": "无",
-      "action_hint": "低吸大长腿形态需在支撑位附近分批博弈",
-      "hold_advice": "若盘中回踩低吸需严格设置纪律防线，见反抽及时兑现",
+      "action_hint": "属于低吸大长腿候选，可在buy_band区间轻仓观察。",
+      "hold_advice": "无持仓，若参与注意控制仓位，严格遵守止损纪律。",
       "is_holding": false,
       "announcements": [],
       "news": [],
@@ -210,7 +210,7 @@
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-3.5-flash-lite",
-      "analyzed_at": "2026-12-31 22:58"
+      "analyzed_at": "2026-12-31 23:14"
     },
     "000955": {
       "code": "000955",
@@ -1428,17 +1428,17 @@
       "code": "605006",
       "name": "山东玻纤",
       "verdict": "NEUTRAL",
-      "badge": "⚪无重大消息",
-      "theme_core": "杂毛",
-      "catalyst_stage": "无",
-      "summary": "山东玻纤近期盘中因玻纤概念局部走强出现异动，公司无重大违规或实质利空，日常经营稳健。",
+      "badge": "⚪近期无硬雷",
+      "theme_core": "分支",
+      "catalyst_stage": "新催化",
+      "summary": "山东玻纤近期无重大违规或黑天鹅风险，盘中受玻纤概念局部走强影响有资金回流，整体走势平稳。",
       "risks": [],
       "catalysts": [
-        "2026-12-29 玻纤概念股盘中走强带动股价波动"
+        "2026-12-29 玻纤概念股盘中走强"
       ],
-      "weekend_or_sector_catalyst": "玻纤板块偶有轮动资金回流，需防范冲高回落风险",
-      "action_hint": "板块杂毛跟随性强，无明确主线地位建议逢高观望",
-      "hold_advice": "无持仓者切勿盲目追高，等待板块确立主升再行动",
+      "weekend_or_sector_catalyst": "玻纤板块近期偶有活跃，无重磅长效政策催化。",
+      "action_hint": "量能一般，板块跟风为主，暂不急于左侧重仓。",
+      "hold_advice": "当前无持仓，若盘中无持续板块跟风，建议多看少动。",
       "is_holding": false,
       "announcements": [],
       "news": [
@@ -1453,7 +1453,7 @@
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-3.5-flash-lite",
-      "analyzed_at": "2026-12-31 22:58"
+      "analyzed_at": "2026-12-31 23:14"
     },
     "603138": {
       "code": "603138",
@@ -3274,17 +3274,17 @@
       "code": "002787",
       "name": "华源控股",
       "verdict": "NEUTRAL",
-      "badge": "⚪无重大消息",
+      "badge": "⚪股权激励落地",
       "theme_core": "分支",
-      "catalyst_stage": "无",
-      "summary": "华源控股于2026-12-30披露限制性股票激励计划授予公告，属于常规股权激励落地，无核心风险。",
+      "catalyst_stage": "新催化",
+      "summary": "华源控股于2026年12月30日发布2026年限制性股票激励计划授予公告，属常规内部激励无大碍。",
       "risks": [],
       "catalysts": [
-        "2026-12-30 公告完成限制性股票激励计划授予"
+        "2026-12-30 披露限制性股票激励计划授予公告"
       ],
-      "weekend_or_sector_catalyst": "金属制品行业跟随大盘轮动，短期情绪一般",
-      "action_hint": "股权激励落地属于常规事件，不改板块属性，静待量能",
-      "hold_advice": "无显著催化时保持低吸轻仓心态，设好止损位",
+      "weekend_or_sector_catalyst": "金属制品行业无集中爆发性宏观政策。",
+      "action_hint": "股权激励落地属于中性偏好，可等待水下企稳时机。",
+      "hold_advice": "当前无持仓，若参与可关注其在水下支撑位的表现。",
       "is_holding": false,
       "announcements": [
         {
@@ -3323,21 +3323,21 @@
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-3.5-flash-lite",
-      "analyzed_at": "2026-12-31 22:58"
+      "analyzed_at": "2026-12-31 23:14"
     },
     "601599": {
       "code": "601599",
       "name": "浙文影业",
       "verdict": "NEUTRAL",
-      "badge": "⚪无重大消息",
+      "badge": "⚪临时股东会顺利",
       "theme_core": "杂毛",
       "catalyst_stage": "无",
-      "summary": "浙文影业于2026-12-29顺利召开第四次临时股东会并披露决议，各项议案正常通过，无实质利空。",
+      "summary": "浙文影业近期公告2026年第四次临时股东会决议顺利通过，无重大不利黑天鹅。",
       "risks": [],
       "catalysts": [],
       "weekend_or_sector_catalyst": "无",
-      "action_hint": "常规股东大会公告，股价主要受市场微盘情绪驱动",
-      "hold_advice": "若无增量资金关照宜保持防守心态，切忌重仓死守",
+      "action_hint": "常规股东会公告，无实质催化，建议观望为主。",
+      "hold_advice": "当前无持仓，影视纺织跨界标的弹性有限，保持回避。",
       "is_holding": false,
       "announcements": [
         {
@@ -3358,23 +3358,23 @@
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-3.5-flash-lite",
-      "analyzed_at": "2026-12-31 22:58"
+      "analyzed_at": "2026-12-31 23:14"
     },
     "002995": {
       "code": "002995",
       "name": "天地在线",
       "verdict": "NEUTRAL",
-      "badge": "⚪无重大消息",
+      "badge": "⚪对外投资进展",
       "theme_core": "分支",
-      "catalyst_stage": "无",
-      "summary": "天地在线于2026-12-30发布与专业投资机构共同投资的进展公告，属于日常投资动作。",
+      "catalyst_stage": "新催化",
+      "summary": "天地在线于2026年12月30日发布与专业投资机构共同投资的进展公告，属于日常经营范畴。",
       "risks": [],
       "catalysts": [
-        "2026-12-30 披露与专业投资机构共同投资进展"
+        "2026-12-30 披露与专业投资机构共同投资进展公告"
       ],
-      "weekend_or_sector_catalyst": "互联网服务与软件开发盘面活跃，板块处于轮动阶段",
-      "action_hint": "互联网服务分支存在活跃预期，水下可轻仓暗吸",
-      "hold_advice": "盘中随科技股整体情绪波动，冲高不稳应主动减半仓",
+      "weekend_or_sector_catalyst": "互联网服务与数字营销板块维持正常震荡。",
+      "action_hint": "盘面无独立大单大涨催化，适合水下逢低暗吸。",
+      "hold_advice": "当前无持仓，若跟风板块拉升注意冲高回落风险。",
       "is_holding": false,
       "announcements": [
         {
@@ -3389,23 +3389,23 @@
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-3.5-flash-lite",
-      "analyzed_at": "2026-12-31 22:58"
+      "analyzed_at": "2026-12-31 23:14"
     },
     "002824": {
       "code": "002824",
       "name": "和胜股份",
       "verdict": "NEUTRAL",
-      "badge": "⚪汽车零部件轮动",
+      "badge": "⚪汽配板块跟风",
       "theme_core": "真主线",
       "catalyst_stage": "持续发酵",
-      "summary": "和胜股份所属汽车零部件板块当日有4只涨停，多头情绪局部聚拢，公司无负面公告缠身。",
+      "summary": "和胜股份所属汽车零部件行业盘中表现活跃，近期无重大违规减持及黑天鹅。",
       "risks": [],
       "catalysts": [
-        "2026-12-31 汽车零部件板块表现活跃录得4只涨停"
+        "2026-12-31 汽车零部件板块多股涨停活跃"
       ],
-      "weekend_or_sector_catalyst": "汽车零部件板块整体位居涨停梯队前列，具备较好关注度",
-      "action_hint": "主线板块分支可逢水下承接积极参与",
-      "hold_advice": "跟随汽车主线逻辑，有浮盈可滚动操作，破位5日线离场",
+      "weekend_or_sector_catalyst": "汽车零部件板块当日有4只涨停，板块热度较好。",
+      "action_hint": "属于汽车零部件主线分支，可关注龙头溢出效应进行水下暗吸。",
+      "hold_advice": "当前无持仓，若尾盘板块走弱应及时放弃。",
       "is_holding": false,
       "announcements": [],
       "news": [],
@@ -3413,23 +3413,21 @@
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-3.5-flash-lite",
-      "analyzed_at": "2026-12-31 22:58"
+      "analyzed_at": "2026-12-31 23:14"
     },
     "603682": {
       "code": "603682",
       "name": "锦和商管",
       "verdict": "NEUTRAL",
-      "badge": "⚪无重大消息",
+      "badge": "⚪董事会高管变动",
       "theme_core": "杂毛",
       "catalyst_stage": "无",
-      "summary": "锦和商管于2026-12-29公告董事会成员增补及召开临时股东会通知，属正常治理结构调整。",
+      "summary": "锦和商管于2026年12月29日公告增补第五届董事会成员及召开临时股东会通知，属正常人事治理。",
       "risks": [],
-      "catalysts": [
-        "2026-12-29 公告增补第五届董事会成员及独立董事变动"
-      ],
-      "weekend_or_sector_catalyst": "商业百货板块局部偶有异动，无系统性催化",
-      "action_hint": "人事常规变动对超短走势影响较小，保持观望",
-      "hold_advice": "注意板块整体弱势氛围，控制仓位防范回撤",
+      "catalysts": [],
+      "weekend_or_sector_catalyst": "无",
+      "action_hint": "日常董监高变动与制度修订，无实质短线做多催化。",
+      "hold_advice": "当前无持仓，零售商管板块无强热点，建议规避。",
       "is_holding": false,
       "announcements": [
         {
@@ -3468,23 +3466,23 @@
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-3.5-flash-lite",
-      "analyzed_at": "2026-12-31 22:58"
+      "analyzed_at": "2026-12-31 23:14"
     },
     "001393": {
       "code": "001393",
       "name": "维通利",
       "verdict": "NEUTRAL",
-      "badge": "⚪次新股无近雷",
+      "badge": "⚪解禁期远无近雷",
       "theme_core": "分支",
       "catalyst_stage": "无",
-      "summary": "维通利前期网下配售限售股已于2026-11-12解禁，近期无新增负面公告，交投跟随次新情绪。",
-      "risks": [],
-      "catalysts": [
-        "2026-12-31 次新股板块个股活跃录得涨停响应"
+      "summary": "维通利网下配售限售股上市流通公告日期在2026年11月12日（超过14天），近期无新增重大风险。",
+      "risks": [
+        "2026-11-12 首发网下配售限售股解禁（已超14天旧闻）"
       ],
-      "weekend_or_sector_catalyst": "次新股板块由于总市值较小，常伴随短线资金偷袭",
-      "action_hint": "次新属性弹性大，适合水下分吸，拒绝追高",
-      "hold_advice": "盘中振幅较大，见冲高缺乏封单时应果断获利落袋",
+      "catalysts": [],
+      "weekend_or_sector_catalyst": "次新股板块保持独立个股震荡博弈。",
+      "action_hint": "次新属性弹性较高，无催化时维持观望为宜。",
+      "hold_advice": "当前无持仓，次新股波动剧烈，未企稳前切勿盲目追高。",
       "is_holding": false,
       "announcements": [
         {
@@ -3505,7 +3503,7 @@
       "source_mode": "gemini_api",
       "search_grounded": false,
       "model": "gemini-3.5-flash-lite",
-      "analyzed_at": "2026-12-31 22:58"
+      "analyzed_at": "2026-12-31 23:14"
     }
   },
   "search_grounded": false,
@@ -3515,8 +3513,8 @@
   "market_context": {
     "trade_date": "2026-12-31",
     "up_ratio": 86.9,
-    "zt_cnt": 54,
-    "dt_cnt": 38,
+    "zt_cnt": 0,
+    "dt_cnt": 0,
     "hot_sectors": [
       {
         "industry": "电子信息",
