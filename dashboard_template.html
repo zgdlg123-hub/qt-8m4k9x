@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
-  <title>双核驾驶舱 V58.32 · 板块主线软加权 × Top3精选傻瓜执行单(零删票/保独立牛)</title>
+  <title>双核驾驶舱 V58.33 · 板块主线软加权 × Top3精选傻瓜执行单(零删票/保独立牛)</title>
   <meta name="theme-color" content="#131A29" id="v457ThemeColorMeta">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1264,10 +1264,10 @@
 
     /* Toast 与窄屏快切胶囊 */
     #v49Toast {
-      position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%);
-      z-index: 320; background: rgba(12,15,23,0.96); border: 1px solid var(--border-hi);
-      color: #fff; padding: 8px 14px; border-radius: 10px; font-size: 12px; font-weight: 800;
-      box-shadow: var(--shadow); display: none; max-width: 92vw; text-align: center;
+      position: fixed; left: 50%; bottom: calc(78px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%);
+      z-index: 620; background: rgba(12,15,23,0.96); border: 1px solid var(--border-hi);
+      color: #fff; padding: 9px 15px; border-radius: 999px; font-size: 12px; font-weight: 800;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.55); display: none; max-width: 92vw; text-align: center;
     }
     #foldQuickSwitchFab {
       position: fixed; right: 12px; bottom: calc(16px + env(safe-area-inset-bottom, 0px));
@@ -2854,7 +2854,7 @@ html[data-theme="smartisan_os"] .dn, html[data-theme="capybara_lulu"] .dn, html[
       <div class="brand-chip" onclick="showVersionToastV49()" title="qt-8m4k9x × FlowRadar × StockDoctor × ForwardLedger 四页合一大一统主站">
         <img id="v457TopBrandImg" alt="" style="width:18px;height:18px;border-radius:4px;display:none;">
         <span>⚡ 双核驾驶舱</span>
-        <span class="brand-ver">V58.32</span>
+        <span class="brand-ver">V58.33</span>
       </div>
 
       <div class="status-pill ok num" id="clockStatusPill" onclick="pollWatchPoolNow(true)" title="点击立即手动刷新盘口">
@@ -3817,7 +3817,7 @@ const REPO = (() => {
     : "zgdlg123-hub/qt-8m4k9x";
 })();
 const INITIAL_DATA = __INITIAL_DATA_JSON__;
-const EMBEDDED_TPL_VER_SHORT = "V58.32";
+const EMBEDDED_TPL_VER_SHORT = "V58.33";
 const DWL_RELEASE_BUNDLE_V1 = "V49.0_FOUR_IN_ONE_SUPER_COCKPIT";
 
 let UPGRADE_BUSY = false;
@@ -18766,7 +18766,7 @@ async function bootV49SuperCockpit() {
 }
 
 /* ==================== V51.14 永久防旧缓存四重引擎（交易日自动清临时缓存 + 实时优先判定 + 顶部新鲜度状态灯 + 新版网页自动热检） ==================== */
-const DWL_APP_BUILD_VER_V5114 = "V58.32";
+const DWL_APP_BUILD_VER_V5114 = "V58.33";
 const DWL_LAST_TRADING_YMD_KEY_V5114 = "DWL_V5114_LAST_TRADING_YMD";
 let _lastVerCheckTsV5114 = 0;
 

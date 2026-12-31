@@ -1227,10 +1227,10 @@
 
     /* Toast 与窄屏快切胶囊 */
     #v49Toast {
-      position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%);
-      z-index: 320; background: rgba(12,15,23,0.96); border: 1px solid var(--border-hi);
-      color: #fff; padding: 8px 14px; border-radius: 10px; font-size: 12px; font-weight: 800;
-      box-shadow: var(--shadow); display: none; max-width: 92vw; text-align: center;
+      position: fixed; left: 50%; bottom: calc(78px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%);
+      z-index: 620; background: rgba(12,15,23,0.96); border: 1px solid var(--border-hi);
+      color: #fff; padding: 9px 15px; border-radius: 999px; font-size: 12px; font-weight: 800;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.55); display: none; max-width: 92vw; text-align: center;
     }
     #foldQuickSwitchFab {
       position: fixed; right: 12px; bottom: calc(16px + env(safe-area-inset-bottom, 0px));
