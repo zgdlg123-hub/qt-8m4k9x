@@ -1,47 +1,47 @@
 {
   "version": "V48.0_PURE_0925_M1_PLUS",
-  "review_date": "2026-12-30",
-  "generated_at": "2026-12-30 23:16:28 CST",
-  "e3_regime": "ICE_WARN30",
+  "review_date": "2026-12-31",
+  "generated_at": "2026-12-31 23:23:26 CST",
+  "e3_regime": "ICE_BREAK",
   "summary": {
     "total_tracked": 1,
     "hit_count": 1,
     "win_count": 0,
     "win_rate_pct": 0.0,
-    "avg_pnl_pct": -2.53,
-    "sum_pnl_pct": -2.53
+    "avg_pnl_pct": -1.97,
+    "sum_pnl_pct": -1.97
   },
   "rows": [
     {
-      "review_date": "2026-12-30",
+      "review_date": "2026-12-31",
       "signal_date": "2026-12-29",
       "strategy_line": "P2跳空强势",
       "code": "605006",
       "name": "山东玻纤",
-      "prev_close": 11.08,
-      "open_px": 11.07,
-      "open_pct": -0.09,
-      "low_px": 10.6,
+      "prev_close": 10.79,
+      "open_px": 10.66,
+      "open_pct": -1.2,
+      "low_px": 10.14,
       "hit_label": "✅纯竞价命中",
-      "high_px": 11.29,
-      "high_pct": 1.9,
-      "close_px": 10.79,
-      "est_pnl_pct": -2.53,
-      "review_note": "纯竞价震荡持有(-2.53%)",
-      "v525_tier": "DEFENSE",
-      "v525_is_s": false
+      "high_px": 10.67,
+      "high_pct": -1.11,
+      "close_px": 10.45,
+      "est_pnl_pct": -1.97,
+      "review_note": "纯竞价震荡持有(-1.97%)",
+      "v525_tier": "S",
+      "v525_is_s": true
     }
   ],
   "v525_split_tracking": {
     "s_tier": {
+      "count": 1,
+      "win_rate_pct": 0.0,
+      "avg_pnl_pct": -1.97
+    },
+    "defense_tier": {
       "count": 0,
       "win_rate_pct": 0.0,
       "avg_pnl_pct": 0.0
-    },
-    "defense_tier": {
-      "count": 1,
-      "win_rate_pct": 0.0,
-      "avg_pnl_pct": -2.53
     }
   },
   "phase2_tracking": {
@@ -72,21 +72,21 @@
     "micro_orderbook_snapshots": [],
     "v525_split_tracking": {
       "s_tier": {
+        "count": 1,
+        "win_rate_pct": 0.0,
+        "avg_pnl_pct": -1.97
+      },
+      "defense_tier": {
         "count": 0,
         "win_rate_pct": 0.0,
         "avg_pnl_pct": 0.0
-      },
-      "defense_tier": {
-        "count": 1,
-        "win_rate_pct": 0.0,
-        "avg_pnl_pct": -2.53
       }
     }
   },
   "ai_evening_brief": {
-    "brief_text": "今天市场惨淡跌多涨少，上涨家数仅三成多，涨停缩水到38家，跌停却高达50家，冰点预警下赚钱效应极差。我们实盘表现吃面，亏损2.53个点，短线容错率降到冰点，主线电子信息也只有4板，毫无承接。明天盯盘重点看山东玻纤等分支能不能弱转强，科沃斯和北大医药这种杂毛直接防守。明天09:25集合竞价千万管住手，不放量坚决不看，开盘先看竞价抢筹力度，主打一个字：防！",
-    "tomorrow_mantra": "情绪冰点只守不攻，弱势竞价坚决管住手！",
-    "source": "gemini_api",
-    "model": "gemini-3.5-flash-lite"
+    "brief_text": "今日市场广度 86.9%（涨停 0 / 跌停 0），主线集中在【电子信息(7板)、汽车零部件(4板)、软件开发(4板)、IT服务Ⅱ(2板)】。明日备战池暂未检出硬黑天鹅；明日按 09:25 竞价红盘率与委比承接决定是否开火，无共振管住手。",
+    "tomorrow_mantra": "盯09:25红盘率与Db≤0.6轻筹前排，硬雷坚决不碰",
+    "source": "local_fallback",
+    "model": "local_rule"
   }
 }
