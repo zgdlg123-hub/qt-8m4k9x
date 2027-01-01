@@ -207,6 +207,7 @@ jobs:
       - name: 执行 V51.2 全栈单一真源(SSOT)回归打假门禁
         if: ${{ env.EFF_DO_WATCH == 'true' }}
         run: |
+          .venv/bin/python scripts/build_web_from_src.py --write-template
           .venv/bin/python audit_ssot.py
 
       - name: 秒拉本地行情与基本面库 (历史直读本地·仅刷新当天)

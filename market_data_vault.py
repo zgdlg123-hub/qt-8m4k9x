@@ -55,12 +55,18 @@ def _list_daily_kline_files(vault_dir: Path) -> list[Path]:
         if not p.name.startswith("kline_5m_")
     )
 
-QQ_CHUNKS_6Y = [
-    ("2025-01-01", "2026-12-31"),
-    ("2023-01-01", "2025-01-25"),
-    ("2021-01-01", "2023-01-25"),
-    ("2019-06-01", "2021-01-25"),
-]
+def _get_qq_chunks_6y() -> list[tuple[str, str]]:
+    """动态生成至当年年底的腾讯 6 年 K 线分段（彻底防 2027+ 跨年截断）"""
+    end_year = max(2026, datetime.now(timezone(timedelta(hours=8))).year)
+    return [
+        ("2025-01-01", f"{end_year}-12-31"),
+        ("2023-01-01", "2025-01-25"),
+        ("2021-01-01", "2023-01-25"),
+        ("2019-06-01", "2021-01-25"),
+    ]
+
+
+QQ_CHUNKS_6Y = _get_qq_chunks_6y()
 
 QQ_ENDPOINTS = (
     "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get",
@@ -1728,10 +1734,11 @@ def verify_vault_integrity(vault_dir: Path, write_report: bool = True) -> tuple[
         all_dates.update(df["date"].unique().tolist())
 
         p_cols = ["open_raw", "high_raw", "low_raw", "close_raw", "open_qfq", "high_qfq", "low_qfq", "close_qfq"]
-        nan_mask = df[p_cols].isna().any(axis=1) | (df["close_raw"] <= 0) | (df["close_qfq"] <= 0)
-        nan_price_rows += int(nan_mask.sum())
-        bad_hl = (df["high_raw"] < df["low_raw"] - 1e-4) | (df["high_raw"] < df["close_raw"] - 1e-4) | (df["low_raw"] > df["close_raw"] + 1e-4)
-        bad_ohlc_rows += int(bad_hl.sum())
+        if rows_n > 0 and all(c in df.columns for c in p_cols):
+            nan_mask = df[p_cols].isna().any(axis=1) | (df["close_raw"] <= 0) | (df["close_qfq"] <= 0)
+            nan_price_rows += int(nan_mask.sum())
+            bad_hl = (df["high_raw"] < df["low_raw"] - 1e-4) | (df["high_raw"] < df["close_raw"] - 1e-4) | (df["low_raw"] > df["close_raw"] + 1e-4)
+            bad_ohlc_rows += int(bad_hl.sum())
 
         if rows_n > 0:
             df_s = df.sort_values(["code", "date"])

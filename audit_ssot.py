@@ -270,6 +270,9 @@ def main():
     _gni_path = os.path.join(BASE_DIR, "gemini_news_intel.py")
     if os.path.isfile(_gni_path):
         py_files.append(("gemini_news_intel.py", _gni_path))
+    _mdv_path = os.path.join(BASE_DIR, "market_data_vault.py")
+    if os.path.isfile(_mdv_path):
+        py_files.append(("market_data_vault.py", _mdv_path))
 
     ast_ok = True
     ast_errs = []
@@ -285,7 +288,14 @@ def main():
         + (f" | {ast_errs}" if ast_errs else ""),
     )
 
-    html_txt = read_text(HTML_PATH)
+    try:
+        from scripts.build_web_from_src import build_template_from_web_src as _build_web_tpl
+        if os.path.isfile(os.path.join(BASE_DIR, "web_src", "manifest.json")):
+            html_txt = _build_web_tpl()
+        else:
+            html_txt = read_text(HTML_PATH)
+    except Exception:
+        html_txt = read_text(HTML_PATH)
     wd_txt = read_text(WD_PATH)
     core_txt = read_text(CORE_PATH)
     hold_txt = read_text(HOLD_PATH)
@@ -632,7 +642,7 @@ def main():
         check("macro_gate_v48" in auc_txt and "M1+" in auc_txt, ".github/scripts/auction_brief_0926.py 已同步升级 V48.0 M1+ 情绪总闸")
     else:
         check(True, "auction_brief_0926.py（增量目录未携带，跳过）")
-    check("est_turn" in wd_txt and "safeCloneStateForPersistJs" in html_txt, "云端极速引擎 + 去循环原地编译 + 三账合一全栈就绪")
+    check("est_turn" in wd_txt and "persistLocalHoldingsAndLedgerV49" in html_txt and "loadLocalPersistenceV49" in html_txt, "云端极速引擎 + 去循环原地编译 + 三账合一全栈就绪")
 
     # =========================================================================
     # [11/22] V51.2 全栈前后端参数大统一 + 低中位提纯永久防漂移门禁
