@@ -4661,11 +4661,11 @@ def attach_v525_s_tier_defense_py(state_obj: dict) -> None:
         hot_secs = sorted([(k, int(v)) for k, v in sec_zt_map.items() if int(v) >= 4], key=lambda x: -x[1])[:8]
         tot_s = s_up_cnt + s_un_cnt
         if up_ratio < 40.0:
-            banner = f"🛡️ V58.38防守日：全市场上涨{up_ratio:.1f}%<40%，非S级标的已灰显，建议空仓观望"
+            banner = f"🛡️ V58.40防守日：全市场上涨{up_ratio:.1f}%<40%，非S级标的已灰显，建议空仓观望"
         elif tot_s > 0:
-            banner = f"🔥 V58.38主攻日：广度{up_ratio:.1f}% · 命中S级主攻 {tot_s} 只（追强{s_up_cnt} / 水下{s_un_cnt}）"
+            banner = f"🔥 V58.40主攻日：广度{up_ratio:.1f}% · 命中S级主攻 {tot_s} 只（追强{s_up_cnt} / 水下{s_un_cnt}）"
         else:
-            banner = f"⚪ V58.38观望日：广度{up_ratio:.1f}%达标但暂无满足S级主攻标的，非S级已灰显"
+            banner = f"⚪ V58.40观望日：广度{up_ratio:.1f}%达标但暂无满足S级主攻标的，非S级已灰显"
 
         state_obj["v525_s_tier_summary"] = {
             "enabled": True,
@@ -5352,6 +5352,63 @@ def export_xushi_401_base_json(state_obj: dict) -> None:
         print(f"ℹ️ [V58.39 蓄势401底座] 导出跳过: {_xs401_err}", flush=True)
 
 
+def purge_v5839_static_pe_and_blackswan_py(state_obj: dict) -> None:
+    """
+    V58.40 修正版口径A全静态池前置排雷（严格保留用户持仓，绝不删持仓股！）：
+      - 剔除非持仓候选中的深亏(-20<=PE<0)、1/4/12月下旬中重亏(-50<=PE<0)、ST/退市、以及 Gemini 标红黑天鹅；
+      - 极微亏(PE<-50，如天普股份)保留并挂载 v5839_micro_loss=True 与 ⚠️极微亏 徽章。
+    """
+    if not isinstance(state_obj, dict):
+        return
+    try:
+        td_str = str(state_obj.get("trade_date") or state_obj.get("updated_at") or "").strip()[:10]
+        hold_codes = set()
+        for h in (state_obj.get("holdings") or []):
+            if isinstance(h, dict) and h.get("code"):
+                hold_codes.add(str(h["code"]).strip())
+        for r in (state_obj.get("rows") or []):
+            if isinstance(r, dict) and r.get("is_holding") and r.get("code"):
+                hold_codes.add(str(r["code"]).strip())
+        g_map = state_obj.get("gemini_news_intel") or {}
+        if not isinstance(g_map, dict):
+            g_map = {}
+
+        def _is_blocked(it: dict) -> bool:
+            if not isinstance(it, dict):
+                return False
+            c = str(it.get("code") or "").strip()
+            if c in hold_codes or bool(it.get("is_holding")):
+                return False
+            gi = g_map.get(c) if isinstance(g_map.get(c), dict) else {}
+            if str(gi.get("level") or "").upper() == "RED_BLACK_SWAN":
+                return True
+            pr = v98.eval_v5839_pe_risk(it, td_str)
+            if pr.get("blocked"):
+                return True
+            if pr.get("micro_loss"):
+                it["v5839_micro_loss"] = True
+                it["v5839_pe_badge"] = f"⚠️极微亏(PE={pr['pe_ttm']:.0f})" if pr.get("pe_ttm") is not None else "⚠️极微亏"
+            return False
+
+        purged_cnt = 0
+        for pk in ("rows", "dark_inflow_pool", "shallow_gold_pool", "kw_resonance_pool", "anti_nuke_longleg_pool", "xushi_tail_pool", "pre_launch_pool"):
+            arr = state_obj.get(pk)
+            if isinstance(arr, list) and arr:
+                kept = [x for x in arr if not _is_blocked(x)]
+                purged_cnt += max(0, len(arr) - len(kept))
+                state_obj[pk] = kept
+        dc = state_obj.get("auction_dual_core")
+        if isinstance(dc, dict) and isinstance(dc.get("items"), list):
+            arr = dc["items"]
+            kept = [x for x in arr if not _is_blocked(x)]
+            purged_cnt += max(0, len(arr) - len(kept))
+            dc["items"] = kept
+        if purged_cnt > 0:
+            print(f"🛡️ [V58.40 口径A静态前置排雷] 已前置剔除 {purged_cnt} 条深/中亏及公告黑天鹅候选（持仓与极微亏PE<-50已保留）", flush=True)
+    except Exception as _pe_err:
+        print(f"ℹ️ [V58.40 口径A静态排雷] 跳过: {_pe_err}", flush=True)
+
+
 def render_outputs(state_obj, charts_map):
     state_obj = apply_v496_news_lhb_and_yesterday_py(state_obj)
     state_obj = attach_pre_launch_pool_to_state(state_obj)
@@ -5362,7 +5419,7 @@ def render_outputs(state_obj, charts_map):
     attach_v525_s_tier_defense_py(state_obj)
     build_v53_kw_resonance_pool_py(state_obj)
     build_v567_xushi_tail_pool_py(state_obj)
-    # V56.0 Gemini 实时个股公告新闻排雷 × 硬催化智析（全9池+持仓，不删票仅挂牌）
+    # V56.0 Gemini 实时个股公告新闻排雷 × 硬催化智析（全9池+持仓）
     try:
         import gemini_news_intel as _gni
         _force_ai = str(os.environ.get("FORCE_GEMINI_NEWS", "")).strip().lower() in ("1", "true", "yes")
@@ -5372,6 +5429,8 @@ def render_outputs(state_obj, charts_map):
         _gni.enrich_state_with_gemini_intel(state_obj, force=_force_ai, ttl_minutes=180)
     except Exception as _gni_e:
         print(f"⚠️ [V56.0 Gemini资讯排雷] 跳过: {_gni_e}", flush=True)
+    # V58.39 修正版口径A全静态池前置排雷（剔深/中亏与黑天鹅，保极微亏PE<-50与用户持仓）
+    purge_v5839_static_pe_and_blackswan_py(state_obj)
     state_obj.pop("_anchor_v526_map", None)
     # V26.2 全站界面文案彻底去“老王”净化（含第三方模块返回的提示文案，确保界面0出现“老王”）
     state_obj = scrub_ui_laowang_deep_py(state_obj)

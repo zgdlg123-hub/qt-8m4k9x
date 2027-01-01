@@ -1300,7 +1300,10 @@
       padding: 2px 2px 0; font-size: 12.2px; font-weight: 900; color: var(--txt-1);
     }
     .radar-grid {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px;
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 10px;
+    }
+    @media (max-width: 640px) {
+      .radar-grid { grid-template-columns: 1fr; gap: 9px; }
     }
     .radar-card {
       border-radius: 11px; padding: 9px 11px; cursor: pointer;
@@ -2691,32 +2694,54 @@ html[data-theme="smartisan_os"] .dn, html[data-theme="capybara_lulu"] .dn, html[
   padding: 2px 7px !important;
 }
 .v5831-sticky-strip {
-  margin: 10px 0 6px;
+  margin: 0 0 10px;
   padding: 10px 12px;
-  border-radius: 18px;
+  border-radius: 16px;
   background: var(--card);
   border: 1.5px solid var(--border);
   box-shadow: var(--shadow);
 }
 .v5831-sticky-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
-  gap: 7px;
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  gap: 9px;
   margin-top: 8px;
+  padding-bottom: 4px;
+  scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
 }
+.v5831-sticky-grid::-webkit-scrollbar { height: 4px; }
+.v5831-sticky-grid::-webkit-scrollbar-thumb { background: rgba(148,163,184,0.35); border-radius: 99px; }
 .v5831-sticky-card {
-  padding: 8px 10px;
+  flex: 0 0 264px;
+  min-width: 248px;
+  scroll-snap-align: start;
+  padding: 9px 11px;
   border-radius: 14px;
   background: var(--inset);
   border: 1px solid var(--border-sub);
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  font-size: 11px;
+  gap: 5px;
+  font-size: 11.2px;
   color: var(--txt-2);
   cursor: pointer;
 }
-.v5831-sticky-card.live { border-color: rgba(16, 185, 129, 0.55); }
+@media (min-width: 1024px) {
+  .v5831-sticky-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    overflow-x: visible;
+  }
+  .v5831-sticky-card { flex: initial; min-width: 0; }
+}
+.v5831-sticky-card.live { border-color: rgba(16, 185, 129, 0.58); }
+.v5831-sticky-card.resonance {
+  border-color: rgba(52, 211, 153, 0.92);
+  background: linear-gradient(135deg, rgba(16,185,129,0.14), rgba(56,189,248,0.06));
+  box-shadow: 0 0 12px rgba(16, 185, 129, 0.16);
+}
 .v5831-kpi-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));

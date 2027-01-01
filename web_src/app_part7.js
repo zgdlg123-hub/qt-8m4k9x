@@ -939,17 +939,37 @@ function _v5836SavePending(obj) {
   try { localStorage.setItem(DYN_PICK_PENDING_KEY_V5836, JSON.stringify(obj || {})); } catch (_) {}
 }
 
-function hasTodayDynConfirmedV5836(code) {
+function getTodayDynHitCountV5839(code) {
   const c = String(code || "");
-  if (!c) return false;
+  if (!c) return 0;
   const { ymd } = _v5831BjParts();
-  return _v5831LoadDynLog().some((r) => r.date === ymd && String(r.code) === c && Array.isArray(r.events) && r.events.length >= 2);
+  const rec = _v5831LoadDynLog().find((r) => r.date === ymd && String(r.code) === c);
+  if (!rec) return 0;
+  return _v5834NormEvents(rec).length;
 }
 
-// V58.38 严格交易时段门禁：仅 09:25~11:30 与 13:00~14:57 允许写入新捕捉事件（杜绝午休与15:00盘后污染日志）
-function _v5838IsDynEventWindow(hmsStr) {
-  const hm = String(hmsStr || "").slice(0, 5);
-  return (hm >= "09:25" && hm <= "11:30") || (hm >= "13:00" && hm <= "14:57");
+function hasTodayDynConfirmedV5836(code) {
+  return getTodayDynHitCountV5839(code) >= 2;
+}
+
+// V58.38/V58.39 严格交易日+交易时段门禁：
+// ① 周末(六/日)直接锁定禁止写入
+// ② 若腾讯实时行情返回的行情日期(_liveMarketTradeDateV5839)不等于今日ymd（元旦/春节/国庆等法定休市日仍停在上个交易日），自动锁死写盘！
+// ③ 仅 09:25~11:30 与 13:00~14:57 允许写入新捕捉事件
+function _v5838IsDynEventWindow(hmsStr, ymdStr) {
+  const bj = _v5831BjParts();
+  const ymd = String(ymdStr || bj.ymd || "");
+  const hm = String(hmsStr || bj.hms || "").slice(0, 5);
+  const inHm = (hm >= "09:25" && hm <= "11:30") || (hm >= "13:00" && hm <= "14:57");
+  if (!inHm) return false;
+  if (ymd && /^\d{4}-\d{2}-\d{2}$/.test(ymd)) {
+    const dt = new Date(`${ymd}T12:00:00+08:00`);
+    const dow = dt.getUTCDay();
+    if (dow === 0 || dow === 6) return false;
+  }
+  const liveTd = (typeof V49 !== "undefined" && V49 && V49._liveMarketTradeDateV5839) ? String(V49._liveMarketTradeDateV5839) : "";
+  if (liveTd && /^\d{4}-\d{2}-\d{2}$/.test(liveTd) && ymd && liveTd !== ymd) return false;
+  return true;
 }
 
 function getTodayDynWatchCodesV5838(limit = 36) {
@@ -1072,17 +1092,21 @@ function getTodayDynHitChainHtmlV5834(code, liveIt = null) {
   } else if (brokeFirst) {
     statusBadge = `<span style="padding:1px 6px;border-radius:99px;font-size:9.8px;font-weight:900;background:rgba(239,68,68,0.18);color:var(--up);border:1px solid rgba(248,113,113,0.45);">⚠️跌破首捕(${curRel.toFixed(1)}%)</span>`;
   } else if (_ePlan5837 === "OVERHIGH_SKIP") {
-    statusBadge = `<span style="padding:1px 6px;border-radius:99px;font-size:9.8px;font-weight:900;background:rgba(239,68,68,0.18);color:var(--up);border:1px solid rgba(248,113,113,0.5);">🚫已涨高·空仓勿追</span>`;
+    statusBadge = `<span style="padding:1px 6px;border-radius:99px;font-size:9.8px;font-weight:900;background:rgba(239,68,68,0.18);color:var(--up);border:1px solid rgba(248,113,113,0.5);">🚫空间不足/悬空·勿追</span>`;
+  } else if (_ePlan5837 === "BURST_IGNITE") {
+    statusBadge = `<span style="padding:1px 6px;border-radius:99px;font-size:9.8px;font-weight:900;background:rgba(249,115,22,0.28);color:#fef08a;border:1px solid rgba(251,146,60,0.85);">🔥爆量建底·可入场!</span>`;
   } else if (_ePlan5837 === "DIP_READY") {
     statusBadge = `<span style="padding:1px 6px;border-radius:99px;font-size:9.8px;font-weight:900;background:rgba(16,185,129,0.28);color:var(--dn);border:1px solid rgba(52,211,153,0.85);">🧲回踩均线·低吸买点!</span>`;
+  } else if (_ePlan5837 === "CONT_PUSH") {
+    statusBadge = `<span style="padding:1px 6px;border-radius:99px;font-size:9.8px;font-weight:900;background:rgba(16,185,129,0.28);color:var(--dn);border:1px solid rgba(52,211,153,0.9);">🚀高位持续强推·共振可买</span>`;
   } else if (isBrokenNow) {
     statusBadge = `<span style="padding:1px 6px;border-radius:99px;font-size:9.8px;font-weight:900;background:rgba(16,185,129,0.26);color:var(--dn);border:1px solid rgba(52,211,153,0.8);">🚀真破墙·加速确认</span>`;
   } else if (_ePlan5837 === "WAIT_DIP") {
-    statusBadge = `<span style="padding:1px 6px;border-radius:99px;font-size:9.8px;font-weight:800;background:rgba(245,158,11,0.18);color:var(--gold);border:1px solid rgba(245,158,11,0.55);">🧲勿追红柱·等回踩${_dipPx5837 > 0 ? _dipPx5837.toFixed(2) : "均线"}</span>`;
+    statusBadge = `<span style="padding:1px 6px;border-radius:99px;font-size:9.8px;font-weight:800;background:rgba(245,158,11,0.18);color:var(--gold);border:1px solid rgba(245,158,11,0.55);">🧲勿追脉冲·等回踩${_dipPx5837 > 0 ? _dipPx5837.toFixed(2) : "均线"}</span>`;
   } else if (hasMissingNow) {
     statusBadge = `<span style="padding:1px 6px;border-radius:99px;font-size:9.8px;font-weight:800;background:rgba(245,158,11,0.16);color:var(--gold);border:1px solid rgba(245,158,11,0.45);">⚠️暂缓入场(见下方验真)</span>`;
   } else if (rec.confirmedEntry) {
-    statusBadge = `<span style="padding:1px 6px;border-radius:99px;font-size:9.8px;font-weight:900;background:rgba(16,185,129,0.22);color:var(--dn);border:1px solid rgba(52,211,153,0.55);">${_ePlan5837 === "LOW_IGNITE" ? "🎯起爆脚下·建底仓" : (rec.entryKind === "DIP_HOLD" ? "✅回踩承接·可入场" : (rec.entryKind === "WALL_BREAK" ? "🚀破墙确认·可入场" : "✅连推确认·可入场"))}</span>`;
+    statusBadge = `<span style="padding:1px 6px;border-radius:99px;font-size:9.8px;font-weight:900;background:rgba(16,185,129,0.22);color:var(--dn);border:1px solid rgba(52,211,153,0.55);">${_ePlan5837 === "LOW_IGNITE" ? "🎯起爆脚下·建底仓" : (rec.entryKind === "DIP_HOLD" ? "✅回踩承接·可入场" : (rec.entryKind === "WALL_BREAK" ? "🚀破墙确认·可入场" : (evs.length >= 3 ? `⭐${evs.length}次主升确认` : "✅连推确认·可入场")))}</span>`;
   } else {
     statusBadge = `<span style="padding:1px 6px;border-radius:99px;font-size:9.8px;font-weight:800;background:rgba(245,158,11,0.16);color:var(--gold);border:1px solid rgba(245,158,11,0.4);">👀二次观察</span>`;
   }
@@ -1099,7 +1123,7 @@ function recordDynamicPicksV5831(list) {
   if (!Array.isArray(list) || !list.length) return;
   const { ymd, hms } = _v5831BjParts();
   const hmNow = hms.slice(0, 5);
-  const inEventWin = _v5838IsDynEventWindow(hms);
+  const inEventWin = _v5838IsDynEventWindow(hms, ymd);
   const afterClose = hmNow >= "15:00";
   const nowMs = Date.now();
   const log = _v5831LoadDynLog();
@@ -1117,32 +1141,37 @@ function recordDynamicPicksV5831(list) {
     const idx = log.findIndex((r) => r.date === ymd && r.code === code);
     const isWallNow = Boolean(it.radarHeavyWall || it.radarWallState === "BLOCKED" || it.radarStallWall || it.radarWallTag === "HEAVY");
     const isBreakNow = Boolean(it.radarWallState === "BROKEN" || it.radarBoxBroken);
-    const posFund = Boolean(it.radarHasPosFund || Number(it.mainNetWan || 0) > 0);
-    // V58.38 盘中交易时段外（午休11:31~12:59 / 盘后14:58+）：绝不新建或追加事件，盘后仅更新收盘价！
+    const posFund = Boolean(it.radarHasPosFund || it.radarBurstNewPad || Number(it.mainNetWan || 0) > 0);
+    // V58.38/V58.39 盘中交易时段与法定节假日写锁：休市/午休/盘后绝不新建或追加事件！
     if (!inEventWin) {
       if (idx >= 0 && afterClose) {
-        const r = log[idx];
-        if (r.lastPx !== px || r.closePx !== px) {
-          r.lastPx = px;
-          r.lastChg = chg;
-          r.lastTime = "15:00";
-          r.closePx = px;
-          if (px > Number(r.peakPx || 0)) r.peakPx = px;
-          if (!r.lowPx || px < Number(r.lowPx)) r.lowPx = px;
-          changed = true;
+        const liveTd = (typeof V49 !== "undefined" && V49 && V49._liveMarketTradeDateV5839) ? String(V49._liveMarketTradeDateV5839) : "";
+        if (!liveTd || liveTd === ymd) {
+          const r = log[idx];
+          if (r.lastPx !== px || r.closePx !== px) {
+            r.lastPx = px;
+            r.lastChg = chg;
+            r.lastTime = "15:00";
+            r.closePx = px;
+            if (px > Number(r.peakPx || 0)) r.peakPx = px;
+            if (!r.lowPx || px < Number(r.lowPx)) r.lowPx = px;
+            changed = true;
+          }
         }
       }
       return;
     }
-    // V58.36/V58.38 二阶转正降噪：首次干净命中静默存 pending（拒录 <3.5元低价股 与 已封板票）；二次实质确认时补齐 ①首捕 → ②确认！
+    // V58.36/V58.39 二阶转正降噪：拒录 <3.5元、已封板、PE深/中亏排雷、公告黑天鹅、非爆量薄底垫
     if (idx === -1) {
       const pend = pending[code];
+      const sup08 = Number(it.radarSup08 ?? 12);
+      const ov05 = Number(it.radarOv05 ?? 10);
+      const chipRatio = Number(it.radarChipRatio ?? (sup08 / Math.max(ov05, 1)));
+      const burstPad = Boolean(it.radarBurstNewPad);
+      const badFundamental = Boolean(it.radarPeBlocked || it.radarRedSwan);
       if (!pend) {
-        if (isSealedNow || px < 3.5 || tier === "FAKE" || it.radarHardReject || it.radarDormant || isWallNow) return;
-        const pool = it.radarIsSTier ? "🔥09:25早盘抢板" : (it.radarTrack === "DT_REV" ? "🪝撬板观察" : (chg < 0 ? "🌊水下拉升" : "⚡急涨异动"));
-        const sup08 = Number(it.radarSup08 ?? 12);
-        const ov05 = Number(it.radarOv05 ?? 10);
-        const chipRatio = Number(it.radarChipRatio ?? (sup08 / Math.max(ov05, 1)));
+        if (badFundamental || isSealedNow || px < 3.5 || tier === "FAKE" || it.radarHardReject || it.radarDormant || isWallNow || (sup08 < 10 && !burstPad)) return;
+        const pool = burstPad ? "🔥爆量建新底" : (it.radarIsSTier ? "🔥09:25早盘抢板" : (it.radarTrack === "DT_REV" ? "🪝撬板观察" : (chg < 0 ? "🌊水下拉升" : "⚡急涨异动")));
         pending[code] = {
           date: ymd,
           firstTime: hmNow,
@@ -1160,6 +1189,8 @@ function recordDynamicPicksV5831(list) {
           sup08,
           ov05,
           chipRatio,
+          peTtm: it.radarPeTtm ?? null,
+          burstNewPad: burstPad,
           wallTag: String(it.radarWallTag || "LIGHT"),
           mainFlowPct: Number(it.radarMainFlowPct ?? 0),
           g60: Number(it.radarG60 ?? 0),
@@ -1172,7 +1203,7 @@ function recordDynamicPicksV5831(list) {
       if (px > Number(pend.peakPx || 0)) { pend.peakPx = px; pendChanged = true; }
       if (!pend.lowPx || px < Number(pend.lowPx)) { pend.lowPx = px; pendChanged = true; }
       pend.lastSeenEpoch = nowMs;
-      if (tier === "FAKE" || it.radarFundDiverge || it.radarThinPad || it.radarHeavyOv || px < 3.5) {
+      if (badFundamental || tier === "FAKE" || it.radarFundDiverge || (it.radarThinPad && !burstPad) || it.radarHeavyOv || px < 3.5) {
         delete pending[code];
         pendChanged = true;
         return;
@@ -1200,6 +1231,7 @@ function recordDynamicPicksV5831(list) {
       if (!promoKind) return;
       const relFromFirst = firstPx > 0 ? Number((((px - firstPx) / firstPx) * 100).toFixed(2)) : 0;
       const eVwapBias = Number(it.radarVwapBias ?? (it.vwap > 0 ? (((px / it.vwap) - 1) * 100) : 0));
+      const fallbackPlan = (burstPad || pend.burstNewPad) ? "BURST_IGNITE" : (chg >= 5.0 ? "CONT_PUSH" : "LOW_IGNITE");
       log.unshift({
         date: ymd,
         firstTime: pend.firstTime,
@@ -1218,9 +1250,11 @@ function recordDynamicPicksV5831(list) {
         closePx: 0,
         firstChg: Number(pend.firstChg || 0),
         lastChg: chg,
-        sup08: Number(pend.sup08 ?? 12),
-        ov05: Number(pend.ov05 ?? 10),
-        chipRatio: Number(pend.chipRatio ?? 1.2),
+        sup08: Number(pend.sup08 ?? sup08 ?? 12),
+        ov05: Number(pend.ov05 ?? ov05 ?? 10),
+        chipRatio: Number(pend.chipRatio ?? chipRatio ?? 1.2),
+        peTtm: (it.radarPeTtm ?? pend.peTtm ?? null),
+        burstNewPad: Boolean(burstPad || pend.burstNewPad),
         wallTag: String(it.radarWallTag || pend.wallTag || "LIGHT"),
         mainFlowPct: Number(it.radarMainFlowPct ?? pend.mainFlowPct ?? 0),
         g60: Number(pend.g60 ?? 0),
@@ -1235,7 +1269,7 @@ function recordDynamicPicksV5831(list) {
         maxDrawdownPct: 0,
         entryTime: hmNow,
         entryKind: promoKind,
-        entryPlan: String(it.radarEntryPlan || (chg <= 4.5 ? "LOW_IGNITE" : (chg > 6.2 ? "OVERHIGH_SKIP" : "WAIT_DIP"))),
+        entryPlan: String((it.radarEntryPlan && it.radarEntryPlan !== "WATCH") ? it.radarEntryPlan : fallbackPlan),
         sealedDone: false,
         wallPaused: false,
         wallReason: "",
@@ -1491,7 +1525,7 @@ function syncOffboardPendingAndAutoRefreshV5838(liveList) {
   const nowMs = Date.now();
   const liveSet = new Set((liveList || []).filter((x) => x && x.code).map((x) => String(x.code)));
   const qMap = (typeof V49 !== "undefined" && V49 && V49.liveQt && typeof V49.liveQt === "object") ? V49.liveQt : null;
-  if (qMap && _v5838IsDynEventWindow(hms)) {
+  if (qMap && _v5838IsDynEventWindow(hms, ymd)) {
     const pending = _v5836LoadPending();
     const log = _v5831LoadDynLog();
     const ancMap = (typeof ANCHOR_MAP !== "undefined" && ANCHOR_MAP && typeof ANCHOR_MAP === "object") ? ANCHOR_MAP : {};
@@ -1503,6 +1537,12 @@ function syncOffboardPendingAndAutoRefreshV5838(liveList) {
       if (!pend || pend.date !== ymd) return;
       const qt = qMap[code];
       if (!qt) return;
+      if (qt.tradeDate && /^\d{4}-\d{2}-\d{2}$/.test(String(qt.tradeDate)) && String(qt.tradeDate) !== ymd) return;
+      if (typeof evalPeRiskV5839 === "function" && evalPeRiskV5839(qt.peTtm ?? pend.peTtm, ymd).blocked) {
+        delete pending[code];
+        pendChanged = true;
+        return;
+      }
       const px = Number(qt.price || qt.px || 0);
       if (!(px >= 3.5)) return;
       const prevClose = Number(qt.prevClose || qt.yclose || 0);
@@ -1519,6 +1559,7 @@ function syncOffboardPendingAndAutoRefreshV5838(liveList) {
       const res1Px = Number(anc.res1 || 0);
       const ov05 = Number(anc.ov05 ?? pend.ov05 ?? 12);
       const sup08 = Number(anc.sup08 ?? pend.sup08 ?? 15);
+      if (sup08 < 10 && !pend.burstNewPad) return;
       const liveDistRes1 = res1Px > 0 ? Number((((res1Px - px) / px) * 100).toFixed(2)) : 99;
       const wb = (typeof computeOrderBookWallV575 === "function")
         ? computeOrderBookWallV575(qt, Number(qt.amtWan || 0), Number(qt.vr || 1), false)
@@ -1551,6 +1592,8 @@ function syncOffboardPendingAndAutoRefreshV5838(liveList) {
         sup08,
         ov05,
         chipRatio: Number(pend.chipRatio ?? 1.2),
+        peTtm: (qt.peTtm ?? pend.peTtm ?? null),
+        burstNewPad: Boolean(pend.burstNewPad),
         wallTag: String(wb.wallTag || pend.wallTag || "LIGHT"),
         mainFlowPct: Number(pend.mainFlowPct ?? 0),
         g60: Number(pend.g60 ?? 0),
@@ -1565,7 +1608,7 @@ function syncOffboardPendingAndAutoRefreshV5838(liveList) {
         maxDrawdownPct: 0,
         entryTime: hmNow,
         entryKind: "PUSH",
-        entryPlan: chg <= 4.5 ? "LOW_IGNITE" : (chg > 6.2 ? "OVERHIGH_SKIP" : "WAIT_DIP"),
+        entryPlan: pend.burstNewPad ? "BURST_IGNITE" : (chg >= 5.0 ? "CONT_PUSH" : "LOW_IGNITE"),
         sealedDone: false,
         wallPaused: false,
         wallReason: "",
@@ -1588,54 +1631,79 @@ function syncOffboardPendingAndAutoRefreshV5838(liveList) {
   }
 }
 
-function renderStickyDynLogStripV5831(liveList) {
+function renderStickyDynLogStripV5831(liveList, greenActionList = []) {
   const { ymd } = _v5831BjParts();
   const liveSet = new Set((liveList || []).filter((x) => x && x.code).map((x) => String(x.code)));
+  const greenSet = new Set((greenActionList || []).filter((x) => x && x.code).map((x) => String(x.code)));
   const todayRows = _v5831LoadDynLog().filter((r) => r.date === ymd && _v5834NormEvents(r).length >= 2);
   const pendCnt = Object.keys(_v5836LoadPending()).length;
   if (!todayRows.length) {
-    if (!pendCnt) return "";
     return `<div class="v5831-sticky-strip">
       <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;">
-        <span style="font-size:11.6px;font-weight:800;color:var(--txt-2);">🤫 后台静默初捕观察中：<b>${pendCnt}</b> 只（二次实质确认后自动补全 ①→② 正式上墙，彻底降噪）</span>
+        <span style="font-size:11.6px;font-weight:800;color:var(--txt-2);">📌 今日多次确认轨迹：<b>0</b> 只${pendCnt > 0 ? ` · 🤫后台初捕观察 <b>${pendCnt}</b> 只（二次实质确认自动上墙，3次+标星）` : "（交易时段自动追踪 ①首捕→②确认→③主升）"}</span>
         <button type="button" class="pill-btn gold-act" onclick="openDynPickLogModalV5831()">📒 历史轨迹 &amp; 因子验真台 ›</button>
       </div>
     </div>`;
   }
-  const cards = todayRows.slice(0, 12).map((r) => {
+  // V58.39 双层共振排序：🟢同时在绿灯可买区 > ⭐3次+主升未遇墙 > ②次确认未遇墙 > 🧱遇墙暂停
+  const sortedRows = [...todayRows].sort((a, b) => {
+    const ag = greenSet.has(String(a.code)) && !a.wallPaused ? 0 : 1;
+    const bg = greenSet.has(String(b.code)) && !b.wallPaused ? 0 : 1;
+    if (ag !== bg) return ag - bg;
+    const aw = a.wallPaused ? 1 : 0;
+    const bw = b.wallPaused ? 1 : 0;
+    if (aw !== bw) return aw - bw;
+    const ae = _v5834NormEvents(a).length;
+    const be = _v5834NormEvents(b).length;
+    if (be !== ae) return be - ae;
+    return Number(b.lastEventEpoch || 0) - Number(a.lastEventEpoch || 0);
+  });
+  const resCnt = sortedRows.filter((r) => greenSet.has(String(r.code)) && !r.wallPaused).length;
+  const star3Cnt = sortedRows.filter((r) => _v5834NormEvents(r).length >= 3 && !r.wallPaused).length;
+  const cards = sortedRows.slice(0, 16).map((r) => {
     const inLive = liveSet.has(String(r.code));
+    const inGreen = greenSet.has(String(r.code)) && !r.wallPaused;
     const evs = _v5834NormEvents(r);
+    const isStar3 = evs.length >= 3 && !r.wallPaused;
     const ret = r.firstPx > 0 ? ((Number(r.lastPx || r.firstPx) - r.firstPx) / r.firstPx) * 100 : 0;
     const peakRet = r.firstPx > 0 ? ((Number(r.peakPx || r.firstPx) - r.firstPx) / r.firstPx) * 100 : 0;
     const rCls = ret >= 0 ? "up" : "dn";
-    const statusTxt = r.wallPaused
-      ? "🧱遇墙暂停"
-      : (r.confirmedEntry
-        ? (r.entryKind === "DIP_HOLD" ? "✅回踩入场" : (r.entryKind === "WALL_BREAK" ? "🚀破墙入场" : "✅连推入场"))
-        : (inLive ? "🔥在榜" : "📌留痕"));
-    const badgeBg = r.wallPaused ? "rgba(245,158,11,0.22)" : (r.confirmedEntry ? "rgba(16,185,129,0.22)" : (inLive ? "rgba(245,158,11,0.20)" : "rgba(148,163,184,0.18)"));
-    const badgeClr = r.wallPaused ? "var(--warn)" : (r.confirmedEntry ? "var(--dn)" : (inLive ? "var(--gold)" : "var(--txt-3)"));
-    return `<div class="v5831-sticky-card ${inLive || (r.confirmedEntry && !r.wallPaused) ? "live" : ""}" onclick="openStockFromRadarV570('${esc(r.code)}')">
+    const statusTxt = inGreen
+      ? `🟢双层共振·可买`
+      : (r.wallPaused
+        ? "🧱遇墙暂停"
+        : (isStar3
+          ? `⭐${evs.length}次主升确认`
+          : (r.confirmedEntry
+            ? (r.entryKind === "DIP_HOLD" ? "✅回踩入场" : (r.entryKind === "WALL_BREAK" ? "🚀破墙入场" : "✅连推入场"))
+            : (inLive ? "🔥在榜" : "📌留痕"))));
+    const badgeBg = inGreen ? "rgba(16,185,129,0.32)" : (r.wallPaused ? "rgba(245,158,11,0.22)" : (isStar3 ? "rgba(250,204,21,0.24)" : (r.confirmedEntry ? "rgba(16,185,129,0.22)" : (inLive ? "rgba(245,158,11,0.20)" : "rgba(148,163,184,0.18)"))));
+    const badgeClr = inGreen ? "#86efac" : (r.wallPaused ? "var(--warn)" : (isStar3 ? "#fde047" : (r.confirmedEntry ? "var(--dn)" : (inLive ? "var(--gold)" : "var(--txt-3)"))));
+    const microTag = (r.peTtm != null && Number(r.peTtm) < -50) ? ` · ⚠️微亏` : "";
+    const burstTag = r.burstNewPad ? ` · 🔥爆量建底` : "";
+    return `<div class="v5831-sticky-card ${inGreen ? "resonance" : (inLive || (r.confirmedEntry && !r.wallPaused) ? "live" : "")}" onclick="openStockFromRadarV570('${esc(r.code)}')">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
-        <b style="color:var(--txt-1);font-size:12px;">${esc(r.name)}</b>
-        <span style="font-size:9.6px;font-weight:900;padding:1px 6px;border-radius:99px;background:${badgeBg};color:${badgeClr};">${statusTxt}</span>
+        <b style="color:var(--txt-1);font-size:12.6px;">${esc(r.name)}</b>
+        <span style="font-size:9.8px;font-weight:900;padding:1.5px 6px;border-radius:99px;background:${badgeBg};color:${badgeClr};white-space:nowrap;">${statusTxt}</span>
       </div>
-      <div style="display:flex;flex-wrap:wrap;gap:2px;font-size:9.8px;margin-top:2px;">${_v5834RenderEventChainHtml(r, true)}</div>
-      <div style="display:flex;justify-content:space-between;font-size:10.5px;font-weight:800;margin-top:2px;">
+      <div style="display:flex;flex-wrap:wrap;gap:2.5px;font-size:10px;margin-top:2px;">${_v5834RenderEventChainHtml(r, true)}</div>
+      <div style="display:flex;justify-content:space-between;font-size:10.8px;font-weight:800;margin-top:2px;">
         <span>现${Number(r.lastPx).toFixed(2)} · 最高+${peakRet.toFixed(1)}%</span>
         <span class="${rCls}">${ret >= 0 ? "+" : ""}${ret.toFixed(2)}%</span>
       </div>
       <div style="display:flex;justify-content:space-between;align-items:center;margin-top:2px;">
-        <span style="font-size:9.6px;color:var(--txt-3);">底垫${Number(r.sup08 || 0).toFixed(0)}% · 命中${evs.length}次</span>
-        <button type="button" class="v5827-mini-btn sim-btn" onclick="openPaperTradeModalV5831(event,'${esc(r.code)}','${esc(r.name)}',${Number(r.lastPx || r.firstPx)},'📌动态留痕')">🎮模拟</button>
+        <span style="font-size:9.8px;color:var(--txt-3);">底垫${Number(r.sup08 || 0).toFixed(0)}% · 确认${evs.length}次${burstTag}${microTag}</span>
+        <button type="button" class="v5827-mini-btn sim-btn" onclick="openPaperTradeModalV5831(event,'${esc(r.code)}','${esc(r.name)}',${Number(r.lastPx || r.firstPx)},'📌多次确认')">🎮模拟</button>
       </div>
     </div>`;
   }).join("");
-  const pendTag = pendCnt > 0 ? ` · 静默初捕观察 ${pendCnt}只` : "";
+  const resHint = resCnt > 0 ? ` · 🟢双层共振${resCnt}只` : "";
+  const starHint = star3Cnt > 0 ? ` · ⭐3次+主升${star3Cnt}只` : "";
+  const pendTag = pendCnt > 0 ? ` · 观察${pendCnt}只` : "";
   return `<div class="v5831-sticky-strip">
     <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;">
-      <span style="font-size:12.4px;font-weight:900;color:var(--txt-1);">📌 今日二次确认轨迹 (${todayRows.length}只 · 自动补全①→②${pendTag})</span>
-      <button type="button" class="pill-btn gold-act" onclick="openDynPickLogModalV5831()">📒 打开全部轨迹 &amp; 因子验真台 ›</button>
+      <span style="font-size:12.4px;font-weight:900;color:var(--txt-1);">📌 今日多次确认轨迹 (${todayRows.length}只${resHint}${starHint}${pendTag})</span>
+      <button type="button" class="pill-btn gold-act" onclick="openDynPickLogModalV5831()">📒 全部轨迹 &amp; 因子验真台 ›</button>
     </div>
     <div class="v5831-sticky-grid">${cards}</div>
   </div>`;
@@ -1792,7 +1860,7 @@ function renderDynPickLogModalV5831() {
   const { ymd } = _v5831BjParts();
   const rawLog = _v5831LoadDynLog();
   const legacy1Cnt = rawLog.filter((r) => _v5834NormEvents(r).length < 2).length;
-  // V58.36/V58.38/V58.39 展示已二次转正 + 全池入池确认票，并支持按池子一键筛选
+  // V58.36/V58.39/V58.40 展示已二次及以上确认 + 全池入池确认票，支持按池子一键筛选 + 五维力学分通道统计
   const allCleanLog = rawLog.filter((r) => _v5834NormEvents(r).length >= 2);
   const poolCounts = {};
   allCleanLog.forEach((r) => {
@@ -1809,11 +1877,11 @@ function renderDynPickLogModalV5831() {
   const todayCnt = log.filter((r) => r.date === ymd).length;
   const allStat = _v5834CalcGroupStat(log, false);
   const entryStat = _v5834CalcGroupStat(log, true);
-  const lowRows5837 = log.filter((r) => r.entryPlan === "LOW_IGNITE" || Number(r.entryChg ?? r.firstChg ?? 0) <= 4.5);
+  const burstRows5839 = log.filter((r) => r.burstNewPad || r.entryPlan === "BURST_IGNITE");
+  const lowRows5837 = log.filter((r) => r.entryPlan === "LOW_IGNITE" || (!r.burstNewPad && Number(r.entryChg ?? r.firstChg ?? 0) < 5.0));
   const dipRows5837 = log.filter((r) => r.entryKind === "DIP_HOLD" || r.entryPlan === "DIP_READY");
-  const hiRows5837 = log.filter((r) => r.entryPlan === "OVERHIGH_SKIP" || Number(r.entryChg ?? r.firstChg ?? 0) > 6.2);
-  const thickRows = log.filter((r) => Number(r.sup08 || 0) >= 25);
-  const lightOvRows = log.filter((r) => Number(r.ov05 ?? 99) <= 8);
+  const contRows5839 = log.filter((r) => r.entryPlan === "CONT_PUSH" || Number(r.entryChg ?? r.firstChg ?? 0) >= 5.0);
+  const star3Rows5839 = log.filter((r) => _v5834NormEvents(r).length >= 3);
   const t1Rows5838 = log.filter((r) => Number(r.t1ClosePx || 0) > 0 && Number(r.entryPx || r.firstPx || 0) > 0);
   const t1Rets = t1Rows5838.map((r) => {
     const b = Number(r.entryPx || r.firstPx || 1);
@@ -1821,20 +1889,20 @@ function renderDynPickLogModalV5831() {
   });
   const t1Wr = t1Rets.length ? (t1Rets.filter((x) => x > 0).length / t1Rets.length) * 100 : 0;
   const t1Avg = t1Rets.length ? (t1Rets.reduce((a, b) => a + b, 0) / t1Rets.length) : 0;
+  const burstStat = _v5834CalcGroupStat(burstRows5839, true);
   const lowStat = _v5834CalcGroupStat(lowRows5837, true);
   const dStat = _v5834CalcGroupStat(dipRows5837, true);
-  const hiStat = _v5834CalcGroupStat(hiRows5837, true);
-  const tStat = _v5834CalcGroupStat(thickRows, false);
-  const lStat = _v5834CalcGroupStat(lightOvRows, false);
+  const contStat = _v5834CalcGroupStat(contRows5839, true);
+  const s3Stat = _v5834CalcGroupStat(star3Rows5839, true);
   statsEl.innerHTML = poolFilterBarHtml + `
-    <div class="v5831-kpi"><div class="v5831-kpi-k">捕捉总笔数(${_dynLogPoolFilterV5839 === "ALL" ? "全池" : esc(_dynLogPoolFilterV5839)})</div><div class="v5831-kpi-v">${log.length} <span style="font-size:11px;color:var(--txt-3);">(今日${todayCnt}${pendCnt ? `·观察${pendCnt}` : ""}${legacy1Cnt ? `·旧1次${legacy1Cnt}` : ""})</span></div></div>
+    <div class="v5831-kpi"><div class="v5831-kpi-k">多次确认捕捉(${_dynLogPoolFilterV5839 === "ALL" ? "全池≥2次" : esc(_dynLogPoolFilterV5839)})</div><div class="v5831-kpi-v">${log.length} <span style="font-size:11px;color:var(--txt-3);">(今日${todayCnt}${pendCnt ? `·观察${pendCnt}` : ""}${legacy1Cnt ? `·旧1次${legacy1Cnt}` : ""})</span></div></div>
     <div class="v5831-kpi"><div class="v5831-kpi-k">①首捕 / ②入场起算均盈</div><div class="v5831-kpi-v ${entryStat.avg >= 0 ? "up" : "dn"}" style="font-size:13px;">${allStat.avg >= 0 ? "+" : ""}${allStat.avg.toFixed(2)}% / ${entryStat.avg >= 0 ? "+" : ""}${entryStat.avg.toFixed(2)}%</div></div>
     <div class="v5831-kpi"><div class="v5831-kpi-k">📅T+1隔日真实胜率/均盈 (${t1Rows5838.length})</div><div class="v5831-kpi-v ${t1Avg >= 0 ? "up" : "dn"}" style="font-size:13px;">${t1Rows5838.length ? `${t1Wr.toFixed(0)}% · ${t1Avg >= 0 ? "+" : ""}${t1Avg.toFixed(2)}%` : "次日自动回填"}</div></div>
-    <div class="v5831-kpi"><div class="v5831-kpi-k">🎯低位≤4.5%(${lowStat.n}) vs 🧲回踩(${dStat.n}) vs ⚠️高位(${hiStat.n})</div><div class="v5831-kpi-v" style="font-size:12.5px;">${lowStat.avg >= 0 ? "+" : ""}${lowStat.avg.toFixed(1)}% / ${dStat.avg >= 0 ? "+" : ""}${dStat.avg.toFixed(1)}% / ${hiStat.avg >= 0 ? "+" : ""}${hiStat.avg.toFixed(1)}%</div></div>
-    <div class="v5831-kpi"><div class="v5831-kpi-k">🛡️厚底垫(${tStat.n}) / 🪶轻筹(${lStat.n})</div><div class="v5831-kpi-v" style="font-size:13px;">${tStat.wr.toFixed(0)}% / ${lStat.wr.toFixed(0)}%</div></div>
+    <div class="v5831-kpi"><div class="v5831-kpi-k">🔥爆量建底(${burstStat.n}) · 🎯低位(${lowStat.n}) · 🧲回踩(${dStat.n}) · 🚀高位持续(${contStat.n})</div><div class="v5831-kpi-v" style="font-size:12px;">${burstStat.avg >= 0 ? "+" : ""}${burstStat.avg.toFixed(1)}% / ${lowStat.avg >= 0 ? "+" : ""}${lowStat.avg.toFixed(1)}% / ${dStat.avg >= 0 ? "+" : ""}${dStat.avg.toFixed(1)}% / ${contStat.avg >= 0 ? "+" : ""}${contStat.avg.toFixed(1)}%</div></div>
+    <div class="v5831-kpi"><div class="v5831-kpi-k">⭐3次+主升确认 (${s3Stat.n})</div><div class="v5831-kpi-v ${s3Stat.avg >= 0 ? "up" : "dn"}" style="font-size:13px;">${s3Stat.n ? `${s3Stat.wr.toFixed(0)}% · ${s3Stat.avg >= 0 ? "+" : ""}${s3Stat.avg.toFixed(2)}%` : "待实盘积累"}</div></div>
   `;
   if (!log.length) {
-    bodyEl.innerHTML = `<div style="padding:20px;text-align:center;color:var(--txt-3);font-size:12px;">暂无已二次转正的捕捉轨迹${pendCnt ? `（当前后台静默初捕观察中：<b>${pendCnt}</b> 只）` : ""}。<br>V58.38 严格限定盘中交易时段、拒录 &lt;3.5元与已封板票，首次命中静默存档不露面，二次实质确认时自动补齐 <b>①首捕 → ②确认</b> 并自动回填收盘与 T+1 隔日收益！</div>`;
+    bodyEl.innerHTML = `<div style="padding:20px;text-align:center;color:var(--txt-3);font-size:12px;">暂无已二次及以上确认的捕捉轨迹${pendCnt ? `（当前后台静默初捕观察中：<b>${pendCnt}</b> 只）` : ""}。<br>V58.40 配备法定节假日/静盘写锁与五维力学独立通道记账（🔥爆量建底 / 🎯低位起爆 / 🧲回踩企稳 / 🚀高位持续推），开盘后自动沉淀真金白银实证数据！</div>`;
     return;
   }
   bodyEl.innerHTML = log.slice(0, 120).map((r) => {
@@ -1846,7 +1914,7 @@ function renderDynPickLogModalV5831() {
       ? `<span style="font-size:9.8px;font-weight:900;padding:1px 6px;border-radius:99px;background:rgba(250,204,21,0.22);color:#fbbf24;">🔒封板成功</span>`
       : (r.wallPaused
         ? `<span style="font-size:9.8px;font-weight:900;padding:1px 6px;border-radius:99px;background:rgba(245,158,11,0.22);color:var(--warn);">🧱遇墙暂停${r.wallReason ? `(${esc(r.wallReason)})` : ""}</span>`
-        : `<span style="font-size:9.8px;font-weight:900;padding:1px 6px;border-radius:99px;background:rgba(16,185,129,0.20);color:var(--dn);">${r.entryKind === "DIP_HOLD" ? "✅回踩承接入场" : (r.entryKind === "WALL_BREAK" ? "🚀破墙确认入场" : "✅连推确认入场")}</span>`);
+        : `<span style="font-size:9.8px;font-weight:900;padding:1px 6px;border-radius:99px;background:rgba(16,185,129,0.20);color:var(--dn);">${r.burstNewPad ? "🔥爆量建底入场" : (r.entryKind === "DIP_HOLD" ? "✅回踩承接入场" : (r.entryKind === "WALL_BREAK" ? "🚀破墙确认入场" : (evs.length >= 3 ? `⭐${evs.length}次主升确认` : "✅连推确认入场")))}</span>`);
     const baseEntry = Number(r.entryPx || r.firstPx || 0);
     const t1Html = (Number(r.t1ClosePx || 0) > 0 && baseEntry > 0)
       ? (() => {
@@ -1856,7 +1924,8 @@ function renderDynPickLogModalV5831() {
         })()
       : "";
     const seedLbl = r.seedTag === "xs401_elite" ? "🎯尾盘狙击精品" : (r.seedTag === "xs401_top5" ? "📋尾盘狙击前5" : (r.seedTag === "static_pool" ? "📌静态策略池" : (r.seedTag === "em_fund" ? "💧资金在价先" : (r.seedTag === "em_vr" ? "📊量比先动" : "⚡急涨榜"))));
-    const extraMeta = ` · 来源 <b>${seedLbl}</b>${r.entryVwapBias != null ? ` · 偏均 <b>${Number(r.entryVwapBias) >= 0 ? "+" : ""}${Number(r.entryVwapBias).toFixed(1)}%</b>` : ""}${r.maxDrawdownPct != null && Number(r.maxDrawdownPct) < 0 ? ` · 最大回撤 <b>${Number(r.maxDrawdownPct).toFixed(1)}%</b>` : ""}`;
+    const peMeta = r.peTtm != null ? ` · PE <b>${Number(r.peTtm).toFixed(0)}</b>` : "";
+    const extraMeta = ` · 来源 <b>${seedLbl}</b>${peMeta}${r.entryVwapBias != null ? ` · 偏均 <b>${Number(r.entryVwapBias) >= 0 ? "+" : ""}${Number(r.entryVwapBias).toFixed(1)}%</b>` : ""}${r.maxDrawdownPct != null && Number(r.maxDrawdownPct) < 0 ? ` · 最大回撤 <b>${Number(r.maxDrawdownPct).toFixed(1)}%</b>` : ""}`;
     return `<div class="v5831-row" style="flex-direction:column;align-items:stretch;">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
         <div>

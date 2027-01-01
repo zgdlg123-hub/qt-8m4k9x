@@ -1365,6 +1365,49 @@ def evaluate_v567_xushi_tail_pool(day_candidates: list, market_ctx: dict, thermo
     return pool_items, meta
 
 
+def eval_v5839_pe_risk(item: dict, trade_date_str: str = "") -> dict:
+    """
+    V58.39 修正版口径A亏损排雷（动态 + 静态全池统一口径）：
+      - 全年硬剔除：ST/退市 + 深度亏损 (-20 <= PE-TTM < 0，年亏损>市值5%)
+      - 高危业绩窗口（1月 / 4月 / 12月20~31日）加严硬剔除：中重度亏损 (-50 <= PE-TTM < 0，年亏损>市值2%，实证大涨率0%)
+      - 极微亏（PE-TTM < -50，亏损<市值2%，如天普股份 PE=-575.6）：保留并标 ⚠️极微亏，绝不误杀爆量连板牛股！
+    """
+    it = item if isinstance(item, dict) else {}
+    nm = str(it.get("name") or "").strip().upper()
+    if ("ST" in nm) or ("退" in nm):
+        return {"blocked": True, "micro_loss": False, "pe_ttm": None, "reason": "ST/退市排雷"}
+    raw_pe = it.get("pe_ttm")
+    pe = None
+    if raw_pe is not None and str(raw_pe).strip() not in ("", "-", "None", "nan", "NaN"):
+        try:
+            _v = float(raw_pe)
+            if _v == _v and _v != 0.0:
+                pe = _v
+        except Exception:
+            pe = None
+    if pe is None or pe > 0.0:
+        return {"blocked": False, "micro_loss": False, "pe_ttm": pe, "reason": ""}
+
+    mon, day = 0, 0
+    td_s = str(trade_date_str or "").strip()
+    if len(td_s) >= 10 and td_s[5:7].isdigit() and td_s[8:10].isdigit():
+        mon, day = int(td_s[5:7]), int(td_s[8:10])
+    elif len(td_s) >= 8 and td_s[4:6].isdigit() and td_s[6:8].isdigit():
+        mon, day = int(td_s[4:6]), int(td_s[6:8])
+    else:
+        try:
+            _bj = get_bj_now()
+            mon, day = int(_bj.month), int(_bj.day)
+        except Exception:
+            mon, day = 0, 0
+    is_hi_win = (mon in (1, 4)) or (mon == 12 and day >= 20)
+    if pe >= -20.0:
+        return {"blocked": True, "micro_loss": False, "pe_ttm": pe, "reason": f"深亏排雷(PE={pe:.1f})"}
+    if is_hi_win and pe >= -50.0:
+        return {"blocked": True, "micro_loss": False, "pe_ttm": pe, "reason": f"业绩季中亏排雷(PE={pe:.1f})"}
+    return {"blocked": False, "micro_loss": True, "pe_ttm": pe, "reason": ""}
+
+
 def evaluate_v525_s_tier_defense(
     item: dict,
     side: str = "UP",
@@ -1378,12 +1421,12 @@ def evaluate_v525_s_tier_defense(
       - 追强线 (UP: P1/P2/P3/竞价水上):
           1) 全市场上涨占比 >= 40%
           2) 同行业涨停家数 >= 4 家
-          3) 1月/4月财报窗口非亏损股
+          3) V58.39 修正版口径A财报排雷（深亏全年排、1/4/12月下旬中亏排、极微亏PE<-50保）
       - 水下暗吸 (UNDER: 竞价水下/水下暗吸池):
           1) 大盘低开错杀 (上证开盘 < 0%)
           2) 全市场上涨占比 >= 40%
           3) 信号日真阳线 (C >= O)
-          4) 1月/4月财报窗口非亏损股
+          4) V58.39 修正版口径A财报排雷
       - 若已命中原有 G6 硬灰显，直接归入防守观望（保留原风控）。
     """
     cfg = get_v525_s_tier_defense_ssot()
@@ -1416,10 +1459,14 @@ def evaluate_v525_s_tier_defense(
         except Exception:
             mon = 0
 
-    is_loss = bool(
-        (item or {}).get("is_loss")
-        or (item or {}).get("loss_flag")
-        or (item or {}).get("fund_loss")
+    pe_risk = eval_v5839_pe_risk(item, td_s)
+    is_loss = bool(pe_risk.get("blocked")) or (
+        pe_risk.get("pe_ttm") is None
+        and bool(
+            (item or {}).get("is_loss")
+            or (item or {}).get("loss_flag")
+            or (item or {}).get("fund_loss")
+        )
     )
     reasons = []
 
@@ -1436,13 +1483,16 @@ def evaluate_v525_s_tier_defense(
     if bool((item or {}).get('d_break_is_iron')):
         reasons.append(f'贴身巨量套牢墙(ov05≥24%·Db={_v526_d_brk:.2f})')
 
+    if pe_risk.get("blocked") and pe_risk.get("reason"):
+        reasons.append(str(pe_risk["reason"]))
+
     if side_u == "AUX":
         u_cfg = cfg.get("up_s_tier") or {}
         min_ur = to_float(u_cfg.get("min_market_up_ratio"), 40.0)
         ban_ms = [int(x) for x in (u_cfg.get("ban_loss_months") or [1, 4])]
         if ur < min_ur:
             reasons.append(f"广度{ur:.0f}%<{min_ur:.0f}%·建议空仓")
-        if mon in ban_ms and is_loss:
+        if mon in ban_ms and is_loss and not pe_risk.get("blocked"):
             reasons.append(f"{mon}月财报亏损排雷")
     elif side_u == "UNDER":
         u_cfg = cfg.get("under_s_tier") or {}
@@ -1459,7 +1509,7 @@ def evaluate_v525_s_tier_defense(
             c_px = to_float((item or {}).get("close", (item or {}).get("price", (item or {}).get("sig_close", 0.0))), 0.0)
             if o_px > 0 and c_px > 0 and c_px < o_px - 1e-6:
                 reasons.append("信号日假阳真阴")
-        if mon in ban_ms and is_loss:
+        if mon in ban_ms and is_loss and not pe_risk.get("blocked"):
             reasons.append(f"{mon}月财报亏损排雷")
     else:
         up_cfg = cfg.get("up_s_tier") or {}
@@ -1471,7 +1521,7 @@ def evaluate_v525_s_tier_defense(
             reasons.append(f"广度{ur:.0f}%<{min_ur:.0f}%·建议空仓")
         if sector_zt_cnt is not None and sec_zt < min_zt:
             reasons.append(f"同行业涨停{sec_zt}<{min_zt}家")
-        if mon in ban_ms and is_loss:
+        if mon in ban_ms and is_loss and not pe_risk.get("blocked"):
             reasons.append(f"{mon}月财报亏损排雷")
 
     is_pass = len(reasons) == 0
