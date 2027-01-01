@@ -2554,7 +2554,6 @@ function getUnifiedUniverseCodesV49() {
   (V49.yesterday3LineSnap || []).forEach(x => { const c = normalizeCode6(x && x.code); if (c) set.add(c); });
   Object.keys(V49.yesterdayHunterArchive || {}).forEach(c => { const nc = normalizeCode6(c); if (nc) set.add(nc); });
   Object.keys(V49.auctionDualMap || {}).forEach(c => { const nc = normalizeCode6(c); if (nc) set.add(nc); });
-  Object.keys(V49.shallowGoldMap || {}).forEach(c => { const nc = normalizeCode6(c); if (nc) set.add(nc); });
   Object.keys(V49.darkInflowMap || {}).forEach(c => { const nc = normalizeCode6(c); if (nc) set.add(nc); });
   Object.keys(V49.kwResonanceMap || {}).forEach(c => { const nc = normalizeCode6(c); if (nc) set.add(nc); });
   Object.keys(V49.antiNukeLongLegMap || {}).forEach(c => { const nc = normalizeCode6(c); if (nc) set.add(nc); });
@@ -2575,14 +2574,13 @@ function isUrgentOrSellCodeV49(c) {
 }
 
 function syncSafePoolsFromStateV515() {
-  const sgMap = {};
   const dMap = {};
   const hasVerifiedLiveDark = Boolean(V49.liveDarkScanTs && V49.liveDarkInflowMap && typeof V49.liveDarkInflowMap === "object");
   if (hasVerifiedLiveDark) {
     Object.keys(V49.liveDarkInflowMap).forEach((c) => {
       const rec = V49.liveDarkInflowMap[c];
       if (!rec) return;
-      rec.dual_resonance_safe = Boolean(sgMap[c]);
+      rec.dual_resonance_safe = false;
       dMap[c] = rec;
     });
   } else {
@@ -2591,7 +2589,6 @@ function syncSafePoolsFromStateV515() {
       if (c) dMap[c] = it;
     });
   }
-  V49.shallowGoldMap = sgMap;
   V49.darkInflowMap = dMap;
   // V58.3 启动时静默预热暗吸候选(仅数只)的300日筹码缓存，确保手机与电脑无需滚动即刻算出完全一致的压力空间与合格只数
   const _dkCodesBoot = Object.keys(dMap);
@@ -2644,7 +2641,7 @@ function filterCodesByActiveCabinV49(masterKey, subKey, cohortMode, includeExpir
     if (includeExpired || typeof filterExpiredPicksV514 !== "function") return arr;
     return filterExpiredPicksV514(arr, masterKey).codes;
   };
-  if (!V49.shallowGoldMap || !V49.darkInflowMap || !V49.kwResonanceMap || !V49.antiNukeLongLegMap || !V49.xushiTailMap) syncSafePoolsFromStateV515();
+  if (!V49.darkInflowMap || !V49.kwResonanceMap || !V49.antiNukeLongLegMap || !V49.xushiTailMap) syncSafePoolsFromStateV515();
   if (masterKey === "XUSHI_TAIL") {
     const xm = V49.xushiTailMap || {};
     const xcodes = Object.keys(xm);
@@ -3588,14 +3585,6 @@ function getStockTimingBadgeV50(it, row, hRec) {
     const _diOk = (it.uv && it.uv.verdictTone === "buy");
     return { text: _diOk ? "🧲水下暗吸·真流入" : "🧲水下暗吸·观察", cls: _diOk ? "tm-now" : "tm-wait" };
   }
-  if (V49.shallowGoldMap && V49.shallowGoldMap[it.code]) {
-    const _sgItem = V49.shallowGoldMap[it.code];
-    const _sgSigD = String((_sgItem && _sgItem.signal_date) || "").slice(0, 10);
-    const _sgIsPrep = Boolean(!isTradeDay || mins < 565 || mins >= 900 || (_sgSigD && _sgSigD >= bj.ymd));
-    return _sgIsPrep
-      ? { text: `🔵${sch.prepShort}09:25浅水直买`, cls: "tm-next" }
-      : { text: "🌊浅水金矿·09:25直买", cls: "tm-now" };
-  }
   if (V49.shadowMap && V49.shadowMap[it.code]) {
     const _shItem = V49.shadowMap[it.code];
     const _shAvoid = (_shItem.phase_type === "avoid" || _shItem.mode === "avoid_alert");
@@ -4069,7 +4058,7 @@ function renderLeftPoolCardsV49(autoSelectFirst = false) { if (V49.masterPool ==
     const anRec = (V49.antiNukeLongLegMap && V49.antiNukeLongLegMap[c]) || null;
     const xsRec = (V49.xushiTailMap && V49.xushiTailMap[c]) || null;
     const smRec = (V49.shadowMap && V49.shadowMap[c]) || null;
-    const sgRec = (V49.shallowGoldMap && V49.shallowGoldMap[c]) || null;
+    const sgRec = null;
     const diRec = (V49.darkInflowMap && V49.darkInflowMap[c]) || null;
     const px = Number(qt.price || row.price || (kwRec && kwRec.price) || (anRec && anRec.price) || (xsRec && xsRec.price) || (diRec && diRec.price) || (sgRec && sgRec.price) || anc.c || (adRec && adRec.prev_close) || (smRec && smRec.prev_close) || 0);
     const prevC = Number(qt.prevClose || row.prev_close || (kwRec && kwRec.prev_close) || (anRec && anRec.prev_close) || (xsRec && xsRec.prev_close) || (diRec && diRec.prev_close) || (sgRec && sgRec.prev_close) || anc.c || (adRec && adRec.prev_close) || (smRec && smRec.prev_close) || px);
@@ -4603,21 +4592,6 @@ function renderLeftPoolCardsV49(autoSelectFirst = false) { if (V49.masterPool ==
             <div>${_anWinBdg}${bdgHtml || `<b style="color:#fdba74;">🦵 ${esc(an.track_label || "反核大长腿")}</b>`}</div>
             <div>09:25买带 <b>${esc(an.buy_band || "-6.5%~-0.3%")}</b>（目标价 <b>${Number(an.buy_lo_px || 0).toFixed(2)}~${Number(an.buy_hi_px || 0).toFixed(2)}</b>）｜ 市值 <b>${Number(an.float_mv || 0).toFixed(1)}亿</b> · Db <b>${Number(an.d_break || 0).toFixed(2)}天</b></div>
             <div style="color:var(--txt-3);font-size:10.5px;">卖法：${esc(an.sell_rule || "SW3")} ｜ 口径：${esc(an.bench_txt || "")}</div>
-          </div>`;
-        })() : ""}
-        ${(V49.shallowGoldMap && V49.shallowGoldMap[it.code]) ? (() => {
-          const sg = V49.shallowGoldMap[it.code];
-          const _isLiveCardV523 = Boolean(sch.isTodayTrade && Number(bj.minutesOfDay || 0) >= 565 && Number(bj.minutesOfDay || 0) < 900);
-          const obTxt = _isLiveCardV523
-            ? ((sg.bid_ask_ratio_5 != null) ? `五档委比 <b>${Number(sg.bid_ask_ratio_5) >= 0 ? "+" : ""}${Number(sg.bid_ask_ratio_5).toFixed(1)}%</b>` : "五档委比 <b>⏳等09:25</b>")
-            : "五档委比 <b>⏳等09:25</b>";
-          const amtTxt = (sg.auc_amt_wan != null && Number(sg.auc_amt_wan) > 0)
-            ? `竞价额 <b>${Number(sg.auc_amt_wan).toFixed(0)}万</b>`
-            : ((sg.day_amt_wan != null && Number(sg.day_amt_wan) > 0) ? `昨/今成交额 <b>${Number(sg.day_amt_wan).toFixed(0)}万</b>` : "");
-          const microStr = [obTxt, amtTxt].filter(Boolean).join(" · ");
-          return `<div style="margin-top:6px;padding:6px 8px;border-radius:7px;background:rgba(14,165,233,0.09);border:1px solid rgba(14,165,233,0.45);font-size:11px;color:var(--txt-2);line-height:1.5;">
-            <div><span style="color:#7dd3fc;font-weight:800;">🌊 浅水低开金矿（09:25直买）</span> ｜ 市值 <b>${Number(sg.float_mv || 0).toFixed(1)}亿</b> · ov05 <b>${Number(sg.ov05 || 0).toFixed(1)}%</b> · 压力空间 <b>${Number(sg.res_dist_pct || 0).toFixed(1)}%</b></div>
-            <div>买带 <b>${Number(sg.buy_lo_px || 0).toFixed(2)}~${Number(sg.buy_hi_px || 0).toFixed(2)}</b> (-3.0%~-0.3%) ｜ ${microStr ? `参考：${microStr} ｜ ` : ""}SW3机械退出</div>
           </div>`;
         })() : ""}
         ${(V49.darkInflowMap && V49.darkInflowMap[it.code]) ? (() => {

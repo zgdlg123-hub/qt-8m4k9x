@@ -712,16 +712,11 @@ def main():
     # =========================================================================
     print("\n=== [13/22] 阶段二实证全链路 SSOT 与物理清旧零僵尸门禁 ===")
     p2_cfg = sr.get("phase2_empirical_ssot") or {}
-    sg_cfg = p2_cfg.get("shallow_low_open_gold") or {}
     dc_cfg = p2_cfg.get("dual_core_gray_rules") or {}
     p2_sec = p2_cfg.get("p2_sector_top3_only") or {}
     cards_8 = p2_cfg.get("home_combat_cards_8") or []
     check(
         bool(p2_cfg.get("enabled"))
-        and bool(sg_cfg.get("enabled"))
-        and abs(float(sg_cfg.get("float_mv_max_yi", 0)) - 25.0) < 1e-6
-        and abs(float(sg_cfg.get("ov05_max_pct", 0)) - 10.0) < 1e-6
-        and abs(float(sg_cfg.get("res_dist_min_pct", 0)) - 4.0) < 1e-6
         and bool(dc_cfg.get("enabled"))
         and int(dc_cfg.get("resonance_clean_min_cnt") or 0) == 4
         and abs(float(dc_cfg.get("min_amt_wan", 0)) - 6000.0) < 1e-6
@@ -736,10 +731,9 @@ def main():
     check(
         "def get_phase2_empirical_ssot" in core_txt
         and "def evaluate_dual_core_gray_rules" in core_txt
-        and "def evaluate_shallow_low_open_gold" in core_txt
         and "def filter_p2_sector_top3" in core_txt
         and "attach_phase2_auction_dual_core_py" in wd_txt
-        and "build_dark_inflow_and_shallow_gold_pools_py" in wd_txt,
+        and "build_dark_inflow_pool_py" in wd_txt,
         "core_v98.py 与 watch_dashboard.py 已全量接入阶段二实证引擎与服务端预组装",
     )
     check(
@@ -753,13 +747,6 @@ def main():
     dr_txt = read_text(dr_path) if os.path.exists(dr_path) else ""
     wf_brief_path = os.path.join(BASE_DIR, ".github", "workflows", "auto_brief_and_review.yml")
     wf_brief_txt = read_text(wf_brief_path) if os.path.exists(wf_brief_path) else ""
-    check(
-        float(sg_cfg.get("min_price", 0.0)) >= 3.0
-        and float(sg_cfg.get("min_avg_amt20_wan", 0.0)) >= 5000.0
-        and "min_avg_amt20_wan" in core_txt
-        and "min_avg_amt20_wan" in wd_txt,
-        "浅水低开金矿已补齐 min_price>=3.0 与 min_avg_amt20_wan>=5000.0 排雷硬闸（全链路对齐）",
-    )
     check(
         "双通道回执" in auc_full_txt
         and "双通道回执" in dr_txt

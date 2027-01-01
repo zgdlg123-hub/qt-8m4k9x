@@ -858,24 +858,6 @@
   "phase2_empirical_ssot": {
     "enabled": true,
     "updated_at": "2026-12-24 14:55:00 CST",
-    "shallow_low_open_gold": {
-      "enabled": true,
-      "card_title": "🌊 浅水低开金矿（09:25直买）",
-      "gap_min_pct": -3.0,
-      "gap_max_pct": -0.3,
-      "float_mv_max_yi": 25.0,
-      "ov05_max_pct": 10.0,
-      "res_dist_min_pct": 4.0,
-      "g60_max_pct": 35.0,
-      "min_price": 3.0,
-      "min_avg_amt20_wan": 5000.0,
-      "exclude_yest_zt": true,
-      "exclude_yest_lianban": true,
-      "exclude_yest_bomb": true,
-      "buy_window": "09:25 直买（可选半仓分批防盘中回撤）",
-      "exit_rule": "V55.6 统一退出（+4.0%卖半抬+0.3%保本 / 余半留半不封顶·回撤4.5%或反核水下6.5%移动止盈 / ATR自适应核损）",
-      "oos_note": "阶段一实证：低位浅水低开+小微盘+轻套+足空间，09:25直买SW3退出"
-    },
     "dual_core_gray_rules": {
       "enabled": true,
       "keep_all_stocks": true,
@@ -1045,9 +1027,6 @@
       "min_avg_amt20_wan": 5000.0,
       "float_mv_max_yi": 80.0,
       "elite_light_mv_max_yi": 60.0
-    },
-    "shallow_gold": {
-      "float_mv_max_yi": 25.0
     },
     "dark_inflow": {
       "float_mv_max_yi": 40.0

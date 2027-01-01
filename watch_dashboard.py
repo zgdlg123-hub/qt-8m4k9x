@@ -3763,7 +3763,7 @@ def export_daily_anchor_lite_json(state_obj: dict) -> None:
         print(f"ℹ️ 导出日线轻索引跳过: {_anc_err}", flush=True)
 
 
-def build_dark_inflow_and_shallow_gold_pools_py(state_obj: dict) -> None:
+def build_dark_inflow_pool_py(state_obj: dict) -> None:
     """
     V51.7 专业量化版·双轨安全低吸独立引擎（零侵入现有 V51.2 三线/猎手规则）：
       一、共同真安全底线（放开亏损/PE一刀切，全面纳入 15~600亿 微盘与中小盘）：
@@ -4029,9 +4029,6 @@ def build_dark_inflow_and_shallow_gold_pools_py(state_obj: dict) -> None:
             sym = ("sh" if c.startswith("6") else "sz") + c
             return qt_safe_all.get(sym) or qt_safe_all.get(c) or {}
 
-        # 3) V58.41 已彻底移除下架的 shallow_gold_pool 僵尸算力（基因已并入P3）
-        shallow_gold_pool = []
-        shallow_code_set = set()
 
         # 4) 模式 B：🧲 水下暗吸（腾讯零封锁全主板初筛 -10%~+2.0% + 四源校准明暗盘双正）
         dark_cand_rows = []
@@ -4104,7 +4101,7 @@ def build_dark_inflow_and_shallow_gold_pools_py(state_obj: dict) -> None:
             tier_key = "UNDERWATER" if hit_a else "FLAT_RED"
             tier_label = "💎A·深水明暗双正" if hit_a else "🟢B·低位明洗暗吸"
             deep_drop_warn = False
-            is_dual_res = c in shallow_code_set
+            is_dual_res = False
 
             dark_inflow_pool.append({
                 "code": c,
@@ -4176,25 +4173,23 @@ def build_dark_inflow_and_shallow_gold_pools_py(state_obj: dict) -> None:
         dark_inflow_pool = dark_inflow_pool[:25]
 
         state_obj.pop("steady_box_pool", None)
-        state_obj["shallow_gold_pool"] = []  # 独立浅水低开金矿已下架（基因已并入P3）
+        state_obj.pop(None)
         state_obj["dark_inflow_pool"] = dark_inflow_pool
         state_obj["safe_pools_meta"] = {
             "updated_at": now_s,
             "trade_date": trade_date,
-            "shallow_gold_cnt": 0,
             "dark_cnt": len(dark_inflow_pool),
             "dual_cnt": sum(1 for r in dark_inflow_pool if r.get("dual_resonance_safe")),
             "probed_cnt": len(dark_probe_codes),
             "ver": "V51.8_PHASE2_SSOT",
         }
         print(
-            f"🛡️ [V51.8阶段二] 独立实战池构建完成: 🌊浅水低开金矿 {len(shallow_gold_pool)} 只 | 🧲水下暗吸 {len(dark_inflow_pool)} 只 (腾讯探针 {len(dark_probe_codes)} 只, {time.time() - t0:.2f}s)",
+            f"🛡️ [V51.8阶段二] 独立实战池构建完成: 🧲水下暗吸 {len(dark_inflow_pool)} 只 (腾讯探针 {len(dark_probe_codes)} 只, {time.time() - t0:.2f}s)",
             flush=True,
         )
     except Exception as _sp_err:
         print(f"ℹ️ [V51.8阶段二] 独立实战池构建跳过: {_sp_err}", flush=True)
         state_obj.pop("steady_box_pool", None)
-        state_obj.setdefault("shallow_gold_pool", [])
         state_obj.setdefault("dark_inflow_pool", [])
 
 
@@ -4472,23 +4467,15 @@ def attach_v525_s_tier_defense_py(state_obj: dict) -> None:
             if ev["v525_is_s"]:
                 s_un_cnt += 1
 
-        # 4) 浅水低开金矿池 shallow_gold_pool（统一接 V52.5 大盘上涨>=40% + 1/4月亏损排雷开关）
-        for sg in (state_obj.get("shallow_gold_pool") or []):
-            if not isinstance(sg, dict):
-                continue
-            ev = v98.evaluate_v525_s_tier_defense(
-                sg, side="AUX", up_ratio=up_ratio, sector_zt_cnt=None, sh_open_pct=sh_open_pct, trade_date_str=td_str
-            )
-            sg.update(ev)
 
         hot_secs = sorted([(k, int(v)) for k, v in sec_zt_map.items() if int(v) >= 4], key=lambda x: -x[1])[:8]
         tot_s = s_up_cnt + s_un_cnt
         if up_ratio < 40.0:
-            banner = f"🛡️ V58.41防守日：全市场上涨{up_ratio:.1f}%<40%，非S级标的已灰显，建议空仓观望"
+            banner = f"🛡️ V58.42防守日：全市场上涨{up_ratio:.1f}%<40%，非S级标的已灰显，建议空仓观望"
         elif tot_s > 0:
-            banner = f"🔥 V58.41主攻日：广度{up_ratio:.1f}% · 命中S级主攻 {tot_s} 只（追强{s_up_cnt} / 水下{s_un_cnt}）"
+            banner = f"🔥 V58.42主攻日：广度{up_ratio:.1f}% · 命中S级主攻 {tot_s} 只（追强{s_up_cnt} / 水下{s_un_cnt}）"
         else:
-            banner = f"⚪ V58.41观望日：广度{up_ratio:.1f}%达标但暂无满足S级主攻标的，非S级已灰显"
+            banner = f"⚪ V58.42观望日：广度{up_ratio:.1f}%达标但暂无满足S级主攻标的，非S级已灰显"
 
         state_obj["v525_s_tier_summary"] = {
             "enabled": True,
@@ -5214,7 +5201,7 @@ def purge_v5839_static_pe_and_blackswan_py(state_obj: dict) -> None:
             return False
 
         purged_cnt = 0
-        for pk in ("rows", "dark_inflow_pool", "shallow_gold_pool", "kw_resonance_pool", "anti_nuke_longleg_pool", "xushi_tail_pool", "pre_launch_pool"):
+        for pk in ("rows", "dark_inflow_pool", "kw_resonance_pool", "anti_nuke_longleg_pool", "xushi_tail_pool", "pre_launch_pool"):
             arr = state_obj.get(pk)
             if isinstance(arr, list) and arr:
                 kept = [x for x in arr if not _is_blocked(x)]
@@ -5236,8 +5223,8 @@ def render_outputs(state_obj, charts_map):
     state_obj = apply_v496_news_lhb_and_yesterday_py(state_obj)
     state_obj = attach_pre_launch_pool_to_state(state_obj)
     export_daily_anchor_lite_json(state_obj); export_xushi_401_base_json(state_obj)
-    # V51.8 独立实战池（🌊浅水低开金矿 + 🧲水下暗吸）与竞价双核三灰显服务端预组装
-    build_dark_inflow_and_shallow_gold_pools_py(state_obj)
+    # V51.8 独立实战池（🧲水下暗吸）与竞价双核三灰显服务端预组装
+    build_dark_inflow_pool_py(state_obj)
     attach_phase2_auction_dual_core_py(state_obj)
     attach_v525_s_tier_defense_py(state_obj)
     build_v53_kw_resonance_pool_py(state_obj)

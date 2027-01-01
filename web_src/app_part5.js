@@ -277,7 +277,7 @@ async function bootV49SuperCockpit() {
 }
 
 /* ==================== V51.14 永久防旧缓存四重引擎（交易日自动清临时缓存 + 实时优先判定 + 顶部新鲜度状态灯 + 新版网页自动热检） ==================== */
-const DWL_APP_BUILD_VER_V5114 = "V58.41";
+const DWL_APP_BUILD_VER_V5114 = "V58.42";
 const DWL_LAST_TRADING_YMD_KEY_V5114 = "DWL_V5114_LAST_TRADING_YMD";
 let _lastVerCheckTsV5114 = 0;
 
@@ -2739,7 +2739,7 @@ async function scanDarkInflowLiveV517(isManual = false) {
 
   const newsExSet = new Set(((STATE && Array.isArray(STATE.news_excluded_codes)) ? STATE.news_excluded_codes : []).map(normalizeCode6));
   const lhbMineObj = (STATE && STATE.lhb_mines_map && typeof STATE.lhb_mines_map === "object") ? STATE.lhb_mines_map : {};
-  const steadySet = new Set(Object.keys(V49.shallowGoldMap || {}));
+  const steadySet = new Set();
 
   try {
     // 第1级（主通道）：从本地 ANCHOR_MAP 提取低中位非ST主板代码池，直接用腾讯 qt.gtimg.cn 极速批量扫（绕开东财28页限流！）

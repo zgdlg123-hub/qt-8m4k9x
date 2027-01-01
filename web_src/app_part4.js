@@ -701,7 +701,7 @@ function refreshRightCabinLiveHeaderAndOb5V49() {
       `;
     } else if (_bsR.loPx > 0 && _bsR.hiPx > 0) {
       const _isP2TailWin = (_lkR === "P2_GAP_K3" && _bjR.hm >= "14:45" && _bjR.hm <= "14:56");
-      const _isSbPool = Boolean(V49.shallowGoldMap && V49.shallowGoldMap[c]);
+      const _isSbPool = false;
       const _isDiPool = Boolean(V49.darkInflowMap && V49.darkInflowMap[c]);
       const _isThreeLineLocked = Boolean(_lkR && !_isP2TailWin && _bjR.hm > _cutHm);
       let _liveBuyHint = "";
@@ -2628,7 +2628,7 @@ function updateTopClockAndMacroPillsV49() {
       : (_schBan.isAfterCloseOrOffDay
         ? ` ｜ 🌙收盘全A红盘 ${upR525.toFixed(1)}% · 明早09:25实时红盘≥55%自动解冻`
         : " ｜ 📡正在拉取全A股实时红盘率(≥55%自动解冻昨晚防守)");
-    const rawBanner575 = String(v525Sum.defense_banner || "🛡️ V58.41 气象已就绪").replace(/V58\.\d+/g, "V58.41");
+    const rawBanner575 = String(v525Sum.defense_banner || "🛡️ V58.42 气象已就绪").replace(/V58\.\d+/g, "V58.42");
     v525Txt.textContent = rawBanner575 + ouSuffix;
     if (ouObj.valid && ouObj.ratio >= 55.0) {
       v525Bar.style.borderColor = "rgba(52,211,153,0.72)";

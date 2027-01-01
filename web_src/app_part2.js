@@ -955,10 +955,6 @@ function evalUnifiedBuyVerdictV51(code) {
           verdictBadge = _adUnfrozen ? "🔥09:25强反抽解冻·可买" : (_isAdSPlus ? "👑S+核爆·可买" : (sch.isAfterCloseOrOffDay ? "⚡双核无风险·等09:25" : "🟢双核无风险·可买"));
           verdictSummary = `⚡ 09:25竞价双核G6无风险池达标${_isAdSPlus ? "（👑S+核爆: 水下Db≤0.8+双控A · 6年OOS 90.5%）" : ""}${_adGrayEff.softWallDowngraded ? ` · ${_adGrayEff.softNote}` : ""}，按优先级关注，SW3或+10%退出。`;
         }
-      } else if (board.isMainboardNonSt && V49.shallowGoldMap && V49.shallowGoldMap[c]) {
-        canBuyNow = !sch.isAfterCloseOrOffDay; qualTier = 2; verdictTone = sch.isAfterCloseOrOffDay ? "wait" : "buy";
-        verdictBadge = sch.isAfterCloseOrOffDay ? "🌊浅水金矿·等09:25" : "🟢浅水金矿·09:25直买";
-        verdictSummary = `🌊 浅水低开金矿达标（流通≤25亿·ov05≤10%·压力空间≥4%·g60≤35%·剔昨涨停/炸板），09:25落入[-3.0%,-0.3%)直买，SW3机械退出。`;
       } else if (vwap > 0 && px < vwap * 0.985) {
         canBuyNow = false; qualTier = 0; verdictTone = "wait";
         verdictBadge = "⚠️破均线观望";
@@ -985,7 +981,7 @@ function evalUnifiedBuyVerdictV51(code) {
   const cutoffHm = lineKey === "P1_ZT_LOW" ? "10:15" : "10:30";
 
   const _isDarkInflowPoolV5127 = Boolean(V49.darkInflowMap && V49.darkInflowMap[c]);
-  const _sgRecV5127 = (V49.shallowGoldMap && V49.shallowGoldMap[c]) || null;
+  const _sgRecV5127 = null;
   const _adRecV5127 = (V49.auctionDualMap && V49.auctionDualMap[c]) || null;
   let buyBandSpec = {
     modeLabel: "自选均线观察",
@@ -1474,8 +1470,6 @@ function computeUnifiedScore100(code) {
     actTag = uv51.verdictBadge;
     actCls = uv51.verdictTone === "buy" ? "act-buy" : (uv51.verdictTone === "ban" ? "act-sell" : "act-wait");
     line3Action = `③ <b>竞价双核裁决</b>：09:25买带 ${_adSc.buy_band || ""}，${uv51.verdictSummary}`;
-  } else if (V49.shallowGoldMap && V49.shallowGoldMap[c]) {
-    condTag = "🌊浅水低开金矿";
     actTag = uv51.verdictBadge;
     actCls = uv51.verdictTone === "buy" ? "act-buy" : (uv51.verdictTone === "ban" ? "act-sell" : "act-wait");
     line3Action = `③ <b>浅水金矿裁决</b>：09:25开盘 -3.0%~-0.3% 且正委比直买，${uv51.verdictSummary}`;

@@ -1378,9 +1378,6 @@ def collect_active_stocks_from_state(state_obj: dict[str, Any], holdings_path: s
     for it in (state_obj.get("dark_inflow_pool") or [])[:6]:
         if isinstance(it, dict):
             _add(it, "水下暗吸")
-    for it in (state_obj.get("shallow_gold_pool") or [])[:6]:
-        if isinstance(it, dict):
-            _add(it, "浅水低开金矿")
 
     merged: dict[str, dict[str, Any]] = {}
     for s in stocks:
@@ -1415,7 +1412,7 @@ def enrich_state_with_gemini_intel(state_obj: dict[str, Any], force: bool = Fals
         state_obj["gemini_intel_map"] = intel_map
         state_obj["gemini_intel_meta"] = meta
 
-        for list_key in ("rows", "kw_resonance_pool", "anti_nuke_longleg_pool", "xushi_tail_pool", "dark_inflow_pool", "shallow_gold_pool"):
+        for list_key in ("rows", "kw_resonance_pool", "anti_nuke_longleg_pool", "xushi_tail_pool", "dark_inflow_pool"):
             arr = state_obj.get(list_key)
             if isinstance(arr, list):
                 for it in arr:

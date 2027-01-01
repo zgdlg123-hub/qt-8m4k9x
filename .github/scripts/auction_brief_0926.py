@@ -1102,7 +1102,7 @@ def _enrich_final_pick_candidates(
         for pool_arr in (
             data_obj.get("rows") or [],
             (data_obj.get("auction_dual_core") or {}).get("items") or [],
-            data_obj.get("shallow_gold_pool") or [],
+            
             data_obj.get("kw_resonance_pool") or [],
             data_obj.get("anti_nuke_longleg_pool") or [],
             data_obj.get("xushi_tail_pool") or [],
@@ -1888,7 +1888,7 @@ def run_auction_brief() -> int:
             data.get("rows") or [],
             (data.get("auction_dual_core") or {}).get("items") or [],
             data.get("dark_inflow_pool") or [],
-            data.get("shallow_gold_pool") or [],
+            
             data.get("kw_resonance_pool") or [],
             data.get("anti_nuke_longleg_pool") or [],
             data.get("xushi_tail_pool") or [],

@@ -346,7 +346,7 @@ def run_daily_review() -> int:
     p2_dc_gray_rows = []
     p2_ob_snapshots = []
     try:
-        sg_pool = data.get("shallow_gold_pool") or []
+        sg_pool = []
         dc_obj = data.get("auction_dual_core") or (load_json_safe(Path("docs/shadow_arena_state.json"), {}).get("auction_dual_core") or {})
         dc_items = dc_obj.get("items") or []
         extra_codes = list(dict.fromkeys(

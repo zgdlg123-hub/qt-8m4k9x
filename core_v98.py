@@ -93,7 +93,7 @@ def get_v31_purification_ssot() -> dict:
 
 
 def get_phase2_empirical_ssot() -> dict:
-    """获取阶段二实证全链路 SSOT 参数（浅水低开金矿 / 竞价双核三灰显 / P2同板块前3核心 / 8卡布局）"""
+    """获取阶段二实证全链路 SSOT 参数（竞价双核三灰显 / P2同板块前3核心 / 7卡布局）"""
     base = dict(DEFAULT_STRATEGY_RULES.get("phase2_empirical_ssot") or {})
     live = STRATEGY_RULES.get("phase2_empirical_ssot") or {}
     if isinstance(live, dict):
@@ -1548,87 +1548,6 @@ def evaluate_v525_s_tier_defense(
     }
 
 
-def evaluate_shallow_low_open_gold(rec: dict, live_gap_pct=None) -> tuple:
-    """
-    🌊 浅水低开金矿（09:25直买）单票判定器（阶段一实证定案）：
-      - 主板非ST非退市
-      - 流通市值 <= 25亿 + ov05 <= 10% + 距3.8%统一因果压力位 >= 4.0% + g60 <= 35%
-      - 剔除昨涨停 / 昨连板 / 昨炸板未封
-      - 若提供 live_gap_pct（09:25 实时开盘涨幅），需满足 -3.0% <= gap < -0.3%
-    返回: (passed: bool, detail: dict)
-    """
-    cfg = (get_phase2_empirical_ssot().get("shallow_low_open_gold") or {})
-    if not bool(cfg.get("enabled", True)):
-        return False, {"reason": "disabled"}
-    code = str((rec or {}).get("code") or "").strip().zfill(6)
-    name = str((rec or {}).get("name") or "").strip()
-    if not (code.startswith("60") or code.startswith("00")):
-        return False, {"reason": "non_mainboard"}
-    if ("ST" in name.upper()) or ("退" in name):
-        return False, {"reason": "st_or_delist"}
-
-    try:
-        mv_yi = float((rec or {}).get("float_mv", 999.0))
-        ov05 = float((rec or {}).get("ov05", 99.0))
-        res_dist = float((rec or {}).get("res_dist_pct", -1.0))
-        g60 = float((rec or {}).get("g60", 99.0))
-        px_raw = (rec or {}).get("price", (rec or {}).get("last_close", None))
-        px_val = float(px_raw) if px_raw not in (None, "") else None
-        amt20_raw = (rec or {}).get("avg_amt20_wan", (rec or {}).get("amt20_wan", None))
-        amt20_val = float(amt20_raw) if amt20_raw not in (None, "") else None
-    except Exception:
-        return False, {"reason": "bad_numeric"}
-
-    mv_max = float(cfg.get("float_mv_max_yi", 25.0))
-    ov_max = float(cfg.get("ov05_max_pct", 10.0))
-    res_min = float(cfg.get("res_dist_min_pct", 4.0))
-    g60_max = float(cfg.get("g60_max_pct", 35.0))
-    min_price = float(cfg.get("min_price", 3.0))
-    min_avg_amt20 = float(cfg.get("min_avg_amt20_wan", 5000.0))
-    gap_lo = float(cfg.get("gap_min_pct", -3.0))
-    gap_hi = float(cfg.get("gap_max_pct", -0.3))
-
-    if px_val is not None and px_val < min_price:
-        return False, {"reason": f"price<{min_price}"}
-    if amt20_val is not None and amt20_val < min_avg_amt20:
-        return False, {"reason": f"avg_amt20<{min_avg_amt20}"}
-    if mv_yi <= 0 or mv_yi > mv_max:
-        return False, {"reason": f"mv>{mv_max}"}
-    if ov05 > ov_max:
-        return False, {"reason": f"ov05>{ov_max}"}
-    if res_dist < res_min:
-        return False, {"reason": f"res_dist<{res_min}"}
-    if g60 > g60_max:
-        return False, {"reason": f"g60>{g60_max}"}
-
-    if bool(cfg.get("exclude_yest_zt", True)) and bool((rec or {}).get("yest_zt", False)):
-        return False, {"reason": "yest_zt"}
-    if bool(cfg.get("exclude_yest_lianban", True)) and bool((rec or {}).get("yest_lianban", False)):
-        return False, {"reason": "yest_lianban"}
-    if bool(cfg.get("exclude_yest_bomb", True)) and bool((rec or {}).get("yest_bomb", False)):
-        return False, {"reason": "yest_bomb"}
-
-    gap_hit = None
-    if live_gap_pct is not None:
-        try:
-            gp = float(live_gap_pct)
-            gap_hit = (gap_lo <= gp < gap_hi)
-            if not gap_hit:
-                return False, {"reason": f"gap_out({gp:.2f}%)"}
-        except Exception:
-            pass
-
-    return True, {
-        "float_mv": round(mv_yi, 2),
-        "ov05": round(ov05, 2),
-        "res_dist_pct": round(res_dist, 2),
-        "g60": round(g60, 2),
-        "gap_lo": gap_lo,
-        "gap_hi": gap_hi,
-        "gap_hit": gap_hit,
-        "buy_window": str(cfg.get("buy_window") or "09:25 直买（可选半仓分批防盘中回撤）"),
-        "exit_rule": str(cfg.get("exit_rule") or "SW3 机械退出"),
-    }
 
 
 def filter_p2_sector_top3(p2_items: list, sector_fn=None, score_fn=None) -> list:
