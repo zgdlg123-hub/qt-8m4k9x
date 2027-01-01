@@ -1,0 +1,519 @@
+{
+  "000078": {
+    "lhb_mine": {
+      "hit": true,
+      "date": "2026-12-31",
+      "net_wan": -246.7,
+      "org_net_wan": 0.0,
+      "badge": "⚠️龙虎榜净卖排雷(-247万·备源)",
+      "source": "csv_fallback"
+    }
+  },
+  "000590": {
+    "lhb_mine": {
+      "hit": true,
+      "date": "2026-12-31",
+      "net_wan": -396.8,
+      "org_net_wan": 0.0,
+      "badge": "⚠️龙虎榜净卖排雷(-397万·备源)",
+      "source": "csv_fallback"
+    }
+  },
+  "000721": {
+    "lhb_mine": {
+      "hit": true,
+      "date": "2026-12-31",
+      "net_wan": -2976.5,
+      "org_net_wan": 0.0,
+      "badge": "⚠️龙虎榜净卖排雷(-2976万·备源)",
+      "source": "csv_fallback"
+    }
+  },
+  "000797": {
+    "lhb_mine": {
+      "hit": true,
+      "date": "2026-12-31",
+      "net_wan": -192.0,
+      "org_net_wan": 0.0,
+      "badge": "⚠️龙虎榜净卖排雷(-192万·备源)",
+      "source": "csv_fallback"
+    }
+  },
+  "000926": {
+    "lhb_mine": {
+      "hit": true,
+      "date": "2026-12-31",
+      "net_wan": -195.1,
+      "org_net_wan": 0.0,
+      "badge": "⚠️龙虎榜净卖排雷(-195万·备源)",
+      "source": "csv_fallback"
+    }
+  },
+  "001306": {
+    "lhb_mine": {
+      "hit": true,
+      "date": "2026-12-31",
+      "net_wan": -833.2,
+      "org_net_wan": 0.0,
+      "badge": "⚠️龙虎榜净卖排雷(-833万·备源)",
+      "source": "csv_fallback"
+    }
+  },
+  "002086": {
+    "lhb_mine": {
+      "hit": true,
+      "date": "2026-12-31",
+      "net_wan": -803.1,
+      "org_net_wan": 0.0,
+      "badge": "⚠️龙虎榜净卖排雷(-803万·备源)",
+      "source": "csv_fallback"
+    }
+  },
+  "002242": {
+    "lhb_mine": {
+      "hit": true,
+      "date": "2026-12-31",
+      "net_wan": -3204.4,
+      "org_net_wan": 0.0,
+      "badge": "⚠️龙虎榜净卖排雷(-3204万·备源)",
+      "source": "csv_fallback"
+    }
+  },
+  "002396": {
+    "lhb_mine": {
+      "hit": true,
+      "date": "2026-12-31",
+      "net_wan": -12198.5,
+      "org_net_wan": 0.0,
+      "badge": "⚠️龙虎榜净卖排雷(-12198万·备源)",
+      "source": "csv_fallback"
+    }
+  },
+  "002439": {
+    "lhb_mine": {
+      "hit": true,
+      "date": "2026-12-31",
+      "net_wan": -40056.8,
+      "org_net_wan": 0.0,
+      "badge": "⚠️龙虎榜净卖排雷(-40057万·备源)",
+      "source": "csv_fallback"
+    }
+  },
+  "002467": {
+    "lhb_mine": {
+      "hit": true,
+      "date": "2026-12-31",
+      "net_wan": -2039.8,
+      "org_net_wan": 0.0,
+      "badge": "⚠️龙虎榜净卖排雷(-2040万·备源)",
+      "source": "csv_fallback"
+    }
+  },
+  "002474": {
+    "lhb_mine": {
+      "hit": true,
+      "date": "2026-12-31",
+      "net_wan": -20341.8,
+      "org_net_wan": 0.0,
+      "badge": "⚠️龙虎榜净卖排雷(-20342万·备源)",
+      "source": "csv_fallback"
+    }
+  },
+  "002501": {
+    "lhb_mine": {
+      "hit": true,
+      "date": "2026-12-31",
+      "net_wan": -138.3,
+      "org_net_wan": 0.0,
+      "badge": "⚠️龙虎榜净卖排雷(-138万·备源)",
+      "source": "csv_fallback"
+    }
+  },
+  "002596": {
+    "lhb_mine": {
+      "hit": true,
+      "date": "2026-12-31",
+      "net_wan": -750.3,
+      "org_net_wan": 0.0,
+      "badge": "⚠️龙虎榜净卖排雷(-750万·备源)",
+      "source": "csv_fallback"
+    }
+  },
+  "002850": {
+    "lhb_mine": {
+      "hit": true,
+      "date": "2026-12-31",
+      "net_wan": -28984.9,
+      "org_net_wan": 0.0,
+      "badge": "⚠️龙虎榜净卖排雷(-28985万·备源)",
+      "source": "csv_fallback"
+    }
+  },
+  "003016": {
+    "lhb_mine": {
+      "hit": true,
+      "date": "2026-12-31",
+      "net_wan": -3182.6,
+      "org_net_wan": 0.0,
+      "badge": "⚠️龙虎榜净卖排雷(-3183万·备源)",
+      "source": "csv_fallback"
+    }
+  },
+  "600053": {
+    "lhb_mine": {
+      "hit": true,
+      "date": "2026-12-31",
+      "net_wan": -131.9,
+      "org_net_wan": 0.0,
+      "badge": "⚠️龙虎榜净卖排雷(-132万·备源)",
+      "source": "csv_fallback"
+    }
+  },
+  "600241": {
+    "lhb_mine": {
+      "hit": true,
+      "date": "2026-12-31",
+      "net_wan": -991.9,
+      "org_net_wan": 0.0,
+      "badge": "⚠️龙虎榜净卖排雷(-992万·备源)",
+      "source": "csv_fallback"
+    }
+  },
+  "600325": {
+    "lhb_mine": {
+      "hit": true,
+      "date": "2026-12-31",
+      "net_wan": -44.2,
+      "org_net_wan": 0.0,
+      "badge": "⚠️龙虎榜净卖排雷(-44万·备源)",
+      "source": "csv_fallback"
+    }
+  },
+  "600537": {
+    "lhb_mine": {
+      "hit": true,
+      "date": "2026-12-31",
+      "net_wan": -24.2,
+      "org_net_wan": 0.0,
+      "badge": "⚠️龙虎榜净卖排雷(-24万·备源)",
+      "source": "csv_fallback"
+    }
+  },
+  "600567": {
+    "lhb_mine": {
+      "hit": true,
+      "date": "2026-12-31",
+      "net_wan": -1389.3,
+      "org_net_wan": 0.0,
+      "badge": "⚠️龙虎榜净卖排雷(-1389万·备源)",
+      "source": "csv_fallback"
+    }
+  },
+  "600606": {
+    "lhb_mine": {
+      "hit": true,
+      "date": "2026-12-31",
+      "net_wan": -3716.5,
+      "org_net_wan": 0.0,
+      "badge": "⚠️龙虎榜净卖排雷(-3717万·备源)",
+      "source": "csv_fallback"
+    }
+  },
+  "600793": {
+    "lhb_mine": {
+      "hit": true,
+      "date": "2026-12-31",
+      "net_wan": -1337.2,
+      "org_net_wan": 0.0,
+      "badge": "⚠️龙虎榜净卖排雷(-1337万·备源)",
+      "source": "csv_fallback"
+    }
+  },
+  "603221": {
+    "lhb_mine": {
+      "hit": true,
+      "date": "2026-12-31",
+      "net_wan": -1287.2,
+      "org_net_wan": 0.0,
+      "badge": "⚠️龙虎榜净卖排雷(-1287万·备源)",
+      "source": "csv_fallback"
+    }
+  },
+  "603843": {
+    "lhb_mine": {
+      "hit": true,
+      "date": "2026-12-31",
+      "net_wan": -219.2,
+      "org_net_wan": 0.0,
+      "badge": "⚠️龙虎榜净卖排雷(-219万·备源)",
+      "source": "csv_fallback"
+    }
+  },
+  "603863": {
+    "lhb_mine": {
+      "hit": true,
+      "date": "2026-12-31",
+      "net_wan": -414.1,
+      "org_net_wan": 0.0,
+      "badge": "⚠️龙虎榜净卖排雷(-414万·备源)",
+      "source": "csv_fallback"
+    }
+  },
+  "603906": {
+    "lhb_mine": {
+      "hit": true,
+      "date": "2026-12-31",
+      "net_wan": -5003.5,
+      "org_net_wan": 0.0,
+      "badge": "⚠️龙虎榜净卖排雷(-5003万·备源)",
+      "source": "csv_fallback"
+    }
+  },
+  "605300": {
+    "lhb_mine": {
+      "hit": true,
+      "date": "2026-12-31",
+      "net_wan": -525.7,
+      "org_net_wan": 0.0,
+      "badge": "⚠️龙虎榜净卖排雷(-526万·备源)",
+      "source": "csv_fallback"
+    }
+  },
+  "_meta": {
+    "trade_date": "2026-12-31",
+    "updated_at": "2027-01-02 00:07:35",
+    "p3_ban_unlock_days": 30,
+    "unlock_30d_cnt": 0,
+    "risk_ann_15d_cnt": 0,
+    "earnings_loss_15d_cnt": 0,
+    "cb_risk_cnt": 0,
+    "ex_div_warn_cnt": 0,
+    "lhb_mines_local_cnt": 28
+  },
+  "_lhb_mines_map": {
+    "000078": {
+      "hit": true,
+      "date": "2026-12-31",
+      "net_wan": -246.7,
+      "org_net_wan": 0.0,
+      "badge": "⚠️龙虎榜净卖排雷(-247万·备源)",
+      "source": "csv_fallback"
+    },
+    "000590": {
+      "hit": true,
+      "date": "2026-12-31",
+      "net_wan": -396.8,
+      "org_net_wan": 0.0,
+      "badge": "⚠️龙虎榜净卖排雷(-397万·备源)",
+      "source": "csv_fallback"
+    },
+    "000721": {
+      "hit": true,
+      "date": "2026-12-31",
+      "net_wan": -2976.5,
+      "org_net_wan": 0.0,
+      "badge": "⚠️龙虎榜净卖排雷(-2976万·备源)",
+      "source": "csv_fallback"
+    },
+    "000797": {
+      "hit": true,
+      "date": "2026-12-31",
+      "net_wan": -192.0,
+      "org_net_wan": 0.0,
+      "badge": "⚠️龙虎榜净卖排雷(-192万·备源)",
+      "source": "csv_fallback"
+    },
+    "000926": {
+      "hit": true,
+      "date": "2026-12-31",
+      "net_wan": -195.1,
+      "org_net_wan": 0.0,
+      "badge": "⚠️龙虎榜净卖排雷(-195万·备源)",
+      "source": "csv_fallback"
+    },
+    "001306": {
+      "hit": true,
+      "date": "2026-12-31",
+      "net_wan": -833.2,
+      "org_net_wan": 0.0,
+      "badge": "⚠️龙虎榜净卖排雷(-833万·备源)",
+      "source": "csv_fallback"
+    },
+    "002086": {
+      "hit": true,
+      "date": "2026-12-31",
+      "net_wan": -803.1,
+      "org_net_wan": 0.0,
+      "badge": "⚠️龙虎榜净卖排雷(-803万·备源)",
+      "source": "csv_fallback"
+    },
+    "002242": {
+      "hit": true,
+      "date": "2026-12-31",
+      "net_wan": -3204.4,
+      "org_net_wan": 0.0,
+      "badge": "⚠️龙虎榜净卖排雷(-3204万·备源)",
+      "source": "csv_fallback"
+    },
+    "002396": {
+      "hit": true,
+      "date": "2026-12-31",
+      "net_wan": -12198.5,
+      "org_net_wan": 0.0,
+      "badge": "⚠️龙虎榜净卖排雷(-12198万·备源)",
+      "source": "csv_fallback"
+    },
+    "002439": {
+      "hit": true,
+      "date": "2026-12-31",
+      "net_wan": -40056.8,
+      "org_net_wan": 0.0,
+      "badge": "⚠️龙虎榜净卖排雷(-40057万·备源)",
+      "source": "csv_fallback"
+    },
+    "002467": {
+      "hit": true,
+      "date": "2026-12-31",
+      "net_wan": -2039.8,
+      "org_net_wan": 0.0,
+      "badge": "⚠️龙虎榜净卖排雷(-2040万·备源)",
+      "source": "csv_fallback"
+    },
+    "002474": {
+      "hit": true,
+      "date": "2026-12-31",
+      "net_wan": -20341.8,
+      "org_net_wan": 0.0,
+      "badge": "⚠️龙虎榜净卖排雷(-20342万·备源)",
+      "source": "csv_fallback"
+    },
+    "002501": {
+      "hit": true,
+      "date": "2026-12-31",
+      "net_wan": -138.3,
+      "org_net_wan": 0.0,
+      "badge": "⚠️龙虎榜净卖排雷(-138万·备源)",
+      "source": "csv_fallback"
+    },
+    "002596": {
+      "hit": true,
+      "date": "2026-12-31",
+      "net_wan": -750.3,
+      "org_net_wan": 0.0,
+      "badge": "⚠️龙虎榜净卖排雷(-750万·备源)",
+      "source": "csv_fallback"
+    },
+    "002850": {
+      "hit": true,
+      "date": "2026-12-31",
+      "net_wan": -28984.9,
+      "org_net_wan": 0.0,
+      "badge": "⚠️龙虎榜净卖排雷(-28985万·备源)",
+      "source": "csv_fallback"
+    },
+    "003016": {
+      "hit": true,
+      "date": "2026-12-31",
+      "net_wan": -3182.6,
+      "org_net_wan": 0.0,
+      "badge": "⚠️龙虎榜净卖排雷(-3183万·备源)",
+      "source": "csv_fallback"
+    },
+    "600053": {
+      "hit": true,
+      "date": "2026-12-31",
+      "net_wan": -131.9,
+      "org_net_wan": 0.0,
+      "badge": "⚠️龙虎榜净卖排雷(-132万·备源)",
+      "source": "csv_fallback"
+    },
+    "600241": {
+      "hit": true,
+      "date": "2026-12-31",
+      "net_wan": -991.9,
+      "org_net_wan": 0.0,
+      "badge": "⚠️龙虎榜净卖排雷(-992万·备源)",
+      "source": "csv_fallback"
+    },
+    "600325": {
+      "hit": true,
+      "date": "2026-12-31",
+      "net_wan": -44.2,
+      "org_net_wan": 0.0,
+      "badge": "⚠️龙虎榜净卖排雷(-44万·备源)",
+      "source": "csv_fallback"
+    },
+    "600537": {
+      "hit": true,
+      "date": "2026-12-31",
+      "net_wan": -24.2,
+      "org_net_wan": 0.0,
+      "badge": "⚠️龙虎榜净卖排雷(-24万·备源)",
+      "source": "csv_fallback"
+    },
+    "600567": {
+      "hit": true,
+      "date": "2026-12-31",
+      "net_wan": -1389.3,
+      "org_net_wan": 0.0,
+      "badge": "⚠️龙虎榜净卖排雷(-1389万·备源)",
+      "source": "csv_fallback"
+    },
+    "600606": {
+      "hit": true,
+      "date": "2026-12-31",
+      "net_wan": -3716.5,
+      "org_net_wan": 0.0,
+      "badge": "⚠️龙虎榜净卖排雷(-3717万·备源)",
+      "source": "csv_fallback"
+    },
+    "600793": {
+      "hit": true,
+      "date": "2026-12-31",
+      "net_wan": -1337.2,
+      "org_net_wan": 0.0,
+      "badge": "⚠️龙虎榜净卖排雷(-1337万·备源)",
+      "source": "csv_fallback"
+    },
+    "603221": {
+      "hit": true,
+      "date": "2026-12-31",
+      "net_wan": -1287.2,
+      "org_net_wan": 0.0,
+      "badge": "⚠️龙虎榜净卖排雷(-1287万·备源)",
+      "source": "csv_fallback"
+    },
+    "603843": {
+      "hit": true,
+      "date": "2026-12-31",
+      "net_wan": -219.2,
+      "org_net_wan": 0.0,
+      "badge": "⚠️龙虎榜净卖排雷(-219万·备源)",
+      "source": "csv_fallback"
+    },
+    "603863": {
+      "hit": true,
+      "date": "2026-12-31",
+      "net_wan": -414.1,
+      "org_net_wan": 0.0,
+      "badge": "⚠️龙虎榜净卖排雷(-414万·备源)",
+      "source": "csv_fallback"
+    },
+    "603906": {
+      "hit": true,
+      "date": "2026-12-31",
+      "net_wan": -5003.5,
+      "org_net_wan": 0.0,
+      "badge": "⚠️龙虎榜净卖排雷(-5003万·备源)",
+      "source": "csv_fallback"
+    },
+    "605300": {
+      "hit": true,
+      "date": "2026-12-31",
+      "net_wan": -525.7,
+      "org_net_wan": 0.0,
+      "badge": "⚠️龙虎榜净卖排雷(-526万·备源)",
+      "source": "csv_fallback"
+    }
+  }
+}
