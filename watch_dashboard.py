@@ -4021,20 +4021,7 @@ def build_dark_inflow_and_shallow_gold_pools_py(state_obj: dict) -> None:
             if ok_s:
                 safe_codes_map[c] = s_sc
 
-        _sg_cfg = (v98.get_phase2_empirical_ssot().get("shallow_low_open_gold") or {})
-        _sg_mv_max = float(_sg_cfg.get("float_mv_max_yi", 25.0))
-        _sg_cand_codes = []
-        for _c_sg, _t_sg in tech_map.items():
-            if _c_sg in bad_codes:
-                continue
-            _f_sg = fund_map.get(_c_sg) or {}
-            _nm_sg = str(_f_sg.get("name") or _c_sg).strip()
-            if ("ST" in _nm_sg.upper()) or ("退" in _nm_sg):
-                continue
-            _mv_sg = float(_f_sg.get("float_mv") or 999.0)
-            if 0.0 < _mv_sg <= _sg_mv_max:
-                _sg_cand_codes.append(_c_sg)
-        _all_qt_codes = list(dict.fromkeys(list(safe_codes_map.keys()) + _sg_cand_codes))
+        _all_qt_codes = list(safe_codes_map.keys())
         safe_syms = [("sh" if c.startswith("6") else "sz") + c for c in _all_qt_codes]
         qt_safe_all = v98.fetch_qt_batch(safe_syms, allow_pre_open=True) if safe_syms else {}
 
@@ -4042,171 +4029,9 @@ def build_dark_inflow_and_shallow_gold_pools_py(state_obj: dict) -> None:
             sym = ("sh" if c.startswith("6") else "sz") + c
             return qt_safe_all.get(sym) or qt_safe_all.get(c) or {}
 
-        # 3) 模式 A：🌊 浅水低开金矿（09:25直买 · 流通市值<=25亿 + 真实ov05<=10% + 真实第一有效阻力空间>=4% + 距60日低点g60<=35% + 剔暴跌/昨涨停/连板/炸板）
+        # 3) V58.41 已彻底移除下架的 shallow_gold_pool 僵尸算力（基因已并入P3）
         shallow_gold_pool = []
-        _ind_latest_map = {}
-        _snap_fp_sg = os.path.join(vault_dir, "latest_indicators_snapshot.parquet")
-        if os.path.isfile(_snap_fp_sg):
-            try:
-                import pyarrow.parquet as _pq
-                _avail = set(_pq.read_schema(_snap_fp_sg).names)
-                _use_cols = [c_n for c_n in ["code", "ov05", "ov_0_5", "eff_res_dist", "dist_res38", "res_dist_pct", "gain60", "g60"] if c_n in _avail]
-                if "code" in _use_cols:
-                    _sdf_sg = v98.pd.read_parquet(_snap_fp_sg, columns=_use_cols)
-                    for _ir in _sdf_sg.itertuples(index=False):
-                        _ic = str(getattr(_ir, "code", "") or "").strip().zfill(6)
-                        _ov = getattr(_ir, "ov05", getattr(_ir, "ov_0_5", None))
-                        _rd = getattr(_ir, "eff_res_dist", getattr(_ir, "dist_res38", getattr(_ir, "res_dist_pct", None)))
-                        _g6 = getattr(_ir, "gain60", getattr(_ir, "g60", None))
-                        _ind_latest_map[_ic] = {
-                            "ov05": float(_ov) if (_ov is not None and _np.isfinite(float(_ov))) else None,
-                            "res_dist_pct": float(_rd) if (_rd is not None and _np.isfinite(float(_rd))) else None,
-                            "g60": float(_g6) if (_g6 is not None and _np.isfinite(float(_g6))) else None,
-                        }
-            except Exception:
-                _ind_latest_map = {}
-
-        _anchor_map_sg = {}
-        if os.path.isfile(DAILY_ANCHOR_LITE_OUT):
-            try:
-                with open(DAILY_ANCHOR_LITE_OUT, "r", encoding="utf-8") as _af_sg:
-                    _anc_obj_sg = json.load(_af_sg)
-                if isinstance(_anc_obj_sg, dict) and isinstance(_anc_obj_sg.get("map"), dict):
-                    _anc_fields_sg = _anc_obj_sg.get("fields") if isinstance(_anc_obj_sg.get("fields"), list) else []
-                    for _ak_sg, _av_sg in _anc_obj_sg["map"].items():
-                        if isinstance(_av_sg, dict):
-                            _anchor_map_sg[_ak_sg] = _av_sg
-                        elif isinstance(_av_sg, (list, tuple)) and _anc_fields_sg:
-                            _anchor_map_sg[_ak_sg] = {
-                                str(_anc_fields_sg[_fi]): _av_sg[_fi]
-                                for _fi in range(min(len(_anc_fields_sg), len(_av_sg)))
-                            }
-            except Exception:
-                _anchor_map_sg = {}
-
-        _sg_gap_lo = float(_sg_cfg.get("gap_min_pct", -3.0))
-        _sg_gap_hi = float(_sg_cfg.get("gap_max_pct", -0.3))
-        _now_hm = v98.get_bj_now().strftime("%H:%M")
-        _is_intraday_sg = ("09:15" <= _now_hm < "15:00")
-        _is_post_0925 = ("09:25" <= _now_hm < "15:00")
-        _is_auc_win_sg = ("09:15" <= _now_hm <= "09:30")
-
-        for c, t in tech_map.items():
-            if c in bad_codes:
-                continue
-            f = fund_map.get(c) or {}
-            q = _qt_for_code(c)
-            nm = str(q.get("name") or f.get("name") or c).strip()
-            if ("ST" in nm.upper()) or ("退" in nm):
-                continue
-            mv_now = float(q.get("float_mv") or f.get("float_mv") or 999.0)
-            if mv_now <= 0 or mv_now > _sg_mv_max:
-                continue
-            ind_r = _ind_latest_map.get(c) or {}
-            anc_r = _anchor_map_sg.get(c) or {}
-            if not isinstance(anc_r, dict):
-                anc_r = {}
-            # 严格使用真实 ov05 / 第一有效阻力空间 / 距60日低点涨幅，禁止假兜底 ov05=8.0 绕过门禁
-            _ov_cand = ind_r.get("ov05")
-            if _ov_cand is None and anc_r.get("ov05") is not None:
-                _ov_cand = float(anc_r.get("ov05"))
-            ov05_v = float(_ov_cand) if (_ov_cand is not None and float(_ov_cand) >= 0.0) else 99.0
-
-            _g6_cand = ind_r.get("g60")
-            if _g6_cand is None and anc_r.get("g60") is not None:
-                _g6_cand = float(anc_r.get("g60"))
-            g60_v = float(_g6_cand) if _g6_cand is not None else float(t.get("gain60", 99.0))
-
-            if ind_r.get("res_dist_pct") is not None and float(ind_r["res_dist_pct"]) > 0:
-                res_dist_v = float(ind_r["res_dist_pct"])
-            else:
-                _anc_res = float(anc_r.get("res") or 0.0)
-                _anc_c = float(anc_r.get("c") or t.get("last_close") or 0.0)
-                if _anc_res > 0 and _anc_c > 0 and _anc_res > _anc_c:
-                    res_dist_v = (_anc_res - _anc_c) / _anc_c * 100.0
-                else:
-                    res_dist_v = 0.0
-
-            yest_pct = float(t.get("last_pct") or 0.0)
-            yest_zt = bool(yest_pct >= 9.5)
-            yest_bomb = bool(t.get("last_bomb", False))
-            yest_lianban = bool(t.get("last_lianban", False))
-
-            prev_c_qt = float(q.get("prev_close") or 0.0)
-            op_px = float(q.get("open") or 0.0)
-            px_now = float(q.get("close") or q.get("price") or t.get("last_close") or prev_c_qt or 0.0)
-            day_pct_sg = ((px_now - prev_c_qt) / prev_c_qt * 100.0) if (prev_c_qt > 0 and px_now > 0) else yest_pct
-            # 剔除当日跌幅 <= -5% 的暴跌票
-            if day_pct_sg <= -5.0:
-                continue
-
-            # 盘后(>=15:00或非竞价时段)一律用今日收盘价算明日买带；仅盘中09:15~15:00用昨收算今日买带
-            ref_close_sg = (prev_c_qt if prev_c_qt > 0 else float(t.get("last_close") or 0.0)) if _is_intraday_sg else (px_now if px_now > 0 else float(t.get("last_close") or 0.0))
-            live_gap = ((op_px - prev_c_qt) / prev_c_qt * 100.0) if (_is_post_0925 and prev_c_qt > 0 and op_px > 0) else None
-
-            avg_amt20_v = float(t.get("avg_amt20_wan") or t.get("avg_amt5_wan") or 0.0)
-            if px_now < float(_sg_cfg.get("min_price", 3.0)) or avg_amt20_v < float(_sg_cfg.get("min_avg_amt20_wan", 5000.0)):
-                continue
-            rec_chk = {
-                "code": c, "name": nm, "float_mv": mv_now,
-                "price": px_now, "avg_amt20_wan": avg_amt20_v,
-                "ov05": ov05_v, "res_dist_pct": res_dist_v, "g60": g60_v,
-                "yest_zt": yest_zt, "yest_lianban": yest_lianban, "yest_bomb": yest_bomb,
-            }
-            ok_sg, sg_det = v98.evaluate_shallow_low_open_gold(rec_chk, live_gap_pct=None)
-            if not ok_sg:
-                continue
-            gap_in_band = (live_gap is not None) and (_sg_gap_lo <= live_gap < _sg_gap_hi)
-            if _is_post_0925 and live_gap is not None and (not gap_in_band):
-                continue
-
-            b5 = float(q.get("bid5_vol") or 0.0)
-            a5 = float(q.get("ask5_vol") or 0.0)
-            ob_ratio = round((b5 - a5) / (b5 + a5) * 100.0, 1) if (_is_intraday_sg and (b5 + a5) > 0) else None
-            raw_amt_w = round(float(q.get("amount") or 0.0) / 10000.0, 1) if float(q.get("amount") or 0.0) > 0 else None
-            auc_amt_wan = raw_amt_w if _is_auc_win_sg else None
-
-            shallow_gold_pool.append({
-                "code": c,
-                "name": nm,
-                "industry": str(f.get("industry") or "A股"),
-                "price": round(px_now, 2),
-                "prev_close": round(ref_close_sg, 2),
-                "open_px": round(op_px, 2) if op_px > 0 else 0.0,
-                "open_pct": round(live_gap, 2) if live_gap is not None else None,
-                "gap_hit": bool(gap_in_band),
-                "pct": round(day_pct_sg, 2),
-                "float_mv": round(mv_now, 1),
-                "avg_amt20_wan": round(avg_amt20_v, 1),
-                "ov05": round(ov05_v, 1),
-                "res_dist_pct": round(res_dist_v, 1),
-                "gain60": round(g60_v, 1),
-                "buy_lo_px": round(ref_close_sg * (1.0 + _sg_gap_lo / 100.0), 2) if ref_close_sg > 0 else 0.0,
-                "buy_hi_px": round(ref_close_sg * (1.0 + _sg_gap_hi / 100.0), 2) if ref_close_sg > 0 else 0.0,
-                "bid_ask_ratio_5": ob_ratio,
-                "auc_amt_wan": auc_amt_wan,
-                "day_amt_wan": raw_amt_w,
-                "buy_window": str(sg_det.get("buy_window") or "09:25 直买（可选半仓分批防盘中回撤）"),
-                "exit_rule": str(sg_det.get("exit_rule") or "SW3 机械退出"),
-                "signal_date": trade_date,
-                "score": round(max(0.0, 25.0 - mv_now) * 1.2 + max(0.0, 10.0 - ov05_v) * 2.0 + min(res_dist_v, 15.0) * 1.5, 2),
-            })
-
-        # V58.1 统一贴身巨量套牢墙硬闸（已物理移除淘汰的旧版筛选分支）
-        _anc526_pool = state_obj.get("_anchor_v526_map") if isinstance(state_obj.get("_anchor_v526_map"), dict) else {}
-        _sg_v526_filtered = []
-        for _sg_item in shallow_gold_pool:
-            _cv2 = _v526_extract_from_anchor(_anc526_pool.get(_sg_item.get("code")))
-            if _cv2.get("has_cyq_v2"):
-                _sg_item.update({k: v for k, v in _cv2.items() if k != "has_cyq_v2"})
-                _kick_sg, _ = v98.should_hard_kick_cyq_v527(_cv2, track="UNDERWATER")
-                if _kick_sg:
-                    continue
-            _sg_v526_filtered.append(_sg_item)
-        shallow_gold_pool = _sg_v526_filtered
-        shallow_gold_pool.sort(key=lambda r: (1 if r.get("is_gray") else 0, 0 if r.get("gap_hit") else 1, -float(r.get("score") or 0.0)))
-        shallow_gold_pool = shallow_gold_pool[:30]
-        shallow_code_set = {r["code"] for r in shallow_gold_pool}
+        shallow_code_set = set()
 
         # 4) 模式 B：🧲 水下暗吸（腾讯零封锁全主板初筛 -10%~+2.0% + 四源校准明暗盘双正）
         dark_cand_rows = []
@@ -4311,8 +4136,6 @@ def build_dark_inflow_and_shallow_gold_pools_py(state_obj: dict) -> None:
             })
 
         dark_code_set = {r["code"] for r in dark_inflow_pool}
-        for r in shallow_gold_pool:
-            r["dual_resonance_safe"] = r["code"] in dark_code_set
 
         import math as _math
         def _dark_sci_rank_py(r: dict) -> float:
@@ -4661,11 +4484,11 @@ def attach_v525_s_tier_defense_py(state_obj: dict) -> None:
         hot_secs = sorted([(k, int(v)) for k, v in sec_zt_map.items() if int(v) >= 4], key=lambda x: -x[1])[:8]
         tot_s = s_up_cnt + s_un_cnt
         if up_ratio < 40.0:
-            banner = f"🛡️ V58.40防守日：全市场上涨{up_ratio:.1f}%<40%，非S级标的已灰显，建议空仓观望"
+            banner = f"🛡️ V58.41防守日：全市场上涨{up_ratio:.1f}%<40%，非S级标的已灰显，建议空仓观望"
         elif tot_s > 0:
-            banner = f"🔥 V58.40主攻日：广度{up_ratio:.1f}% · 命中S级主攻 {tot_s} 只（追强{s_up_cnt} / 水下{s_un_cnt}）"
+            banner = f"🔥 V58.41主攻日：广度{up_ratio:.1f}% · 命中S级主攻 {tot_s} 只（追强{s_up_cnt} / 水下{s_un_cnt}）"
         else:
-            banner = f"⚪ V58.40观望日：广度{up_ratio:.1f}%达标但暂无满足S级主攻标的，非S级已灰显"
+            banner = f"⚪ V58.41观望日：广度{up_ratio:.1f}%达标但暂无满足S级主攻标的，非S级已灰显"
 
         state_obj["v525_s_tier_summary"] = {
             "enabled": True,

@@ -15,7 +15,7 @@ const REPO = (() => {
     : "zgdlg123-hub/qt-8m4k9x";
 })();
 const INITIAL_DATA = __INITIAL_DATA_JSON__;
-const EMBEDDED_TPL_VER_SHORT = "V58.40";
+const EMBEDDED_TPL_VER_SHORT = "V58.41";
 const DWL_RELEASE_BUNDLE_V1 = "V49.0_FOUR_IN_ONE_SUPER_COCKPIT";
 
 let UPGRADE_BUSY = false;
@@ -543,18 +543,6 @@ function saveLocalRollbackSnapshot(snap) {
 }
 function showCloudTracker(msg) { showToast(msg, "info", 4200); }
 function hideCloudTracker() {}
-
-function safeCloneStateForPersistJs(srcObj) {
-  const seen = new WeakSet();
-  return JSON.parse(JSON.stringify(srcObj || {}, (k, v) => {
-    if (k && (k.startsWith("_dom") || k.startsWith("_echart"))) return undefined;
-    if (typeof v === "object" && v !== null) {
-      if (seen.has(v)) return undefined;
-      seen.add(v);
-    }
-    return v;
-  }));
-}
 
 /* ==================== 股票板块识别与主板/全板块物理边界引擎 ==================== */
 function normalizeCode6(raw) {

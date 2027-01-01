@@ -1217,11 +1217,6 @@ function setSecPanoScopeV5817(scope) {
   if (V49.activePage === "radar") renderLiveSurgeRadarPageV570(true);
 }
 
-function toggleSecPanoRank3V5817() {
-  V49.secPanoShowRank3V5817 = !V49.secPanoShowRank3V5817;
-  if (V49.activePage === "radar") renderLiveSurgeRadarPageV570(true);
-}
-
 function toggleSecPanoFoldV5817() {
   V49.secPanoFoldedV5817 = !V49.secPanoFoldedV5817;
   if (V49.activePage === "radar") renderLiveSurgeRadarPageV570(true);
@@ -1948,88 +1943,6 @@ function renderZtCatchTabV5823(allItems) {
   return hdHtml + bodyHtml + hitHtml;
 }
 
-function renderRadarTop3PickZoneV5822(allItems, meta) {
-  const arr = Array.isArray(allItems) ? allItems : [];
-  const mood = (meta && meta.marketMood) || "ROTATE";
-  const isEbb = mood === "EBB";
-  const uniq = new Map();
-  arr.forEach((it) => {
-    if (!it || !it.code || uniq.has(it.code)) return;
-    if (it.chg >= 9.4 || it.radarTier === "SEALED" || it.radarTier === "FAKE") return;
-    if (it.radarWallTag === "HEAVY" || it.radarWallState === "BLOCKED" || it.radarStallWall) return;
-    const sw = evalSectorWindV5822(it.ind, it);
-    const baseSc = Number(it.radarEvScore || 50) + (it.radarTier === "TRUE" ? 18 : 0) + (it.radarPrio === 0 ? 16 : (it.radarPrio === 1 ? 10 : 0));
-    const adjSc = Math.max(10, Math.min(99, Math.round(baseSc + sw.delta)));
-    uniq.set(it.code, { it, sw, adjSc });
-  });
-  const top3 = Array.from(uniq.values())
-    .sort((a, b) => b.adjSc - a.adjSc || Number(b.it.radarDOuterR || 0) - Number(a.it.radarDOuterR || 0))
-    .slice(0, 3);
-  if (!top3.length) return "";
-
-  const medals = ["🥇 第1顺位", "🥈 第2顺位", "🥉 第3顺位"];
-  const cards = top3.map((row, idx) => {
-    const it = row.it, sw = row.sw;
-    const px = Number(it.px || 0);
-    const vwap = Number(it.vwap || px || 0);
-    const vwapBias = (px > 0 && vwap > 0) ? ((px - vwap) / vwap * 100) : 0;
-    const limitPx = Number(it.radarLimitPx || (px > 0 ? px * 1.005 : 0));
-    const stopPx = px > 0 ? (px * 0.97).toFixed(2) : "--";
-    const halfPx = px > 0 ? (px * 1.04).toFixed(2) : "--";
-    const posGuide = isEbb
-      ? "冰点轻仓≤15%"
-      : (sw.wind === "TAILWIND" ? "主线顺风可半仓/1/3仓" : (sw.wind === "HEADWIND" ? "逆风板块极轻仓≤10%" : "独立强攻轻仓≤20%"));
-    const buyGuide = vwapBias <= 1.5
-      ? `🟢 <b>贴均价起爆</b>：挂卖二 ≤ <b>${limitPx.toFixed(2)}元</b>（${posGuide}）`
-      : `🟡 <b>已离均价+${vwapBias.toFixed(1)}%别追高</b>：挂均价 <b>${vwap.toFixed(2)}元</b> 等回踩，不回踩不买`;
-    const whyParts = [];
-    if (sw.wind === "TAILWIND") whyParts.push(`🔥${sw.secName}顺风(${sw.netTxt})`);
-    else if (sw.wind === "HEADWIND") whyParts.push(`⚠️${sw.secName}出逃(${sw.netTxt})`);
-    else whyParts.push(`⚡独立强资金`);
-    if (it.radarDOuterR != null) whyParts.push(`10s主动买${Number(it.radarDOuterR).toFixed(0)}%`);
-    if (it.radarWallTag === "LIGHT" || it.radarWallTag === "EAT") whyParts.push(it.radarWallTag === "LIGHT" ? "盘口轻" : "正吃墙");
-    if (it.aboveVwap) whyParts.push("站稳均价");
-
-    const hitBadgeHtml = (typeof getTodayDynHitBadgeHtmlV5839 === "function") ? getTodayDynHitBadgeHtmlV5839(it.code, it) : "";
-    const hitChainTop3 = (typeof getTodayDynHitChainHtmlV5834 === "function") ? getTodayDynHitChainHtmlV5834(it.code, it) : "";
-    return `<div class="radar-card" style="border-color:${idx === 0 ? "rgba(250,204,21,0.85)" : "rgba(52,211,153,0.55)"};background:linear-gradient(180deg,rgba(19,28,46,0.96),rgba(11,16,28,0.98));" onclick="openStockFromRadarV570('${it.code}')">
-      <div class="radar-card-top">
-        <div style="display:flex;align-items:center;gap:5px;min-width:0;flex-wrap:wrap;">
-          <span style="padding:1px 6px;border-radius:5px;font-size:10px;font-weight:900;background:${idx === 0 ? "rgba(250,204,21,0.24)" : "rgba(56,189,248,0.18)"};color:${idx === 0 ? "#fef08a" : "#7dd3fc"};">${medals[idx]}</span>
-          <span class="radar-card-nm">${esc(it.name)}</span>
-          <span class="radar-card-code">${it.code}</span>
-          ${hitBadgeHtml}
-        </div>
-        <div style="display:flex;align-items:center;gap:5px;">
-          <span style="font-size:10.5px;font-weight:900;color:#fde68a;">${row.adjSc}分</span>
-          <span class="radar-card-chg ${it.chg >= 0 ? "up" : "dn"}">${it.chg >= 0 ? "+" : ""}${Number(it.chg || 0).toFixed(2)}%</span>
-        </div>
-      </div>
-      <div class="radar-card-mid">${sw.badgeHtml}${renderZtGenePillHtmlV5819(it.code)}<span class="radar-badge" style="background:rgba(148,163,184,0.14);color:#cbd5e1;border:1px solid rgba(148,163,184,0.3);">${esc(whyParts.join(" · "))}</span></div>
-      ${hitChainTop3}
-      <div style="margin-top:4px;padding:5px 8px;border-radius:7px;background:${vwapBias <= 1.5 ? "rgba(16,185,129,0.16)" : "rgba(234,179,8,0.14)"};border:1px solid ${vwapBias <= 1.5 ? "rgba(52,211,153,0.55)" : "rgba(250,204,21,0.48)"};color:${vwapBias <= 1.5 ? "#a7f3d0" : "#fef08a"};font-size:10.8px;line-height:1.45;">
-        <div>${buyGuide}</div>
-        <div style="font-size:10px;color:#cbd5e1;margin-top:2px;">🛡️ 买完纪律：跌破 <b>${stopPx}元(-3%)</b> 止损 ｜ 涨到 <b>${halfPx}元(+4%)</b> 卖半余半保本</div>
-      </div>
-      <div class="radar-card-acts" style="flex-wrap:wrap;gap:4px;">
-        <button type="button" class="radar-act-btn" onclick="openBrokerAppWithCodeV50(event,'${it.code}','ths')" style="color:#fda4af;border-color:rgba(244,63,94,0.45);">📈同花顺</button>
-        <button type="button" class="radar-act-btn" onclick="openBrokerAppWithCodeV50(event,'${it.code}','tdx')" style="color:#86efac;border-color:rgba(34,197,94,0.45);">💹通达信</button>
-        <button type="button" class="radar-act-btn" onclick="openPaperTradeModalV5831(event,'${it.code}','${esc(it.name)}',${Number(it.px || 0)},'🥇精选Top3')" style="color:#fde68a;border-color:rgba(245,158,11,0.55);">🎮模拟</button>
-        <button type="button" class="radar-act-btn" onclick="pinCodeToOpenFundMonitorV586(event,'${it.code}','🥇精选Top3')" style="color:#6ee7b7;border-color:rgba(52,211,153,0.55);font-weight:900;">➕盯资金</button>
-        <span style="font-size:10px;color:var(--txt-3);font-weight:700;margin-left:auto;">看筹码详情 ›</span>
-      </div>
-    </div>`;
-  }).join("");
-
-  return `<div style="margin-bottom:10px;padding:10px;border-radius:12px;background:linear-gradient(135deg,rgba(250,204,21,0.10),rgba(16,185,129,0.08));border:1px solid rgba(250,204,21,0.55);">
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
-      <span style="font-size:12.4px;font-weight:900;color:#fef08a;">🎯 此刻最精选 Top ${top3.length}（主线软加权 · 独立强牛照样上榜 · 零删票）</span>
-      <span style="font-size:10.2px;color:#cbd5e1;">${isEbb ? "🧊退潮冰点期·严格轻仓" : "贴均价可扫卖二 · 离均价远等回踩 · 其余全部活票见下方"}</span>
-    </div>
-    <div class="radar-grid">${cards}</div>
-  </div>`;
-}
-
 function copyRadarPoolForGeminiV570() {
   const curTab = V49.radarTabV570 || "ALL";
   const s = Array.isArray(V49.liveSurgeListV569) ? V49.liveSurgeListV569 : [];
@@ -2664,10 +2577,6 @@ function isUrgentOrSellCodeV49(c) {
 function syncSafePoolsFromStateV515() {
   const sgMap = {};
   const dMap = {};
-  ((STATE && Array.isArray(STATE.shallow_gold_pool)) ? STATE.shallow_gold_pool : []).forEach((it) => {
-    const c = normalizeCode6(it && it.code);
-    if (c) sgMap[c] = it;
-  });
   const hasVerifiedLiveDark = Boolean(V49.liveDarkScanTs && V49.liveDarkInflowMap && typeof V49.liveDarkInflowMap === "object");
   if (hasVerifiedLiveDark) {
     Object.keys(V49.liveDarkInflowMap).forEach((c) => {

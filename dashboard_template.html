@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
-  <title>双核驾驶舱 V58.40 · 五维盘口力学绿灯 × 多次确认共振 × 尾盘蓄势401 × 口径A排雷</title>
+  <title>双核驾驶舱 V58.41 · 五维盘口力学绿灯 × 多次确认共振 × 尾盘蓄势401 × 口径A排雷</title>
   <meta name="theme-color" content="#131A29" id="v457ThemeColorMeta">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -29,7 +29,6 @@
       try {
         var sk = localStorage.getItem("DWL_V197_SKIN") || "obsidian_gold";
         var valid = { obsidian_gold: 1, capybara_lulu: 1, apple_ios: 1, smartisan_os: 1 };
-        if (sk === "ivory_gold") sk = "apple_ios";
         if (!valid[sk]) sk = "obsidian_gold";
         document.documentElement.setAttribute("data-theme", sk);
       } catch (_) {}
@@ -377,14 +376,6 @@
       background: linear-gradient(145deg, rgba(248,207,92,0.14) 0%, var(--card-2) 100%);
       box-shadow: 0 2px 12px rgba(248,207,92,0.18);
     }
-    .v50-sc-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-    .v50-sc-ttl { font-size: 12.2px; font-weight: 900; color: var(--txt-1); }
-    .v50-sc-cnt {
-      font-size: 10.6px; font-weight: 900; padding: 1.5px 6px; border-radius: 999px;
-      background: rgba(248,207,92,0.14); color: var(--gold); border: 1px solid rgba(248,207,92,0.34); white-space: nowrap;
-    }
-    .v50-sc-sub { font-size: 10.4px; color: var(--txt-3); line-height: 1.32; }
-    .v50-sc-stat { font-size: 10.6px; font-weight: 800; color: var(--txt-2); }
     .fc-row { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; overflow-x: visible; padding-bottom: 1px; } .fc-row.fc-row-sep { border-top: 1px dashed var(--border-sub); padding-top: 5px; margin-top: 1px; }
     .fc-row::-webkit-scrollbar { display: none; }
     .f-pill {
@@ -855,39 +846,21 @@
     @media (max-width: 679px) {
       .v51-kpi8-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
-    .v51-kpi-card {
-      background: rgba(10, 14, 24, 0.85); border: 1px solid var(--border-sub);
-      border-radius: 8px; padding: 6px 8px; display: flex; flex-direction: column; gap: 2px; min-width: 0;
-    }
-    .v51-kpi-card.ok { border-color: rgba(34,229,139,0.44); background: rgba(16,185,129,0.08); }
     .v51-kpi-card.bad { border-color: rgba(255,77,90,0.52); background: rgba(239,68,68,0.09); }
     .v51-kpi-card.warn { border-color: rgba(251,191,36,0.48); background: rgba(245,158,11,0.08); }
     .v51-kpi-card.neutral { border-color: rgba(148,163,184,0.28); background: rgba(15,23,42,0.55); }
     .v51-kpi-card.ashare-up { border-color: rgba(255,77,90,0.54); background: rgba(239,68,68,0.10); }
     .v51-kpi-card.ashare-dn { border-color: rgba(34,229,139,0.46); background: rgba(16,185,129,0.09); }
-    .v51-kpi-top {
-      display: flex; align-items: center; justify-content: space-between; gap: 4px;
-      font-size: 9.8px; font-weight: 800; color: var(--txt-3);
-    }
     .v51-src-pill {
       font-size: 8.8px; font-weight: 900; padding: 0.5px 4.5px; border-radius: 999px;
       border: 1px solid rgba(148,163,184,0.32); color: var(--txt-2); background: rgba(15,23,42,0.7); white-space: nowrap;
     }
     .v51-src-pill.s6y { border-color: rgba(56,189,248,0.45); color: #7dd3fc; background: rgba(56,189,248,0.10); }
     .v51-src-pill.stape { border-color: rgba(251,191,36,0.42); color: #fde68a; background: rgba(245,158,11,0.10); }
-    .v51-kpi-val {
-      font-size: 13.5px; font-weight: 900; color: var(--txt-1);
-      line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    }
-    .v51-kpi-card.ok .v51-kpi-val { color: var(--dn); }
     .v51-kpi-card.bad .v51-kpi-val { color: var(--up); }
     .v51-kpi-card.warn .v51-kpi-val { color: var(--warn); }
     .v51-kpi-card.ashare-up .v51-kpi-val { color: var(--up); }
     .v51-kpi-card.ashare-dn .v51-kpi-val { color: var(--dn); }
-    .v51-kpi-sub {
-      font-size: 9.6px; font-weight: 700; color: var(--txt-3);
-      line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    }
     .v51-band-strip {
       display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
       padding: 6px 8px; border-radius: 8px; border: 1px solid rgba(56,189,248,0.30);
@@ -1437,22 +1410,11 @@ body { padding-bottom: 84px !important; }
 #liveSurgeRadarFabV570 { display: none !important; }
 
 /* 静态 10 池大圆角紧凑美化（缩小占位，0只自动淡化） */
-.pool-cabin-grid .pool-card, .filter-cabin-grid .fc-card, .v50-pool-card {
-  border-radius: 18px !important;
-  padding: 9px 11px !important;
-}
 .radar-card, .v5817-sec-panel, .v5817-acc-card, .v5817-fa-card {
   border-radius: 18px !important;
 }
 
 /* 醒目自适应实时预警面板：动态/静态双页常驻且自动换行撑开，绝不截断 */
-#alertTickerBar, .alert-ribbon, #v49LiveAlertRibbon {
-  flex-wrap: wrap !important;
-  height: auto !important;
-  min-height: 40px;
-  border-radius: 16px !important;
-  border: 1.5px solid rgba(52, 211, 153, 0.50) !important;
-}
 
 /* 手机竖屏/窄屏详情页：强制全宽上下排，所有K线/分时/筹码图100%清晰绝不压扁 */
 @media (max-width: 960px) {
@@ -2025,14 +1987,6 @@ html[data-theme="capybara_lulu"] #luluMascotStageV5830 {
 }
 #luluMascotStageV5830 .lulu-svg-btn.boing {
   animation: luluBoing 0.62s cubic-bezier(.22,1,.36,1) !important;
-}
-#luluMascotStageV5830 .lulu-orange-top {
-  transform-origin: 50px 23px;
-  animation: luluOrangeWobble 2.8s ease-in-out infinite;
-}
-#luluMascotStageV5830 .lulu-eye-blink {
-  transform-origin: center center;
-  animation: luluBlink 4.6s ease-in-out infinite;
 }
 #luluMascotStageV5830 .lulu-bubble {
   flex: 1;
@@ -3162,7 +3116,7 @@ html[data-theme="smartisan_os"] .x401-score-pill.lo { color: #b91c1c; }
       <div class="brand-chip" onclick="showVersionToastV49()" title="qt-8m4k9x × FlowRadar × StockDoctor × ForwardLedger 四页合一大一统主站">
         <img id="v457TopBrandImg" alt="" style="width:18px;height:18px;border-radius:4px;display:none;">
         <span>⚡ 双核驾驶舱</span>
-        <span class="brand-ver">V58.40</span>
+        <span class="brand-ver">V58.41</span>
       </div>
 
       <div class="status-pill ok num" id="clockStatusPill" onclick="pollWatchPoolNow(true)" title="点击立即手动刷新盘口">
@@ -4126,7 +4080,7 @@ const REPO = (() => {
     : "zgdlg123-hub/qt-8m4k9x";
 })();
 const INITIAL_DATA = __INITIAL_DATA_JSON__;
-const EMBEDDED_TPL_VER_SHORT = "V58.40";
+const EMBEDDED_TPL_VER_SHORT = "V58.41";
 const DWL_RELEASE_BUNDLE_V1 = "V49.0_FOUR_IN_ONE_SUPER_COCKPIT";
 
 let UPGRADE_BUSY = false;
@@ -4654,18 +4608,6 @@ function saveLocalRollbackSnapshot(snap) {
 }
 function showCloudTracker(msg) { showToast(msg, "info", 4200); }
 function hideCloudTracker() {}
-
-function safeCloneStateForPersistJs(srcObj) {
-  const seen = new WeakSet();
-  return JSON.parse(JSON.stringify(srcObj || {}, (k, v) => {
-    if (k && (k.startsWith("_dom") || k.startsWith("_echart"))) return undefined;
-    if (typeof v === "object" && v !== null) {
-      if (seen.has(v)) return undefined;
-      seen.add(v);
-    }
-    return v;
-  }));
-}
 
 /* ==================== 股票板块识别与主板/全板块物理边界引擎 ==================== */
 function normalizeCode6(raw) {
@@ -12021,11 +11963,6 @@ function setSecPanoScopeV5817(scope) {
   if (V49.activePage === "radar") renderLiveSurgeRadarPageV570(true);
 }
 
-function toggleSecPanoRank3V5817() {
-  V49.secPanoShowRank3V5817 = !V49.secPanoShowRank3V5817;
-  if (V49.activePage === "radar") renderLiveSurgeRadarPageV570(true);
-}
-
 function toggleSecPanoFoldV5817() {
   V49.secPanoFoldedV5817 = !V49.secPanoFoldedV5817;
   if (V49.activePage === "radar") renderLiveSurgeRadarPageV570(true);
@@ -12752,88 +12689,6 @@ function renderZtCatchTabV5823(allItems) {
   return hdHtml + bodyHtml + hitHtml;
 }
 
-function renderRadarTop3PickZoneV5822(allItems, meta) {
-  const arr = Array.isArray(allItems) ? allItems : [];
-  const mood = (meta && meta.marketMood) || "ROTATE";
-  const isEbb = mood === "EBB";
-  const uniq = new Map();
-  arr.forEach((it) => {
-    if (!it || !it.code || uniq.has(it.code)) return;
-    if (it.chg >= 9.4 || it.radarTier === "SEALED" || it.radarTier === "FAKE") return;
-    if (it.radarWallTag === "HEAVY" || it.radarWallState === "BLOCKED" || it.radarStallWall) return;
-    const sw = evalSectorWindV5822(it.ind, it);
-    const baseSc = Number(it.radarEvScore || 50) + (it.radarTier === "TRUE" ? 18 : 0) + (it.radarPrio === 0 ? 16 : (it.radarPrio === 1 ? 10 : 0));
-    const adjSc = Math.max(10, Math.min(99, Math.round(baseSc + sw.delta)));
-    uniq.set(it.code, { it, sw, adjSc });
-  });
-  const top3 = Array.from(uniq.values())
-    .sort((a, b) => b.adjSc - a.adjSc || Number(b.it.radarDOuterR || 0) - Number(a.it.radarDOuterR || 0))
-    .slice(0, 3);
-  if (!top3.length) return "";
-
-  const medals = ["🥇 第1顺位", "🥈 第2顺位", "🥉 第3顺位"];
-  const cards = top3.map((row, idx) => {
-    const it = row.it, sw = row.sw;
-    const px = Number(it.px || 0);
-    const vwap = Number(it.vwap || px || 0);
-    const vwapBias = (px > 0 && vwap > 0) ? ((px - vwap) / vwap * 100) : 0;
-    const limitPx = Number(it.radarLimitPx || (px > 0 ? px * 1.005 : 0));
-    const stopPx = px > 0 ? (px * 0.97).toFixed(2) : "--";
-    const halfPx = px > 0 ? (px * 1.04).toFixed(2) : "--";
-    const posGuide = isEbb
-      ? "冰点轻仓≤15%"
-      : (sw.wind === "TAILWIND" ? "主线顺风可半仓/1/3仓" : (sw.wind === "HEADWIND" ? "逆风板块极轻仓≤10%" : "独立强攻轻仓≤20%"));
-    const buyGuide = vwapBias <= 1.5
-      ? `🟢 <b>贴均价起爆</b>：挂卖二 ≤ <b>${limitPx.toFixed(2)}元</b>（${posGuide}）`
-      : `🟡 <b>已离均价+${vwapBias.toFixed(1)}%别追高</b>：挂均价 <b>${vwap.toFixed(2)}元</b> 等回踩，不回踩不买`;
-    const whyParts = [];
-    if (sw.wind === "TAILWIND") whyParts.push(`🔥${sw.secName}顺风(${sw.netTxt})`);
-    else if (sw.wind === "HEADWIND") whyParts.push(`⚠️${sw.secName}出逃(${sw.netTxt})`);
-    else whyParts.push(`⚡独立强资金`);
-    if (it.radarDOuterR != null) whyParts.push(`10s主动买${Number(it.radarDOuterR).toFixed(0)}%`);
-    if (it.radarWallTag === "LIGHT" || it.radarWallTag === "EAT") whyParts.push(it.radarWallTag === "LIGHT" ? "盘口轻" : "正吃墙");
-    if (it.aboveVwap) whyParts.push("站稳均价");
-
-    const hitBadgeHtml = (typeof getTodayDynHitBadgeHtmlV5839 === "function") ? getTodayDynHitBadgeHtmlV5839(it.code, it) : "";
-    const hitChainTop3 = (typeof getTodayDynHitChainHtmlV5834 === "function") ? getTodayDynHitChainHtmlV5834(it.code, it) : "";
-    return `<div class="radar-card" style="border-color:${idx === 0 ? "rgba(250,204,21,0.85)" : "rgba(52,211,153,0.55)"};background:linear-gradient(180deg,rgba(19,28,46,0.96),rgba(11,16,28,0.98));" onclick="openStockFromRadarV570('${it.code}')">
-      <div class="radar-card-top">
-        <div style="display:flex;align-items:center;gap:5px;min-width:0;flex-wrap:wrap;">
-          <span style="padding:1px 6px;border-radius:5px;font-size:10px;font-weight:900;background:${idx === 0 ? "rgba(250,204,21,0.24)" : "rgba(56,189,248,0.18)"};color:${idx === 0 ? "#fef08a" : "#7dd3fc"};">${medals[idx]}</span>
-          <span class="radar-card-nm">${esc(it.name)}</span>
-          <span class="radar-card-code">${it.code}</span>
-          ${hitBadgeHtml}
-        </div>
-        <div style="display:flex;align-items:center;gap:5px;">
-          <span style="font-size:10.5px;font-weight:900;color:#fde68a;">${row.adjSc}分</span>
-          <span class="radar-card-chg ${it.chg >= 0 ? "up" : "dn"}">${it.chg >= 0 ? "+" : ""}${Number(it.chg || 0).toFixed(2)}%</span>
-        </div>
-      </div>
-      <div class="radar-card-mid">${sw.badgeHtml}${renderZtGenePillHtmlV5819(it.code)}<span class="radar-badge" style="background:rgba(148,163,184,0.14);color:#cbd5e1;border:1px solid rgba(148,163,184,0.3);">${esc(whyParts.join(" · "))}</span></div>
-      ${hitChainTop3}
-      <div style="margin-top:4px;padding:5px 8px;border-radius:7px;background:${vwapBias <= 1.5 ? "rgba(16,185,129,0.16)" : "rgba(234,179,8,0.14)"};border:1px solid ${vwapBias <= 1.5 ? "rgba(52,211,153,0.55)" : "rgba(250,204,21,0.48)"};color:${vwapBias <= 1.5 ? "#a7f3d0" : "#fef08a"};font-size:10.8px;line-height:1.45;">
-        <div>${buyGuide}</div>
-        <div style="font-size:10px;color:#cbd5e1;margin-top:2px;">🛡️ 买完纪律：跌破 <b>${stopPx}元(-3%)</b> 止损 ｜ 涨到 <b>${halfPx}元(+4%)</b> 卖半余半保本</div>
-      </div>
-      <div class="radar-card-acts" style="flex-wrap:wrap;gap:4px;">
-        <button type="button" class="radar-act-btn" onclick="openBrokerAppWithCodeV50(event,'${it.code}','ths')" style="color:#fda4af;border-color:rgba(244,63,94,0.45);">📈同花顺</button>
-        <button type="button" class="radar-act-btn" onclick="openBrokerAppWithCodeV50(event,'${it.code}','tdx')" style="color:#86efac;border-color:rgba(34,197,94,0.45);">💹通达信</button>
-        <button type="button" class="radar-act-btn" onclick="openPaperTradeModalV5831(event,'${it.code}','${esc(it.name)}',${Number(it.px || 0)},'🥇精选Top3')" style="color:#fde68a;border-color:rgba(245,158,11,0.55);">🎮模拟</button>
-        <button type="button" class="radar-act-btn" onclick="pinCodeToOpenFundMonitorV586(event,'${it.code}','🥇精选Top3')" style="color:#6ee7b7;border-color:rgba(52,211,153,0.55);font-weight:900;">➕盯资金</button>
-        <span style="font-size:10px;color:var(--txt-3);font-weight:700;margin-left:auto;">看筹码详情 ›</span>
-      </div>
-    </div>`;
-  }).join("");
-
-  return `<div style="margin-bottom:10px;padding:10px;border-radius:12px;background:linear-gradient(135deg,rgba(250,204,21,0.10),rgba(16,185,129,0.08));border:1px solid rgba(250,204,21,0.55);">
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
-      <span style="font-size:12.4px;font-weight:900;color:#fef08a;">🎯 此刻最精选 Top ${top3.length}（主线软加权 · 独立强牛照样上榜 · 零删票）</span>
-      <span style="font-size:10.2px;color:#cbd5e1;">${isEbb ? "🧊退潮冰点期·严格轻仓" : "贴均价可扫卖二 · 离均价远等回踩 · 其余全部活票见下方"}</span>
-    </div>
-    <div class="radar-grid">${cards}</div>
-  </div>`;
-}
-
 function copyRadarPoolForGeminiV570() {
   const curTab = V49.radarTabV570 || "ALL";
   const s = Array.isArray(V49.liveSurgeListV569) ? V49.liveSurgeListV569 : [];
@@ -13468,10 +13323,6 @@ function isUrgentOrSellCodeV49(c) {
 function syncSafePoolsFromStateV515() {
   const sgMap = {};
   const dMap = {};
-  ((STATE && Array.isArray(STATE.shallow_gold_pool)) ? STATE.shallow_gold_pool : []).forEach((it) => {
-    const c = normalizeCode6(it && it.code);
-    if (c) sgMap[c] = it;
-  });
   const hasVerifiedLiveDark = Boolean(V49.liveDarkScanTs && V49.liveDarkInflowMap && typeof V49.liveDarkInflowMap === "object");
   if (hasVerifiedLiveDark) {
     Object.keys(V49.liveDarkInflowMap).forEach((c) => {
@@ -18471,7 +18322,7 @@ function updateTopClockAndMacroPillsV49() {
       : (_schBan.isAfterCloseOrOffDay
         ? ` ｜ 🌙收盘全A红盘 ${upR525.toFixed(1)}% · 明早09:25实时红盘≥55%自动解冻`
         : " ｜ 📡正在拉取全A股实时红盘率(≥55%自动解冻昨晚防守)");
-    const rawBanner575 = String(v525Sum.defense_banner || "🛡️ V58.40 气象已就绪").replace(/V58\.\d+/g, "V58.40");
+    const rawBanner575 = String(v525Sum.defense_banner || "🛡️ V58.41 气象已就绪").replace(/V58\.\d+/g, "V58.41");
     v525Txt.textContent = rawBanner575 + ouSuffix;
     if (ouObj.valid && ouObj.ratio >= 55.0) {
       v525Bar.style.borderColor = "rgba(52,211,153,0.72)";
@@ -19404,7 +19255,7 @@ async function bootV49SuperCockpit() {
 }
 
 /* ==================== V51.14 永久防旧缓存四重引擎（交易日自动清临时缓存 + 实时优先判定 + 顶部新鲜度状态灯 + 新版网页自动热检） ==================== */
-const DWL_APP_BUILD_VER_V5114 = "V58.40";
+const DWL_APP_BUILD_VER_V5114 = "V58.41";
 const DWL_LAST_TRADING_YMD_KEY_V5114 = "DWL_V5114_LAST_TRADING_YMD";
 let _lastVerCheckTsV5114 = 0;
 
