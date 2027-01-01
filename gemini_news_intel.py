@@ -22,6 +22,7 @@ import json
 import os
 import re
 import sys
+import threading
 import time
 import urllib.error
 import urllib.parse
@@ -30,8 +31,12 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
-INTEL_VERSION = "V56.8"
+INTEL_VERSION = "V56.9"
 INTEL_CACHE_PATH = Path("docs/gemini_news_intel.json")
+_CNINFO_ORGID_CACHE: dict[str, str] = {}
+_CNINFO_ORGID_LOCK = threading.Lock()
+_HOT_THEMES_CACHE: dict[str, Any] = {"ts": 0.0, "themes": [], "source": ""}
+_HOT_THEMES_LOCK = threading.Lock()
 DEFAULT_MODELS = ("gemini-helium", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-4-hydrogen")
 SEARCH_MODELS = ("gemini-helium", "gemini-3.5-flash-lite")
 INTERACTIONS_ENDPOINTS = (
@@ -149,11 +154,150 @@ def _filter_news_fresh(title: str, age_days: int) -> bool:
     return False
 
 
-def fetch_stock_announcements(code: str, max_items: int = 8) -> list[dict[str, str]]:
-    """拉取东财个股最新公告（V56.3 时效净噪 + 近21天高危/催化公告前2篇正文摘要）"""
+def _http_post_form_json(
+    url: str,
+    form_data: dict[str, str],
+    headers: dict[str, str] | None = None,
+    timeout: float = 5.0,
+) -> Any:
+    encoded = urllib.parse.urlencode(form_data).encode("utf-8")
+    hdrs = {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/126.0.0.0 Safari/537.36",
+        "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
+        "X-Requested-With": "XMLHttpRequest",
+    }
+    if headers:
+        hdrs.update(headers)
+    req = urllib.request.Request(url, data=encoded, headers=hdrs, method="POST")
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        raw = resp.read().decode("utf-8", errors="replace").strip()
+    return json.loads(raw)
+
+
+def _fetch_cninfo_org_id(code: str) -> str:
+    """V56.9: 查询巨潮资讯官方 orgId（带线程安全内存缓存，纯标准库）"""
     c = _norm_code(code)
     if not c:
-        return []
+        return ""
+    with _CNINFO_ORGID_LOCK:
+        cached = _CNINFO_ORGID_CACHE.get(c)
+        if cached:
+            return cached
+    try:
+        arr = _http_post_form_json(
+            "https://www.cninfo.com.cn/new/information/topSearch/query",
+            {"keyWord": c, "maxNum": "10"},
+            headers={"Referer": "https://www.cninfo.com.cn/new/index"},
+            timeout=3.5,
+        )
+        if isinstance(arr, list):
+            org_id = ""
+            for it in arr:
+                if not isinstance(it, dict):
+                    continue
+                if str(it.get("code") or "").strip() == c and it.get("orgId"):
+                    org_id = str(it["orgId"]).strip()
+                    break
+            if not org_id:
+                for it in arr:
+                    if isinstance(it, dict) and it.get("orgId"):
+                        org_id = str(it["orgId"]).strip()
+                        break
+            if org_id:
+                with _CNINFO_ORGID_LOCK:
+                    _CNINFO_ORGID_CACHE[c] = org_id
+                return org_id
+    except Exception:
+        pass
+    return ""
+
+
+def _parse_cninfo_ts_date(raw_ts: Any) -> str:
+    if raw_ts is None:
+        return ""
+    try:
+        if isinstance(raw_ts, (int, float)):
+            sec = float(raw_ts) / 1000.0 if float(raw_ts) > 1e11 else float(raw_ts)
+            dt = datetime.fromtimestamp(sec, tz=timezone(timedelta(hours=8)))
+            return dt.strftime("%Y-%m-%d")
+        s = str(raw_ts).strip()
+        if s.isdigit():
+            val = float(s)
+            sec = val / 1000.0 if val > 1e11 else val
+            dt = datetime.fromtimestamp(sec, tz=timezone(timedelta(hours=8)))
+            return dt.strftime("%Y-%m-%d")
+        return s[:10]
+    except Exception:
+        return ""
+
+
+def fetch_cninfo_announcements(code: str, max_items: int = 8) -> tuple[list[dict[str, str]], bool]:
+    """V56.9: 巨潮资讯（交易所法定披露平台）官方个股公告直连通道，返回 (公告列表, 接口是否成功)"""
+    c = _norm_code(code)
+    if not c:
+        return [], False
+    org_id = _fetch_cninfo_org_id(c)
+    if not org_id:
+        return [], False
+    now_dt = bj_now().date()
+    start_s = (now_dt - timedelta(days=90)).strftime("%Y-%m-%d")
+    end_s = now_dt.strftime("%Y-%m-%d")
+    is_sh = c.startswith(("6", "9"))
+    form = {
+        "stock": f"{c},{org_id}",
+        "tabName": "fulltext",
+        "pageSize": "20",
+        "pageNum": "1",
+        "column": "sse" if is_sh else "szse",
+        "category": "",
+        "plate": "sh" if is_sh else "sz",
+        "seDate": f"{start_s}~{end_s}",
+        "searchkey": "",
+        "secid": "",
+        "sortName": "",
+        "sortType": "",
+        "isHLtitle": "false",
+    }
+    out: list[dict[str, str]] = []
+    try:
+        data = _http_post_form_json(
+            "https://www.cninfo.com.cn/new/hisAnnouncement/query",
+            form,
+            headers={"Referer": "https://www.cninfo.com.cn/new/disclosure/stock"},
+            timeout=5.0,
+        )
+        if not isinstance(data, dict) or ("announcements" not in data):
+            return [], False
+        arr = data.get("announcements") or []
+        for it in arr:
+            if not isinstance(it, dict):
+                continue
+            dt_s = _parse_cninfo_ts_date(it.get("announcementTime"))
+            title = re.sub(r"<[^>]+>", "", str(it.get("announcementTitle") or "")).strip()
+            if not title:
+                continue
+            age_days = _parse_age_days(dt_s, now_dt)
+            if not _filter_announcement_fresh(title, age_days):
+                continue
+            out.append({
+                "date": dt_s,
+                "title": title[:90],
+                "category": "巨潮官方",
+                "age_days": str(age_days),
+                "src": "cninfo",
+            })
+            if len(out) >= max_items:
+                break
+        return out, True
+    except Exception:
+        return [], False
+
+
+def _fetch_em_stock_announcements(code: str, max_items: int = 8) -> tuple[list[dict[str, str]], bool]:
+    """拉取东财个股最新公告（V56.3 时效净噪 + 近21天高危/催化公告前2篇正文摘要），返回 (公告列表, 接口是否成功)"""
+    c = _norm_code(code)
+    if not c:
+        return [], False
     url = (
         "https://np-anotice-stock.eastmoney.com/api/security/ann"
         f"?sr=-1&page_size=12&page_index=1&ann_type=A&client_source=web&stock_list={c}&f_node=0&s_node=0"
@@ -167,7 +311,9 @@ def fetch_stock_announcements(code: str, max_items: int = 8) -> list[dict[str, s
             headers={"User-Agent": "Mozilla/5.0", "Referer": "https://data.eastmoney.com/"},
             timeout=5.0,
         )
-        arr = ((data or {}).get("data") or {}).get("list") or []
+        if not isinstance(data, dict) or not isinstance(data.get("data"), dict):
+            return [], False
+        arr = (data.get("data") or {}).get("list") or []
         for it in arr:
             dt_s = str(it.get("notice_date") or "")[:10]
             title = str(it.get("title") or "").strip()
@@ -185,6 +331,7 @@ def fetch_stock_announcements(code: str, max_items: int = 8) -> list[dict[str, s
                 "title": title[:90],
                 "category": col_name[:24],
                 "age_days": str(age_days),
+                "src": "eastmoney",
             }
             art_code = str(it.get("art_code") or "").strip()
             if art_code and excerpt_cnt < 2 and age_days <= 21 and (is_major_risk or is_cat):
@@ -195,15 +342,64 @@ def fetch_stock_announcements(code: str, max_items: int = 8) -> list[dict[str, s
             out.append(rec)
             if len(out) >= max_items:
                 break
+        return out, True
     except Exception:
-        pass
-    return out
+        return [], False
 
 
-def fetch_stock_news(code: str, name: str = "", max_items: int = 5) -> list[dict[str, str]]:
-    """拉取东财个股最新新闻资讯（V56.3 强匹配 + 严苛时效过滤，彻底清零过期龙虎榜/旧闻噪音）"""
+def fetch_stock_announcements(
+    code: str,
+    max_items: int = 8,
+    status_out: dict[str, Any] | None = None,
+) -> list[dict[str, str]]:
+    """V56.9 双源个股公告拉取：东财(含正文摘要) + 巨潮资讯(交易所法定原件) 交叉合并去重，并回传接口健康状态"""
+    em_list, em_ok = _fetch_em_stock_announcements(code, max_items=max_items)
+    cn_list, cn_ok = fetch_cninfo_announcements(code, max_items=max_items)
+
+    merged: list[dict[str, str]] = []
+    seen_fp: set[str] = set()
+    for rec in em_list + cn_list:
+        dt_k = str(rec.get("date") or "")[:10]
+        t_norm = re.sub(r"[\s:：,，。！？【】\[\]()（）《》]+", "", str(rec.get("title") or ""))
+        fp = f"{dt_k}:{t_norm[-24:]}" if len(t_norm) > 24 else f"{dt_k}:{t_norm}"
+        if not t_norm or fp in seen_fp:
+            continue
+        seen_fp.add(fp)
+        merged.append(rec)
+
+    merged.sort(key=lambda x: str(x.get("date") or ""), reverse=True)
+    merged = merged[:max_items]
+    if isinstance(status_out, dict):
+        if em_ok and cn_ok:
+            st_str = "dual_ok"
+        elif cn_ok:
+            st_str = "cninfo_fallback"
+        elif em_ok:
+            st_str = "em_only"
+        else:
+            st_str = "failed"
+        status_out.update({
+            "ann_status": st_str,
+            "em_ann_ok": bool(em_ok),
+            "cninfo_ann_ok": bool(cn_ok),
+            "em_ann_cnt": len(em_list),
+            "cninfo_ann_cnt": len(cn_list),
+            "merged_ann_cnt": len(merged),
+        })
+    return merged
+
+
+def fetch_stock_news(
+    code: str,
+    name: str = "",
+    max_items: int = 5,
+    status_out: dict[str, Any] | None = None,
+) -> list[dict[str, str]]:
+    """拉取东财个股最新新闻资讯（V56.9 强匹配 + 严苛时效过滤 + 接口状态追踪）"""
     c = _norm_code(code)
     if not c:
+        if isinstance(status_out, dict):
+            status_out["news_ok"] = False
         return []
     nm_clean = str(name or "").replace("*", "").replace("ST", "").strip()
     if nm_clean == c:
@@ -238,6 +434,8 @@ def fetch_stock_news(code: str, name: str = "", max_items: int = 5) -> list[dict
             headers={"User-Agent": "Mozilla/5.0", "Referer": "https://so.eastmoney.com/"},
             timeout=5.0,
         )
+        if isinstance(status_out, dict):
+            status_out["news_ok"] = isinstance(data, dict) and ("result" in data)
         arr = ((data or {}).get("result") or {}).get("cmsArticleWebOld") or []
         for it in arr:
             dt_s = str(it.get("date") or "")[:16]
@@ -320,6 +518,96 @@ def fetch_market_telegraphs(max_items: int = 80) -> list[dict[str, str]]:
     return items[:max_items]
 
 
+def fetch_hot_theme_attribution(max_themes: int = 8, cache_ttl_sec: int = 300) -> tuple[list[dict[str, Any]], str]:
+    """V56.9: 轻量化拉取跨行业热点题材/概念归因（主源开盘啦5b板块异动，备源东财概念板块前排；仅作展示与Gemini研判参考，绝不改量化硬闸）"""
+    now_ts = time.time()
+    with _HOT_THEMES_LOCK:
+        if _HOT_THEMES_CACHE.get("themes") and (now_ts - float(_HOT_THEMES_CACHE.get("ts") or 0.0)) < cache_ttl_sec:
+            return list(_HOT_THEMES_CACHE["themes"])[:max_themes], str(_HOT_THEMES_CACHE.get("source") or "")
+
+    themes: list[dict[str, Any]] = []
+    source_used = "unavailable"
+
+    try:
+        kpl = _http_get_json(
+            "https://apphq.longhuvip.com/w1/api/index.php?a=RealRankingInfo&apiv=w31&c=ZhiShuRanking&Order=1&PhoneOSNew=1&Type=1&ZSType=7&st=15",
+            headers={"User-Agent": "Mozilla/5.0"},
+            timeout=3.5,
+        )
+        raw_list = (kpl or {}).get("list") if isinstance(kpl, dict) else None
+        if isinstance(raw_list, list) and raw_list:
+            for row in raw_list:
+                if isinstance(row, list) and len(row) >= 4:
+                    t_name = str(row[1] or "").strip()
+                    if not t_name or any(k in t_name for k in ("ST", "昨日", "连板", "北交所")):
+                        continue
+                    try:
+                        t_str = round(float(row[2]), 1)
+                    except Exception:
+                        t_str = 0.0
+                    try:
+                        t_pct = round(float(row[3]), 2)
+                    except Exception:
+                        t_pct = 0.0
+                    themes.append({"theme": t_name[:20], "pct": t_pct, "strength": t_str, "src": "开盘啦"})
+                elif isinstance(row, dict):
+                    t_name = str(row.get("Name") or row.get("name") or "").strip()
+                    if not t_name:
+                        continue
+                    themes.append({
+                        "theme": t_name[:20],
+                        "pct": float(row.get("Rate") or row.get("pct") or 0.0),
+                        "strength": float(row.get("QD") or 0.0),
+                        "src": "开盘啦",
+                    })
+                if len(themes) >= max_themes:
+                    break
+            if themes:
+                source_used = "kaipanla_5b"
+    except Exception:
+        pass
+
+    if not themes:
+        try:
+            em_c = _http_get_json(
+                "https://push2.eastmoney.com/api/qt/clist/get"
+                "?pn=1&pz=20&po=1&np=1&fltt=2&invt=2&fid=f3&fs=m:90+t:3+f:!50&fields=f12,f14,f3,f104,f105,f128",
+                headers={"User-Agent": "Mozilla/5.0", "Referer": "https://quote.eastmoney.com/"},
+                timeout=3.5,
+            )
+            diff = ((em_c or {}).get("data") or {}).get("diff") or []
+            for d in diff:
+                if not isinstance(d, dict):
+                    continue
+                t_name = str(d.get("f14") or "").strip()
+                if not t_name or any(k in t_name for k in ("昨日", "连板", "首板", "触板", "ST", "百元", "次新")):
+                    continue
+                try:
+                    t_pct = round(float(d.get("f3") or 0.0), 2)
+                except Exception:
+                    t_pct = 0.0
+                leader = str(d.get("f128") or "").strip()
+                themes.append({
+                    "theme": t_name[:20],
+                    "pct": t_pct,
+                    "leader": leader[:12],
+                    "src": "东财概念",
+                })
+                if len(themes) >= max_themes:
+                    break
+            if themes:
+                source_used = "eastmoney_concept"
+        except Exception:
+            pass
+
+    if themes:
+        with _HOT_THEMES_LOCK:
+            _HOT_THEMES_CACHE["ts"] = now_ts
+            _HOT_THEMES_CACHE["themes"] = list(themes)
+            _HOT_THEMES_CACHE["source"] = source_used
+    return themes[:max_themes], source_used
+
+
 def extract_market_theme_context(state_obj: dict[str, Any] | None = None) -> dict[str, Any]:
     """从 state_obj 或 docs/data.json 提取当日大盘广度、主线涨停梯队与最新龙虎榜净卖排雷真源"""
     src = state_obj if isinstance(state_obj, dict) else None
@@ -373,6 +661,7 @@ def extract_market_theme_context(state_obj: dict[str, Any] | None = None) -> dic
         if c6 and isinstance(lv, dict):
             lhb_mines_map[c6] = lv
 
+    hot_themes, hot_themes_src = fetch_hot_theme_attribution(max_themes=8)
     return {
         "trade_date": str(src.get("trade_date") or "")[:10],
         "up_ratio": mb.get("up_ratio", e3.get("up_ratio")),
@@ -380,6 +669,8 @@ def extract_market_theme_context(state_obj: dict[str, Any] | None = None) -> dic
         "dt_cnt": mb.get("dt_cnt", e3.get("dt_cnt")),
         "e3_regime": str(e3.get("regime") or ""),
         "hot_sectors": hot_sectors,
+        "hot_themes": hot_themes,
+        "hot_themes_source": hot_themes_src,
         "sector_zt_map": sec_zt_map,
         "lhb_mines_map": lhb_mines_map,
     }
@@ -438,13 +729,16 @@ def fetch_stock_news_bundle(
     telegraphs: list[dict[str, str]],
     sec_zt_map: dict[str, int] | None = None,
     lhb_mines_map: dict[str, dict[str, Any]] | None = None,
+    hot_themes: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
-    """为单只股票聚合近端官方公告(含高危正文摘要) + 净噪新鲜个股新闻 + 三源强匹配电报 + 当日龙虎榜事实"""
+    """为单只股票聚合双源官方公告(东财+巨潮) + 净噪新鲜个股新闻 + 三源电报 + 热点题材归因 + 接口健康态"""
     code = _norm_code(stock.get("code"))
     name = str(stock.get("name") or code).strip()
     ind = str(stock.get("ind") or stock.get("real_industry") or stock.get("hy_name") or "").strip()
-    anns = fetch_stock_announcements(code, max_items=8)
-    news = fetch_stock_news(code, name, max_items=5)
+    ann_st: dict[str, Any] = {}
+    news_st: dict[str, Any] = {}
+    anns = fetch_stock_announcements(code, max_items=8, status_out=ann_st)
+    news = fetch_stock_news(code, name, max_items=5, status_out=news_st)
 
     nm_clean = name.replace("*", "").replace("ST", "").strip()
     if nm_clean == code:
@@ -488,6 +782,22 @@ def fetch_stock_news_bundle(
         "news": news,
         "telegraphs": tele_hits,
         "sector_telegraphs": sector_tele_hits,
+        "matched_themes": [
+            str(ht.get("theme") or "")
+            for ht in (hot_themes or [])
+            if isinstance(ht, dict) and str(ht.get("theme") or "").strip() and (
+                (len(ind_clean) >= 2 and (ind_clean in str(ht.get("theme") or "") or str(ht.get("theme") or "") in ind_clean))
+                or (len(nm_clean) >= 2 and str(ht.get("leader") or "") == nm_clean)
+                or any(str(ht.get("theme") or "") in (x.get("title") or "") for x in (tele_hits + news))
+            )
+        ][:3],
+        "data_health": {
+            "ann_status": str(ann_st.get("ann_status") or "failed"),
+            "em_ann_ok": bool(ann_st.get("em_ann_ok", False)),
+            "cninfo_ann_ok": bool(ann_st.get("cninfo_ann_ok", False)),
+            "news_ok": bool(news_st.get("news_ok", False)),
+            "telegraph_cnt": len(telegraphs),
+        },
     }
 
 
@@ -582,6 +892,11 @@ def rule_fallback_verdict(bundle: dict[str, Any]) -> dict[str, Any]:
         h_adv = "有消息催化加持，持仓按+4%卖半抬+0.3%保本，余半不封顶格局"
     else:
         h_adv = "消息面平稳无硬雷，持仓严格按V55.6止损/卖半/5日线纪律执行"
+    _dh_fb = bundle.get("data_health") or {}
+    if _dh_fb.get("ann_status") == "failed" and verdict == "NEUTRAL":
+        badge = "⚠️公告源异常待核"
+        summary = "东财与巨潮公告双源均抓空/异常，未能完成公告排雷，请人工核查"
+        hint = "公告接口异常未能自动排雷，开仓前务必手动确认最新公告"
     return {
         "code": code,
         "name": bundle.get("name", code),
@@ -598,6 +913,9 @@ def rule_fallback_verdict(bundle: dict[str, Any]) -> dict[str, Any]:
         "is_holding": bool(bundle.get("is_holding", False)),
         "announcements": [{k: v for k, v in a.items() if k != "excerpt"} for a in anns[:5]],
         "news": news[:4],
+        "matched_themes": list(bundle.get("matched_themes") or [])[:3],
+        "data_health": dict(bundle.get("data_health") or {}),
+        "data_warning": "ANN_BOTH_FAILED" if (bundle.get("data_health") or {}).get("ann_status") == "failed" else "",
         "source_mode": "rule_fallback",
         "search_grounded": False,
         "model": "local_rule",
@@ -698,6 +1016,8 @@ def _call_gemini_batch(
         "4. GOLD_CATALYST（🔥硬催化/防漏大肉）：仅在近14天内有明确业绩预增/扭亏/核心大单/回购增持/重磅政策直接点名时才可给 GOLD_CATALYST；若标的 track_key 为 DW_BOTH（分歧双响）或无近端实质利好仅靠行业泛涨停，禁止打 GOLD_CATALYST！\n"
         "5. 消息催化与持仓专属建议：请认真结合个股公告、新闻、个股电报(telegraphs)以及所属行业最新快讯(sector_telegraphs，含周末政策/涨价/重磅会议)，写清 weekend_or_sector_catalyst 与 catalysts；"
         "对每只股票都要给出接地气的 action_hint（买前建议）和 hold_advice（持仓建议）。当 is_holding=true 时，summary 与 hold_advice 必须站在已持仓者角度给出「拿住格局/冲高+4%卖半/盯5日线/趁反抽避险」的实用建议！\n"
+        "6. 跨行业热点题材归因：判断 theme_core（真主线/分支/杂毛）时，请同时参考 market_context.hot_sectors（行业涨停梯队）与 market_context.hot_themes（当日跨行业热门概念题材）以及个股 matched_themes，避免将跨行业真题材核心误判为杂毛。\n"
+        "7. 数据源异常防误判铁律：若某只股票 data_health.ann_status == 'failed'（东财与巨潮双源均异常），严禁断言「无重大雷」，必须在 summary 中明确注明「公告双源异常未核验，请人工复查」。\n"
         "严格纪律：绝不编造未查证的消息；优先引用公告正文excerpt中的真实比例/金额与具体日期；只用大白话中文；按输入股票逐只输出完整 JSON。"
     )
 
@@ -719,6 +1039,8 @@ def _call_gemini_batch(
             "news": b["news"][:4],
             "telegraphs": b["telegraphs"][:3],
             "sector_telegraphs": (b.get("sector_telegraphs") or [])[:3],
+            "matched_themes": (b.get("matched_themes") or [])[:3],
+            "data_health": b.get("data_health") or {},
         }
         if b.get("risk_facts"):
             item_c["risk_facts"] = b["risk_facts"]
@@ -733,6 +1055,7 @@ def _call_gemini_batch(
             "dt_cnt": market_context.get("dt_cnt"),
             "e3_regime": market_context.get("e3_regime", ""),
             "hot_sectors": (market_context.get("hot_sectors") or [])[:8],
+            "hot_themes": (market_context.get("hot_themes") or [])[:8],
         }
 
     payload_input = {
@@ -931,8 +1254,9 @@ def analyze_stocks_intel(
         telegraphs = fetch_market_telegraphs(max_items=80)
         bundles: list[dict[str, Any]] = []
         with concurrent.futures.ThreadPoolExecutor(max_workers=min(8, max(1, len(need_codes)))) as ex:
+            hot_themes_ctx = mkt_ctx.get("hot_themes") if isinstance(mkt_ctx.get("hot_themes"), list) else []
             futs = {
-                ex.submit(fetch_stock_news_bundle, dedup[c], telegraphs, sec_zt_map, lhb_mines_map): c
+                ex.submit(fetch_stock_news_bundle, dedup[c], telegraphs, sec_zt_map, lhb_mines_map, hot_themes_ctx): c
                 for c in need_codes
             }
             for fut in concurrent.futures.as_completed(futs):
@@ -1035,11 +1359,18 @@ def analyze_stocks_intel(
                     "announcements": clean_anns,
                     "news": (b.get("news") or [])[:4],
                     "sector_telegraphs": (b.get("sector_telegraphs") or [])[:3],
+                    "matched_themes": list(b.get("matched_themes") or [])[:3],
+                    "data_health": dict(b.get("data_health") or {}),
+                    "data_warning": "ANN_BOTH_FAILED" if (b.get("data_health") or {}).get("ann_status") == "failed" else "",
                     "source_mode": "gemini_api",
                     "search_grounded": bool(gr_c),
                     "model": m_c,
                     "analyzed_at": now_str,
                 }
+                if rec.get("data_warning") == "ANN_BOTH_FAILED" and rec.get("verdict") == "NEUTRAL":
+                    rec["badge"] = "⚠️公告源异常待核"
+                    if "未核验" not in rec.get("summary", "") and "异常" not in rec.get("summary", ""):
+                        rec["summary"] = ("公告双源异常未核验：" + rec.get("summary", ""))[:84]
             else:
                 rec = rule_fallback_verdict(b)
             result_map[c] = rec
@@ -1057,12 +1388,25 @@ def analyze_stocks_intel(
         cache["search_grounded"] = bool(search_grounded_any or grounded_cnt > 0)
         cache["search_grounded_cnt"] = grounded_cnt
         cache["degrade_reason"] = " | ".join(dict.fromkeys(degrade_reasons_all))[:260]
+        _dh_list = [b.get("data_health") or {} for b in ordered_bundles]
+        cache["source_health"] = {
+            "ann_dual_ok": sum(1 for x in _dh_list if x.get("ann_status") == "dual_ok"),
+            "ann_cninfo_fallback": sum(1 for x in _dh_list if x.get("ann_status") == "cninfo_fallback"),
+            "ann_em_only": sum(1 for x in _dh_list if x.get("ann_status") == "em_only"),
+            "ann_both_failed": sum(1 for x in _dh_list if x.get("ann_status") == "failed"),
+            "news_ok": sum(1 for x in _dh_list if x.get("news_ok")),
+            "telegraph_cnt": len(telegraphs),
+            "hot_themes_source": str(mkt_ctx.get("hot_themes_source") or "unavailable"),
+            "hot_themes_cnt": len(mkt_ctx.get("hot_themes") or []),
+        }
         cache["market_context"] = {
             "trade_date": mkt_ctx.get("trade_date", ""),
             "up_ratio": mkt_ctx.get("up_ratio"),
             "zt_cnt": mkt_ctx.get("zt_cnt"),
             "dt_cnt": mkt_ctx.get("dt_cnt"),
             "hot_sectors": (mkt_ctx.get("hot_sectors") or [])[:6],
+            "hot_themes": (mkt_ctx.get("hot_themes") or [])[:6],
+            "hot_themes_source": str(mkt_ctx.get("hot_themes_source") or "unavailable"),
         }
         cache["items"] = cached_items
         save_intel_cache(cache)
@@ -1087,6 +1431,7 @@ def analyze_stocks_intel(
         "search_grounded": bool(grounded_cnt_res > 0 or cache.get("search_grounded", False)),
         "search_grounded_cnt": grounded_cnt_res,
         "degrade_reason": str(cache.get("degrade_reason") or ""),
+        "source_health": cache.get("source_health") or {},
         "has_api_key": bool(api_key),
     }
     return result_map, meta
@@ -1173,6 +1518,7 @@ def generate_daily_ai_evening_brief(
                 "dt_cnt": dt_c,
                 "regime": mkt.get("e3_regime", ""),
                 "hot_sectors": (mkt.get("hot_sectors") or [])[:6],
+                "hot_themes": (mkt.get("hot_themes") or [])[:6],
             },
             "today_review": {
                 "tracked": rsum.get("total_tracked", 0),
@@ -1466,6 +1812,12 @@ def format_gemini_intel_wechat_md(intel_map: dict[str, dict[str, Any]], codes: l
             f"- **{it.get('name', it['code'])}(`{it['code']}`)** {it.get('badge', '')} {tag_str}：{it.get('summary', '')}（👉 {it.get('action_hint', '')}）"
         )
         shown += 1
+    warn_neuts = [x for x in neuts if x.get("data_warning") == "ANN_BOTH_FAILED"]
+    clean_neuts = [x for x in neuts if x.get("data_warning") != "ANN_BOTH_FAILED"]
+    if warn_neuts:
+        wn_str = "、".join(f"{x.get('name', x['code'])}({x['code']})" for x in warn_neuts[:8])
+        lines.append(f"- **⚠️ 公告双源异常未核验（{len(warn_neuts)}只·请手动复查公告）**：{wn_str}")
+    neuts = clean_neuts
     if neuts:
         clean_str = "、".join(f"{x.get('name', x['code'])}({x['code']})" for x in neuts[:10])
         lines.append(f"- **⚪ 体检无明显硬雷（{len(neuts)}只）**：{clean_str}")

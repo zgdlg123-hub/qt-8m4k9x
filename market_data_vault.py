@@ -1428,6 +1428,266 @@ def _split_legacy_fund_flow_if_needed(vault_dir: Path) -> int:
     return n_ff
 
 
+def _load_vault_json_safe(path: Path, default):
+    if not path.is_file():
+        return default
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except Exception:
+        return default
+
+
+def _record_vault_source_health(
+    vault_dir: Path,
+    module_key: str,
+    status: str,
+    primary_src: str,
+    fallback_src: str = "",
+    rows_fetched: int = 0,
+    note: str = "",
+) -> dict:
+    """V3.2: 记录各数据源模块的真实拉取状态（OK / FALLBACK_OK / EMPTY_OR_BLOCKED），彻底防静默抓空"""
+    sh_path = vault_dir / "source_health.json"
+    cur = _load_vault_json_safe(sh_path, {})
+    if not isinstance(cur, dict) or not cur:
+        m_prev = _load_vault_json_safe(vault_dir / "manifest_meta.json", {})
+        cur = dict(m_prev.get("source_health") or {}) if isinstance(m_prev, dict) else {}
+    cur[str(module_key)] = {
+        "status": str(status),
+        "primary": str(primary_src),
+        "fallback": str(fallback_src),
+        "rows": int(rows_fetched or 0),
+        "note": str(note or "")[:120],
+        "updated_at": bj_now_str(),
+    }
+    try:
+        atomic_write_text(sh_path, json.dumps(cur, ensure_ascii=False, indent=2) + "\n")
+    except Exception:
+        pass
+    return cur
+
+
+def _fetch_sina_kline_tail_raw(sess, code: str, datalen: int = 12, timeout_sec: float = 4.5) -> dict[str, float]:
+    """拉取新浪不复权日K收盘价字典 {YYYY-MM-DD: close_raw}，用于除权日低成本双源对账"""
+    sym = ("sh" if str(code).startswith(("6", "9")) else "sz") + str(code).zfill(6)
+    url = (
+        "https://money.finance.sina.com.cn/quotes_service/api/json_v2.php/"
+        f"CN_MarketData.getKLineData?symbol={sym}&scale=240&ma=no&datalen={int(datalen)}"
+    )
+    try:
+        r = sess.get(url, headers={"Referer": "https://finance.sina.com.cn/"}, timeout=timeout_sec)
+        if r.status_code != 200:
+            return {}
+        arr = r.json()
+        if not isinstance(arr, list):
+            return {}
+        out: dict[str, float] = {}
+        for it in arr:
+            if not isinstance(it, dict):
+                continue
+            d = str(it.get("day") or "")[:10]
+            cl = _safe_float(it.get("close"), 0.0)
+            if len(d) == 10 and cl > 0:
+                out[d] = cl
+        return out
+    except Exception:
+        return {}
+
+
+def _fetch_sina_qfq_ratio_recent(sess, code: str, timeout_sec: float = 4.5) -> float | None:
+    """尝试读取新浪前复权因子表 qfq.js 最近两次因子比值（容错降级，不可达返回 None）"""
+    import re as _re_qfq
+    sym = ("sh" if str(code).startswith(("6", "9")) else "sz") + str(code).zfill(6)
+    url = f"https://finance.sina.com.cn/realstock/company/{sym}/qfq.js"
+    try:
+        r = sess.get(url, headers={"Referer": "https://finance.sina.com.cn/"}, timeout=timeout_sec)
+        if r.status_code != 200:
+            return None
+        pairs = _re_qfq.findall(r'"(\d{4}-\d{2}-\d{2})"\s*:\s*"([0-9.]+)"', r.text)
+        if len(pairs) < 2:
+            return None
+        pairs.sort(key=lambda x: x[0])
+        f_prev = float(pairs[-2][1])
+        f_last = float(pairs[-1][1])
+        if f_prev > 1e-6 and f_last > 1e-6:
+            return f_last / f_prev
+    except Exception:
+        pass
+    return None
+
+
+def reconcile_ex_dividend_with_sina(
+    vault_dir: Path,
+    ex_div_scales: dict[str, float],
+    latest_mkt_date: str,
+    tx_raw_by_code: dict[str, float] | None = None,
+    max_check: int = 40,
+) -> dict:
+    """V3.2: 仅对当日发生除权的股票定向拉新浪日K/复权因子双源对账（零全市场耗时负担）"""
+    if not ex_div_scales:
+        return {}
+    sess = _get_session()
+    codes = sorted(ex_div_scales.keys())[:max_check]
+    checked = 0
+    matched = 0
+    mismatches: list[dict] = []
+    for c in codes:
+        tx_ratio = float(ex_div_scales[c])
+        sina_kl = _fetch_sina_kline_tail_raw(sess, c, datalen=10)
+        sina_ratio = _fetch_sina_qfq_ratio_recent(sess, c)
+        if not sina_kl and sina_ratio is None:
+            continue
+        checked += 1
+        bad_reasons = []
+        if sina_kl and isinstance(tx_raw_by_code, dict) and c in tx_raw_by_code:
+            tx_c = float(tx_raw_by_code[c] or 0.0)
+            sn_c = float(sina_kl.get(latest_mkt_date) or 0.0)
+            if tx_c > 0 and sn_c > 0:
+                pdiff = abs(tx_c - sn_c) / sn_c * 100.0
+                if pdiff > 1.0:
+                    bad_reasons.append(f"不复权价偏差{pdiff:.2f}%(腾{tx_c:.2f}/浪{sn_c:.2f})")
+        if sina_ratio is not None and tx_ratio > 0:
+            d1 = abs(tx_ratio - sina_ratio) / max(sina_ratio, 1e-6) * 100.0
+            d2 = abs(tx_ratio - (1.0 / sina_ratio)) / max(1.0 / sina_ratio, 1e-6) * 100.0
+            fdiff = min(d1, d2)
+            if fdiff > 2.5:
+                bad_reasons.append(f"复权因子偏差{fdiff:.2f}%(腾{tx_ratio:.4f}/浪{sina_ratio:.4f})")
+        if bad_reasons:
+            mismatches.append({"code": c, "tx_ratio": round(tx_ratio, 4), "reason": "; ".join(bad_reasons)})
+        else:
+            matched += 1
+
+    rec = {
+        "trade_date": latest_mkt_date,
+        "updated_at": bj_now_str(),
+        "ex_div_total": len(ex_div_scales),
+        "checked_cnt": checked,
+        "matched_cnt": matched,
+        "mismatch_cnt": len(mismatches),
+        "mismatches": mismatches[:10],
+    }
+    try:
+        atomic_write_text(vault_dir / "ex_div_reconcile.json", json.dumps(rec, ensure_ascii=False, indent=2) + "\n")
+    except Exception:
+        pass
+    print(
+        f"🔍 [V3.2 除权双源对账] 当日除权 {len(ex_div_scales)} 只 | 新浪核验 {checked} 只 | 一致 {matched} 只 | 偏差 {len(mismatches)} 只",
+        flush=True,
+    )
+    return rec
+
+
+def _fetch_cninfo_market_risk_anns(sess, risk_kw_re, max_pages: int = 2) -> list[dict]:
+    """V3.2: 巨潮资讯全主板硬雷公告兜底通道（东财公告接口限流/抓空时自动接管）"""
+    import re as _re_cn
+    now_dt = bj_now().date()
+    se_date = f"{(now_dt - timedelta(days=5)).strftime('%Y-%m-%d')}~{now_dt.strftime('%Y-%m-%d')}"
+    hdr = {
+        "User-Agent": "Mozilla/5.0",
+        "Referer": "https://www.cninfo.com.cn/new/commonUrl/pageOfSearch?url=disclosure/list/search",
+        "X-Requested-With": "XMLHttpRequest",
+    }
+    rows: list[dict] = []
+    for col, plate in (("sse", "sh"), ("szse", "sz")):
+        for pg in range(1, max_pages + 1):
+            try:
+                r = sess.post(
+                    "https://www.cninfo.com.cn/new/hisAnnouncement/query",
+                    data={
+                        "pageNum": str(pg),
+                        "pageSize": "50",
+                        "column": col,
+                        "tabName": "fulltext",
+                        "plate": plate,
+                        "stock": "",
+                        "searchkey": "",
+                        "secid": "",
+                        "category": "",
+                        "trade": "",
+                        "seDate": se_date,
+                        "sortName": "",
+                        "sortType": "",
+                        "isHLtitle": "false",
+                    },
+                    headers=hdr,
+                    timeout=7.0,
+                )
+                if r.status_code != 200:
+                    break
+                arr = (r.json() or {}).get("announcements") or []
+                if not arr:
+                    break
+                for x in arr:
+                    if not isinstance(x, dict):
+                        continue
+                    c = str(x.get("secCode") or "").strip()[:6]
+                    if not is_mainboard_code(c):
+                        continue
+                    title = _re_cn.sub(r"<[^>]+>", "", str(x.get("announcementTitle") or "")).strip()
+                    if not title or not risk_kw_re.search(title):
+                        continue
+                    raw_ts = x.get("announcementTime")
+                    dt = now_dt.strftime("%Y-%m-%d")
+                    try:
+                        if raw_ts is not None:
+                            sec = float(raw_ts) / 1000.0 if float(raw_ts) > 1e11 else float(raw_ts)
+                            dt = datetime.fromtimestamp(sec, tz=timezone(timedelta(hours=8))).strftime("%Y-%m-%d")
+                    except Exception:
+                        pass
+                    rows.append({
+                        "trade_date": dt,
+                        "code": c,
+                        "name": str(x.get("secName") or "").strip(),
+                        "event_type": "RISK_ANN",
+                        "ratio_pct": 0.0,
+                        "amount_wan": 0.0,
+                        "summary": title[:48],
+                    })
+            except Exception:
+                break
+    return rows
+
+
+def _fetch_sina_daily_flow_market_fallback(sess, today_ymd: str, max_pages: int = 30) -> list[dict]:
+    """V3.2: 新浪全主板当日主力资金流兜底通道（东财 push2 抓空时写入独立的 fund_flow_sina_YYYY.parquet，严禁与东财四档混口径）"""
+    hdr = {"User-Agent": "Mozilla/5.0", "Referer": "https://finance.sina.com.cn/"}
+    out: list[dict] = []
+    seen: set[str] = set()
+    for pg in range(1, max_pages + 1):
+        try:
+            u = (
+                "https://vip.stock.finance.sina.com.cn/quotes_service/api/json_v2.php/"
+                f"MoneyFlow.ssl_bkzj_ssggzj?page={pg}&num=100&sort=r0_net&asc=0&bankuai=&shichang="
+            )
+            r = sess.get(u, headers=hdr, timeout=6.0)
+            if r.status_code != 200:
+                break
+            arr = r.json()
+            if not isinstance(arr, list) or not arr:
+                break
+            for it in arr:
+                if not isinstance(it, dict):
+                    continue
+                sym = str(it.get("symbol") or "").strip()
+                c6 = sym[-6:] if len(sym) >= 6 else ""
+                if not is_mainboard_code(c6) or c6 in seen:
+                    continue
+                seen.add(c6)
+                out.append({
+                    "trade_date": today_ymd,
+                    "code": c6,
+                    "net_amount_wan": np.float32(_safe_float(it.get("netamount"), 0.0) / 10000.0),
+                    "ratio_amount_pct": np.float32(_safe_float(it.get("ratioamount"), 0.0) * 100.0),
+                    "r0_net_wan": np.float32(_safe_float(it.get("r0_net"), 0.0) / 10000.0),
+                    "r0_ratio_pct": np.float32(_safe_float(it.get("r0_ratio"), 0.0) * 100.0),
+                })
+            if len(arr) < 95:
+                break
+        except Exception:
+            break
+    return out
+
+
 def verify_vault_integrity(vault_dir: Path, write_report: bool = True) -> tuple[bool, dict, str]:
     ensure_stock_meta_from_local(vault_dir)
     now_str = bj_now_str()
@@ -1618,12 +1878,42 @@ def verify_vault_integrity(vault_dir: Path, write_report: bool = True) -> tuple[
             if sz > 50.0:
                 warnings.append(f"V3.0 分片 {p.name} 体积 {sz:.2f} MB 超过 50MB 建议拆分")
     summary["v30_tables"] = v30_stats
+
+    _prev_m_v32 = _load_vault_json_safe(vault_dir / "manifest_meta.json", {})
+    _sh_map = _load_vault_json_safe(vault_dir / "source_health.json", {})
+    if not _sh_map and isinstance(_prev_m_v32, dict):
+        _sh_map = dict(_prev_m_v32.get("source_health") or {})
+    _ex_rec = _load_vault_json_safe(vault_dir / "ex_div_reconcile.json", {})
+    if not _ex_rec and isinstance(_prev_m_v32, dict):
+        _ex_rec = dict(_prev_m_v32.get("ex_div_reconcile") or {})
+    summary["source_health"] = _sh_map
+    summary["ex_div_reconcile"] = _ex_rec
+    for _mk, _mv in (_sh_map or {}).items():
+        if isinstance(_mv, dict) and _mv.get("status") == "EMPTY_OR_BLOCKED":
+            warnings.append(f"数据源[{_mk}] 本次抓取为空/疑似限流({_mv.get('primary', '')}: {_mv.get('note', '')})")
+    if isinstance(_ex_rec, dict) and int(_ex_rec.get("mismatch_cnt") or 0) > 0:
+        warnings.append(f"除权双源对账发现 {_ex_rec['mismatch_cnt']} 只偏差({_ex_rec.get('trade_date', '')})，请复核复权因子")
     if v30_stats:
         lines.append("")
         lines.append("## V3.0 全维度扩展资产表（ZSTD 压缩 Parquet · 单文件<50MB）")
         for vs in v30_stats:
             lines.append(f"- `{vs['file']}`：{vs['rows']:,} 行 ｜ {vs['date_min']}~{vs['date_max']} ｜ {vs['size_mb']:.2f} MB")
 
+    if _sh_map or _ex_rec:
+        lines.append("")
+        lines.append("## 数据源健康状态与除权双源对账 (V3.2)")
+        for _mk, _mv in sorted((_sh_map or {}).items()):
+            if not isinstance(_mv, dict):
+                continue
+            _st_ic = "✅" if _mv.get("status") == "OK" else ("🟡" if _mv.get("status") == "FALLBACK_OK" else "🔴")
+            _fb_s = f" -> 备源:{_mv['fallback']}" if _mv.get("fallback") else ""
+            lines.append(
+                f"- `{_mk}`：{_st_ic} {_mv.get('status')} | 主源:{_mv.get('primary', '')}{_fb_s} | 行数:{_mv.get('rows', 0)} | {_mv.get('note', '')}"
+            )
+        if isinstance(_ex_rec, dict) and _ex_rec.get("trade_date"):
+            lines.append(
+                f"- `除权双源对账({_ex_rec['trade_date']})`：除权 {_ex_rec.get('ex_div_total', 0)} 只 | 新浪核验 {_ex_rec.get('checked_cnt', 0)} 只 | 一致 {_ex_rec.get('matched_cnt', 0)} 只 | 偏差 {_ex_rec.get('mismatch_cnt', 0)} 只"
+            )
     if warnings:
         lines.append("\n## 提示项")
         lines.extend(f"- [WARN] {w}" for w in warnings)
@@ -2212,6 +2502,8 @@ def run_incremental_update(vault_dir: Path, workers: int = 28, lookback_days: in
                     for col in ("open_qfq", "high_qfq", "low_qfq", "close_qfq", "adj_factor"):
                         _v = df_cur_yr[col].to_numpy(dtype=np.float64, copy=True); _v[m_cur.to_numpy(dtype=bool)] *= facs; df_cur_yr[col] = _v
             apply_ex_dividend_scales_to_history(vault_dir, ex_div_scales, exclude_year=cur_year)
+            _tx_raw_chk = {q["code"]: float(q.get("close") or 0.0) for q, _ in meta_updates if q["code"] in ex_div_scales}
+            reconcile_ex_dividend_with_sina(vault_dir, ex_div_scales, latest_mkt_date, tx_raw_by_code=_tx_raw_chk)
 
         inc_all = pd.concat(new_frames, ignore_index=True)
         inc_all = inc_all[inc_all["date"] >= START_WARMUP_DATE]
@@ -2434,6 +2726,14 @@ def sync_v30_lhb_tables(vault_dir: Path, backfill_6y: bool = False) -> tuple[int
             break
 
     n_org = _v30_merge_dedup_parquet(org_path, pd.DataFrame(org_rows), ["trade_date", "code"], ["trade_date", "code"]) if org_rows else 0
+    _record_vault_source_health(
+        vault_dir,
+        "lhb_daily",
+        "OK" if lhb_rows else "EMPTY_OR_BLOCKED",
+        "eastmoney_datacenter",
+        rows_fetched=len(lhb_rows),
+        note="龙虎榜主榜+机构席位" if lhb_rows else "东财龙虎榜抓空或被限流",
+    )
     if n_lhb > 0 or n_org > 0:
         _v30_mark_changed(vault_dir)
     print(f"🐉 [V3.0 龙虎榜] lhb_daily={n_lhb}行 | lhb_org={n_org}行", flush=True)
@@ -2538,6 +2838,32 @@ def sync_v30_events_and_news(vault_dir: Path, backfill_6y: bool = False, include
                         })
             except Exception:
                 break
+        _risk_src_status = "OK" if risk_rows else "EMPTY_OR_BLOCKED"
+        _risk_fb = ""
+        if not risk_rows:
+            cn_risk_rows = _fetch_cninfo_market_risk_anns(sess, _risk_kw_re, max_pages=2)
+            if cn_risk_rows:
+                risk_rows.extend(cn_risk_rows)
+                _risk_src_status = "FALLBACK_OK"
+                _risk_fb = "cninfo_official"
+                print(f"🛡️ [V3.2 巨潮官方兜底] 东财公告抓空，已切巨潮补齐 {len(cn_risk_rows)} 条硬雷公告", flush=True)
+        _record_vault_source_health(
+            vault_dir,
+            "events_risk_ann",
+            _risk_src_status,
+            "eastmoney_anotice",
+            fallback_src=_risk_fb,
+            rows_fetched=len(risk_rows),
+            note="硬雷公告入库" if risk_rows else "东财+巨潮均未抓到硬雷公告",
+        )
+        _record_vault_source_health(
+            vault_dir,
+            "events_unlock_earnings",
+            "OK" if ev_rows else "EMPTY_OR_BLOCKED",
+            "eastmoney_datacenter",
+            rows_fetched=len(ev_rows),
+            note="解禁与业绩预告" if ev_rows else "东财解禁/业绩预告抓空",
+        )
         if risk_rows:
             n_rk = _v30_merge_dedup_parquet(ev_path, pd.DataFrame(risk_rows), ["trade_date", "code", "event_type", "summary"], ["trade_date", "code"])
             n_ev = max(n_ev, n_rk)
@@ -2648,6 +2974,48 @@ def sync_v30_fund_flow_daily(vault_dir: Path, backfill_120d: bool = False, worke
                     break
             except Exception:
                 break
+
+    if rows:
+        _record_vault_source_health(
+            vault_dir,
+            "fund_flow_daily",
+            "OK",
+            "eastmoney_push2",
+            rows_fetched=len(rows),
+            note="全主板4档主力资金流",
+        )
+    elif not backfill_120d:
+        sina_fb = _fetch_sina_daily_flow_market_fallback(sess, today_ymd, max_pages=30)
+        if sina_fb:
+            yr_s = today_ymd[:4]
+            n_sfb = _v30_merge_dedup_parquet(
+                vault_dir / f"fund_flow_sina_{yr_s}.parquet",
+                pd.DataFrame(sina_fb),
+                ["trade_date", "code"],
+                ["trade_date", "code"],
+            )
+            if n_sfb > 0:
+                _v30_mark_changed(vault_dir)
+            _record_vault_source_health(
+                vault_dir,
+                "fund_flow_daily",
+                "FALLBACK_OK",
+                "eastmoney_push2",
+                fallback_src="sina_moneyflow",
+                rows_fetched=len(sina_fb),
+                note="东财4档抓空，已切新浪独立分片(不混口径)",
+            )
+            print(f"🛡️ [V3.2 资金流新浪兜底] 东财当日4档抓空，已写入 fund_flow_sina_{yr_s}.parquet ({len(sina_fb)} 只)", flush=True)
+        else:
+            _record_vault_source_health(
+                vault_dir,
+                "fund_flow_daily",
+                "EMPTY_OR_BLOCKED",
+                "eastmoney_push2",
+                fallback_src="sina_moneyflow",
+                rows_fetched=0,
+                note="东财与新浪资金流均抓取为空",
+            )
 
     # V55.6 按年拆分 fund_flow_daily_YYYY.parquet（单文件<25MB，满足云盘48MB上限）
     all_frames = []
@@ -2937,6 +3305,14 @@ def sync_v31_zt_quality_daily(vault_dir: Path, backfill_days: int = 1) -> int:
             for rw in day_rows:
                 rw["hybk_zt_cnt"] = np.int32(zt_by_hy.get(rw["hybk"], 0))
             all_rows.extend(day_rows)
+    _record_vault_source_health(
+        vault_dir,
+        "zt_quality_daily",
+        "OK" if all_rows else "EMPTY_OR_BLOCKED",
+        "eastmoney_push2ex",
+        rows_fetched=len(all_rows),
+        note="涨停炸板质量池" if all_rows else "东财涨停炸板池抓空",
+    )
     if not all_rows:
         print("ℹ️ [V3.1 涨停质量] 本次无有效涨停/炸板池数据。", flush=True)
         return 0
@@ -2985,6 +3361,14 @@ def sync_v31_cb_risk_daily(vault_dir: Path) -> int:
                 })
         except Exception:
             break
+    _record_vault_source_health(
+        vault_dir,
+        "cb_risk_daily",
+        "OK" if cb_rows else "EMPTY_OR_BLOCKED",
+        "eastmoney_datacenter",
+        rows_fetched=len(cb_rows),
+        note="在市可转债排雷表" if cb_rows else "东财可转债列表抓空",
+    )
     if not cb_rows:
         print("ℹ️ [V3.1 可转债排雷] 本次未抓取到有效在市转债。", flush=True)
         return 0
