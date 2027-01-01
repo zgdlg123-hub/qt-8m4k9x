@@ -525,7 +525,6 @@ function _findStockItemAcrossPoolsV58(code6) {
     STATE.kw_resonance_pool,
     STATE.anti_nuke_longleg_pool,
     STATE.xushi_tail_pool,
-    STATE.dark_inflow_pool,
     STATE.pre_launch_pool,
   ];
   for (const arr of pools) {

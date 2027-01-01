@@ -395,24 +395,8 @@ function refreshRightCabinLiveHeaderAndOb5V49() {
   grdEl.style.color = sc.color;
   const _stratPillEl = document.getElementById("rdStratScorePill");
   if (_stratPillEl) {
-    const _diDet = (V49.darkInflowMap && V49.darkInflowMap[c]) || null;
-    if (_diDet && typeof calcDarkAlphaScoreV518 === "function") {
-      const _ucDet = (typeof getUnifiedChipAndResV51 === "function") ? getUnifiedChipAndResV51(c) : { ov05: 20, distResPct: 3.8, g60: 0 };
-      const _pxDet = Number(qt.price || _diDet.price || (row && row.price) || 0);
-      const _vwDet = Number(qt.vwap || (row && row.live_vwap) || _pxDet);
-      const _chgDet = Number(qt.chg != null ? qt.chg : (_diDet.pct != null ? _diDet.pct : 0));
-      const _hslDet = Number(qt.hsl != null ? qt.hsl : (_diDet.hsl != null ? _diDet.hsl : 0));
-      const _daDet = calcDarkAlphaScoreV518(c, row || {}, qt || {}, _diDet, _pxDet, _vwDet, _chgDet, _hslDet, _ucDet.ov05, _ucDet.distResPct, _ucDet.g60 || _diDet.gain60 || 0, sc.score);
-      const _daClrD = _daDet.total >= 70 ? "#fde68a" : (_daDet.total >= 55 ? "#7dd3fc" : "#94a3b8");
-      _stratPillEl.style.display = "block";
-      _stratPillEl.style.background = _daDet.total >= 70 ? "rgba(248,207,92,0.14)" : "rgba(14,165,233,0.14)";
-      _stratPillEl.style.border = `1px solid ${_daDet.total >= 70 ? "rgba(248,207,92,0.5)" : "rgba(14,165,233,0.45)"}`;
-      _stratPillEl.style.color = _daClrD;
-      _stratPillEl.innerHTML = `🧲 暗吸优选<br><span style="font-size:12px;font-weight:900;">${_daDet.total.toFixed(1)}分</span>`;
-    } else {
-      _stratPillEl.style.display = "none";
-      _stratPillEl.innerHTML = "";
-    }
+    _stratPillEl.style.display = "none";
+    _stratPillEl.innerHTML = "";
   }
 
   // V58.15 评分环右侧一眼结论 + 透明算账徽章（基础分 -> 风控封顶/共振加分 -> 最终分）
@@ -2853,11 +2837,6 @@ async function refreshSinglePoolV534(poolKey) {
     if (poolKey === "AUCTION_DUAL" && typeof refreshAuctionDualPoolV5125 === "function") {
       await refreshAuctionDualPoolV5125();
       if (typeof mergeLatestHistoryVerifyIntoHomePoolsV556 === "function") await mergeLatestHistoryVerifyIntoHomePoolsV556(true);
-      if (typeof pollWatchPoolNow === "function") await pollWatchPoolNow(false);
-      return;
-    }
-    if (poolKey === "DARK_INFLOW" && typeof scanDarkInflowLiveV517 === "function") {
-      await scanDarkInflowLiveV517(true);
       if (typeof pollWatchPoolNow === "function") await pollWatchPoolNow(false);
       return;
     }

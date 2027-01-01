@@ -743,8 +743,8 @@ def main():
         and "def evaluate_dual_core_gray_rules" in core_txt
         and "def filter_p2_sector_top3" in core_txt
         and "attach_phase2_auction_dual_core_py" in wd_txt
-        and "build_dark_inflow_pool_py" in wd_txt,
-        "core_v98.py 与 watch_dashboard.py 已全量接入阶段二实证引擎与服务端预组装",
+        and ("def build_dark_inflow_pool_py" not in wd_txt),
+        "core_v98.py 与 watch_dashboard.py 已全量接入阶段二实证引擎（并确认已退役暗吸池物理删除）",
     )
     check(
         "repeat(4, minmax(0, 1fr))" in html_txt

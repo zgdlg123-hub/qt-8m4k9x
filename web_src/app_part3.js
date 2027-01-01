@@ -343,11 +343,6 @@ function collectOpenFundMonitorTargetsV586() {
   Object.values(V49.xushiTailMap || {}).forEach((r) => {
     addTarget(r.code, r, "🌊尾盘蓄势", -2.0, 2.5, "BOTH", r.is_gray, r.gray_reason, "卖:T+1不破底拿至T+2");
   });
-  const _qualDark = (typeof filterCodesByActiveCabinV49 === "function") ? filterCodesByActiveCabinV49("DARK_INFLOW", "NONE", "ALL") : [];
-  _qualDark.forEach((c) => {
-    const r = V49.darkInflowMap && V49.darkInflowMap[c];
-    if (r) addTarget(c, r, "🧲暗吸双轨", -3.5, 2.5, r.tier_key === "FLAT_RED" ? "BOTH" : "UNDER", r.is_gray, r.gray_reason, "卖:+4%卖半/余半追踪");
-  });
   V49.openFundHardGraySkippedV587 = skippedHardGray.size;
   return Array.from(targets.values()).slice(0, 18);
 }
@@ -2685,10 +2680,6 @@ function filterCodesByActiveCabinV49(masterKey, subKey, cohortMode, includeExpir
     });
     return applyExp(matched);
   }
-  if (masterKey === "DARK_INFLOW") {
-    V49.darkFilteredOutCnt = 0;
-    return [];
-  }
   if (masterKey === "AUCTION_DUAL") {
     const am = V49.auctionDualMap || {};
     const acodes = applyDismiss(Object.keys(am));
@@ -2830,7 +2821,6 @@ function renderFilterCabinCountsV49() {
 
   const cntP2Tab = filterCodesByActiveCabinV49("THREE_LINE", "P2_GAP_K3", V49.threeLineCohort).length;
   const cntP3Tab = filterCodesByActiveCabinV49("THREE_LINE", "P4_QUAD_K3", V49.threeLineCohort).length;
-  const cntDiTab = filterCodesByActiveCabinV49("DARK_INFLOW", "NONE", "ALL").length;
   const _x401PillHtml = _isTailWinA
     ? `<button type="button" class="f-pill ${V49.masterPool === "XUSHI_401" ? "active" : ""}" id="btnXushi401TabV5839" onclick="setMasterFilterV49('XUSHI_401')" style="border-color:rgba(245,158,11,0.75);color:#fde68a;font-weight:900;">🎯尾盘狙击(${_x401CntUnified})</button>`
     : "";
@@ -3017,24 +3007,6 @@ function renderFilterCabinCountsV49() {
         <button type="button" class="f-pill ${actAllShd}" onclick="setMasterFilterV49('SHADOW')">全部盈利影子(${cntShadow})</button>
         ${subBtns}
         <button type="button" class="pill-btn gold-act" onclick="openShadowArenaModalV513('rank')">📊 盈利影子模拟&避雷统计</button>
-      `;
-      r2.style.display = "flex";
-    } else if (V49.masterPool === "DARK_INFLOW") {
-      syncSafePoolsFromStateV515();
-      const cntDiAll = filterCodesByActiveCabinV49("DARK_INFLOW", "NONE", "ALL").length;
-      const cntDiUw = filterCodesByActiveCabinV49("DARK_INFLOW", "UNDERWATER", "ALL").length;
-      const cntDiFr = filterCodesByActiveCabinV49("DARK_INFLOW", "FLAT_RED", "ALL").length;
-      const cutCnt = Number(V49.darkFilteredOutCnt || 0);
-      const obsCnt = (typeof getDarkObsLedgerV5111 === "function") ? getDarkObsLedgerV5111().length : 0;
-      r2.innerHTML = `
-        <span class="sub-lbl" style="color:#7dd3fc;font-weight:800;">[🧲暗吸双轨·6年牛熊提纯]</span>
-        <button type="button" class="f-pill ${V49.subCond === "NONE" ? "active" : ""}" onclick="setMasterFilterV49('DARK_INFLOW')">合格(${cntDiAll})</button>
-        <button type="button" class="f-pill ${V49.subCond === "UNDERWATER" ? "active" : ""}" style="${V49.subCond === "UNDERWATER" ? "" : "border-color:rgba(14,165,233,0.55);color:#7dd3fc;"}" onclick="setSubCondFilterV49('DARK_INFLOW','UNDERWATER')">💎A深水-7~-3%(${cntDiUw})</button>
-        <button type="button" class="f-pill ${V49.subCond === "FLAT_RED" ? "active" : ""}" style="${V49.subCond === "FLAT_RED" ? "" : "border-color:rgba(34,197,94,0.55);color:#86efac;"}" onclick="setSubCondFilterV49('DARK_INFLOW','FLAT_RED')">🟢B中阳明洗暗吸(${cntDiFr})</button>
-        <button type="button" class="pill-btn gold-act" onclick="scanDarkInflowLiveV517(true)" style="margin-left:auto;border-color:rgba(14,165,233,0.7);color:#7dd3fc;">${V49.darkScanning ? "⏳正在扫描全主板…" : "📡重扫水下暗吸"}</button>
-        <button type="button" class="pill-btn" onclick="openHistoryVerifyPageV534('DARK_INFLOW')" style="border-color:rgba(52,211,153,0.55);color:#6ee7b7;">📜回看本池历史</button>
-        <button type="button" class="pill-btn gold-act" onclick="openDarkObsModalV5111()" style="border-color:rgba(248,207,92,0.72);color:#fde68a;">📊 次日观察池(${obsCnt})</button>
-        ${cutCnt > 0 ? `<span style="font-size:10.5px;color:var(--txt-3);padding:2px 6px;">🛡️已自动筛掉 ${cutCnt} 只预警/低分票</span>` : ""}
       `;
       r2.style.display = "flex";
     } else if (V49.masterPool === "HOLD") { r2.innerHTML = `<span class="sub-lbl" style="color:#fca5a5;font-weight:900;">[💰我的实盘持仓管理 · 共 ${cntHold} 只]</span><button type="button" class="f-pill active" style="background:var(--gold-grad);color:var(--gold-on);font-weight:900;" onclick="openAddHoldingModalV564(event)">➕ 录入新持仓</button><button type="button" class="f-pill" onclick="openLedgerDrawer('journal')" style="border-color:rgba(56,189,248,0.55);color:#7dd3fc;">📒 实盘账本与交割</button><button type="button" class="pill-btn gold-act" onclick="refreshSinglePoolV534('HOLD')" style="margin-left:auto;">🔄 刷新持仓行情</button>`; r2.style.display = "flex"; } else {
@@ -3978,16 +3950,6 @@ function compareWithinPoolV52(a, b, poolHint) {
     if (tA.adGrayCnt !== tB.adGrayCnt) return tA.adGrayCnt - tB.adGrayCnt;
     return (tB.adScore - tA.adScore) || (b.sc.score - a.sc.score);
   }
-  if (poolHint === "DARK_INFLOW") {
-    const sA = (a.diRec && a.diRec.v525_is_s) ? 1 : 0;
-    const sB = (b.diRec && b.diRec.v525_is_s) ? 1 : 0;
-    if (sA !== sB) return sB - sA;
-    const drA = (a.diRec && a.diRec.dual_resonance_safe) ? 1 : 0;
-    const drB = (b.diRec && b.diRec.dual_resonance_safe) ? 1 : 0;
-    if (drA !== drB) return drB - drA;
-    if (b.darkAlphaScore !== a.darkAlphaScore) return b.darkAlphaScore - a.darkAlphaScore;
-    return b.sc.score - a.sc.score;
-  }
   if (poolHint === "HUNTER") {
     if (tA.prioBucket !== tB.prioBucket) return tA.prioBucket - tB.prioBucket;
     if (b.hunterGradeRank !== a.hunterGradeRank) return b.hunterGradeRank - a.hunterGradeRank;
@@ -4031,7 +3993,6 @@ function comparePoolItemsV52(a, b, masterPool, sortMode) {
     if (sortMode === "CHG") return (b.chg - a.chg) || (b.sc.score - a.sc.score);
     if (sortMode === "FLOW") return (b.flowW - a.flowW) || (b.sc.score - a.sc.score);
     if (sortMode === "TIME") return (b.trigTs - a.trigTs) || (b.sc.score - a.sc.score);
-    if (sortMode === "DARK_ALPHA") return (b.darkAlphaScore - a.darkAlphaScore) || (b.sc.score - a.sc.score);
   }
 
   // 分池专属同源排序（先严格按 prioBucket 0→1→2 分组，杜绝备选区与沉底区标题撕裂重复）
@@ -4040,11 +4001,6 @@ function comparePoolItemsV52(a, b, masterPool, sortMode) {
     if (a.isHold !== b.isHold) return a.isHold ? -1 : 1;
     if (tA.prioBucket !== tB.prioBucket) return tA.prioBucket - tB.prioBucket;
     return compareWithinPoolV52(a, b, "AUCTION_DUAL");
-  }
-  if (masterPool === "DARK_INFLOW") {
-    if (a.isHold !== b.isHold) return a.isHold ? -1 : 1;
-    if (tA.prioBucket !== tB.prioBucket) return tA.prioBucket - tB.prioBucket;
-    return compareWithinPoolV52(a, b, "DARK_INFLOW");
   }
   if (masterPool === "HUNTER") {
     if (a.isHold !== b.isHold) return a.isHold ? -1 : 1;
@@ -4073,7 +4029,6 @@ function comparePoolItemsV52(a, b, masterPool, sortMode) {
     if (is3A !== is3B) return is3A - is3B;
     return is3A === 0 ? compareWithinPoolV52(a, b, "THREE_LINE") : compareWithinPoolV52(a, b, "HUNTER");
   }
-  if (tA.tier === 5) return compareWithinPoolV52(a, b, "DARK_INFLOW");
   if (tA.tier === 7) return compareWithinPoolV52(a, b, "AUCTION_DUAL");
   if (tA.tier === 8) {
     if (a.adRec && b.adRec) return compareWithinPoolV52(a, b, "AUCTION_DUAL");
@@ -4140,7 +4095,7 @@ function renderLeftPoolCardsV49(autoSelectFirst = false) { if (V49.masterPool ==
     const lineRank = lineKey === "P2_GAP_K3" ? 3 : (lineKey === "P4_QUAD_K3" ? 2 : (lineKey === "P1_ZT_LOW" ? 1 : 0));
     const od = (!h && lineKey) ? getOpenDecisionBreakdown(c, row, qt) : null;
     const qualTier = uv.qualTier;
-    const _da = diRec ? calcDarkAlphaScoreV518(c, row, qt, diRec, px, vwap, chg, hsl, ov05, distRes, g60, sc.score) : null;
+    const _da = null;
 
     return {
       code: c,
@@ -4237,7 +4192,7 @@ function renderLeftPoolCardsV49(autoSelectFirst = false) { if (V49.masterPool ==
     KW_RESONANCE: "🔑 关键词共振·超短核武（底→吸马前炮6年+162% · 底→启浅水胜70~80% · 删毒药[攻]）",
     ANTI_NUKE_LONGLEG: "🦵 09:25 反核大长腿（近10日大阳+回撤长下影/昨急跌反核 · CYQ_V2 Db≤1.8 + 广度≥40%保护）",
     XUSHI_TAIL: "🌊 14:50 尾盘蓄势（3模式实时动态切换B版 · M1慢牛抱团/M2全池水下/M3恐慌空仓 · 📌T+1未大涨不破底→拿至T+2高抛）",
-    THREE_LINE: _isAfterCloseTitleV523 ? "🎯 明日备战股票" : "🎯 今天可以看的股票", AUCTION_DUAL: "⚡ 09:25 竞价双核（轻盘≤80亿高亮 · 额≥6000万/换≤12% · 六项灰显置底）", DARK_INFLOW: "🧲 暗吸双轨（V52.3 · 6年牛熊终审 A深水/B低位明洗暗吸 · 14:45尾盘确认）", SHADOW: "🧪 盈利影子·💥双击起爆（仅模拟测试·观察池·避雷红牌）", HUNTER: "👀 观察池（模拟对比）", STAR: "⭐ 我收藏的股票", DIAG: "🩺 临时查的股票",
+    THREE_LINE: _isAfterCloseTitleV523 ? "🎯 明日备战股票" : "🎯 今天可以看的股票", AUCTION_DUAL: "⚡ 09:25 竞价双核（轻盘≤80亿高亮 · 额≥6000万/换≤12% · 六项灰显置底）", SHADOW: "🧪 盈利影子·💥双击起爆（仅模拟测试·观察池·避雷红牌）", HUNTER: "👀 观察池（模拟对比）", STAR: "⭐ 我收藏的股票", DIAG: "🩺 临时查的股票",
     YEST_3LINE: "📅 昨日三线汇总", YEST_HUNTER: "📅 昨日猎手汇总", YEST_ALL: "📅 昨日总汇总"
   };
   const kwSubNames = {
@@ -4264,14 +4219,12 @@ function renderLeftPoolCardsV49(autoSelectFirst = false) { if (V49.masterPool ==
 
   if (!items.length) {
     V49.lastPoolOrder = [];
-    const _hm = V49.hunterScanMeta || {}; const _hTip = V49.masterPool === "HUNTER" ? `<br><span style="color:var(--gold);">${V49.hunterScanning ? "⏳ 正在全主板扫描通过四道防飞刀铁闸的猎手标的…" : (_hm.seeds > 0 ? `最近已扫全主板活跃 ${_hm.seeds} 只（过四闸 ${_hm.passed4} 只 · 入池 ${_hm.hits} 只 · ${_hm.mode} ${_hm.hm}）` : "盘中自动6s/15s巡航，盘后支持一键回溯今日盘面")}</span><br><button type="button" class="pill-btn gold-act" style="margin-top:8px;padding:5px 10px;" onclick="scanHunterTodayRetroV49(true)">🔄 立即扫描今日全主板猎手</button>` : ""; const _extraTipV517 = V49.masterPool === "DARK_INFLOW"
-      ? `<br><span style="font-size:11px;color:#7dd3fc;">点击下方按钮直接用本机国内网络秒扫全主板 -10%~+2% 明暗盘双正标的</span><br><button type="button" class="pill-btn gold-act" style="margin-top:8px;padding:6px 12px;border-color:rgba(14,165,233,0.75);color:#7dd3fc;" onclick="scanDarkInflowLiveV517(true)">📡 立即本机直扫全主板水下暗吸</button>`
-      : "";
+    const _hm = V49.hunterScanMeta || {}; const _hTip = V49.masterPool === "HUNTER" ? `<br><span style="color:var(--gold);">${V49.hunterScanning ? "⏳ 正在全主板扫描通过四道防飞刀铁闸的猎手标的…" : (_hm.seeds > 0 ? `最近已扫全主板活跃 ${_hm.seeds} 只（过四闸 ${_hm.passed4} 只 · 入池 ${_hm.hits} 只 · ${_hm.mode} ${_hm.hm}）` : "盘中自动6s/15s巡航，盘后支持一键回溯今日盘面")}</span><br><button type="button" class="pill-btn gold-act" style="margin-top:8px;padding:5px 10px;" onclick="scanHunterTodayRetroV49(true)">🔄 立即扫描今日全主板猎手</button>` : "";
     const _expHidden = Number(V49._expiredHiddenCntV514 || 0);
     const _expTipV5112 = _expHidden > 0
       ? `<br><span style="color:#fbbf24;font-weight:800;">🕒 当前有 ${_expHidden} 只过时/已收盘失效标的被自动隐藏（等待新批次更新）</span><br><button type="button" class="pill-btn gold-act" style="margin-top:8px;padding:6px 12px;border-color:rgba(248,207,92,0.75);color:#fde68a;" onclick="toggleShowExpiredPicksV5112()">👁️ 显示这 ${_expHidden} 只已过期标的</button>`
       : "";
-    const _holdEmptyV564 = V49.masterPool === "HOLD" ? `<div style="margin-top:10px;"><button type="button" class="btn btn-gold" style="padding:8px 16px;font-size:13px;" onclick="openAddHoldingModalV564(event)">➕ 立即录入一笔持仓（代码/名称 + 成本价）</button></div>` : ""; listEl.innerHTML = `<div style="grid-column:1 / -1;padding:26px 12px;text-align:center;color:var(--txt-3);font-size:12px;line-height:1.65;">${V49.masterPool === "HOLD" ? "<b style='color:#fde68a;font-size:13.5px;'>当前还没有记录实盘持仓股</b><br>点下方按钮输入任意股票代码/名称和买入成本即可开始守护" : "当前筛选条件下暂无标的<br>可在上方切换总池，或在下方筛选栏搜诊框输入任意股票代码/名称/贴截图看诊"}${_holdEmptyV564}${_expTipV5112}${_hTip}${_extraTipV517}</div>`;
+    const _holdEmptyV564 = V49.masterPool === "HOLD" ? `<div style="margin-top:10px;"><button type="button" class="btn btn-gold" style="padding:8px 16px;font-size:13px;" onclick="openAddHoldingModalV564(event)">➕ 立即录入一笔持仓（代码/名称 + 成本价）</button></div>` : ""; listEl.innerHTML = `<div style="grid-column:1 / -1;padding:26px 12px;text-align:center;color:var(--txt-3);font-size:12px;line-height:1.65;">${V49.masterPool === "HOLD" ? "<b style='color:#fde68a;font-size:13.5px;'>当前还没有记录实盘持仓股</b><br>点下方按钮输入任意股票代码/名称和买入成本即可开始守护" : "当前筛选条件下暂无标的<br>可在上方切换总池，或在下方筛选栏搜诊框输入任意股票代码/名称/贴截图看诊"}${_holdEmptyV564}${_expTipV5112}${_hTip}</div>`;
     return;
   }
 

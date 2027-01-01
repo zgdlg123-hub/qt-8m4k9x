@@ -3262,7 +3262,7 @@ def load_and_export_vault_risk_facts_py(state_obj: dict, vault_dir: str = "marke
 
         # 收集当前池内个股现价用于可转债强赎比对
         px_map = {}
-        for pk in ("rows", "dark_inflow_pool", "kw_resonance_pool", "anti_nuke_longleg_pool", "xushi_tail_pool", "pre_launch_pool"):
+        for pk in ("rows", "kw_resonance_pool", "anti_nuke_longleg_pool", "xushi_tail_pool", "pre_launch_pool"):
             for it in (state_obj.get(pk) or []):
                 if isinstance(it, dict):
                     c = str(it.get("code") or "").strip().zfill(6)[:6]
@@ -3503,7 +3503,7 @@ def attach_vault_risk_and_health_to_state_py(state_obj: dict, vault_dir: str = "
             it["matched_themes"] = m_themes
             it["ann_data_warning"] = ann_w
 
-        for pk in ("rows", "kw_resonance_pool", "anti_nuke_longleg_pool", "xushi_tail_pool", "dark_inflow_pool", "pre_launch_pool"):
+        for pk in ("rows", "kw_resonance_pool", "anti_nuke_longleg_pool", "xushi_tail_pool", "pre_launch_pool"):
             for it in (state_obj.get(pk) or []):
                 _attach_item(it)
         dc = state_obj.get("auction_dual_core")
@@ -4210,21 +4210,6 @@ def export_daily_anchor_lite_json(state_obj: dict) -> None:
         print(f"ℹ️ 导出日线轻索引跳过: {_anc_err}", flush=True)
 
 
-def build_dark_inflow_pool_py(state_obj: dict) -> None:
-    """已退役旧池（水下暗吸/暗吸双轨）：永久清零，不再拉取探针或写入 data.json。"""
-    now_s = v98.get_bj_now().strftime("%Y-%m-%d %H:%M:%S")
-    trade_date = str((state_obj or {}).get("trade_date") or "").strip()[:10]
-    state_obj.pop("steady_box_pool", None)
-    state_obj["dark_inflow_pool"] = []
-    state_obj["safe_pools_meta"] = {
-        "updated_at": now_s,
-        "trade_date": trade_date,
-        "dark_cnt": 0,
-        "dual_cnt": 0,
-        "probed_cnt": 0,
-        "ver": "RETIRED_CLEARED",
-    }
-
 def attach_phase2_auction_dual_core_py(state_obj: dict) -> None:
     """
     阶段二 SSOT：在服务端完成 09:25 竞价双核三项灰显判定、高亮置顶/灰显置底排序、
@@ -4487,18 +4472,6 @@ def attach_v525_s_tier_defense_py(state_obj: dict) -> None:
                     s_un_cnt += 1
                 else:
                     s_up_cnt += 1
-
-        # 3) 水下暗吸独立池 dark_inflow_pool
-        for dk in (state_obj.get("dark_inflow_pool") or []):
-            if not isinstance(dk, dict):
-                continue
-            ev = v98.evaluate_v525_s_tier_defense(
-                dk, side="UNDER", up_ratio=up_ratio, sector_zt_cnt=None, sh_open_pct=sh_open_pct_under, trade_date_str=td_str
-            )
-            dk.update(ev)
-            if ev["v525_is_s"]:
-                s_un_cnt += 1
-
 
         hot_secs = sorted([(k, int(v)) for k, v in sec_zt_map.items() if int(v) >= 4], key=lambda x: -x[1])[:8]
         tot_s = s_up_cnt + s_un_cnt
@@ -5268,7 +5241,7 @@ def purge_v5839_static_pe_and_blackswan_py(state_obj: dict) -> None:
             return False
 
         purged_cnt = 0
-        for pk in ("rows", "dark_inflow_pool", "kw_resonance_pool", "anti_nuke_longleg_pool", "xushi_tail_pool", "pre_launch_pool"):
+        for pk in ("rows", "kw_resonance_pool", "anti_nuke_longleg_pool", "xushi_tail_pool", "pre_launch_pool"):
             arr = state_obj.get(pk)
             if isinstance(arr, list) and arr:
                 kept = [x for x in arr if not _is_blocked(x)]
@@ -5292,8 +5265,8 @@ def render_outputs(state_obj, charts_map):
     state_obj = apply_v496_news_lhb_and_yesterday_py(state_obj)
     state_obj = attach_pre_launch_pool_to_state(state_obj)
     export_daily_anchor_lite_json(state_obj); export_xushi_401_base_json(state_obj)
-    # V51.8 独立实战池（🧲水下暗吸）与竞价双核三灰显服务端预组装
-    build_dark_inflow_pool_py(state_obj)
+    state_obj.pop("dark_inflow_pool", None)
+    state_obj.pop("steady_box_pool", None)
     attach_phase2_auction_dual_core_py(state_obj)
     attach_v525_s_tier_defense_py(state_obj)
     build_v53_kw_resonance_pool_py(state_obj)

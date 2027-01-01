@@ -451,14 +451,12 @@ function _wrapEvalMemoV5118(fnName, bucketName) {
     if (fnName === "evalUnifiedBuyVerdictV51") evalUnifiedBuyVerdictV51 = wrapped;
     else if (fnName === "computeUnifiedScore100") computeUnifiedScore100 = wrapped;
     else if (fnName === "getEffectiveRulerForStock") getEffectiveRulerForStock = wrapped;
-    else if (fnName === "isDarkInflowQualifiedStrictV5111") isDarkInflowQualifiedStrictV5111 = wrapped;
   } catch (_) {}
 }
 setTimeout(() => {
   _wrapEvalMemoV5118("getEffectiveRulerForStock", "rul");
   _wrapEvalMemoV5118("evalUnifiedBuyVerdictV51", "uv");
   _wrapEvalMemoV5118("computeUnifiedScore100", "sc");
-  _wrapEvalMemoV5118("isDarkInflowQualifiedStrictV5111", "diq");
 }, 0);
 
 if (document.readyState === "loading") {
@@ -2698,289 +2696,6 @@ function saveWechatCatPrefsV49() {
   showToast("✅ 微信直推分类开关已更新", "info", 1400);
 }
 
-/* V51.21 四级自动接力水下暗吸扫描：腾讯主扫全主板(2~4秒无防封) -> 东财单次双主机精补 -> 腾讯主动盘降级兜底 -> 云端快照兜底 -> 本地永不归零 */
-async function scanDarkInflowLiveV517(isManual = false) {
-  if (V49.darkScanning) return;
-  const _schDarkV5115 = (typeof getPickAndPrepScheduleV51 === "function") ? getPickAndPrepScheduleV51() : null;
-  if (_schDarkV5115 && (_schDarkV5115.isPreOpenWorkday || (_schDarkV5115.isAfterCloseOrOffDay && !isManual))) {
-    if (isManual) {
-      V49.masterPool = "DARK_INFLOW";
-      V49.subCond = "NONE";
-    }
-    V49.darkScanning = true;
-    renderFilterCabinCountsV49();
-    try {
-      await fetchLocalDataJsonSafeV5119(6000);
-      V49.liveDarkScanTs = 0;
-      V49.liveDarkInflowMap = null;
-      syncSafePoolsFromStateV515();
-      renderFilterCabinCountsV49();
-      renderLeftPoolCardsV49(false);
-      if (isManual) showToast(`🌙 09:25开盘前：已加载上一交易日(${_schDarkV5115.pickYmd.slice(5)})收盘水下暗吸数据（09:25后刷新切当日实时）`, "info", 3200);
-    } finally {
-      V49.darkScanning = false;
-      renderFilterCabinCountsV49();
-    }
-    return;
-  }
-  V49.darkScanning = true;
-  const _darkWatchdogV5123 = setTimeout(() => {
-    if (V49.darkScanning) {
-      V49.darkScanning = false;
-      renderFilterCabinCountsV49();
-    }
-  }, 10000);
-  if (isManual) {
-    V49.masterPool = "DARK_INFLOW";
-    V49.subCond = "NONE";
-  }
-  renderFilterCabinCountsV49();
-  if (isManual) showToast("📡 四级接力极速直扫中（约 2~5 秒）…", "info", 2200);
-
-  const newsExSet = new Set(((STATE && Array.isArray(STATE.news_excluded_codes)) ? STATE.news_excluded_codes : []).map(normalizeCode6));
-  const lhbMineObj = (STATE && STATE.lhb_mines_map && typeof STATE.lhb_mines_map === "object") ? STATE.lhb_mines_map : {};
-  const steadySet = new Set();
-
-  try {
-    // 第1级（主通道）：从本地 ANCHOR_MAP 提取低中位非ST主板代码池，直接用腾讯 qt.gtimg.cn 极速批量扫（绕开东财28页限流！）
-    const codePoolSet = new Set();
-    ((STATE && Array.isArray(STATE.dark_inflow_pool)) ? STATE.dark_inflow_pool : []).forEach((it) => {
-      const c = normalizeCode6(it && it.code);
-      if (c && (c.startsWith("60") || c.startsWith("00"))) codePoolSet.add(c);
-    });
-    Object.keys(ANCHOR_MAP || {}).forEach((c) => {
-      if (!(c.startsWith("60") || c.startsWith("00"))) return;
-      const anc = ANCHOR_MAP[c];
-      if (!anc) return;
-      const nm = String(anc.name || "");
-      if (nm.toUpperCase().includes("ST") || nm.includes("退")) return;
-      const g60 = Number(anc.g60 != null ? anc.g60 : (anc.gain60 != null ? anc.gain60 : 0));
-      if (Number.isFinite(g60) && g60 >= 15) return;
-      codePoolSet.add(c);
-    });
-    // V51.23: 按活跃成交额(amt20)优选前450只低中位主板活跃股（剔除僵尸小票），10次腾讯JSONP约1.5秒扫完绝不卡死
-    const scanCodes = Array.from(codePoolSet)
-      .filter((c) => !newsExSet.has(c) && !lhbMineObj[c])
-      .sort((a, b) => Number((ANCHOR_MAP[b] && ANCHOR_MAP[b].amt20) || 0) - Number((ANCHOR_MAP[a] && ANCHOR_MAP[a].amt20) || 0))
-      .slice(0, 450);
-
-    const tqAll = {};
-    const scanDeadline = Date.now() + 5500;
-    const chunkSize = 45;
-    const chunks = [];
-    for (let i = 0; i < scanCodes.length; i += chunkSize) chunks.push(scanCodes.slice(i, i + chunkSize));
-    for (let w = 0; w < chunks.length; w += 5) {
-      if (Date.now() > scanDeadline) break;
-      const wave = chunks.slice(w, w + 5);
-      const resArr = await Promise.all(wave.map((grp) => Promise.race([
-        fetchTencentL1Batch(grp).catch(() => ({})),
-        new Promise((r) => setTimeout(() => r({}), 2800))
-      ])));
-      resArr.forEach((m) => {
-        if (m && typeof m === "object") Object.assign(tqAll, m);
-      });
-    }
-
-    const scannedCnt = Object.keys(tqAll).length;
-
-    // 第3级（云端快照兜底）+ 第4级（本地不归零）：若本机连腾讯都不通（<100只），自动切云端 data.json 快照
-    if (scannedCnt < 100) {
-      const cloudRes = await fetchLocalDataJsonSafeV5119(6000);
-      const cloudCnt = (STATE && Array.isArray(STATE.dark_inflow_pool)) ? STATE.dark_inflow_pool.length : 0;
-      if (cloudRes.ok && cloudCnt > 0) {
-        V49.liveDarkScanTs = 0;
-        V49.liveDarkInflowMap = null;
-        syncSafePoolsFromStateV515();
-        renderFilterCabinCountsV49();
-        renderLeftPoolCardsV49(isManual);
-        if (isManual) showToast(`☁️ 本机行情暂不可达，已自动切换云端最新快照（共 ${cloudCnt} 只）`, "info", 3200);
-      } else {
-        const keepCnt = Object.keys(V49.darkInflowMap || {}).length;
-        if (isManual) showToast(`⚠️ 网络暂断，已保留上一轮有效数据（共 ${keepCnt} 只，绝不清零）`, "warn", 3200);
-      }
-      return;
-    }
-
-    // 用腾讯实时数据做第一轮硬初筛（-10%~+2%、换手<=15%、市值15~600亿、外盘主动买盘占优）
-    const preCands = [];
-    Object.keys(tqAll).forEach((c) => {
-      const tq = tqAll[c];
-      if (!tq) return;
-      const nm = String(tq.name || "").trim();
-      if (!nm || nm.toUpperCase().includes("ST") || nm.includes("退")) return;
-      const px = Number(tq.price || 0);
-      const pct = Number(tq.chg || 99);
-      const amtW = Number(tq.amtWan || 0);
-      const hsl = Number(tq.hsl || 99);
-      const mv = Number(tq.floatMv || 0);
-      const outerR = Number(tq.outerRatio || 50);
-      const actNetW = Number(tq.activeNetWan || 0);
-
-      // V51.4 6年牛熊双盲铁闸: 仅放行 流派A(-7%~-3%) / 流派B(+2%~+5%) + 换手2%~6.5% + g60<15%
-      const _isBandA = (pct >= -7.0 && pct <= -3.0);
-      const _isBandB = (pct >= 2.0 && pct <= 5.0);
-      if (px < 2.50 || !(_isBandA || _isBandB) || !(hsl >= 2.0 && hsl <= 6.5)) return;
-      if (mv > 0 && !(mv >= 15 && mv <= 600)) return;
-      const effMv = mv > 0 ? mv : 60;
-      const minAmtW = effMv < 35 ? 1200 : (effMv < 100 ? 2000 : 4000);
-      if (amtW < minAmtW) return;
-
-      const anc = (typeof ANCHOR_MAP === "object" && ANCHOR_MAP[c]) ? ANCHOR_MAP[c] : null;
-      const g60Raw = anc ? (anc.g60 != null ? Number(anc.g60) : (anc.gain60 != null ? Number(anc.gain60) : 0)) : 0;
-      const gain60 = Number.isFinite(g60Raw) ? g60Raw : 0;
-      if (gain60 >= 15) return;
-
-      preCands.push({
-        code: c, tq, effMv, minAmtW, gain60,
-        preScore: (outerR - 47) * 2.5 + Math.min(25, (actNetW / Math.max(1, amtW)) * 100) + (pct <= 0 ? 4 : 0)
-      });
-    });
-
-    preCands.sort((a, b) => b.preScore - a.preScore);
-    const top50 = preCands.slice(0, 50);
-
-    // 第1级精补：仅对前40只发1次东财四档请求（3.5秒硬超时，超时秒切第2级腾讯主动盘兜底！）
-    let emMap = {};
-    if (top50.length && typeof fetchEastmoney4TierBatch === "function") {
-      try {
-        emMap = await Promise.race([
-          fetchEastmoney4TierBatch(top50.slice(0, 40).map(x => x.code)).catch(() => ({})),
-          new Promise((r) => setTimeout(() => r({}), 3500))
-        ]);
-      } catch (_) { emMap = {}; }
-    }
-    const emHitCnt = Object.keys(emMap || {}).length;
-    const isDegradedTencentOnly = (top50.length > 0 && emHitCnt < Math.min(3, top50.length));
-
-    const verifiedHits = [];
-    top50.forEach((item) => {
-      const c = item.code;
-      const tq = item.tq;
-      const em = emMap[c] || null;
-      const q4 = (typeof mergeFourSourceQuoteV49 === "function") ? mergeFourSourceQuoteV49(c, tq, em) : (V49.liveQt[c] || {});
-      const px = Number(q4.price || tq.price || 0);
-      const prevC = Number(q4.prevClose || tq.prevClose || px);
-      const pct = Number(q4.chg != null ? q4.chg : tq.chg);
-      const amtW = Number(q4.amtWan || tq.amtWan || 0);
-      const hsl = Number(q4.hsl || tq.hsl || 0);
-      const mv = item.effMv;
-      const pe = Number(tq.pe || -1);
-      const trueOuter = Number(q4.outerRatio != null ? q4.outerRatio : tq.outerRatio);
-
-      // V51.4 严格执行 6 年牛熊双盲铁闸（绝不拿旧规则票混充）
-      const _ucPre = (typeof getUnifiedChipAndResV51 === "function") ? getUnifiedChipAndResV51(c) : { ov05: 99, distResPct: 0, g60: item.gain60 };
-      if (Number.isFinite(Number(_ucPre.ov05)) && Number(_ucPre.ov05) > 15.0) return;
-      const _ancChk = (typeof ANCHOR_MAP === "object" && ANCHOR_MAP[c]) ? ANCHOR_MAP[c] : null;
-      const _ma5Chk = _ancChk ? Number(_ancChk.ma5 || 0) : 0;
-      const _hiNow = Number(q4.high || tq.high || px);
-      const _loNow = Number(q4.low || tq.low || px);
-      const _closePos = (_hiNow > _loNow) ? ((px - _loNow) / (_hiNow - _loNow)) : 0.5;
-
-      let trueMing = 0;
-      let trueDark = 0;
-      if (!em || isDegradedTencentOnly) return; // 东财四档缺失时宁缺毋滥，绝不伪造明洗暗吸
-      trueMing = Number(q4.mingWan != null ? q4.mingWan : (em.mainNetWan || 0));
-      trueDark = Number(q4.calDarkWan != null ? q4.calDarkWan : (em.midNetWan || 0));
-
-      const _hitA = (pct >= -7.0 && pct <= -3.0) && (trueMing > 0 && trueDark > 0) && (_ma5Chk <= 0 || px >= _ma5Chk);
-      const _hitB = (pct >= 2.0 && pct <= 5.0) && (trueMing <= 0 && trueDark > 0) && (_closePos >= 0.60);
-      if (!(_hitA || _hitB)) return;
-
-      const totInW = Math.round((_hitA ? (trueMing + trueDark) : trueDark) * 10) / 10;
-      const inflowRatio = amtW > 0 ? Math.round((totInW / amtW) * 1000) / 10 : 0;
-      const mvAbsorb = mv > 0 ? Math.round((totInW / (mv * 10000)) * 100000) / 1000 : 0;
-      const tierKey = _hitA ? "UNDERWATER" : "FLAT_RED";
-      const tierLabel = _hitA ? "💎A·深水明暗双正" : "🟢B·低位明洗暗吸";
-      const sFund = (pe > 0 && pe <= 40) ? 25 : (pe > 0 ? 18 : 12);
-      const sLiq = amtW >= item.minAmtW * 1.8 ? 25 : 18;
-      const safeSc = Math.min(100, sFund + sLiq + (item.gain60 <= 15 ? 25 : 18) + (hsl <= 8 ? 22 : 15));
-
-      const anc = (typeof ANCHOR_MAP === "object" && ANCHOR_MAP[c]) ? ANCHOR_MAP[c] : null;
-      const indName = String((em && em.ind) || (anc && anc.ind) || (q4 && q4.ind) || "A股").trim() || "A股";
-      const rec = {
-        code: c,
-        name: String(tq.name || c).trim(),
-        industry: indName,
-        price: Math.round(px * 100) / 100,
-        prev_close: Math.round(prevC * 100) / 100,
-        pct: Math.round(pct * 100) / 100,
-        tier_key: tierKey,
-        tier_label: tierLabel,
-        deep_drop_warn: pct < -5.0,
-        dual_resonance_safe: steadySet.has(c),
-        ming_wan: Math.round(trueMing * 10) / 10,
-        an_wan: Math.round(trueDark * 10) / 10,
-        total_inflow_wan: totInW,
-        amt_wan: Math.round(amtW * 10) / 10,
-        inflow_ratio_pct: inflowRatio,
-        mv_absorb_pct: mvAbsorb,
-        outer_ratio: Math.round(trueOuter * 10) / 10,
-        hsl: Math.round(hsl * 100) / 100,
-        stop_px: Math.round(px * 0.97 * 100) / 100,
-        target_px: Math.round(px * 1.03 * 100) / 100,
-        float_mv: Math.round(mv * 10) / 10,
-        gain60: Math.round(item.gain60 * 10) / 10,
-        safety_score: safeSc,
-        signal_date: getBjNow().ymd,
-        live_scanned: true,
-        fallback_source: isDegradedTencentOnly ? "腾讯主动盘兜底" : "腾讯+东财四源"
-      };
-      const rowRef = findRowByCodeV49(c);
-      const _uc = (typeof getUnifiedChipAndResV51 === "function") ? getUnifiedChipAndResV51(c) : { ov05: 20, distResPct: 3.8, g60: item.gain60 };
-      const _scObj = (typeof computeUnifiedScore100 === "function") ? computeUnifiedScore100(c) : { score: 55 };
-      const _da = (typeof calcDarkAlphaScoreV518 === "function")
-        ? calcDarkAlphaScoreV518(c, rowRef, V49.liveQt[c], rec, px, (V49.liveQt[c] && V49.liveQt[c].vwap) || px, pct, hsl, _uc.ov05, _uc.distResPct, _uc.g60 || item.gain60, _scObj.score)
-        : null;
-      rec._alpha = _da ? _da.total : safeSc;
-      verifiedHits.push(rec);
-    });
-
-    verifiedHits.sort((a, b) => {
-      if ((b._alpha || 0) !== (a._alpha || 0)) return (b._alpha || 0) - (a._alpha || 0);
-      if (b.mv_absorb_pct !== a.mv_absorb_pct) return b.mv_absorb_pct - a.mv_absorb_pct;
-      return b.inflow_ratio_pct - a.inflow_ratio_pct;
-    });
-
-    const topHits = verifiedHits.slice(0, 25);
-    const _prevServerDark = (STATE && Array.isArray(STATE.dark_inflow_pool)) ? STATE.dark_inflow_pool : [];
-    // V58.3 防海外代理/东财超时把后端已选好的 dark_inflow_pool 覆写清空导致电脑与手机池数分裂
-    if (topHits.length === 0 && _prevServerDark.length > 0 && (!isManual || isDegradedTencentOnly)) {
-      V49.liveDarkInflowMap = null;
-      V49.liveDarkScanTs = 0;
-    } else {
-      const liveMap = {};
-      topHits.forEach((r) => { liveMap[r.code] = r; });
-      V49.liveDarkInflowMap = liveMap;
-      V49.liveDarkScanTs = Date.now();
-      if (STATE && typeof STATE === "object" && (topHits.length > 0 || isManual)) STATE.dark_inflow_pool = topHits;
-    }
-    syncSafePoolsFromStateV515();
-    if (typeof snapshotCurrentDarkToObsV5111 === "function") snapshotCurrentDarkToObsV5111(false);
-    renderFilterCabinCountsV49();
-    renderLeftPoolCardsV49(isManual);
-    if (isManual) {
-      const qualCodes = filterCodesByActiveCabinV49("DARK_INFLOW", "NONE", "ALL");
-      const uwCnt = qualCodes.filter((c) => V49.darkInflowMap[c] && V49.darkInflowMap[c].tier_key === "UNDERWATER").length;
-      const frCnt = qualCodes.length - uwCnt;
-      const cutCnt = Number(V49.darkFilteredOutCnt || 0);
-      if (qualCodes.length === 0) {
-        showToast(`✅ 已扫完主板 ${scannedCnt} 只，当前严格暗吸条件命中 0 只（非网络故障）`, "info", 3400);
-      } else if (isDegradedTencentOnly) {
-        showToast(`✅ 腾讯直扫完成（东财限流已切腾讯主动盘兜底）：合格 ${qualCodes.length} 只（💎水下 ${uwCnt} / 🟢微红 ${frCnt}）`, "info", 3800);
-      } else {
-        showToast(`✅ 四源暗吸严筛完成（扫${scannedCnt}只）：合格 ${qualCodes.length} 只（💎水下 ${uwCnt} / 🟢微红 ${frCnt}，踢除${cutCnt}只预警/低分）`, "info", 3600);
-      }
-    }
-  } catch (_) {
-    const keepCnt = Object.keys(V49.darkInflowMap || {}).length;
-    if (isManual) showToast(`⚠️ 直扫异常，已保留原池 ${keepCnt} 只（绝不清零）`, "warn", 2600);
-  } finally {
-    clearTimeout(_darkWatchdogV5123);
-    V49.darkScanning = false;
-    renderFilterCabinCountsV49();
-  }
-}
-
 /* V51.25 独立刷新 09:25 竞价双核池与实时盘口 */
 async function refreshAuctionDualPoolV5125() {
   if (V49.auctionDualRefreshing) return;
@@ -3068,11 +2783,6 @@ async function refreshAllPoolsV517() {
       await _withTimeoutV5119(hydrateAnchorLiteAndLatestDataV49(), 4500);
     }
     syncSafePoolsFromStateV515();
-    const _schRefAll = (typeof getPickAndPrepScheduleV51 === "function") ? getPickAndPrepScheduleV51() : null;
-    if (!_schRefAll || (!_schRefAll.isAfterCloseOrOffDay && !_schRefAll.isPreOpenWorkday)) {
-      await _withTimeoutV5119(scanDarkInflowLiveV517(false), 6500);
-    }
-    V49.darkScanning = false;
     if (typeof scanHunterTodayRetroV49 === "function") {
       await _withTimeoutV5119(scanHunterTodayRetroV49(false), 5500);
       V49.hunterScanning = false;
@@ -3093,10 +2803,9 @@ async function refreshAllPoolsV517() {
     const anCnt = Object.keys(V49.antiNukeLongLegMap || {}).length;
     const xsCnt = Object.keys(V49.xushiTailMap || {}).length;
     const adCnt = Object.keys(V49.auctionDualMap || {}).length;
-    const diCnt = filterCodesByActiveCabinV49("DARK_INFLOW", "NONE", "ALL").length;
     const hCnt = filterCodesByActiveCabinV49("HUNTER", "NONE", "ALL").length;
     const holdCnt = Object.values(V49.holdingsMap || {}).filter(x => x && !x.sold).length;
-    showToast(`✅ 全10池+历史账本已刷新：关键词${kwCnt} · P2:${p2Cnt} · P3:${p3Cnt} · 双核${adCnt} · 暗吸${diCnt} · 追击${hCnt} · 反核${anCnt} · 蓄势${xsCnt} · 持仓${holdCnt}`, "ok", 3800);
+    showToast(`✅ 全池+历史账本已刷新：关键词${kwCnt} · P2:${p2Cnt} · P3:${p3Cnt} · 双核${adCnt} · 追击${hCnt} · 反核${anCnt} · 蓄势${xsCnt} · 持仓${holdCnt}`, "ok", 3800);
   } finally {
     clearTimeout(_allWatchdogV5123);
     V49.allRefreshing = false;
