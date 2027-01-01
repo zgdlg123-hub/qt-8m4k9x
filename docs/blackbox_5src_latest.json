@@ -1,40 +1,40 @@
 {
   "schema": "DWL_5SRC_BLACKBOX_V495",
   "trade_date": "2027-01-01",
-  "recorded_at": "2027-01-01 21:33:40 CST",
+  "recorded_at": "2027-01-01 23:25:40 CST",
   "slot": "postclose_backfill",
   "probes": [
     {
       "source": "tencent_qt",
       "status": 200,
-      "ms": 1375,
+      "ms": 1155,
       "count": 24
     },
     {
       "source": "sina_moneyflow",
       "status": 200,
-      "ms": 1239,
+      "ms": 961,
       "count": 23
     },
     {
       "source": "ths_10jqka",
       "status": 0,
-      "ms": 1514,
+      "ms": 1528,
       "bytes": 32
     },
     {
       "source": "eastmoney_push2",
       "status": 200,
-      "ms": 65191,
-      "count": 23,
+      "ms": 66362,
+      "count": 24,
       "breaker_tripped": false
     },
     {
       "source": "kaipanla_5b_5a",
       "status_5b": 200,
-      "ms_5b": 950,
+      "ms_5b": 979,
       "status_5a": 200,
-      "ms_5a": 1092,
+      "ms_5a": 1014,
       "sector_cnt": 0
     }
   ],
@@ -145,6 +145,12 @@
       "sina_r0_net_wan": 163155.7,
       "sina_netamount_wan": 180802.3,
       "sina_ratioamount": 41.15,
+      "em_main_wan": 0.0,
+      "em_super_wan": 0.0,
+      "em_big_wan": 0.0,
+      "em_mid_wan": 0.0,
+      "em_small_wan": 117945.4,
+      "em_net_ratio": -29.28,
       "t1_ret_pct": null,
       "t3_ret_pct": null
     },
