@@ -2547,8 +2547,8 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
             "small_vs_big_spread_pct": _v567_svb,
             "prev_1b_big_loss_pct": 9.5,
             "zz1000_pct": float(_v567_mb.get("zz1000_pct") or 0.0),
-            "lhb_5d_dir": 0,
-            "has_unlock_reduce": False,
+            "lhb_5d_dir": int(((globals().get("_VAULT_RISK_CTX_CACHE") or {}).get("lhb_5d_dir") or {}).get(str(code), 0)),
+            "has_unlock_reduce": bool(str(code) in ((globals().get("_VAULT_RISK_CTX_CACHE") or {}).get("unlock_30d") or {})),
         })
     globals()["_V567_XUSHI_CANDS_CACHE"] = _v567_xs_cands
 
@@ -3139,7 +3139,454 @@ def fetch_v496_lhb_mines_py() -> dict:
                     mines[c] = cur
     except Exception:
         pass
+    if not mines:
+        mines = _load_local_lhb_mines_fallback_py()
     return mines
+
+
+def _load_local_lhb_mines_fallback_py(vault_dir: str = "market_data_vault") -> dict:
+    """V58.43: 在线龙虎榜抓空/超时时，回退读 6 年库最近 1 个交易日龙虎榜净卖<0 / 机构净卖<-2000万 排雷表（含 flow_db/daily_lhb/lhb_history.csv 次级备源）"""
+    mines = {}
+    try:
+        import pandas as _pd
+        lhb_p = os.path.join(vault_dir, "lhb_daily.parquet")
+        org_p = os.path.join(vault_dir, "lhb_org.parquet")
+        if os.path.isfile(lhb_p):
+            df_l = _pd.read_parquet(lhb_p)
+            if df_l is not None and not df_l.empty and "trade_date" in df_l.columns and "code" in df_l.columns:
+                df_l["trade_date"] = df_l["trade_date"].astype(str).str[:10]
+                ldt = str(df_l["trade_date"].max())
+                sub = df_l[df_l["trade_date"] == ldt]
+                for _, row in sub.iterrows():
+                    c = str(row.get("code") or "").strip().zfill(6)[:6]
+                    nw = v98.to_float(row.get("net_amt_wan"), 0.0)
+                    if c and nw < 0:
+                        mines[c] = {
+                            "hit": True,
+                            "date": ldt,
+                            "net_wan": round(nw, 1),
+                            "org_net_wan": 0.0,
+                            "badge": f"⚠️龙虎榜净卖排雷({nw:+.0f}万·本地库)",
+                            "source": "vault_fallback",
+                        }
+        if os.path.isfile(org_p):
+            df_o = _pd.read_parquet(org_p)
+            if df_o is not None and not df_o.empty and "trade_date" in df_o.columns and "code" in df_o.columns:
+                df_o["trade_date"] = df_o["trade_date"].astype(str).str[:10]
+                ldt2 = str(df_o["trade_date"].max())
+                sub_o = df_o[df_o["trade_date"] == ldt2]
+                osums = {}
+                for _, row in sub_o.iterrows():
+                    c = str(row.get("code") or "").strip().zfill(6)[:6]
+                    if c:
+                        osums[c] = osums.get(c, 0.0) + v98.to_float(row.get("org_net_wan"), 0.0)
+                for c, onw in osums.items():
+                    if onw < -2000.0:
+                        cur = mines.get(c) or {"hit": True, "date": ldt2, "net_wan": 0.0, "org_net_wan": 0.0, "badge": "", "source": "vault_fallback"}
+                        cur["org_net_wan"] = round(onw, 1)
+                        cur["badge"] = f"⚠️龙虎榜净卖排雷(机构{onw:+.0f}万·本地库)"
+                        mines[c] = cur
+    except Exception:
+        pass
+    if not mines:
+        # 次级备源: flow_db/daily_lhb/lhb_history.csv
+        try:
+            import csv as _csv
+            csv_p = os.path.join("flow_db", "daily_lhb", "lhb_history.csv")
+            if os.path.isfile(csv_p):
+                with open(csv_p, "r", encoding="utf-8", errors="ignore") as _cf:
+                    recs = list(_csv.DictReader(_cf))
+                if recs:
+                    dt_col = next((k for k in recs[0].keys() if "date" in str(k).lower()), "")
+                    code_col = next((k for k in recs[0].keys() if "code" in str(k).lower()), "")
+                    net_col = next((k for k in recs[0].keys() if "net" in str(k).lower()), "")
+                    if dt_col and code_col and net_col:
+                        ldt = max(str(r.get(dt_col) or "")[:10] for r in recs)
+                        for r in recs:
+                            if str(r.get(dt_col) or "")[:10] != ldt:
+                                continue
+                            c = re.sub(r"\D", "", str(r.get(code_col) or ""))[-6:]
+                            nw = v98.to_float(r.get(net_col), 0.0)
+                            if abs(nw) > 100000:
+                                nw = nw / 10000.0
+                            if c and nw < 0:
+                                mines[c] = {
+                                    "hit": True,
+                                    "date": ldt,
+                                    "net_wan": round(nw, 1),
+                                    "org_net_wan": 0.0,
+                                    "badge": f"⚠️龙虎榜净卖排雷({nw:+.0f}万·备源)",
+                                    "source": "csv_fallback",
+                                }
+        except Exception:
+            pass
+    if mines:
+        print(f"🛡️ [V58.43 龙虎榜本地兜底] 在线接口抓空，已自动回退本地库命中 {len(mines)} 只龙虎榜排雷股", flush=True)
+    return mines
+
+
+def load_and_export_vault_risk_facts_py(state_obj: dict, vault_dir: str = "market_data_vault") -> dict:
+    """
+    V58.43 打通 6 年库排雷真源 -> 选股防雷 / docs/risk_facts.json / 龙虎榜5日方向与兜底：
+      1) events_unlock_reduce.parquet -> 未来30天限售解禁(UNLOCK) + 近15天硬雷公告(RISK_ANN含巨潮兜底) + 预亏/首亏/续亏(EARNINGS)
+      2) cb_risk_daily.parquet -> 在市可转债临近/触发强赎压制(现价 >= redeem_trig_price * 0.96)
+      3) lhb_daily.parquet & lhb_org.parquet (+ flow_db/daily_lhb/lhb_history.csv) -> 近5交易日净买卖方向 + 本地排雷兜底
+      4) ex_div_reconcile.json -> 当日除权双源对账偏差(ex_div_warn)
+      5) 写入 docs/risk_facts.json 供 gemini_news_intel._collect_local_risk_facts 与 09:25 竞价终审直接消费
+    """
+    ctx = {
+        "unlock_30d": {},
+        "risk_ann_15d": {},
+        "earnings_loss_15d": {},
+        "cb_risk": {},
+        "ex_div_warn": {},
+        "lhb_5d_dir": {},
+        "lhb_mines_local": {},
+        "risk_facts": {},
+    }
+    if not isinstance(state_obj, dict):
+        return ctx
+    try:
+        from datetime import datetime as _dt_cls, timedelta as _td_cls
+        td_str = str(state_obj.get("trade_date") or v98.get_bj_now().strftime("%Y-%m-%d")).strip()[:10]
+        try:
+            td_dt = _dt_cls.strptime(td_str, "%Y-%m-%d").date()
+        except Exception:
+            td_dt = v98.get_bj_now().date()
+            td_str = td_dt.strftime("%Y-%m-%d")
+
+        _v31_ssot = v98.get_v31_purification_ssot() if hasattr(v98, "get_v31_purification_ssot") else {}
+        p3_ban_unlock_days = int((_v31_ssot or {}).get("p3_ban_unlock_days", 30) or 30)
+        unlock_end_str = (td_dt + _td_cls(days=p3_ban_unlock_days)).strftime("%Y-%m-%d")
+        ann_start_str = (td_dt - _td_cls(days=15)).strftime("%Y-%m-%d")
+
+        # 收集当前池内个股现价用于可转债强赎比对
+        px_map = {}
+        for pk in ("rows", "dark_inflow_pool", "kw_resonance_pool", "anti_nuke_longleg_pool", "xushi_tail_pool", "pre_launch_pool"):
+            for it in (state_obj.get(pk) or []):
+                if isinstance(it, dict):
+                    c = str(it.get("code") or "").strip().zfill(6)[:6]
+                    px = v98.to_float(it.get("price") or it.get("close"), 0.0)
+                    if c and px > 0:
+                        px_map[c] = px
+        dc = state_obj.get("auction_dual_core")
+        if isinstance(dc, dict):
+            for it in (dc.get("items") or []):
+                if isinstance(it, dict):
+                    c = str(it.get("code") or "").strip().zfill(6)[:6]
+                    px = v98.to_float(it.get("price") or it.get("close"), 0.0)
+                    if c and px > 0:
+                        px_map[c] = px
+
+        import pandas as _pd
+
+        # 1) events_unlock_reduce.parquet
+        ev_p = os.path.join(vault_dir, "events_unlock_reduce.parquet")
+        if os.path.isfile(ev_p):
+            try:
+                df_ev = _pd.read_parquet(ev_p)
+                if df_ev is not None and not df_ev.empty and "event_type" in df_ev.columns and "code" in df_ev.columns:
+                    df_ev["trade_date"] = df_ev["trade_date"].astype(str).str[:10]
+                    df_ev["code"] = df_ev["code"].astype(str).str.strip().str.zfill(6).str[:6]
+                    # a) 未来 30 个自然日内 UNLOCK
+                    sub_u = df_ev[(df_ev["event_type"] == "UNLOCK") & (df_ev["trade_date"] >= td_str) & (df_ev["trade_date"] <= unlock_end_str)]
+                    for _, r in sub_u.iterrows():
+                        c = str(r["code"])
+                        dt = str(r["trade_date"])
+                        ratio = round(v98.to_float(r.get("ratio_pct"), 0.0), 2)
+                        amt_w = round(v98.to_float(r.get("amount_wan"), 0.0), 1)
+                        try:
+                            dleft = (_dt_cls.strptime(dt, "%Y-%m-%d").date() - td_dt).days
+                        except Exception:
+                            dleft = 0
+                        txt = f"{dt}解禁({ratio:.2f}%)" if ratio > 0 else f"{dt}限售解禁"
+                        prev = ctx["unlock_30d"].get(c)
+                        if (not prev) or dt < prev.get("date", "9999-99-99"):
+                            ctx["unlock_30d"][c] = {
+                                "date": dt,
+                                "ratio_pct": ratio,
+                                "amount_wan": amt_w,
+                                "days_left": int(dleft),
+                                "text": txt,
+                            }
+                    # b) 近 15 天 RISK_ANN 与预亏 EARNINGS
+                    sub_r = df_ev[(df_ev["event_type"] == "RISK_ANN") & (df_ev["trade_date"] >= ann_start_str) & (df_ev["trade_date"] <= td_str)]
+                    for _, r in sub_r.sort_values("trade_date", ascending=False).iterrows():
+                        c = str(r["code"])
+                        if c not in ctx["risk_ann_15d"]:
+                            sm = str(r.get("summary") or "").strip()[:48]
+                            ctx["risk_ann_15d"][c] = f"{r['trade_date']} {sm}".strip()
+                    sub_e = df_ev[(df_ev["event_type"] == "EARNINGS") & (df_ev["trade_date"] >= ann_start_str) & (df_ev["trade_date"] <= td_str)]
+                    for _, r in sub_e.sort_values("trade_date", ascending=False).iterrows():
+                        sm = str(r.get("summary") or "").strip()
+                        if any(k in sm for k in ("预亏", "首亏", "续亏", "增亏", "巨亏")):
+                            c = str(r["code"])
+                            if c not in ctx["earnings_loss_15d"]:
+                                ctx["earnings_loss_15d"][c] = f"{r['trade_date']} 业绩{sm}"
+            except Exception as _ev_err:
+                print(f"ℹ️ [V58.43 6年库事件表] 读取跳过: {_ev_err}", flush=True)
+
+        # 2) cb_risk_daily.parquet
+        cb_p = os.path.join(vault_dir, "cb_risk_daily.parquet")
+        if os.path.isfile(cb_p):
+            try:
+                df_cb = _pd.read_parquet(cb_p)
+                if df_cb is not None and not df_cb.empty and "code" in df_cb.columns and "redeem_trig_price" in df_cb.columns:
+                    for _, r in df_cb.iterrows():
+                        c = str(r.get("code") or "").strip().zfill(6)[:6]
+                        trig = v98.to_float(r.get("redeem_trig_price"), 0.0)
+                        delist_d = str(r.get("delist_date") or "").strip()[:10]
+                        if (not c) or trig <= 0 or (delist_d and delist_d < td_str):
+                            continue
+                        cur_px = px_map.get(c, 0.0)
+                        if cur_px > 0 and cur_px >= trig * 0.96:
+                            cb_nm = str(r.get("cb_name") or r.get("cb_code") or "可转债").strip()
+                            ctx["cb_risk"][c] = {
+                                "cb_name": cb_nm,
+                                "redeem_trig_price": round(trig, 2),
+                                "price": round(cur_px, 2),
+                                "text": f"{cb_nm}临近强赎(现{cur_px:.2f}/触{trig:.2f})",
+                            }
+            except Exception as _cb_err:
+                print(f"ℹ️ [V58.43 6年库转债表] 读取跳过: {_cb_err}", flush=True)
+
+        # 3) lhb_daily.parquet & lhb_org.parquet -> 5日方向 + 本地排雷兜底
+        lhb_p = os.path.join(vault_dir, "lhb_daily.parquet")
+        if os.path.isfile(lhb_p):
+            try:
+                df_l = _pd.read_parquet(lhb_p)
+                if df_l is not None and not df_l.empty and "trade_date" in df_l.columns and "code" in df_l.columns:
+                    df_l["trade_date"] = df_l["trade_date"].astype(str).str[:10]
+                    dts = sorted(df_l["trade_date"].dropna().unique().tolist())[-5:]
+                    if dts:
+                        sub5 = df_l[df_l["trade_date"].isin(dts)]
+                        sums = sub5.groupby("code")["net_amt_wan"].sum().to_dict() if "net_amt_wan" in sub5.columns else {}
+                        for c_raw, nv in sums.items():
+                            c = str(c_raw).strip().zfill(6)[:6]
+                            fv = v98.to_float(nv, 0.0)
+                            if c:
+                                ctx["lhb_5d_dir"][c] = 1 if fv > 0 else (-1 if fv < 0 else 0)
+            except Exception:
+                pass
+        ctx["lhb_mines_local"] = _load_local_lhb_mines_fallback_py(vault_dir)
+
+        # 4) ex_div_reconcile.json
+        ex_p = os.path.join(vault_dir, "ex_div_reconcile.json")
+        ex_rec = {}
+        if os.path.isfile(ex_p):
+            try:
+                ex_rec = json.load(open(ex_p, "r", encoding="utf-8"))
+            except Exception:
+                ex_rec = {}
+        elif os.path.isfile(os.path.join(vault_dir, "manifest_meta.json")):
+            try:
+                _mm = json.load(open(os.path.join(vault_dir, "manifest_meta.json"), "r", encoding="utf-8"))
+                if isinstance(_mm, dict) and isinstance(_mm.get("ex_div_reconcile"), dict):
+                    ex_rec = _mm["ex_div_reconcile"]
+            except Exception:
+                ex_rec = {}
+        if isinstance(ex_rec, dict):
+            for mm in (ex_rec.get("mismatches") or []):
+                if isinstance(mm, dict) and mm.get("code"):
+                    c = str(mm.get("code") or "").strip().zfill(6)[:6]
+                    rsn = str(mm.get("reason") or "除权双源对账存在偏差").strip()[:80]
+                    ctx["ex_div_warn"][c] = rsn
+
+        # 5) 汇总写入 docs/risk_facts.json（供 gemini_news_intel._collect_local_risk_facts 与 09:25 竞价终审复用）
+        all_codes = set(ctx["unlock_30d"].keys()) | set(ctx["risk_ann_15d"].keys()) | set(ctx["earnings_loss_15d"].keys()) | set(ctx["cb_risk"].keys()) | set(ctx["ex_div_warn"].keys()) | set(ctx["lhb_mines_local"].keys())
+        rf_out = {}
+        for c in sorted(all_codes):
+            rec = {}
+            if c in ctx["unlock_30d"]:
+                rec["unlock_30d"] = ctx["unlock_30d"][c]["text"]
+                rec["unlock_date"] = ctx["unlock_30d"][c]["date"]
+                rec["unlock_ratio_pct"] = ctx["unlock_30d"][c]["ratio_pct"]
+            if c in ctx["risk_ann_15d"]:
+                rec["risk_ann_15d"] = ctx["risk_ann_15d"][c]
+            if c in ctx["earnings_loss_15d"]:
+                rec["earnings_loss_15d"] = ctx["earnings_loss_15d"][c]
+            if c in ctx["cb_risk"]:
+                rec["cb_risk"] = ctx["cb_risk"][c]["text"]
+            if c in ctx["ex_div_warn"]:
+                rec["ex_div_warn"] = ctx["ex_div_warn"][c]
+            if c in ctx["lhb_5d_dir"]:
+                rec["lhb_5d_dir"] = int(ctx["lhb_5d_dir"][c])
+            if c in ctx["lhb_mines_local"]:
+                rec["lhb_mine"] = ctx["lhb_mines_local"][c]
+            if rec:
+                rf_out[c] = rec
+        # 保留全局本地龙虎榜兜底映射与除权偏差摘要（非6位代码键不影响 _collect_local_risk_facts 按6位代码读取）
+        rf_out["_meta"] = {
+            "trade_date": td_str,
+            "updated_at": v98.get_bj_now().strftime("%Y-%m-%d %H:%M:%S"),
+            "p3_ban_unlock_days": p3_ban_unlock_days,
+            "unlock_30d_cnt": len(ctx["unlock_30d"]),
+            "risk_ann_15d_cnt": len(ctx["risk_ann_15d"]),
+            "earnings_loss_15d_cnt": len(ctx["earnings_loss_15d"]),
+            "cb_risk_cnt": len(ctx["cb_risk"]),
+            "ex_div_warn_cnt": len(ctx["ex_div_warn"]),
+            "lhb_mines_local_cnt": len(ctx["lhb_mines_local"]),
+        }
+        rf_out["_lhb_mines_map"] = ctx["lhb_mines_local"]
+        ctx["risk_facts"] = rf_out
+        try:
+            os.makedirs("docs", exist_ok=True)
+            with open(os.path.join("docs", "risk_facts.json"), "w", encoding="utf-8") as _rf:
+                json.dump(rf_out, _rf, ensure_ascii=False, indent=2)
+        except Exception as _w_err:
+            print(f"⚠️ [V58.43 docs/risk_facts.json] 写入失败: {_w_err}", flush=True)
+
+        state_obj["_vault_risk_ctx"] = ctx
+        globals()["_VAULT_RISK_CTX_CACHE"] = ctx
+        print(
+            f"🛡️ [V58.43 6年库排雷真源] 已同步 docs/risk_facts.json: 30日解禁={len(ctx['unlock_30d'])} | "
+            f"15日硬雷={len(ctx['risk_ann_15d'])} | 预亏={len(ctx['earnings_loss_15d'])} | "
+            f"转债强赎={len(ctx['cb_risk'])} | 除权偏差={len(ctx['ex_div_warn'])} | 龙虎榜本地兜底={len(ctx['lhb_mines_local'])}",
+            flush=True,
+        )
+    except Exception as _vr_err:
+        print(f"ℹ️ [V58.43 6年库排雷真源] 安全降级跳过: {_vr_err}", flush=True)
+    return ctx
+
+
+def attach_vault_risk_and_health_to_state_py(state_obj: dict, vault_dir: str = "market_data_vault") -> None:
+    """
+    V58.43 将 6 年库排雷字段、跨行业热点题材与数据源健康态透传至全池标的及 docs/data.json：
+      - 为 rows / auction_dual_core.items / kw_resonance_pool / anti_nuke_longleg_pool / xushi_tail_pool / dark_inflow_pool
+        挂载精简字段: unlock_30d_info, risk_ann_hit, cb_risk_info, ex_div_warn, matched_themes, ann_data_warning
+      - 汇总 market_data_vault/source_health.json + ex_div_reconcile.json + gemini_intel_meta.source_health -> state_obj["data_source_health"]
+      - 透传 hot_themes -> state_obj["hot_themes"]
+    """
+    if not isinstance(state_obj, dict):
+        return
+    try:
+        ctx = state_obj.get("_vault_risk_ctx") if isinstance(state_obj.get("_vault_risk_ctx"), dict) else (globals().get("_VAULT_RISK_CTX_CACHE") or {})
+        unlock_30d = ctx.get("unlock_30d") or {}
+        risk_ann = ctx.get("risk_ann_15d") or {}
+        earn_loss = ctx.get("earnings_loss_15d") or {}
+        cb_risk = ctx.get("cb_risk") or {}
+        ex_div_warn = ctx.get("ex_div_warn") or {}
+
+        g_map = state_obj.get("gemini_intel_map") if isinstance(state_obj.get("gemini_intel_map"), dict) else {}
+        g_meta = state_obj.get("gemini_intel_meta") if isinstance(state_obj.get("gemini_intel_meta"), dict) else {}
+        if not g_map and os.path.isfile(os.path.join("docs", "gemini_news_intel.json")):
+            try:
+                _gd = json.load(open(os.path.join("docs", "gemini_news_intel.json"), "r", encoding="utf-8"))
+                if isinstance(_gd, dict):
+                    g_map = _gd.get("items") or {}
+                    if not g_meta and isinstance(_gd.get("market_context"), dict):
+                        g_meta = {
+                            "hot_themes": _gd["market_context"].get("hot_themes") or [],
+                            "source_health": _gd.get("source_health") or {},
+                        }
+            except Exception:
+                pass
+
+        # 1) 挂载精简字段至全池标的
+        def _attach_item(it: dict) -> None:
+            if not isinstance(it, dict):
+                return
+            c = str(it.get("code") or "").strip().zfill(6)[:6]
+            if not c:
+                return
+            gi = g_map.get(c) if isinstance(g_map.get(c), dict) else {}
+            u_info = (unlock_30d.get(c) or {}).get("text", "") if isinstance(unlock_30d.get(c), dict) else ""
+            r_hit = str(risk_ann.get(c) or earn_loss.get(c) or "").strip()
+            cb_info = (cb_risk.get(c) or {}).get("text", "") if isinstance(cb_risk.get(c), dict) else ""
+            ex_w = str(ex_div_warn.get(c) or "").strip()
+            m_themes = list(gi.get("matched_themes") or [])[:3] if isinstance(gi.get("matched_themes"), list) else []
+            ann_w = str(gi.get("data_warning") or "").strip()
+            it["unlock_30d_info"] = u_info
+            it["risk_ann_hit"] = r_hit
+            it["cb_risk_info"] = cb_info
+            it["ex_div_warn"] = ex_w
+            it["matched_themes"] = m_themes
+            it["ann_data_warning"] = ann_w
+
+        for pk in ("rows", "kw_resonance_pool", "anti_nuke_longleg_pool", "xushi_tail_pool", "dark_inflow_pool", "pre_launch_pool"):
+            for it in (state_obj.get(pk) or []):
+                _attach_item(it)
+        dc = state_obj.get("auction_dual_core")
+        if isinstance(dc, dict) and isinstance(dc.get("items"), list):
+            for it in dc["items"]:
+                _attach_item(it)
+
+        # 2) hot_themes 透传至 state_obj["hot_themes"]
+        hot_themes = g_meta.get("hot_themes") if isinstance(g_meta.get("hot_themes"), list) else []
+        if not hot_themes and os.path.isfile(os.path.join("docs", "gemini_news_intel.json")):
+            try:
+                _gd2 = json.load(open(os.path.join("docs", "gemini_news_intel.json"), "r", encoding="utf-8"))
+                hot_themes = ((_gd2.get("market_context") or {}).get("hot_themes")) or []
+            except Exception:
+                hot_themes = []
+        state_obj["hot_themes"] = list(hot_themes)[:8]
+
+        # 3) 汇总 data_source_health
+        vault_sh = {}
+        ex_rec = {}
+        mm_path = os.path.join(vault_dir, "manifest_meta.json")
+        mm_obj = {}
+        if os.path.isfile(mm_path):
+            try:
+                mm_obj = json.load(open(mm_path, "r", encoding="utf-8"))
+            except Exception:
+                mm_obj = {}
+        sh_path = os.path.join(vault_dir, "source_health.json")
+        if os.path.isfile(sh_path):
+            try:
+                vault_sh = json.load(open(sh_path, "r", encoding="utf-8"))
+            except Exception:
+                vault_sh = {}
+        elif isinstance(mm_obj, dict) and isinstance(mm_obj.get("source_health"), dict):
+            vault_sh = dict(mm_obj["source_health"])
+        ex_path = os.path.join(vault_dir, "ex_div_reconcile.json")
+        if os.path.isfile(ex_path):
+            try:
+                ex_rec = json.load(open(ex_path, "r", encoding="utf-8"))
+            except Exception:
+                ex_rec = {}
+        elif isinstance(mm_obj, dict) and isinstance(mm_obj.get("ex_div_reconcile"), dict):
+            ex_rec = dict(mm_obj["ex_div_reconcile"])
+
+        g_sh = g_meta.get("source_health") if isinstance(g_meta.get("source_health"), dict) else {}
+        empty_blocked = []
+        for mk, mv in (vault_sh or {}).items():
+            if isinstance(mv, dict) and str(mv.get("status") or "").upper() == "EMPTY_OR_BLOCKED":
+                empty_blocked.append({
+                    "module": str(mk),
+                    "primary": str(mv.get("primary") or ""),
+                    "note": str(mv.get("note") or "抓取为空或被限流"),
+                    "updated_at": str(mv.get("updated_at") or ""),
+                })
+        ann_both_failed = int((g_sh or {}).get("ann_both_failed") or 0)
+        if ann_both_failed == 0 and isinstance(g_map, dict):
+            ann_both_failed = sum(1 for _v in g_map.values() if isinstance(_v, dict) and str(_v.get("data_warning") or "") == "ANN_BOTH_FAILED")
+        ex_mismatch_cnt = int((ex_rec or {}).get("mismatch_cnt") or 0)
+        warning_items = []
+        for eb in empty_blocked:
+            warning_items.append(f"6年库[{eb['module']}]抓取为空/限流({eb['note']})")
+        if ann_both_failed > 0:
+            warning_items.append(f"个股公告双源未核验 {ann_both_failed} 只(请手查)")
+        if ex_mismatch_cnt > 0:
+            warning_items.append(f"除权双源对账存在偏差 {ex_mismatch_cnt} 只")
+        state_obj["data_source_health"] = {
+            "updated_at": v98.get_bj_now().strftime("%Y-%m-%d %H:%M:%S"),
+            "has_warning": bool(empty_blocked or ann_both_failed > 0 or ex_mismatch_cnt > 0),
+            "empty_or_blocked": empty_blocked,
+            "ann_both_failed": ann_both_failed,
+            "ex_div_mismatch_cnt": ex_mismatch_cnt,
+            "ex_div_reconcile": {
+                "trade_date": str((ex_rec or {}).get("trade_date") or ""),
+                "ex_div_total": int((ex_rec or {}).get("ex_div_total") or 0),
+                "mismatch_cnt": ex_mismatch_cnt,
+                "mismatches": list((ex_rec or {}).get("mismatches") or [])[:10],
+            },
+            "vault_sources": vault_sh,
+            "gemini_source_health": g_sh,
+            "warning_items": warning_items,
+        }
+    except Exception as _ah_err:
+        print(f"ℹ️ [V58.43 健康态/风控字段挂载] 跳过: {_ah_err}", flush=True)
 
 
 def apply_v496_news_lhb_and_yesterday_py(state_obj: dict):
@@ -4173,7 +4620,6 @@ def build_dark_inflow_pool_py(state_obj: dict) -> None:
         dark_inflow_pool = dark_inflow_pool[:25]
 
         state_obj.pop("steady_box_pool", None)
-        state_obj.pop(None)
         state_obj["dark_inflow_pool"] = dark_inflow_pool
         state_obj["safe_pools_meta"] = {
             "updated_at": now_s,
@@ -4806,12 +5252,23 @@ def build_v567_xushi_tail_pool_py(state_obj: dict) -> None:
 
         cands = list(globals().get("_V567_XUSHI_CANDS_CACHE") or [])
         if cands:
-            # 注入当日龙虎榜黑雷与公告解禁减持（若有）
+            # 注入当日龙虎榜5日净方向/黑雷与6年库未来30天解禁/减持（真源）
             lhb_map = state_obj.get("lhb_mines_map") if isinstance(state_obj.get("lhb_mines_map"), dict) else {}
+            _vctx = state_obj.get("_vault_risk_ctx") if isinstance(state_obj.get("_vault_risk_ctx"), dict) else (globals().get("_VAULT_RISK_CTX_CACHE") or {})
+            _lhb_5d_map = _vctx.get("lhb_5d_dir") or {}
+            _unlock_30d_map = _vctx.get("unlock_30d") or {}
+            _risk_ann_map = _vctx.get("risk_ann_15d") or {}
             for _c in cands:
+                _cc6 = str(_c.get("code") or "").strip().zfill(6)[:6]
                 _c["zz1000_pct"] = zz_pct
-                if str(_c.get("code") or "") in lhb_map:
-                    _c["lhb_5d_dir"] = -1
+                _dir_v = int(_lhb_5d_map.get(_cc6, _c.get("lhb_5d_dir", 0)) or 0)
+                if _cc6 in lhb_map:
+                    _dir_v = -1
+                _c["lhb_5d_dir"] = _dir_v
+                _has_ur = bool(_cc6 in _unlock_30d_map)
+                if (not _has_ur) and ("减持" in str(_risk_ann_map.get(_cc6) or "")):
+                    _has_ur = True
+                _c["has_unlock_reduce"] = _has_ur
             mkt_ctx = {
                 "trade_date": td,
                 "dt_cnt": dt_cnt,
@@ -5179,18 +5636,29 @@ def purge_v5839_static_pe_and_blackswan_py(state_obj: dict) -> None:
         for r in (state_obj.get("rows") or []):
             if isinstance(r, dict) and r.get("is_holding") and r.get("code"):
                 hold_codes.add(str(r["code"]).strip())
-        g_map = state_obj.get("gemini_news_intel") or {}
-        if not isinstance(g_map, dict):
+        g_map = state_obj.get("gemini_intel_map") or {}
+        if not isinstance(g_map, dict) or not g_map:
             g_map = {}
+            if os.path.isfile(os.path.join("docs", "gemini_news_intel.json")):
+                try:
+                    _g_disk = json.load(open(os.path.join("docs", "gemini_news_intel.json"), "r", encoding="utf-8"))
+                    if isinstance(_g_disk, dict) and isinstance(_g_disk.get("items"), dict):
+                        g_map = _g_disk["items"]
+                except Exception:
+                    pass
+        _v31_p3_ssot = v98.get_v31_purification_ssot() if hasattr(v98, "get_v31_purification_ssot") else {}
+        _p3_ban_unlock_days = int((_v31_p3_ssot or {}).get("p3_ban_unlock_days", 30) or 30)
+        _vctx_p = state_obj.get("_vault_risk_ctx") if isinstance(state_obj.get("_vault_risk_ctx"), dict) else (globals().get("_VAULT_RISK_CTX_CACHE") or {})
+        _unlock_30d_p = _vctx_p.get("unlock_30d") or {}
 
         def _is_blocked(it: dict) -> bool:
             if not isinstance(it, dict):
                 return False
-            c = str(it.get("code") or "").strip()
+            c = str(it.get("code") or "").strip().zfill(6)[:6]
             if c in hold_codes or bool(it.get("is_holding")):
                 return False
             gi = g_map.get(c) if isinstance(g_map.get(c), dict) else {}
-            if str(gi.get("level") or "").upper() == "RED_BLACK_SWAN":
+            if str(gi.get("verdict") or "").upper() == "RED_BLACK_SWAN":
                 return True
             pr = v98.eval_v5839_pe_risk(it, td_str)
             if pr.get("blocked"):
@@ -5198,6 +5666,19 @@ def purge_v5839_static_pe_and_blackswan_py(state_obj: dict) -> None:
             if pr.get("micro_loss"):
                 it["v5839_micro_loss"] = True
                 it["v5839_pe_badge"] = f"⚠️极微亏(PE={pr['pe_ttm']:.0f})" if pr.get("pe_ttm") is not None else "⚠️极微亏"
+            # 对照 strategy_rules.json v31_purification_ssot.p3_ban_unlock_days (30): P3起势(P4_QUAD_K3)命中未来30天解禁的非持仓标的降级灰显避雷
+            if _p3_ban_unlock_days > 0 and c in _unlock_30d_p:
+                _fl = it.get("four_lines") if isinstance(it.get("four_lines"), dict) else {}
+                _fl_hits = _fl.get("hits") if isinstance(_fl.get("hits"), list) else []
+                _fl_line = str(it.get("fl_line") or _fl.get("primary") or "")
+                if ("P4_QUAD_K3" in _fl_line) or any("P4_QUAD_K3" in str(h) or "P3" in str(h) for h in _fl_hits):
+                    _utxt = str((_unlock_30d_p.get(c) or {}).get("text") or "30日内限售解禁")
+                    it["is_gray"] = True
+                    it["v31_p3_unlock_blocked"] = True
+                    it["gray_reason"] = f"⚠️P3解禁避雷({_utxt})"
+                    if isinstance(_fl, dict):
+                        _fl["p3_unlock_ban"] = True
+                        _fl["p3_unlock_reason"] = _utxt
             return False
 
         purged_cnt = 0
@@ -5220,6 +5701,8 @@ def purge_v5839_static_pe_and_blackswan_py(state_obj: dict) -> None:
 
 
 def render_outputs(state_obj, charts_map):
+    # V58.43 优先加载 6 年库排雷真源并同步导出 docs/risk_facts.json（供龙虎榜兜底、尾盘蓄势与 Gemini 情报直接消费）
+    load_and_export_vault_risk_facts_py(state_obj)
     state_obj = apply_v496_news_lhb_and_yesterday_py(state_obj)
     state_obj = attach_pre_launch_pool_to_state(state_obj)
     export_daily_anchor_lite_json(state_obj); export_xushi_401_base_json(state_obj)
@@ -5241,6 +5724,9 @@ def render_outputs(state_obj, charts_map):
         print(f"⚠️ [V56.0 Gemini资讯排雷] 跳过: {_gni_e}", flush=True)
     # V58.39 修正版口径A全静态池前置排雷（剔深/中亏与黑天鹅，保极微亏PE<-50与用户持仓）
     purge_v5839_static_pe_and_blackswan_py(state_obj)
+    # V58.43 挂载全池精简风险/题材字段，并汇总 data_source_health 与 hot_themes 写入 docs/data.json
+    attach_vault_risk_and_health_to_state_py(state_obj)
+    state_obj.pop("_vault_risk_ctx", None)
     state_obj.pop("_anchor_v526_map", None)
     # V26.2 全站界面文案彻底去“老王”净化（含第三方模块返回的提示文案，确保界面0出现“老王”）
     state_obj = scrub_ui_laowang_deep_py(state_obj)
@@ -6631,5 +7117,6 @@ if __name__ == "__main__":
         except Exception:
             pass
         raise
+
 
 

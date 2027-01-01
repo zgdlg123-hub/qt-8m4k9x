@@ -647,6 +647,25 @@ def fetch_eastmoney_lhb_mines_0926() -> dict[str, dict]:
                 mines[c] = cur
     except Exception:
         pass
+    if not mines:
+        # V58.43 在线抓空自动回退读 docs/risk_facts.json 或 docs/data.json 的 lhb_mines_map
+        for _fb_p, _mkey in ((Path("docs/risk_facts.json"), "_lhb_mines_map"), (Path("docs/data.json"), "lhb_mines_map")):
+            _fb_obj = load_json_safe(_fb_p, {})
+            if not isinstance(_fb_obj, dict):
+                continue
+            _lm = _fb_obj.get(_mkey)
+            if isinstance(_lm, dict) and _lm:
+                for _c, _v in _lm.items():
+                    _c6 = str(_c or "").strip().zfill(6)[:6]
+                    if _c6 and isinstance(_v, dict):
+                        mines[_c6] = _v
+            elif _mkey == "_lhb_mines_map":
+                for _c, _v in _fb_obj.items():
+                    if len(str(_c)) == 6 and str(_c).isdigit() and isinstance(_v, dict) and isinstance(_v.get("lhb_mine"), dict):
+                        mines[str(_c)] = _v["lhb_mine"]
+            if mines:
+                print(f"[auction_brief][info] 龙虎榜在线抓空，已回退 {_fb_p} 命中 {len(mines)} 只", flush=True)
+                break
     return mines
 
 
@@ -1153,6 +1172,9 @@ def _enrich_final_pick_candidates(
     imap = intel_map if isinstance(intel_map, dict) else {}
     szt_map = sec_zt_map if isinstance(sec_zt_map, dict) else {}
     teles = telegraphs if isinstance(telegraphs, list) else []
+    rf_disk = load_json_safe(Path("docs/risk_facts.json"), {})
+    if not isinstance(rf_disk, dict):
+        rf_disk = {}
 
     enriched: list[dict] = []
     for raw in cands:
@@ -1187,11 +1209,33 @@ def _enrich_final_pick_candidates(
         sec_zt = int(_sf(sm.get("sector_zt_cnt"), szt_map.get(ind, 0)))
 
         gi = imap.get(c) if isinstance(imap.get(c), dict) else {}
+        rf_c = rf_disk.get(c) if isinstance(rf_disk.get(c), dict) else {}
         nv = eval_news_for_stock_0926(c, nm, ind, teles) if teles else {}
         news_verdict = str(gi.get("verdict") or "NEUTRAL")
+        data_warning = str(gi.get("data_warning") or sm.get("ann_data_warning") or raw.get("ann_data_warning") or "").strip()
+        ex_div_warn = str(rf_c.get("ex_div_warn") or sm.get("ex_div_warn") or raw.get("ex_div_warn") or "").strip()
+        unlock_30d = str(rf_c.get("unlock_30d") or sm.get("unlock_30d_info") or raw.get("unlock_30d_info") or "").strip()
+        risk_ann_15d = str(rf_c.get("risk_ann_15d") or rf_c.get("earnings_loss_15d") or sm.get("risk_ann_hit") or "").strip()
+        cb_risk = str(rf_c.get("cb_risk") or sm.get("cb_risk_info") or "").strip()
+        matched_themes = list(gi.get("matched_themes") or sm.get("matched_themes") or raw.get("matched_themes") or [])[:3]
+
+        local_risk_facts = {}
+        if unlock_30d:
+            local_risk_facts["unlock_30d"] = unlock_30d
+        if risk_ann_15d:
+            local_risk_facts["risk_ann_15d"] = risk_ann_15d
+        if cb_risk:
+            local_risk_facts["cb_risk"] = cb_risk
+        if ex_div_warn:
+            local_risk_facts["ex_div_warn"] = ex_div_warn
+
         news_badge = str(gi.get("badge") or (nv.get("pos_badge") if nv.get("pos_hit") else "⚪无重大雷"))
-        news_summary = str(gi.get("summary") or (nv.get("pos_title") if nv.get("pos_hit") else "近端公告与电报未见硬雷")).strip()
-        theme_core = str(gi.get("theme_core") or ("真主线" if sec_zt >= 4 else ("分支" if sec_zt >= 2 else "常规")))
+        if data_warning == "ANN_BOTH_FAILED":
+            news_badge = "⚠️公告未核验(请手查)"
+        elif ex_div_warn and "除权待核" not in news_badge:
+            news_badge = f"{news_badge}·⚠️除权待核"
+        news_summary = str(gi.get("summary") or (nv.get("pos_title") if nv.get("pos_hit") else ("公告双源异常未核验，严禁当无雷处理" if data_warning == "ANN_BOTH_FAILED" else "近端公告与电报未见硬雷"))).strip()
+        theme_core = str(gi.get("theme_core") or ("真主线" if (sec_zt >= 4 or bool(matched_themes)) else ("分支" if sec_zt >= 2 else "常规")))
         catalyst_stage = str(gi.get("catalyst_stage") or "无")
 
         rec = dict(raw)
@@ -1220,6 +1264,10 @@ def _enrich_final_pick_candidates(
                 "catalyst_stage": catalyst_stage,
                 "news_risks": list(gi.get("risks") or [])[:2],
                 "news_catalysts": list(gi.get("catalysts") or [])[:2],
+                "matched_themes": matched_themes,
+                "data_warning": data_warning,
+                "ex_div_warn": ex_div_warn,
+                "risk_facts": local_risk_facts,
             }
         )
         enriched.append(rec)
@@ -1358,6 +1406,9 @@ def run_gemini_0925_final_pick(
                 "news_summary": str(it.get("news_summary") or ""),
                 "news_risks": it.get("news_risks") or [],
                 "news_catalysts": it.get("news_catalysts") or [],
+                "matched_themes": list(it.get("matched_themes") or [])[:3],
+                "data_warning": str(it.get("data_warning") or ""),
+                "risk_facts": it.get("risk_facts") if isinstance(it.get("risk_facts"), dict) else {},
             }
         )
 
@@ -1367,6 +1418,7 @@ def run_gemini_0925_final_pick(
         "zt_cnt": (market_context or {}).get("zt_cnt"),
         "dt_cnt": (market_context or {}).get("dt_cnt"),
         "hot_sectors": ((market_context or {}).get("hot_sectors") or [])[:6],
+        "hot_themes": ((market_context or {}).get("hot_themes") or [])[:8],
     }
 
     schema = {
@@ -1395,7 +1447,7 @@ def run_gemini_0925_final_pick(
         "1. 竞价委比(weibi_pct)：正委比越高、买盘越扎实越优；负委比或盘口红警(ob_red=true)降权。\n"
         "2. 压单墙(ask12_vol/wall_ratio)：无巨额压单优先；卖1~2≥2000手且wall_ratio≥3倍属于重压墙，显著降权。\n"
         "3. 筹码阻力(d_break/ov05)：Db越小(如≤0.6天)、浅套ov05越轻，拉升阻力越小越优先。\n"
-        "4. 新闻摘要与主线：GOLD_CATALYST硬催化或真主线优先，NEUTRAL次之，YELLOW_CAUTION警惕偏空降权；在质量接近时优先分散不同行业防团灭。\n"
+        "4. 跨行业主线与排雷底线：结合 market.hot_themes 与个股 matched_themes 识别跨行业真主线，GOLD_CATALYST硬催化或真主线优先；若候选触发 data_warning=ANN_BOTH_FAILED（公告双源未核验）或 risk_facts 含30日解禁/除权偏差/巨潮硬雷，显著降权并在理由中显式提醒手查，严禁当无雷推荐；质量接近时分散不同行业防团灭。\n"
         "铁律：只能从输入候选的code中选出前" + str(want_n) + "只排为1/2/3仓，严禁编造代码或未提供的消息，用大白话极简输出JSON。"
     )
     user_prompt = (
@@ -1518,6 +1570,10 @@ def format_gemini_0925_final_pick_md(final_pick: dict, cands: list[dict]) -> str
             else "无压墙"
         )
         nb = str(it.get("news_badge") or "⚪无雷")
+        if str(it.get("data_warning") or "") == "ANN_BOTH_FAILED" and "公告未核验" not in nb:
+            nb = f"{nb} ⚠️公告未核验(请手查)"
+        if str(it.get("ex_div_warn") or "") and "除权待核" not in nb:
+            nb = f"{nb} ⚠️除权待核"
         ceil_px = float(it.get("ceil_px") or it.get("open_px") or 0.0)
         lines.append(
             f"{p.get('slot')}. **{s_tag}：{p.get('name') or it.get('name') or c} (`{c}`)**"
@@ -2037,6 +2093,12 @@ def run_auction_brief() -> int:
                     telegraphs=telegraphs,
                     sec_zt_map=(_mkt_ctx_0926.get("sector_zt_map") if isinstance(_mkt_ctx_0926, dict) else None),
                 )
+                if isinstance(_mkt_ctx_0926, dict) and not _mkt_ctx_0926.get("hot_themes"):
+                    _ht_src = data.get("hot_themes") if isinstance(data, dict) else None
+                    if (not _ht_src) and isinstance(_gni_disk, dict):
+                        _ht_src = (_gni_disk.get("market_context") or {}).get("hot_themes")
+                    if isinstance(_ht_src, list) and _ht_src:
+                        _mkt_ctx_0926["hot_themes"] = _ht_src[:8]
                 _fp_slots = min(3, max(1, int(v31_ssot.get("default_slots", 3))))
                 _fp_res = run_gemini_0925_final_pick(
                     _fp_enriched,
@@ -2049,11 +2111,16 @@ def run_auction_brief() -> int:
         except Exception as _fp_err:
             print(f"[auction_brief][warn] V56.2 竞价终审掐尖跳过: {_fp_err}", flush=True)
 
+    _rf_brief_map = load_json_safe(Path("docs/risk_facts.json"), {})
+    if not isinstance(_rf_brief_map, dict):
+        _rf_brief_map = {}
+
     def _fmt_2line_items(arr: list[dict], start_idx: int = 1) -> list[str]:
         out_l = []
         for i_row, it_r in enumerate(arr, start_idx):
             px_lbl = "埋伏限价买" if it_r.get("is_ambush") else "限价买"
-            _v5 = _v525_code_map.get(str(it_r.get("code") or "").strip().zfill(6))
+            _c6_r = str(it_r.get("code") or "").strip().zfill(6)
+            _v5 = _v525_code_map.get(_c6_r)
             _v5_tag = ""
             _is_def_v5 = False
             if _v5:
@@ -2063,7 +2130,15 @@ def run_auction_brief() -> int:
                     _is_def_v5 = True
                     _v5_rsn = "/".join(list(_v5.get("v525_reasons") or [])[:2]) or "非S级观望"
                     _v5_tag = f" 【⚪防守:{_v5_rsn}】"
-            out_l.append(f"{i_row}. {it_r['name']} `{it_r['code']}`{_v5_tag} ｜ 开 {it_r['open_px']:.2f} ({it_r['open_pct']:+.2f}%) ｜ {it_r['metric']}")
+            _gi_r = _gni_imap_pre.get(_c6_r) if isinstance(_gni_imap_pre.get(_c6_r), dict) else {}
+            _rf_r = _rf_brief_map.get(_c6_r) if isinstance(_rf_brief_map.get(_c6_r), dict) else {}
+            _warn_tags = []
+            if str(_gi_r.get("data_warning") or "") == "ANN_BOTH_FAILED":
+                _warn_tags.append("⚠️公告未核验(请手查)")
+            if str(_rf_r.get("ex_div_warn") or "").strip():
+                _warn_tags.append("⚠️除权待核")
+            _warn_sfx = (" " + " ".join(_warn_tags)) if _warn_tags else ""
+            out_l.append(f"{i_row}. {it_r['name']} `{it_r['code']}`{_v5_tag}{_warn_sfx} ｜ 开 {it_r['open_px']:.2f} ({it_r['open_pct']:+.2f}%) ｜ {it_r['metric']}")
             if _is_def_v5:
                 out_l.append(f"   👉 ⏸️ 防守观望（暂不挂买单｜参考止损 {it_r['stop_px']:.2f}）")
             else:
@@ -2485,14 +2560,25 @@ def run_intraday_buy_zone_sentinel(end_hm: str = "09:45", interval_sec: int = 15
     state = _load_intraday_alert_state(today_str)
     alerted_mem: set[str] = set(state.get("alerted", {}).keys())
     gemini_red_set: set[str] = set()
+    ann_unverified_set: set[str] = set()
+    ex_div_warn_set: set[str] = set()
     _gni_s_disk = load_json_safe(Path("docs/gemini_news_intel.json"), {})
+    _rf_s_disk = load_json_safe(Path("docs/risk_facts.json"), {})
+    if isinstance(_rf_s_disk, dict):
+        for _rc, _rv in _rf_s_disk.items():
+            if len(str(_rc)) == 6 and str(_rc).isdigit() and isinstance(_rv, dict) and str(_rv.get("ex_div_warn") or "").strip():
+                ex_div_warn_set.add(str(_rc))
     for _src_m in (_gni_s_disk.get("items") if isinstance(_gni_s_disk, dict) else None, data.get("gemini_intel_map") if isinstance(data, dict) else None):
         if isinstance(_src_m, dict):
             for _gc, _gv in _src_m.items():
-                if isinstance(_gv, dict) and str(_gv.get("verdict") or "") == "RED_BLACK_SWAN":
+                if isinstance(_gv, dict):
                     _gc6 = re.sub(r"\D", "", str(_gc or ""))[-6:]
-                    if _gc6:
+                    if not _gc6:
+                        continue
+                    if str(_gv.get("verdict") or "") == "RED_BLACK_SWAN":
                         gemini_red_set.add(_gc6)
+                    if str(_gv.get("data_warning") or "") == "ANN_BOTH_FAILED":
+                        ann_unverified_set.add(_gc6)
     raw_token = os.environ.get("PUSHPLUS_TOKEN", "").strip()
     dry_run = os.environ.get("AUCTION_DRY_RUN", "").strip().lower() in ("1", "true", "yes")
     codes = [u["code"] for u in universe]
@@ -2563,9 +2649,15 @@ def run_intraday_buy_zone_sentinel(end_hm: str = "09:45", interval_sec: int = 15
             stop_px = round(cur_px * (1.0 + _cs_rt / 100.0), 2)
             split_px = round(cur_px * (1.0 + _sh_rt / 100.0), 2)
             nm = str(u["name"] or q.get("name") or code)
+            _sent_warns = []
+            if code in ann_unverified_set:
+                _sent_warns.append("⚠️公告未核验(请手查)")
+            if code in ex_div_warn_set:
+                _sent_warns.append("⚠️除权待核")
+            _sent_warn_s = (" " + " ".join(_sent_warns)) if _sent_warns else ""
             new_hit_names.append(f"{nm}({code}) 限价买{ceil_px:.2f}")
             new_hits_md.append(
-                f"**{nm}({code})** [{u['pool']}] ｜ 现价 **{cur_px:.2f}** ({cur_pct:+.2f}%) ｜ 买带 {buy_lo_px:.2f}~{buy_hi_px:.2f}\n"
+                f"**{nm}({code})** [{u['pool']}]{_sent_warn_s} ｜ 现价 **{cur_px:.2f}** ({cur_pct:+.2f}%) ｜ 买带 {buy_lo_px:.2f}~{buy_hi_px:.2f}\n"
                 f"👉 **限价买：【{ceil_px:.2f}元】**\n"
                 f"止损 {stop_px:.2f} ({_cs_rt:.1f}%) ｜ 卖半 {split_px:.2f} (+{_sh_rt:.1f}%)"
             )
@@ -2623,3 +2715,4 @@ def run_cli_main() -> int:
 
 if __name__ == "__main__":
     sys.exit(run_cli_main())
+

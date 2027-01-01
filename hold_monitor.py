@@ -572,6 +572,33 @@ def fetch_lhb_mines_v497():
                     mines[c] = f"⚠️龙虎榜机构净卖({onet:+.0f}万)"
     except Exception:
         pass
+    if not mines:
+        # V58.43 在线抓空自动回退读 docs/risk_facts.json 或 docs/data.json 的 lhb_mines_map
+        for _fb_path, _mode in (("docs/risk_facts.json", "rf"), ("docs/data.json", "data")):
+            try:
+                if not os.path.isfile(_fb_path):
+                    continue
+                _obj = json.load(open(_fb_path, "r", encoding="utf-8"))
+                if not isinstance(_obj, dict):
+                    continue
+                _lmap = _obj.get("_lhb_mines_map") if _mode == "rf" else _obj.get("lhb_mines_map")
+                if isinstance(_lmap, dict):
+                    for _c, _v in _lmap.items():
+                        _c6 = str(_c or "").strip().zfill(6)[:6]
+                        if _c6 and isinstance(_v, dict) and _v.get("badge"):
+                            mines[_c6] = str(_v.get("badge"))
+                        elif _c6 and isinstance(_v, str) and _v:
+                            mines[_c6] = _v
+                if _mode == "rf" and not mines:
+                    for _c, _v in _obj.items():
+                        if len(str(_c)) == 6 and str(_c).isdigit() and isinstance(_v, dict) and isinstance(_v.get("lhb_mine"), dict):
+                            _b = str(_v["lhb_mine"].get("badge") or "").strip()
+                            if _b:
+                                mines[str(_c)] = _b
+                if mines:
+                    break
+            except Exception:
+                pass
     return mines
 
 
@@ -1418,3 +1445,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

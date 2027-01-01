@@ -2765,7 +2765,7 @@ async function runHunterPulse6s(forceRun = false) {
       const peEval = evalPeRiskV5839(d.f9);
       if (peEval.blocked) return null;
       const gPre = (typeof getGeminiIntelForCodeV56 === "function") ? getGeminiIntelForCodeV56(c) : null;
-      if (gPre && (gPre.level === "RED_BLACK_SWAN" || /硬雷|净资产为负|立案|退市|暴雷/.test(String(gPre.badge || "")))) return null;
+      if (gPre && (gPre.verdict === "RED_BLACK_SWAN" || gPre.level === "RED_BLACK_SWAN" || /硬雷|净资产为负|立案|退市|暴雷/.test(String(gPre.badge || "")))) return null;
       const px = Number(d.f2 || 0), chg = Number(d.f3 || 0);
       const volHand = Number(d.f5 || 0), amt = Number(d.f6 || 0), amtWan = amt / 10000;
       const spd = Number(d.f22 || 0), tr = Number(d.f8 || 0);
@@ -3004,7 +3004,7 @@ async function runHunterPulse6s(forceRun = false) {
       _prevSnapMapV585[it.code] = { outH: _outH, inH: _inH, amtWan: Number(it.amtWan || 0), px: Number(it.px || 0), ts: _nowTsV585 };
       const vwapBias = (it.vwap > 0 && it.px > 0) ? ((it.px / it.vwap - 1) * 100) : 0;
       const gIntel = (typeof getGeminiIntelForCodeV56 === "function") ? getGeminiIntelForCodeV56(it.code) : null;
-      const hasRedSwan = Boolean(gIntel && (gIntel.level === "RED_BLACK_SWAN" || /硬雷|净资产为负|立案|退市|暴雷/.test(String(gIntel.badge || ""))));
+      const hasRedSwan = Boolean(gIntel && (gIntel.verdict === "RED_BLACK_SWAN" || gIntel.level === "RED_BLACK_SWAN" || /硬雷|净资产为负|立案|退市|暴雷/.test(String(gIntel.badge || ""))));
       const _peCand5839 = (it.peTtm != null && Number.isFinite(Number(it.peTtm))) ? Number(it.peTtm) : ((qt.peTtm != null && Number.isFinite(Number(qt.peTtm))) ? Number(qt.peTtm) : null);
       const _peEval5839 = evalPeRiskV5839(_peCand5839);
       const isPeBlockedV5839 = Boolean(_peEval5839.blocked);
@@ -3446,3 +3446,4 @@ async function runHunterPulse6s(forceRun = false) {
     _hunterPulseBusy = false;
   }
 }
+

@@ -3106,6 +3106,7 @@ html[data-theme="smartisan_os"] .x401-score-pill.lo { color: #b91c1c; }
   background: var(--inset);
   border: 1px dashed var(--border);
 }
+
 </style>
 </head>
 <body class="v50-page-radar">
@@ -3163,6 +3164,11 @@ html[data-theme="smartisan_os"] .x401-score-pill.lo { color: #b91c1c; }
   <div id="v525DefenseBannerBar" style="display:none;margin:6px 0 4px;padding:7px 11px;border-radius:10px;font-size:12px;line-height:1.5;font-weight:700;border:1px solid rgba(148,163,184,0.32);background:rgba(15,23,42,0.72);color:#e2e8f0;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;">
     <span id="v525DefenseBannerTxt">🛡️ V56.3 气象同步中…</span>
     <span id="v525HotSectorsTxt" style="font-size:11px;font-weight:600;color:#fde68a;"></span>
+  </div>
+  <!-- 1c. V58.43 数据源健康警示条（无异常时完全隐藏不占版面，有异常时显示克制黄条，点击可看具体异常源） -->
+  <div id="v58DataHealthWarnBar" onclick="showDataSourceHealthDetailV58()" style="display:none;cursor:pointer;margin:4px 0 4px;padding:5px 11px;border-radius:9px;font-size:11.4px;line-height:1.45;font-weight:700;border:1px solid rgba(245,158,11,0.48);background:rgba(245,158,11,0.12);color:#fde68a;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;" title="点击查看数据源异常详情">
+    <span id="v58DataHealthWarnTxt"></span>
+    <span style="font-size:10.5px;opacity:0.85;">查看详情 ▾</span>
   </div>
 
   <!-- 2. 第二顺位常驻：🔔 V58.28 自适应醒目实时预警面板（动态/静态双页常驻，自动撑开不截断） -->
@@ -6830,7 +6836,7 @@ async function runHunterPulse6s(forceRun = false) {
       const peEval = evalPeRiskV5839(d.f9);
       if (peEval.blocked) return null;
       const gPre = (typeof getGeminiIntelForCodeV56 === "function") ? getGeminiIntelForCodeV56(c) : null;
-      if (gPre && (gPre.level === "RED_BLACK_SWAN" || /硬雷|净资产为负|立案|退市|暴雷/.test(String(gPre.badge || "")))) return null;
+      if (gPre && (gPre.verdict === "RED_BLACK_SWAN" || gPre.level === "RED_BLACK_SWAN" || /硬雷|净资产为负|立案|退市|暴雷/.test(String(gPre.badge || "")))) return null;
       const px = Number(d.f2 || 0), chg = Number(d.f3 || 0);
       const volHand = Number(d.f5 || 0), amt = Number(d.f6 || 0), amtWan = amt / 10000;
       const spd = Number(d.f22 || 0), tr = Number(d.f8 || 0);
@@ -7069,7 +7075,7 @@ async function runHunterPulse6s(forceRun = false) {
       _prevSnapMapV585[it.code] = { outH: _outH, inH: _inH, amtWan: Number(it.amtWan || 0), px: Number(it.px || 0), ts: _nowTsV585 };
       const vwapBias = (it.vwap > 0 && it.px > 0) ? ((it.px / it.vwap - 1) * 100) : 0;
       const gIntel = (typeof getGeminiIntelForCodeV56 === "function") ? getGeminiIntelForCodeV56(it.code) : null;
-      const hasRedSwan = Boolean(gIntel && (gIntel.level === "RED_BLACK_SWAN" || /硬雷|净资产为负|立案|退市|暴雷/.test(String(gIntel.badge || ""))));
+      const hasRedSwan = Boolean(gIntel && (gIntel.verdict === "RED_BLACK_SWAN" || gIntel.level === "RED_BLACK_SWAN" || /硬雷|净资产为负|立案|退市|暴雷/.test(String(gIntel.badge || ""))));
       const _peCand5839 = (it.peTtm != null && Number.isFinite(Number(it.peTtm))) ? Number(it.peTtm) : ((qt.peTtm != null && Number.isFinite(Number(qt.peTtm))) ? Number(qt.peTtm) : null);
       const _peEval5839 = evalPeRiskV5839(_peCand5839);
       const isPeBlockedV5839 = Boolean(_peEval5839.blocked);
@@ -7511,6 +7517,7 @@ async function runHunterPulse6s(forceRun = false) {
     _hunterPulseBusy = false;
   }
 }
+
 
 /* 15秒全维自动精验：叠加腾讯L1内外盘 + 分时箱体/深V/推土机结构 + 四道防飞刀硬闸 + 蓄势预备哨 + 微信合并直推 */
 async function runHunterDeepAudit15s() {
@@ -10703,6 +10710,7 @@ function renderAlertRiskCabinV49() {
       holdEl.innerHTML = `<span class="arc-lbl hold" onclick="setMasterFilterV49('HOLD')" style="cursor:pointer;">💼实盘在持(${openCodes.length})</span><button type="button" class="pill-btn gold-act" style="padding:2px 7px;font-size:10.6px;font-weight:900;flex-shrink:0;" onclick="openAddHoldingModalV564(event)">➕记持仓</button>${chips}`;
     }
   }
+
 
   if (battleEl) {
     const us43 = (getStrategyRules().unified_scoring_v43 || {});
@@ -15626,6 +15634,7 @@ async function submitAiDeskAddV526() {
   showToast(`✅ 已添加 ${found.length} 只股票至 AI 盯盘诊股台（已永久保存）`, "info", 2200);
 }
 
+
 function toggleAiDeskAutoPollV526() {
   _aiDeskAutoOnV526 = !_aiDeskAutoOnV526;
   const btn = document.getElementById("btnAiDeskAutoToggle");
@@ -18283,6 +18292,9 @@ function updateTopClockAndMacroPillsV49() {
         : (effMbTop.isLive ? `全A股涨${effMbTop.up_ratio.toFixed(1)}% · 涨停${liveZtCnt}/跌停${liveDtCnt}` : "今日暂无涨停≥4家主线行业");
     }
   }
+  if (typeof renderDataSourceHealthBarV58 === "function") {
+    try { renderDataSourceHealthBarV58(); } catch (_) {}
+  }
 
   // 3) 方案B买点时钟锁 (严格区分节假日/周末与交易时段)
   const bcPill = document.getElementById("buyClockLockPill");
@@ -18909,6 +18921,7 @@ async function hydrateAnchorLiteAndLatestDataV49() {
       }
     }
   } catch (_) {}
+
 
   // 3) V56.0 前端兜底自动合并：将 history_verify.json 最新交易日的待验备战票无缝合入主页池 + 加载 Gemini 实时资讯排雷！
   await mergeLatestHistoryVerifyIntoHomePoolsV556(false);
@@ -22176,6 +22189,7 @@ function updateRulerVisualSegmentsAndMicro4V49(code, px, rul, qt) {
   setTxt("m4FlowVal", `${calW >= 0 ? "+" : ""}${Math.round(calW)}万`, `micro4-v ${calW >= 0 ? "up" : "dn"}`);
   setTxt("m4FlowSub", `东财明盘 ${mingW >= 0 ? "+" : ""}${Math.round(mingW)}万 · 中单 ${midW >= 0 ? "+" : ""}${Math.round(midW)}万${_ftag}`);
 
+
   const mm = (V49.lastMicroMeta && V49.lastMicroMeta[code]) || {};
   const s15 = Number(mm.slope15 || 0);
   const s5 = Number(mm.slope5 || 0);
@@ -23978,8 +23992,9 @@ function renderDetailGeminiIntelBoxV56(code) {
   const c = normalizeCode6(code);
   const g = getGeminiIntelForCodeV56(c);
   const hasLocalKey = Boolean(getVaultSecretV568(GEMINI_LOCAL_KEY_LS_V56));
+  const _v58BadgesHtml = (typeof buildStockRiskAndThemeBadgesV58 === "function") ? buildStockRiskAndThemeBadgesV58(c) : "";
   if (!g) {
-    box.innerHTML = `<div style="padding:9px 11px;border-radius:10px;background:rgba(99,102,241,0.08);border:1px solid rgba(99,102,241,0.34);font-size:11.4px;color:#cbd5e1;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+    box.innerHTML = `${_v58BadgesHtml ? `<div style="margin-bottom:6px;">${_v58BadgesHtml}</div>` : ""}<div style="padding:9px 11px;border-radius:10px;background:rgba(99,102,241,0.08);border:1px solid rgba(99,102,241,0.34);font-size:11.4px;color:#cbd5e1;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
       <span>🤖 <b>Gemini 实时公告新闻排雷</b>：该股暂未纳入今日云端批次缓存</span>
       <span style="display:flex;gap:5px;flex-wrap:wrap;">
         <button type="button" class="pill-btn" style="border-color:rgba(99,102,241,0.6);color:#c7d2fe;" onclick="copyStockForGeminiV56(event,'${c}')">📋 复制问手机Gemini</button>
@@ -24012,6 +24027,7 @@ function renderDetailGeminiIntelBoxV56(code) {
       <span style="font-weight:900;color:${tc};">🤖 Gemini 实时公告新闻研判 · ${esc(g.badge || "")}</span>
       <span style="font-size:10.4px;color:var(--txt-3);">${esc(g.model || "Gemini")}${g.search_grounded ? " · 已联网" : ""} · ${esc(g.analyzed_at || "")}</span>
     </div>
+    ${_v58BadgesHtml ? `<div style="margin:3px 0 4px;">${_v58BadgesHtml}</div>` : ""}
     <div><b>结论</b>：${esc(g.summary || "")}</div>
     ${risksHtml}
     ${catsHtml}
@@ -25036,6 +25052,7 @@ function renderClosedLedgerTabV565() {
       </div>
     </div>
 
+
     <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
       <div style="display:flex;gap:5px;flex-wrap:wrap;">${pills}</div>
       <div style="display:flex;gap:5px;flex-wrap:wrap;">
@@ -25554,15 +25571,121 @@ function buildLocalQuickCatalystIntelV566(code, name, ind, bundle, isHold) {
   };
 }
 
+function _findStockItemAcrossPoolsV58(code6) {
+  if (!STATE || !code6) return null;
+  const pools = [
+    STATE.rows,
+    STATE.auction_dual_core && STATE.auction_dual_core.items,
+    STATE.kw_resonance_pool,
+    STATE.anti_nuke_longleg_pool,
+    STATE.xushi_tail_pool,
+    STATE.dark_inflow_pool,
+    STATE.pre_launch_pool,
+  ];
+  for (const arr of pools) {
+    if (!Array.isArray(arr)) continue;
+    for (const it of arr) {
+      if (it && normalizeCode6(it.code) === code6) return it;
+    }
+  }
+  return null;
+}
+
+function buildStockRiskAndThemeBadgesV58(code) {
+  const c = normalizeCode6(code);
+  const it = _findStockItemAcrossPoolsV58(c) || {};
+  const g = (typeof getGeminiIntelForCodeV56 === "function") ? getGeminiIntelForCodeV56(c) : null;
+  const pills = [];
+  const themes = Array.isArray(it.matched_themes) && it.matched_themes.length
+    ? it.matched_themes
+    : (g && Array.isArray(g.matched_themes) ? g.matched_themes : []);
+  themes.slice(0, 3).forEach(t => {
+    const ts = String(t || "").trim();
+    if (ts) {
+      pills.push(`<span style="padding:1px 6px;border-radius:4px;font-size:9.8px;font-weight:800;background:rgba(56,189,248,0.14);color:#7dd3fc;border:1px solid rgba(56,189,248,0.38);" title="跨行业热点题材">${esc("🔥" + ts)}</span>`);
+    }
+  });
+  const annWarn = String(it.ann_data_warning || (g && g.data_warning) || "").trim();
+  if (annWarn === "ANN_BOTH_FAILED") {
+    pills.push(`<span style="padding:1px 6px;border-radius:4px;font-size:9.8px;font-weight:800;background:rgba(245,158,11,0.18);color:#fde68a;border:1px solid rgba(245,158,11,0.52);" title="东财与巨潮公告双源异常未核验，请手查公告">⚠️公告未核验</span>`);
+  }
+  const u30 = String(it.unlock_30d_info || "").trim();
+  if (u30) {
+    pills.push(`<span style="padding:1px 6px;border-radius:4px;font-size:9.8px;font-weight:800;background:rgba(239,68,68,0.16);color:#fca5a5;border:1px solid rgba(239,68,68,0.50);" title="${esc("未来30日限售解禁：" + u30)}">⚠️30日解禁</span>`);
+  }
+  const exW = String(it.ex_div_warn || "").trim();
+  if (exW) {
+    pills.push(`<span style="padding:1px 6px;border-radius:4px;font-size:9.8px;font-weight:800;background:rgba(245,158,11,0.18);color:#fde68a;border:1px solid rgba(245,158,11,0.52);" title="${esc("除权双源对账偏差：" + exW)}">⚠️除权待核</span>`);
+  }
+  const cbW = String(it.cb_risk_info || "").trim();
+  if (cbW) {
+    pills.push(`<span style="padding:1px 6px;border-radius:4px;font-size:9.8px;font-weight:800;background:rgba(249,115,22,0.16);color:#fdba74;border:1px solid rgba(249,115,22,0.48);" title="${esc("可转债强赎压制：" + cbW)}">⚠️转债强赎</span>`);
+  }
+  if (!pills.length) return "";
+  return `<div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center;">${pills.join("")}</div>`;
+}
+
+function renderDataSourceHealthBarV58() {
+  const bar = document.getElementById("v58DataHealthWarnBar");
+  const txt = document.getElementById("v58DataHealthWarnTxt");
+  if (!bar || !txt) return;
+  const h = (STATE && STATE.data_source_health) || null;
+  if (!h || typeof h !== "object") {
+    bar.style.display = "none";
+    return;
+  }
+  const eb = Array.isArray(h.empty_or_blocked) ? h.empty_or_blocked : [];
+  const annFail = Number(h.ann_both_failed || 0);
+  const exMis = Number((h.ex_div_reconcile && h.ex_div_reconcile.mismatch_cnt) || h.ex_div_mismatch_cnt || 0);
+  if (eb.length === 0 && annFail <= 0 && exMis <= 0) {
+    bar.style.display = "none";
+    return;
+  }
+  const segs = [];
+  if (eb.length > 0) segs.push(`抓取异常/限流 ${eb.length} 项`);
+  if (annFail > 0) segs.push(`公告未核验 ${annFail} 只`);
+  if (exMis > 0) segs.push(`除权对账偏差 ${exMis} 只`);
+  txt.textContent = "⚠️ 数据源健康提示：" + segs.join(" ｜ ");
+  bar.style.display = "flex";
+}
+
+function showDataSourceHealthDetailV58() {
+  const h = (STATE && STATE.data_source_health) || {};
+  const lines = [];
+  const eb = Array.isArray(h.empty_or_blocked) ? h.empty_or_blocked : [];
+  eb.forEach(x => {
+    lines.push(`• 6年库 [${x.module || "未知"}]：${x.note || "EMPTY_OR_BLOCKED"} (${x.primary || ""})`);
+  });
+  const annFail = Number(h.ann_both_failed || 0);
+  if (annFail > 0) {
+    lines.push(`• 个股公告双源未核验：${annFail} 只（请手查近期公告，严禁当无雷处理）`);
+  }
+  const exRec = h.ex_div_reconcile || {};
+  const exMis = Number(exRec.mismatch_cnt || h.ex_div_mismatch_cnt || 0);
+  if (exMis > 0) {
+    const mms = Array.isArray(exRec.mismatches) ? exRec.mismatches.slice(0, 5).map(m => `${m.code}(${m.reason || "偏差"})`).join("、") : "";
+    lines.push(`• 除权双源对账偏差：${exMis} 只${mms ? "：" + mms : ""}`);
+  }
+  const msg = lines.length ? lines.join("\n") : "当前所有数据源健康正常。";
+  if (typeof showToast === "function") {
+    showToast(msg, 6500);
+  } else {
+    alert(msg);
+  }
+}
+
 buildGeminiIntelCardStripV56 = function (code, forceHoldMode = false) {
   const c = normalizeCode6(code);
   const h = (V49.holdingsMap && V49.holdingsMap[c] && !V49.holdingsMap[c].sold) ? V49.holdingsMap[c] : null;
   const isHold = Boolean(forceHoldMode || h);
   const g = getGeminiIntelForCodeV56(c);
+  const v58RiskThemeHtml = buildStockRiskAndThemeBadgesV58(c);
 
   if (!g || !g.verdict) {
-    if (!isHold) return "";
-    return `<div onclick="event.stopPropagation()" style="margin-top:6px;padding:7px 9px;border-radius:8px;background:rgba(99,102,241,0.10);border:1px dashed rgba(129,140,248,0.52);font-size:11px;color:#e2e8f0;line-height:1.5;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
+    if (!isHold) {
+      return v58RiskThemeHtml ? `<div onclick="event.stopPropagation()" style="margin-top:5px;">${v58RiskThemeHtml}</div>` : "";
+    }
+    return `${v58RiskThemeHtml ? `<div onclick="event.stopPropagation()" style="margin-top:5px;">${v58RiskThemeHtml}</div>` : ""}<div onclick="event.stopPropagation()" style="margin-top:6px;padding:7px 9px;border-radius:8px;background:rgba(99,102,241,0.10);border:1px dashed rgba(129,140,248,0.52);font-size:11px;color:#e2e8f0;line-height:1.5;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
       <span>🤖 <b style="color:#c7d2fe;">Gemini 持仓消息催化与建议</b>：暂未纳入云端批次，点右侧随时体检</span>
       <span style="display:flex;gap:4px;flex-wrap:wrap;">
         <button type="button" class="pill-btn gold-act" style="padding:2px 7px;font-size:10.4px;" onclick="liveRescanStockWithGeminiV56('${c}',event)">⚡ 立即AI体检</button>
@@ -25610,6 +25733,7 @@ buildGeminiIntelCardStripV56 = function (code, forceHoldMode = false) {
     : "";
 
   return `<div onclick="event.stopPropagation()" style="margin-top:6px;padding:7px 9px;border-radius:8px;background:${bg};border:1px solid ${bd};font-size:11px;color:var(--txt-2);line-height:1.48;text-align:left;">
+    ${v58RiskThemeHtml ? `<div style="margin-bottom:4px;">${v58RiskThemeHtml}</div>` : ""}
     <div style="display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap;">
       <span style="display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap;">
         <b style="color:${tc};">${esc(g.badge || "🤖Gemini研判")}</b>
@@ -28420,6 +28544,7 @@ function renderPaperTradeModalV5831() {
   }
 }
 
+
 /* ==================== V58.39 📊 蓄势401 · 100%复刻通达信公式 × 筹码/压力/墙融合 × 三图联动工作台 ==================== */
 (function initXushi401ModuleV5839() {
   const LS_XS401_CACHE_KEY = "DWL_V5839_XUSHI401_CACHE_V4";
@@ -29293,7 +29418,9 @@ function renderPaperTradeModalV5831() {
   window.renderXushi401SubBarV5839 = renderXushi401SubBarV5839;
   window.renderXushi401WorkspaceV5839 = renderXushi401WorkspaceV5839;
 })();
+
 </script>
 </body>
 </html>
+
 

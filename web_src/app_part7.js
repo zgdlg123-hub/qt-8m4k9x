@@ -517,15 +517,121 @@ function buildLocalQuickCatalystIntelV566(code, name, ind, bundle, isHold) {
   };
 }
 
+function _findStockItemAcrossPoolsV58(code6) {
+  if (!STATE || !code6) return null;
+  const pools = [
+    STATE.rows,
+    STATE.auction_dual_core && STATE.auction_dual_core.items,
+    STATE.kw_resonance_pool,
+    STATE.anti_nuke_longleg_pool,
+    STATE.xushi_tail_pool,
+    STATE.dark_inflow_pool,
+    STATE.pre_launch_pool,
+  ];
+  for (const arr of pools) {
+    if (!Array.isArray(arr)) continue;
+    for (const it of arr) {
+      if (it && normalizeCode6(it.code) === code6) return it;
+    }
+  }
+  return null;
+}
+
+function buildStockRiskAndThemeBadgesV58(code) {
+  const c = normalizeCode6(code);
+  const it = _findStockItemAcrossPoolsV58(c) || {};
+  const g = (typeof getGeminiIntelForCodeV56 === "function") ? getGeminiIntelForCodeV56(c) : null;
+  const pills = [];
+  const themes = Array.isArray(it.matched_themes) && it.matched_themes.length
+    ? it.matched_themes
+    : (g && Array.isArray(g.matched_themes) ? g.matched_themes : []);
+  themes.slice(0, 3).forEach(t => {
+    const ts = String(t || "").trim();
+    if (ts) {
+      pills.push(`<span style="padding:1px 6px;border-radius:4px;font-size:9.8px;font-weight:800;background:rgba(56,189,248,0.14);color:#7dd3fc;border:1px solid rgba(56,189,248,0.38);" title="跨行业热点题材">${esc("🔥" + ts)}</span>`);
+    }
+  });
+  const annWarn = String(it.ann_data_warning || (g && g.data_warning) || "").trim();
+  if (annWarn === "ANN_BOTH_FAILED") {
+    pills.push(`<span style="padding:1px 6px;border-radius:4px;font-size:9.8px;font-weight:800;background:rgba(245,158,11,0.18);color:#fde68a;border:1px solid rgba(245,158,11,0.52);" title="东财与巨潮公告双源异常未核验，请手查公告">⚠️公告未核验</span>`);
+  }
+  const u30 = String(it.unlock_30d_info || "").trim();
+  if (u30) {
+    pills.push(`<span style="padding:1px 6px;border-radius:4px;font-size:9.8px;font-weight:800;background:rgba(239,68,68,0.16);color:#fca5a5;border:1px solid rgba(239,68,68,0.50);" title="${esc("未来30日限售解禁：" + u30)}">⚠️30日解禁</span>`);
+  }
+  const exW = String(it.ex_div_warn || "").trim();
+  if (exW) {
+    pills.push(`<span style="padding:1px 6px;border-radius:4px;font-size:9.8px;font-weight:800;background:rgba(245,158,11,0.18);color:#fde68a;border:1px solid rgba(245,158,11,0.52);" title="${esc("除权双源对账偏差：" + exW)}">⚠️除权待核</span>`);
+  }
+  const cbW = String(it.cb_risk_info || "").trim();
+  if (cbW) {
+    pills.push(`<span style="padding:1px 6px;border-radius:4px;font-size:9.8px;font-weight:800;background:rgba(249,115,22,0.16);color:#fdba74;border:1px solid rgba(249,115,22,0.48);" title="${esc("可转债强赎压制：" + cbW)}">⚠️转债强赎</span>`);
+  }
+  if (!pills.length) return "";
+  return `<div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center;">${pills.join("")}</div>`;
+}
+
+function renderDataSourceHealthBarV58() {
+  const bar = document.getElementById("v58DataHealthWarnBar");
+  const txt = document.getElementById("v58DataHealthWarnTxt");
+  if (!bar || !txt) return;
+  const h = (STATE && STATE.data_source_health) || null;
+  if (!h || typeof h !== "object") {
+    bar.style.display = "none";
+    return;
+  }
+  const eb = Array.isArray(h.empty_or_blocked) ? h.empty_or_blocked : [];
+  const annFail = Number(h.ann_both_failed || 0);
+  const exMis = Number((h.ex_div_reconcile && h.ex_div_reconcile.mismatch_cnt) || h.ex_div_mismatch_cnt || 0);
+  if (eb.length === 0 && annFail <= 0 && exMis <= 0) {
+    bar.style.display = "none";
+    return;
+  }
+  const segs = [];
+  if (eb.length > 0) segs.push(`抓取异常/限流 ${eb.length} 项`);
+  if (annFail > 0) segs.push(`公告未核验 ${annFail} 只`);
+  if (exMis > 0) segs.push(`除权对账偏差 ${exMis} 只`);
+  txt.textContent = "⚠️ 数据源健康提示：" + segs.join(" ｜ ");
+  bar.style.display = "flex";
+}
+
+function showDataSourceHealthDetailV58() {
+  const h = (STATE && STATE.data_source_health) || {};
+  const lines = [];
+  const eb = Array.isArray(h.empty_or_blocked) ? h.empty_or_blocked : [];
+  eb.forEach(x => {
+    lines.push(`• 6年库 [${x.module || "未知"}]：${x.note || "EMPTY_OR_BLOCKED"} (${x.primary || ""})`);
+  });
+  const annFail = Number(h.ann_both_failed || 0);
+  if (annFail > 0) {
+    lines.push(`• 个股公告双源未核验：${annFail} 只（请手查近期公告，严禁当无雷处理）`);
+  }
+  const exRec = h.ex_div_reconcile || {};
+  const exMis = Number(exRec.mismatch_cnt || h.ex_div_mismatch_cnt || 0);
+  if (exMis > 0) {
+    const mms = Array.isArray(exRec.mismatches) ? exRec.mismatches.slice(0, 5).map(m => `${m.code}(${m.reason || "偏差"})`).join("、") : "";
+    lines.push(`• 除权双源对账偏差：${exMis} 只${mms ? "：" + mms : ""}`);
+  }
+  const msg = lines.length ? lines.join("\n") : "当前所有数据源健康正常。";
+  if (typeof showToast === "function") {
+    showToast(msg, 6500);
+  } else {
+    alert(msg);
+  }
+}
+
 buildGeminiIntelCardStripV56 = function (code, forceHoldMode = false) {
   const c = normalizeCode6(code);
   const h = (V49.holdingsMap && V49.holdingsMap[c] && !V49.holdingsMap[c].sold) ? V49.holdingsMap[c] : null;
   const isHold = Boolean(forceHoldMode || h);
   const g = getGeminiIntelForCodeV56(c);
+  const v58RiskThemeHtml = buildStockRiskAndThemeBadgesV58(c);
 
   if (!g || !g.verdict) {
-    if (!isHold) return "";
-    return `<div onclick="event.stopPropagation()" style="margin-top:6px;padding:7px 9px;border-radius:8px;background:rgba(99,102,241,0.10);border:1px dashed rgba(129,140,248,0.52);font-size:11px;color:#e2e8f0;line-height:1.5;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
+    if (!isHold) {
+      return v58RiskThemeHtml ? `<div onclick="event.stopPropagation()" style="margin-top:5px;">${v58RiskThemeHtml}</div>` : "";
+    }
+    return `${v58RiskThemeHtml ? `<div onclick="event.stopPropagation()" style="margin-top:5px;">${v58RiskThemeHtml}</div>` : ""}<div onclick="event.stopPropagation()" style="margin-top:6px;padding:7px 9px;border-radius:8px;background:rgba(99,102,241,0.10);border:1px dashed rgba(129,140,248,0.52);font-size:11px;color:#e2e8f0;line-height:1.5;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
       <span>🤖 <b style="color:#c7d2fe;">Gemini 持仓消息催化与建议</b>：暂未纳入云端批次，点右侧随时体检</span>
       <span style="display:flex;gap:4px;flex-wrap:wrap;">
         <button type="button" class="pill-btn gold-act" style="padding:2px 7px;font-size:10.4px;" onclick="liveRescanStockWithGeminiV56('${c}',event)">⚡ 立即AI体检</button>
@@ -573,6 +679,7 @@ buildGeminiIntelCardStripV56 = function (code, forceHoldMode = false) {
     : "";
 
   return `<div onclick="event.stopPropagation()" style="margin-top:6px;padding:7px 9px;border-radius:8px;background:${bg};border:1px solid ${bd};font-size:11px;color:var(--txt-2);line-height:1.48;text-align:left;">
+    ${v58RiskThemeHtml ? `<div style="margin-bottom:4px;">${v58RiskThemeHtml}</div>` : ""}
     <div style="display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap;">
       <span style="display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap;">
         <b style="color:${tc};">${esc(g.badge || "🤖Gemini研判")}</b>
@@ -3382,4 +3489,5 @@ function renderPaperTradeModalV5831() {
       </div>`).join("") : `<div style="padding:18px;text-align:center;color:var(--txt-3);font-size:12px;">暂无模拟成交流水</div>`);
   }
 }
+
 

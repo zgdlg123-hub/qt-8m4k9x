@@ -1801,8 +1801,9 @@ function renderDetailGeminiIntelBoxV56(code) {
   const c = normalizeCode6(code);
   const g = getGeminiIntelForCodeV56(c);
   const hasLocalKey = Boolean(getVaultSecretV568(GEMINI_LOCAL_KEY_LS_V56));
+  const _v58BadgesHtml = (typeof buildStockRiskAndThemeBadgesV58 === "function") ? buildStockRiskAndThemeBadgesV58(c) : "";
   if (!g) {
-    box.innerHTML = `<div style="padding:9px 11px;border-radius:10px;background:rgba(99,102,241,0.08);border:1px solid rgba(99,102,241,0.34);font-size:11.4px;color:#cbd5e1;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+    box.innerHTML = `${_v58BadgesHtml ? `<div style="margin-bottom:6px;">${_v58BadgesHtml}</div>` : ""}<div style="padding:9px 11px;border-radius:10px;background:rgba(99,102,241,0.08);border:1px solid rgba(99,102,241,0.34);font-size:11.4px;color:#cbd5e1;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
       <span>🤖 <b>Gemini 实时公告新闻排雷</b>：该股暂未纳入今日云端批次缓存</span>
       <span style="display:flex;gap:5px;flex-wrap:wrap;">
         <button type="button" class="pill-btn" style="border-color:rgba(99,102,241,0.6);color:#c7d2fe;" onclick="copyStockForGeminiV56(event,'${c}')">📋 复制问手机Gemini</button>
@@ -1835,6 +1836,7 @@ function renderDetailGeminiIntelBoxV56(code) {
       <span style="font-weight:900;color:${tc};">🤖 Gemini 实时公告新闻研判 · ${esc(g.badge || "")}</span>
       <span style="font-size:10.4px;color:var(--txt-3);">${esc(g.model || "Gemini")}${g.search_grounded ? " · 已联网" : ""} · ${esc(g.analyzed_at || "")}</span>
     </div>
+    ${_v58BadgesHtml ? `<div style="margin:3px 0 4px;">${_v58BadgesHtml}</div>` : ""}
     <div><b>结论</b>：${esc(g.summary || "")}</div>
     ${risksHtml}
     ${catsHtml}
@@ -2858,3 +2860,4 @@ function renderClosedLedgerTabV565() {
         <div class="d5-item"><div style="font-size:9.8px;color:var(--txt-3);">最大单笔赚 / 亏</div><div style="font-weight:900;"><span class="up">+${maxWin.toFixed(2)}%</span> / <span class="dn">${maxLoss.toFixed(2)}%</span></div></div>
       </div>
     </div>
+

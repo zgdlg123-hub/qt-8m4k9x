@@ -92,6 +92,11 @@
     <span id="v525DefenseBannerTxt">🛡️ V56.3 气象同步中…</span>
     <span id="v525HotSectorsTxt" style="font-size:11px;font-weight:600;color:#fde68a;"></span>
   </div>
+  <!-- 1c. V58.43 数据源健康警示条（无异常时完全隐藏不占版面，有异常时显示克制黄条，点击可看具体异常源） -->
+  <div id="v58DataHealthWarnBar" onclick="showDataSourceHealthDetailV58()" style="display:none;cursor:pointer;margin:4px 0 4px;padding:5px 11px;border-radius:9px;font-size:11.4px;line-height:1.45;font-weight:700;border:1px solid rgba(245,158,11,0.48);background:rgba(245,158,11,0.12);color:#fde68a;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;" title="点击查看数据源异常详情">
+    <span id="v58DataHealthWarnTxt"></span>
+    <span style="font-size:10.5px;opacity:0.85;">查看详情 ▾</span>
+  </div>
 
   <!-- 2. 第二顺位常驻：🔔 V58.28 自适应醒目实时预警面板（动态/静态双页常驻，自动撑开不截断） -->
   <section class="alert-risk-cabin v5828-alert-panel" id="liveAlertRiskCabin">
@@ -994,4 +999,5 @@
 <script>/*__WEB_SRC_JS_SLOT__*/</script>
 </body>
 </html>
+
 

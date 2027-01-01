@@ -1089,6 +1089,62 @@ def main():
         and ("_active_set = set(hold_codes)" in hold_txt),
         "全A股实时广度/动态09:25解冻验真/猎手复活/ALL净池隔离/双端持仓强校验全部正向就位",
     )
+    # =========================================================================
+    # [23/23] V58.43 6年库排雷真源融合 × 静默Bug防回退 × 09:25终审与前端健康警示门禁
+    # =========================================================================
+    print("\n[23/23] 检查 V58.43 6年库排雷真源融合、静默Bug防回退、09:25终审增强与前端健康警示...")
+    check(
+        ('state_obj.get("gemini_news_intel")' not in wd_txt)
+        and ('gi.get("level")' not in wd_txt)
+        and ("state_obj.pop(None)" not in wd_txt),
+        "watch_dashboard.py 已彻底清除 gemini_news_intel/gi.get('level')/state_obj.pop(None) 三处静默Bug",
+    )
+    check(
+        ("def load_and_export_vault_risk_facts_py(" in wd_txt)
+        and ('"docs", "risk_facts.json"' in wd_txt or 'docs/risk_facts.json' in wd_txt)
+        and ('state_obj["data_source_health"]' in wd_txt)
+        and ('state_obj["hot_themes"]' in wd_txt)
+        and ("p3_ban_unlock_days" in wd_txt)
+        and ('it["unlock_30d_info"]' in wd_txt)
+        and ('it["ex_div_warn"]' in wd_txt)
+        and ('it["cb_risk_info"]' in wd_txt)
+        and ('"lhb_5d_dir": 0' not in wd_txt)
+        and ('"has_unlock_reduce": False' not in wd_txt),
+        "watch_dashboard.py 已真实接入 6年库排雷表(docs/risk_facts.json)/P3解禁30日/尾盘蓄势真实字段/全池挂载与数据源健康态",
+    )
+    check(
+        ("hot_themes" in _ab_txt)
+        and ("matched_themes" in _ab_txt)
+        and ("ANN_BOTH_FAILED" in _ab_txt)
+        and ("⚠️公告未核验(请手查)" in _ab_txt)
+        and ("⚠️除权待核" in _ab_txt)
+        and ("docs/risk_facts.json" in _ab_txt)
+        and ("docs/risk_facts.json" in hold_txt),
+        "auction_brief_0926.py 与 hold_monitor.py 已接入龙虎榜本地兜底、热点题材透传与公告未核验/除权待核显式挂牌",
+    )
+    check(
+        ('id="v58DataHealthWarnBar"' in html_txt)
+        and ("function buildStockRiskAndThemeBadgesV58(" in html_txt)
+        and ("function renderDataSourceHealthBarV58(" in html_txt)
+        and ("⚠️公告未核验" in html_txt)
+        and ("⚠️30日解禁" in html_txt)
+        and ("⚠️除权待核" in html_txt)
+        and ("⚠️转债强赎" in html_txt),
+        "前端 dashboard_template.html 已就位跨行业题材标签、4类风险徽章与顶部数据源健康警示条",
+    )
+    _extra_py_ok = True
+    _extra_py_err = ""
+    for _ep in ("watch_dashboard.py", "hold_monitor.py", ".github/scripts/auction_brief_0926.py", "audit_ssot.py"):
+        _ep_abs = os.path.join(BASE_DIR, _ep)
+        if os.path.isfile(_ep_abs):
+            try:
+                ast.parse(read_text(_ep_abs), filename=_ep)
+            except SyntaxError as _se:
+                _extra_py_ok = False
+                _extra_py_err = f"{_ep}:{_se.lineno} {_se.msg}"
+                break
+    check(_extra_py_ok, f"融合改造核心 Python 模块 AST 语法 0 错误{'' if _extra_py_ok else ' (' + _extra_py_err + ')'}")
+
     if FAILS:
         print(f"❌ Gate-V51.2 ({tpl_ver_val or 'UNKNOWN'}) 门禁拦截！共发现 {len(FAILS)} 项不一致/违规，禁止上线！")
         for idx, item in enumerate(FAILS, 1):
@@ -1101,4 +1157,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+
 

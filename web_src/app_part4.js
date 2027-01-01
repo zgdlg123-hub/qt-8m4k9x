@@ -2656,6 +2656,9 @@ function updateTopClockAndMacroPillsV49() {
         : (effMbTop.isLive ? `全A股涨${effMbTop.up_ratio.toFixed(1)}% · 涨停${liveZtCnt}/跌停${liveDtCnt}` : "今日暂无涨停≥4家主线行业");
     }
   }
+  if (typeof renderDataSourceHealthBarV58 === "function") {
+    try { renderDataSourceHealthBarV58(); } catch (_) {}
+  }
 
   // 3) 方案B买点时钟锁 (严格区分节假日/周末与交易时段)
   const bcPill = document.getElementById("buyClockLockPill");
@@ -3282,3 +3285,4 @@ async function hydrateAnchorLiteAndLatestDataV49() {
       }
     }
   } catch (_) {}
+
