@@ -71,11 +71,16 @@ jobs:
           path: ~/.dwl_vault_venv
           key: dwl-vault-py311-${{ runner.os }}-v2
 
-      - name: 安装依赖 (requests / pandas / numpy / pyarrow)
-        if: steps.cache-vault-deps.outputs.cache-hit != 'true'
+      - name: 安装/自愈依赖 (requests / pandas / numpy / pyarrow)
         run: |
-          python -m venv "$HOME/.dwl_vault_venv"
-          "$HOME/.dwl_vault_venv/bin/pip" install --prefer-binary -q requests pandas numpy pyarrow
+          if [ ! -x "$HOME/.dwl_vault_venv/bin/python" ] || ! "$HOME/.dwl_vault_venv/bin/python" -c "import requests, pandas, numpy, pyarrow" 2>/dev/null; then
+            echo "🔧 重建虚拟环境 $HOME/.dwl_vault_venv ..."
+            rm -rf "$HOME/.dwl_vault_venv"
+            python -m venv "$HOME/.dwl_vault_venv"
+            "$HOME/.dwl_vault_venv/bin/pip" install --prefer-binary -q requests pandas numpy pyarrow
+          else
+            echo "✅ 缓存虚拟环境健康 (requests/pandas/numpy/pyarrow 就绪)"
+          fi
 
       - name: 下载现有云端 6 年量化数据库镜像 (含 V2.0 + V3.0 全资产表)
         env:
@@ -140,39 +145,59 @@ jobs:
           fi
           echo "🚀 V3.0 Vault 执行模式: $MODE (event=$EVENT_NAME, cron=$CRON_EXPR)"
 
-          if [ "$MODE" = "auction_0925" ]; then
-            sleep 20
-            "$PY" market_data_vault.py --vault-dir market_data_vault --auction-0925
-          elif [ "$MODE" = "daily_1535" ]; then
-            if [ "$EVENT_NAME" = "schedule" ] && [ -f market_data_vault/manifest_meta.json ]; then
-              TODAY_BJ=$(TZ=Asia/Shanghai date '+%Y-%m-%d')
-              CUR_MAX=$("$PY" -c "import json; print(str(json.load(open('market_data_vault/manifest_meta.json')).get('trade_date_max',''))[:10])" 2>/dev/null || echo "")
-              if [ "$CUR_MAX" = "$TODAY_BJ" ]; then
-                echo "✅ [自动补跑跳过] 6年库已包含今日($TODAY_BJ)数据，无需重复运行 daily_1535。"
-                exit 0
+          set +e
+          (
+            set -e
+            if [ "$MODE" = "auction_0925" ]; then
+              sleep 20
+              "$PY" market_data_vault.py --vault-dir market_data_vault --auction-0925
+            elif [ "$MODE" = "daily_1535" ]; then
+              if [ "$EVENT_NAME" = "schedule" ] && [ -f market_data_vault/manifest_meta.json ]; then
+                TODAY_BJ=$(TZ=Asia/Shanghai date '+%Y-%m-%d')
+                CUR_MAX=$("$PY" -c "import json; print(str(json.load(open('market_data_vault/manifest_meta.json')).get('trade_date_max',''))[:10])" 2>/dev/null || echo "")
+                if [ "$CUR_MAX" = "$TODAY_BJ" ]; then
+                  echo "✅ [自动补跑跳过] 6年库已包含今日($TODAY_BJ)数据，无需重复运行 daily_1535。"
+                  exit 0
+                fi
+                echo "🔄 [滞后自动补跑] 当前库=$CUR_MAX < 今日=$TODAY_BJ，立即补跑 daily_1535！"
               fi
-              echo "🔄 [滞后自动补跑] 当前库=$CUR_MAX < 今日=$TODAY_BJ，立即补跑 daily_1535！"
+              "$PY" market_data_vault.py --vault-dir market_data_vault --daily-1535 --workers 28
+            elif [ "$MODE" = "lhb_events_1745" ]; then
+              "$PY" market_data_vault.py --vault-dir market_data_vault --lhb-events-1745
+            elif [ "$MODE" = "auction_dry_run" ]; then
+              "$PY" market_data_vault.py --vault-dir market_data_vault --auction-0925 --max-stocks 160 --dry-run
+            elif [ "$MODE" = "backfill_sina_flow" ]; then
+              "$PY" market_data_vault.py --vault-dir market_data_vault --backfill-sina-flow --max-stocks "${MAX_N:-100}" --workers 6
+            elif [ "$MODE" = "backfill_v31" ]; then
+              "$PY" market_data_vault.py --vault-dir market_data_vault --auction-0925 --max-stocks 80 --dry-run || true
+              "$PY" market_data_vault.py --vault-dir market_data_vault --backfill-v31 --workers 24
+            elif [ "$MODE" = "backfill_v30" ]; then
+              "$PY" market_data_vault.py --vault-dir market_data_vault --backfill-v30 --workers 24
+            elif [ "$MODE" = "full_build" ]; then
+              "$PY" market_data_vault.py --vault-dir market_data_vault --build --workers 28 --max-stocks "$MAX_N"
+            elif [ "$MODE" = "fundamentals_only" ]; then
+              "$PY" market_data_vault.py --vault-dir market_data_vault --fundamentals-only
+            elif [ "$MODE" = "verify" ]; then
+              "$PY" market_data_vault.py --vault-dir market_data_vault --verify
+            else
+              "$PY" market_data_vault.py --vault-dir market_data_vault --update --workers 28
             fi
-            "$PY" market_data_vault.py --vault-dir market_data_vault --daily-1535 --workers 28
-          elif [ "$MODE" = "lhb_events_1745" ]; then
-            "$PY" market_data_vault.py --vault-dir market_data_vault --lhb-events-1745
-          elif [ "$MODE" = "auction_dry_run" ]; then
-            "$PY" market_data_vault.py --vault-dir market_data_vault --auction-0925 --max-stocks 160 --dry-run
-          elif [ "$MODE" = "backfill_sina_flow" ]; then
-            "$PY" market_data_vault.py --vault-dir market_data_vault --backfill-sina-flow --max-stocks "${MAX_N:-100}" --workers 6
-          elif [ "$MODE" = "backfill_v31" ]; then
-            "$PY" market_data_vault.py --vault-dir market_data_vault --auction-0925 --max-stocks 80 --dry-run || true
-            "$PY" market_data_vault.py --vault-dir market_data_vault --backfill-v31 --workers 24
-          elif [ "$MODE" = "backfill_v30" ]; then
-            "$PY" market_data_vault.py --vault-dir market_data_vault --backfill-v30 --workers 24
-          elif [ "$MODE" = "full_build" ]; then
-            "$PY" market_data_vault.py --vault-dir market_data_vault --build --workers 28 --max-stocks "$MAX_N"
-          elif [ "$MODE" = "fundamentals_only" ]; then
-            "$PY" market_data_vault.py --vault-dir market_data_vault --fundamentals-only
-          elif [ "$MODE" = "verify" ]; then
-            "$PY" market_data_vault.py --vault-dir market_data_vault --verify
+          ) > /tmp/vault_run.log 2>&1
+          RC=$?
+          cat /tmp/vault_run.log
+          set -e
+          if [ "$RC" -ne 0 ]; then
+            mkdir -p docs
+            {
+              echo "=== market_vault_sync FAILED (RC=$RC, MODE=$MODE, EVENT=$EVENT_NAME, TIME=$(TZ=Asia/Shanghai date '+%Y-%m-%d %H:%M:%S CST')) ==="
+              echo "--- ls market_data_vault ---"
+              ls -lh market_data_vault/ 2>&1 || true
+              echo "--- tail -n 120 /tmp/vault_run.log ---"
+              tail -n 120 /tmp/vault_run.log 2>&1 || true
+            } > docs/vault_last_error.txt
+            exit "$RC"
           else
-            "$PY" market_data_vault.py --vault-dir market_data_vault --update --workers 28
+            rm -f docs/vault_last_error.txt
           fi
 
       - name: 发布全维度 V3.0 6年量化数据库至 GitHub Releases (market-data-6y-vault)
@@ -245,10 +270,16 @@ jobs:
           PYEOF
 
       - name: 同步体检报告 docs/vault_health_report.txt 进仓库 (供云盘报告池直读)
+        if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           [ -f docs/vault_health_report.txt ] && git add -f docs/vault_health_report.txt
+          if [ -f docs/vault_last_error.txt ]; then
+            git add -f docs/vault_last_error.txt
+          elif git ls-files --error-unmatch docs/vault_last_error.txt >/dev/null 2>&1; then
+            git rm -f docs/vault_last_error.txt
+          fi
           if ! git diff --cached --quiet; then
             git commit -m "chore(vault): 更新 V3.1 全维度 6 年量化数据库健康体检报告"
             for i in 1 2 3; do
