@@ -3106,7 +3106,6 @@ html[data-theme="smartisan_os"] .x401-score-pill.lo { color: #b91c1c; }
   background: var(--inset);
   border: 1px dashed var(--border);
 }
-
 </style>
 </head>
 <body class="v50-page-radar">
@@ -10711,7 +10710,6 @@ function renderAlertRiskCabinV49() {
     }
   }
 
-
   if (battleEl) {
     const us43 = (getStrategyRules().unified_scoring_v43 || {});
     const goldOvMax = Number(us43.golden_slot_ov05_max ?? 15.0);
@@ -15727,7 +15725,6 @@ async function submitAiDeskAddV526() {
   await refreshAiDeskLiveAndCyqV526(true);
   showToast(`✅ 已添加 ${found.length} 只股票至 AI 盯盘诊股台（已永久保存）`, "info", 2200);
 }
-
 
 function toggleAiDeskAutoPollV526() {
   _aiDeskAutoOnV526 = !_aiDeskAutoOnV526;
@@ -22282,7 +22279,6 @@ function updateRulerVisualSegmentsAndMicro4V49(code, px, rul, qt) {
   const _ftag = qt.flowDateTag ? ` · ${qt.flowDateTag}` : "";
   setTxt("m4FlowVal", `${calW >= 0 ? "+" : ""}${Math.round(calW)}万`, `micro4-v ${calW >= 0 ? "up" : "dn"}`);
   setTxt("m4FlowSub", `东财明盘 ${mingW >= 0 ? "+" : ""}${Math.round(mingW)}万 · 中单 ${midW >= 0 ? "+" : ""}${Math.round(midW)}万${_ftag}`);
-
 
   const mm = (V49.lastMicroMeta && V49.lastMicroMeta[code]) || {};
   const s15 = Number(mm.slope15 || 0);
@@ -29557,7 +29553,6 @@ function renderPaperTradeModalV5831() {
   window.renderXushi401SubBarV5839 = renderXushi401SubBarV5839;
   window.renderXushi401WorkspaceV5839 = renderXushi401WorkspaceV5839;
 })();
-
 </script>
 </body>
 </html>
