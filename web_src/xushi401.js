@@ -44,6 +44,34 @@
     return new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(11, 19);
   }
 
+  function isXushi401TailWindowOpenV5839() {
+    try {
+      const bj = (typeof getBjNow === "function") ? getBjNow() : null;
+      const sch = (typeof getPickAndPrepScheduleV51 === "function") ? getPickAndPrepScheduleV51(bj || undefined) : null;
+      if (sch && !sch.isTodayTrade) return false;
+      const d = new Date(Date.now() + 8 * 3600 * 1000);
+      if (!sch) {
+        const dow = d.getUTCDay();
+        if (dow === 0 || dow === 6) return false;
+      }
+      const mins = bj ? Number(bj.minutesOfDay || 0) : (d.getUTCHours() * 60 + d.getUTCMinutes());
+      return mins >= 870 && mins < 900; // 方案A: 仅交易日 14:30~15:00 尾盘窗口展示
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function _clearCacheAndState() {
+    XS401.items = [];
+    XS401.primeItems = [];
+    XS401.nearItems = [];
+    XS401.modeLabel = "非尾盘时段";
+    XS401.scanTime = "";
+    XS401.scannedCnt = 0;
+    XS401.focusCode = "";
+    try { localStorage.removeItem(LS_XS401_CACHE_KEY); } catch (_) {}
+  }
+
   function _ensureStyles() {
     if (document.getElementById("xs401StyleV5839")) return;
     const st = document.createElement("style");
@@ -92,6 +120,10 @@
   }
 
   function _restoreCache() {
+    if (!isXushi401TailWindowOpenV5839()) {
+      _clearCacheAndState();
+      return;
+    }
     try {
       const raw = JSON.parse(localStorage.getItem(LS_XS401_CACHE_KEY) || "null");
       if (raw && raw.ymd === _bjYmd() && Array.isArray(raw.items)) {
@@ -101,6 +133,8 @@
         XS401.modeLabel = String(raw.modeLabel || "本地缓存");
         XS401.scanTime = String(raw.scanTime || "");
         XS401.scannedCnt = Number(raw.scannedCnt || 0);
+      } else {
+        _clearCacheAndState();
       }
     } catch (_) {}
   }
@@ -434,8 +468,12 @@
   }
 
   function getXushi401HitCountV5839() {
+    if (!isXushi401TailWindowOpenV5839()) {
+      _clearCacheAndState();
+      return 0;
+    }
     if (!XS401.primeItems.length && !XS401.items.length && !XS401.scanTime) _restoreCache();
-    return XS401.scanTime ? XS401.primeItems.length : "⚡";
+    return XS401.scanTime ? XS401.primeItems.length : 0;
   }
 
   function setXushi401SortV5839(mode) {
@@ -808,10 +846,16 @@
 
   function renderXushi401WorkspaceV5839() {
     _ensureStyles();
-    if (!XS401.items.length && !XS401.scanTime) _restoreCache();
     const listEl = document.getElementById("leftPoolList");
     const titleEl = document.getElementById("leftPoolTitle");
     if (!listEl) return;
+    if (!isXushi401TailWindowOpenV5839()) {
+      _clearCacheAndState();
+      if (titleEl) titleEl.textContent = "🎯 尾盘黄金狙击（非尾盘时段已休眠）";
+      listEl.innerHTML = `<div style="grid-column:1/-1;padding:24px 12px;text-align:center;border-radius:11px;background:var(--inset);border:1px dashed var(--border);color:var(--txt-2);font-size:12px;line-height:1.75;">🕒 尾盘选股仅在交易日 <b>14:30～15:00</b> 开放展示，当前已过尾盘窗口或为非交易日，已自动清空过期尾盘缓存。</div>`;
+      return;
+    }
+    if (!XS401.items.length && !XS401.scanTime) _restoreCache();
     const sortedPrimes = _getSortedItems(XS401.primeItems).slice(0, ELITE_MAX_CNT);
     const rawTop5 = (XS401.items || []).filter((x) => !x.blocked).sort((a, b) => (b.xs13Raw - a.xs13Raw) || (b.fusedScore - a.fusedScore)).slice(0, RAW_TOP_CNT);
     const shownList = XS401.viewMode === "RAW" ? rawTop5 : sortedPrimes;
@@ -862,6 +906,7 @@
 
   window.loadXushi401BaseV5839 = loadXushi401BaseV5839;
   window.runXushi401LiveScreenV5839 = runXushi401LiveScreenV5839;
+  window.isXushi401TailWindowOpenV5839 = isXushi401TailWindowOpenV5839;
   window.getXushi401HitCountV5839 = getXushi401HitCountV5839;
   window.setXushi401SortV5839 = setXushi401SortV5839;
   window.setXushi401ViewModeV5839 = setXushi401ViewModeV5839;

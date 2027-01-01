@@ -2641,21 +2641,47 @@ function filterCodesByActiveCabinV49(masterKey, subKey, cohortMode, includeExpir
     if (includeExpired || typeof filterExpiredPicksV514 !== "function") return arr;
     return filterExpiredPicksV514(arr, masterKey).codes;
   };
+  const applyDismiss = (arr) => arr.filter((c) => {
+    const h = (V49.holdingsMap && V49.holdingsMap[c] && !V49.holdingsMap[c].sold) ? V49.holdingsMap[c] : null;
+    if (h) return true;
+    if (V49.dismissedTodaySet && V49.dismissedTodaySet.has(c)) return false;
+    if (V49.permDeletedSet && V49.permDeletedSet.has(c)) return false;
+    return true;
+  });
+  const _tailWinOpen = (typeof isXushi401TailWindowOpenV5839 === "function") ? isXushi401TailWindowOpenV5839() : false;
   if (!V49.darkInflowMap || !V49.kwResonanceMap || !V49.antiNukeLongLegMap || !V49.xushiTailMap) syncSafePoolsFromStateV515();
+  if (masterKey === "LANE_AM") {
+    const s = new Set([
+      ...filterCodesByActiveCabinV49("KW_RESONANCE", "NONE", "ALL", includeExpired),
+      ...filterCodesByActiveCabinV49("THREE_LINE", "P2_GAP_K3", cohortMode || V49.threeLineCohort, includeExpired),
+      ...filterCodesByActiveCabinV49("THREE_LINE", "P4_QUAD_K3", cohortMode || V49.threeLineCohort, includeExpired),
+      ...filterCodesByActiveCabinV49("AUCTION_DUAL", "NONE", "ALL", includeExpired),
+      ...filterCodesByActiveCabinV49("ANTI_NUKE_LONGLEG", "AN_ANTI_NUKE", "ALL", includeExpired),
+      ...filterCodesByActiveCabinV49("ANTI_NUKE_LONGLEG", "LL_LONG_LEG", "ALL", includeExpired),
+    ]);
+    return Array.from(s);
+  }
+  if (masterKey === "LANE_LV") {
+    const s = new Set([
+      ...filterCodesByActiveCabinV49("HUNTER", "NONE", cohortMode || V49.threeLineCohort, includeExpired),
+      ...filterCodesByActiveCabinV49("HOLD", "NONE", "ALL", includeExpired),
+    ]);
+    return Array.from(s);
+  }
   if (masterKey === "XUSHI_TAIL") {
+    if (!_tailWinOpen) return [];
     const xm = V49.xushiTailMap || {};
-    const xcodes = Object.keys(xm);
-    if (!subKey || subKey === "NONE") return xcodes;
-    return xcodes.filter((c) => {
+    const xcodes = applyDismiss(Object.keys(xm));
+    const matched = (!subKey || subKey === "NONE") ? xcodes : xcodes.filter((c) => {
       const rec = xm[c];
       return rec && (rec.track_key === subKey || rec.mode_key === subKey || (Array.isArray(rec.tracks) && rec.tracks.includes(subKey)));
     });
+    return applyExp(matched);
   }
   if (masterKey === "ANTI_NUKE_LONGLEG") {
     const am = V49.antiNukeLongLegMap || {};
-    const acodes = Object.keys(am);
-    if (!subKey || subKey === "NONE") return acodes;
-    return acodes.filter((c) => {
+    const acodes = applyDismiss(Object.keys(am));
+    const matched = (!subKey || subKey === "NONE") ? acodes : acodes.filter((c) => {
       const rec = am[c];
       if (!rec) return false;
       if (subKey === "LL_LONG_LEG") {
@@ -2666,15 +2692,16 @@ function filterCodesByActiveCabinV49(masterKey, subKey, cohortMode, includeExpir
       }
       return rec.track_key === subKey || (Array.isArray(rec.tracks) && rec.tracks.includes(subKey));
     });
+    return applyExp(matched);
   }
   if (masterKey === "KW_RESONANCE") {
     const km = V49.kwResonanceMap || {};
-    const kcodes = Object.keys(km);
-    if (!subKey || subKey === "NONE") return kcodes;
-    return kcodes.filter((c) => {
+    const kcodes = applyDismiss(Object.keys(km));
+    const matched = (!subKey || subKey === "NONE") ? kcodes : kcodes.filter((c) => {
       const rec = km[c];
       return rec && (rec.track_key === subKey || (Array.isArray(rec.tracks) && rec.tracks.includes(subKey)));
     });
+    return applyExp(matched);
   }
   if (masterKey === "DARK_INFLOW") {
     const dm = V49.darkInflowMap || {};
@@ -2694,7 +2721,7 @@ function filterCodesByActiveCabinV49(masterKey, subKey, cohortMode, includeExpir
   }
   if (masterKey === "AUCTION_DUAL") {
     const am = V49.auctionDualMap || {};
-    const acodes = Object.keys(am);
+    const acodes = applyDismiss(Object.keys(am));
     const matched = (!subKey || subKey === "NONE")
       ? acodes
       : acodes.filter((c) => {
@@ -2742,7 +2769,7 @@ function filterCodesByActiveCabinV49(masterKey, subKey, cohortMode, includeExpir
       _isDarkQualAll ||
       (V49.kwResonanceMap && V49.kwResonanceMap[c]) ||
       (V49.antiNukeLongLegMap && V49.antiNukeLongLegMap[c]) ||
-      (V49.xushiTailMap && V49.xushiTailMap[c])
+      (_tailWinOpen && V49.xushiTailMap && V49.xushiTailMap[c])
     );
     // V56.8 彻底净化全站总池(ALL)：严禁把历史旧自选(starSet)与旧诊股(diagMap)混入全站策略池！自选与诊股保留在专属标签页
     const isProtectedActive = Boolean(h || hRec || isSpecialActivePool);
@@ -2822,9 +2849,26 @@ function renderFilterCabinCountsV49() {
   const _t0RowCab = (STATE.rows || []).find(x => detectCohortV49(x) === "T0_NEXT" && x.exec_date);
   const _t0MdCab = (_t0RowCab && _t0RowCab.exec_date) ? String(_t0RowCab.exec_date).slice(5, 10) : (_schCab.isTodayTrade && !_schCab.isPreOpenWorkday ? getNextTradingDayV51(getBjNow().ymd).slice(5) : _schCab.prepYmd.slice(5));
 
+  const _isTailWinA = (typeof isXushi401TailWindowOpenV5839 === "function") ? isXushi401TailWindowOpenV5839() : false;
+  if (!_isTailWinA) {
+    if (V49.masterPool === "XUSHI_401" || V49.masterPool === "XUSHI_TAIL") {
+      V49.masterPool = "ALL";
+      V49.subCond = "NONE";
+    }
+    if (V49.staticLaneFilterV5828 === "lane-pm") {
+      V49.staticLaneFilterV5828 = "ALL";
+    }
+  }
+  const _x401CntUnified = _isTailWinA && typeof getXushi401HitCountV5839 === "function" ? Number(getXushi401HitCountV5839() || 0) : 0;
+  const bStaDock = document.getElementById("v5826DockBtnSta");
+  if (bStaDock) bStaDock.textContent = `📊 静态(${cntAll})`;
+
   const cntP2Tab = filterCodesByActiveCabinV49("THREE_LINE", "P2_GAP_K3", V49.threeLineCohort).length;
   const cntP3Tab = filterCodesByActiveCabinV49("THREE_LINE", "P4_QUAD_K3", V49.threeLineCohort).length;
   const cntDiTab = filterCodesByActiveCabinV49("DARK_INFLOW", "NONE", "ALL").length;
+  const _x401PillHtml = _isTailWinA
+    ? `<button type="button" class="f-pill ${V49.masterPool === "XUSHI_401" ? "active" : ""}" id="btnXushi401TabV5839" onclick="setMasterFilterV49('XUSHI_401')" style="border-color:rgba(245,158,11,0.75);color:#fde68a;font-weight:900;">🎯尾盘狙击(${_x401CntUnified})</button>`
+    : "";
   r1.innerHTML = `
     <button type="button" class="f-pill ${V49.masterPool === "ALL" && V49.subCond === "NONE" ? "active" : ""}" onclick="setMasterFilterV49('ALL')">🌐全站总池(${cntAll})</button>
     <button type="button" class="f-pill ${V49.masterPool === "KW_RESONANCE" ? "active" : ""}" id="btnKwResonanceTab" onclick="setMasterFilterV49('KW_RESONANCE')" style="border-color:rgba(52,211,153,0.62);color:#6ee7b7;">🔑关键词共振(${cntKwRes})</button>
@@ -2834,7 +2878,7 @@ function renderFilterCabinCountsV49() {
     <button type="button" class="f-pill ${V49.masterPool === "HUNTER" ? "active" : ""}" onclick="setMasterFilterV49('HUNTER')" style="border-color:rgba(234,179,8,0.58);color:#fde047;">👑严苛追击(${cntHunt})</button>
     <button type="button" class="f-pill ${V49.masterPool === "ANTI_NUKE_LONGLEG" && V49.subCond === "AN_ANTI_NUKE" ? "active" : ""}" id="btnAntiNukeOnlyTab" onclick="setSubCondFilterV49('ANTI_NUKE_LONGLEG','AN_ANTI_NUKE')" style="border-color:rgba(249,115,22,0.68);color:#fdba74;">💥急跌反核(${cntAnOnly})</button>
     <button type="button" class="f-pill ${V49.masterPool === "ANTI_NUKE_LONGLEG" && V49.subCond === "LL_LONG_LEG" ? "active" : ""}" id="btnLongLegOnlyTab" onclick="setSubCondFilterV49('ANTI_NUKE_LONGLEG','LL_LONG_LEG')" style="border-color:rgba(251,191,36,0.62);color:#fde68a;">🦵低吸大长腿(${cntLlOnly})</button>
-    <button type="button" class="f-pill ${V49.masterPool === "XUSHI_401" ? "active" : ""}" id="btnXushi401TabV5839" onclick="setMasterFilterV49('XUSHI_401')" style="border-color:rgba(245,158,11,0.75);color:#fde68a;font-weight:900;">🎯尾盘狙击(${typeof getXushi401HitCountV5839 === "function" ? getXushi401HitCountV5839() : "⚡"})</button>
+    ${_x401PillHtml}
     <button type="button" class="f-pill ${V49.masterPool === "HOLD" ? "active" : ""}" onclick="setMasterFilterV49('HOLD')" style="border-color:rgba(239,68,68,0.58);color:#fca5a5;">💰持仓(${cntHold})</button>
     <button type="button" class="f-pill ${V49.masterPool === "STAR" ? "active" : ""}" onclick="setMasterFilterV49('STAR')">⭐自选(${cntStar})</button>
     <button type="button" class="f-pill ${V49.masterPool === "DIAG" ? "active" : ""}" onclick="setMasterFilterV49('DIAG')">🩺新诊(${cntDiag})</button>
@@ -2960,8 +3004,10 @@ function renderFilterCabinCountsV49() {
         { k: "UNDER_CHAMP", lbl: "🌊水下冠军/稳健", tip: "-7.0~-3.0% ｜ +10%/SW3 ｜ Q4 72.7~75.9%", st: "border-color:rgba(56,189,248,0.55);color:#7dd3fc;" },
         { k: "UNDER_RUNNER", lbl: "🌊水下亚军(+10%)", tip: "-7.0~-3.0% ｜ OOS 53.0%/PF1.67 ｜ Q4 71.2%", st: "border-color:rgba(45,212,191,0.52);color:#5eead4;" },
       ];
+      let _adSubSum = 0;
       const tBtns = tiers.map((t) => {
         const cnt = filterCodesByActiveCabinV49("AUCTION_DUAL", t.k, "ALL").length;
+        _adSubSum += cnt;
         const act = V49.subCond === t.k ? "active" : "";
         return `<button type="button" class="f-pill ${act}" style="${act ? "" : t.st}" title="${t.tip}" onclick="setSubCondFilterV49('AUCTION_DUAL','${t.k}')">${t.lbl}(${cnt})</button>`;
       }).join("");
@@ -2970,10 +3016,12 @@ function renderFilterCabinCountsV49() {
       const _dcCleanCnt = Number(_dcMeta.clean_cnt ?? Object.values(V49.auctionDualMap || {}).filter(x => !x.is_gray).length);
       const _dcIsRes = Boolean(_dcMeta.is_multi_resonance || _dcCleanCnt >= 4);
       const _dcResHtml = _dcIsRes ? `<span class="v50-res-banner">🔥 多票共振日（OOS胜率80.5% · 高亮${_dcCleanCnt}只）</span>` : "";
+      const _adOverlapHint = _adSubSum > cntAucDual ? `<span style="font-size:10px;color:var(--txt-3);white-space:nowrap;">(单票可多命中)</span>` : "";
       r2.innerHTML = `
         <span class="sub-lbl" style="color:var(--gold);font-weight:800;">[⚡09:25竞价双核·${esc(sigD)}]</span>
         ${_dcResHtml}
         <button type="button" class="f-pill ${actAllAd}" onclick="setMasterFilterV49('AUCTION_DUAL')">全部双核(${cntAucDual})</button>
+        ${_adOverlapHint}
         ${tBtns}
         <button type="button" class="pill-btn gold-act" onclick="refreshAuctionDualPoolV5125()" style="margin-left:auto;border-color:rgba(248,207,92,0.72);color:var(--gold);">${V49.auctionDualRefreshing ? "⏳刷新双核中…" : "🔄刷新竞价双核"}</button>
         <button type="button" class="pill-btn" onclick="openHistoryVerifyPageV534('AUCTION_DUAL')" style="border-color:rgba(52,211,153,0.55);color:#6ee7b7;">📜回看本池历史</button>
@@ -3059,12 +3107,14 @@ function renderFilterCabinCountsV49() {
     const cntPlanA = filterCodesByActiveCabinV49("THREE_LINE", "NONE", V49.threeLineCohort).length;
     const cntDeepSup = filterCodesByActiveCabinV49("HUNTER", "H_WARM_DEEP_SUP_SUCK", V49.threeLineCohort).length;
     const resTagP23 = cntPlanA >= 2 ? `🔥共振日(${cntPlanA}只≥2)` : (cntPlanA === 1 ? `⚪孤立日(1只·慎)` : `⚪0只观望`);
+    const _cntLaneAm = filterCodesByActiveCabinV49("LANE_AM", "NONE", V49.threeLineCohort).length;
+    const _cntLaneLv = filterCodesByActiveCabinV49("LANE_LV", "NONE", V49.threeLineCohort).length;
     const cards = [
       (() => {
         const _km = V49.kwResonanceMeta || (STATE && STATE.kw_resonance_meta) || {};
-        const _kVals = Object.values(V49.kwResonanceMap || {});
-        const _kCnt = _kVals.length;
-        const _kClean = _kVals.filter(x => !evalLivePoolDefenseV568(x, null, "KW").isDef).length;
+        const _kCodes = filterCodesByActiveCabinV49("KW_RESONANCE", "NONE", "ALL");
+        const _kCnt = _kCodes.length;
+        const _kClean = _kCodes.filter(c => !(V49.kwResonanceMap && V49.kwResonanceMap[c] && evalLivePoolDefenseV568(V49.kwResonanceMap[c], null, "KW").isDef)).length;
         const _kRes = Boolean(_km.is_resonance_day || _kClean >= 2);
         const _kStat = _kRes
           ? `🔥共振日(${_kClean}只≥2·2槽50%) · 马前炮6年+162%/均持1.8天`
@@ -3074,18 +3124,18 @@ function renderFilterCabinCountsV49() {
       { m: "THREE_LINE", s: "P2_GAP_K3", rKey: "P2_GAP_K3", dot: "#f59e0b", tierBadge: "🏆主力层", tierTone: "main", act: V49.masterPool === "THREE_LINE" && V49.subCond === "P2_GAP_K3", ttl: "🟢 P2 · 极品跳空双盾", cnt: cntP2, rule: "强市[-3.5~+1.0%]/普市[-3.5~-0.3%] · Db≤1.0 · MA5/中小盘独立牛", stat: `6年OOS 86.4%/PF34.6 · ${resTagP23}` },
       { m: "THREE_LINE", s: "P4_QUAD_K3", rKey: "P4_QUAD_K3", dot: "#a855f7", tierBadge: "🏆主力层", tierTone: "main", act: V49.masterPool === "THREE_LINE" && V49.subCond === "P4_QUAD_K3", ttl: "🌱 P3 · 极品微盘双盾", cnt: cntP3, rule: "强市[-3.5~+1.0%]/普市[-3.5~-0.3%] · ≤25亿 · Db≤1.0 · 独立牛豁免", stat: `6年OOS 87.5%/PF8.1 · 60天86.7% · ${resTagP23}` },
       (() => {
+        const _adCodes = filterCodesByActiveCabinV49("AUCTION_DUAL", "NONE", "ALL");
+        const _adCnt = _adCodes.length;
         const _adMap = V49.auctionDualMap || {};
-        const _adVals = Object.values(_adMap);
-        const _adCnt = _adVals.length;
         const _dcMeta = V49.auctionDualMeta || (STATE && STATE.auction_dual_core) || {};
-        const _cleanCnt = Number(_dcMeta.clean_cnt ?? _adVals.filter(x => !x.is_gray).length);
+        const _cleanCnt = _adCodes.filter(c => !(_adMap[c] && _adMap[c].is_gray)).length;
         const _isRes = Boolean(_dcMeta.is_multi_resonance || _cleanCnt >= 4);
         const _statTxt = _isRes
           ? `🔥 多票共振日 · 强市[-7~+1.5%]+极阴转极阳(OOS 82.6%/PF7.9)`
           : `6年水下OOS 82.6%/PF7.91/大面9.3% · 亮${_cleanCnt}/灰${Math.max(0, _adCnt - _cleanCnt)}`;
         return { m: "AUCTION_DUAL", s: "NONE", rKey: "AUCTION_DUAL", dot: "#f59e0b", tierBadge: "🏆主力层", tierTone: "main", act: V49.masterPool === "AUCTION_DUAL", ttl: "⚡ 09:25 竞价双核(6年冠军)", cnt: _adCnt, rule: "水下强市[-7~+1.5%]/普市[-7~-3%] + 上影≤35% + 极阴转极阳解冻", stat: _statTxt };
       })(),
-      { m: "HUNTER", s: "NONE", rKey: "HUNTER", dot: "#eab308", tierBadge: "🏆主力层", tierTone: "main", act: V49.masterPool === "HUNTER", ttl: "👑 盘中严苛追击 & 深水猎手", cnt: filterCodesByActiveCabinV49("HUNTER", "NONE", V49.threeLineCohort).length, rule: "广度≥50%+09:25≥35%+主线≥1+小盘≥-0.5% · 支持手机实时扫池", stat: "6年OOS 86.3%/PF14.1/大面3.5% · 留半不封顶滚大肉" },
+      { m: "HUNTER", s: "NONE", rKey: "HUNTER", dot: "#eab308", tierBadge: "🏆主力层", tierTone: "main", act: V49.masterPool === "HUNTER", ttl: "👑 盘中严苛追击 & 深水猎手", cnt: cntHunt, rule: "广度≥50%+09:25≥35%+主线≥1+小盘≥-0.5% · 支持手机实时扫池", stat: "6年OOS 86.3%/PF14.1/大面3.5% · 留半不封顶滚大肉" },
       (() => {
         const _anOnlyCodes = filterCodesByActiveCabinV49("ANTI_NUKE_LONGLEG", "AN_ANTI_NUKE", "ALL");
         const _anOnlyClean = _anOnlyCodes.filter(c => !(V49.antiNukeLongLegMap[c] && evalLivePoolDefenseV568(V49.antiNukeLongLegMap[c], null, "AN").isDef)).length;
@@ -3096,10 +3146,7 @@ function renderFilterCabinCountsV49() {
         const _llOnlyClean = _llOnlyCodes.filter(c => !(V49.antiNukeLongLegMap[c] && evalLivePoolDefenseV568(V49.antiNukeLongLegMap[c], null, "AN").isDef)).length;
         return { m: "ANTI_NUKE_LONGLEG", s: "LL_LONG_LEG", rKey: "LL_LONG_LEG", dot: "#fbbf24", tierBadge: "🏆主力层", tierTone: "main", act: V49.masterPool === "ANTI_NUKE_LONGLEG" && V49.subCond === "LL_LONG_LEG", ttl: "🦵 09:25 低吸大长腿", cnt: _llOnlyCodes.length, rule: "近10日大阳+回撤(-18~-1.5%)+承接下影≥25% · Db≤0.8", stat: `6年IS 93.3%/OOS 86.4%/PF4.2 · 亮${_llOnlyClean}/灰${Math.max(0, _llOnlyCodes.length - _llOnlyClean)}` };
       })(),
-      (() => {
-        const _x401Cnt = (typeof getXushi401HitCountV5839 === "function") ? getXushi401HitCountV5839() : "⚡";
-        return { m: "XUSHI_401", s: "NONE", rKey: "XUSHI_401", dot: "#f59e0b", tierBadge: "🎯次日高抛", tierTone: "main", act: V49.masterPool === "XUSHI_401", ttl: "🎯 尾盘黄金狙击(次日高抛)", cnt: _x401Cnt, rule: "每日最多5只精品 · P1买红真空大中盘 → P2~P4买绿低吸 · 自动踢灰卡与死卖墙", stat: "14:45尾盘买 · 次日挂+1.5%高抛(P4挂+1.0%)" };
-      })(),
+      ...(_isTailWinA ? [{ m: "XUSHI_401", s: "NONE", rKey: "XUSHI_401", dot: "#f59e0b", tierBadge: "🎯次日高抛", tierTone: "main", act: V49.masterPool === "XUSHI_401", ttl: "🎯 尾盘黄金狙击(次日高抛)", cnt: _x401CntUnified, rule: "每日最多5只精品 · P1买红真空大中盘 → P2~P4买绿低吸 · 自动踢灰卡与死卖墙", stat: "14:45尾盘买 · 次日挂+1.5%高抛(P4挂+1.0%)" }] : []),
       (() => {
         const holdUrgCnt = cntHold > 0
           ? Object.keys(V49.holdingsMap || {}).filter((c) => {
@@ -3113,11 +3160,14 @@ function renderFilterCabinCountsV49() {
       })()
     ];
     const laneF = V49.staticLaneFilterV5828 || "ALL";
+    const _pmLaneBtnHtml = _isTailWinA
+      ? `<button type="button" class="v5828-lp pm ${laneF === "lane-pm" ? "on" : ""}" onclick="setStaticLaneFilterV5828('lane-pm')">🌇 尾盘14:50 (${_x401CntUnified}只)</button>`
+      : "";
     const laneBarHtml = `<div class="v5828-lane-bar" style="grid-column:1/-1;">
-      <button type="button" class="v5828-lp ${laneF === "ALL" ? "on" : ""}" onclick="setStaticLaneFilterV5828('ALL')">全部 9 池</button>
-      <button type="button" class="v5828-lp am ${laneF === "lane-am" ? "on" : ""}" onclick="setStaticLaneFilterV5828('lane-am')">🌅 明早09:25 (6)</button>
-      <button type="button" class="v5828-lp pm ${laneF === "lane-pm" ? "on" : ""}" onclick="setStaticLaneFilterV5828('lane-pm')">🌇 今日14:50 (1)</button>
-      <button type="button" class="v5828-lp lv ${laneF === "lane-lv" ? "on" : ""}" onclick="setStaticLaneFilterV5828('lane-lv')">⚡ 盘中&持仓 (2)</button>
+      <button type="button" class="v5828-lp ${laneF === "ALL" ? "on" : ""}" onclick="setStaticLaneFilterV5828('ALL')">全部策略 (${cntAll}只)</button>
+      <button type="button" class="v5828-lp am ${laneF === "lane-am" ? "on" : ""}" onclick="setStaticLaneFilterV5828('lane-am')">🌅 明早09:25 (${_cntLaneAm}只)</button>
+      ${_pmLaneBtnHtml}
+      <button type="button" class="v5828-lp lv ${laneF === "lane-lv" ? "on" : ""}" onclick="setStaticLaneFilterV5828('lane-lv')">⚡ 盘中&持仓 (${_cntLaneLv}只)</button>
     </div>`;
     gridEl.innerHTML = laneBarHtml + cards.map(cd => {
       const tbSt = cd.tierTone === "main"
@@ -3157,9 +3207,42 @@ function renderFilterCabinCountsV49() {
 }
 
 let _tabSwitchRafV5118 = 0;
+function _syncLaneForPoolV5841(mKey) {
+  const curLane = V49.staticLaneFilterV5828 || "ALL";
+  if (curLane === "ALL") return;
+  const isAm = (mKey === "KW_RESONANCE" || mKey === "THREE_LINE" || mKey === "AUCTION_DUAL" || mKey === "ANTI_NUKE_LONGLEG");
+  const isPm = (mKey === "XUSHI_401" || mKey === "XUSHI_TAIL" || mKey === "DARK_INFLOW");
+  const isLv = (mKey === "HUNTER" || mKey === "HOLD");
+  if ((curLane === "lane-am" && !isAm) || (curLane === "lane-pm" && !isPm) || (curLane === "lane-lv" && !isLv)) {
+    V49.staticLaneFilterV5828 = "ALL";
+  }
+}
+
 function setStaticLaneFilterV5828(lane) {
-  V49.staticLaneFilterV5828 = lane || "ALL";
-  if (typeof renderFilterCabinCountsV49 === "function") renderFilterCabinCountsV49();
+  const target = lane || "ALL";
+  const _tailWin = (typeof isXushi401TailWindowOpenV5839 === "function") ? isXushi401TailWindowOpenV5839() : false;
+  if (target === "lane-pm" && !_tailWin) {
+    V49.staticLaneFilterV5828 = "ALL";
+    V49.masterPool = "ALL";
+    V49.subCond = "NONE";
+    _scheduleTabRenderV5118();
+    return;
+  }
+  V49.staticLaneFilterV5828 = target;
+  if (target === "ALL") {
+    V49.masterPool = "ALL";
+    V49.subCond = "NONE";
+  } else if (target === "lane-am") {
+    V49.masterPool = "LANE_AM";
+    V49.subCond = "NONE";
+  } else if (target === "lane-pm") {
+    V49.masterPool = "XUSHI_401";
+    V49.subCond = "NONE";
+  } else if (target === "lane-lv") {
+    V49.masterPool = "LANE_LV";
+    V49.subCond = "NONE";
+  }
+  _scheduleTabRenderV5118();
 }
 function _scheduleTabRenderV5118() {
   if (_tabSwitchRafV5118) cancelAnimationFrame(_tabSwitchRafV5118);
@@ -3173,16 +3256,22 @@ function _scheduleTabRenderV5118() {
 function setMasterFilterV49(mKey) {
   V49.masterPool = mKey;
   V49.subCond = "NONE";
+  _syncLaneForPoolV5841(mKey);
   _scheduleTabRenderV5118();
 }
 
 function setSubCondFilterV49(parentMaster, sKey) {
-  if (V49.subCond === sKey) {
+  const _isTopStrategySub = (
+    (parentMaster === "THREE_LINE" && (sKey === "P2_GAP_K3" || sKey === "P4_QUAD_K3")) ||
+    (parentMaster === "ANTI_NUKE_LONGLEG" && (sKey === "AN_ANTI_NUKE" || sKey === "LL_LONG_LEG"))
+  );
+  if (!_isTopStrategySub && V49.masterPool === parentMaster && V49.subCond === sKey) {
     V49.subCond = "NONE";
   } else {
     V49.masterPool = parentMaster;
     V49.subCond = sKey;
   }
+  _syncLaneForPoolV5841(parentMaster);
   _scheduleTabRenderV5118();
 }
 
@@ -3980,26 +4069,31 @@ function comparePoolItemsV52(a, b, masterPool, sortMode) {
     if (sortMode === "DARK_ALPHA") return (b.darkAlphaScore - a.darkAlphaScore) || (b.sc.score - a.sc.score);
   }
 
-  // 分池专属同源排序
+  // 分池专属同源排序（先严格按 prioBucket 0→1→2 分组，杜绝备选区与沉底区标题撕裂重复）
   if (masterPool === "HOLD") return compareWithinPoolV52(a, b, "HOLD");
   if (masterPool === "AUCTION_DUAL") {
     if (a.isHold !== b.isHold) return a.isHold ? -1 : 1;
+    if (tA.prioBucket !== tB.prioBucket) return tA.prioBucket - tB.prioBucket;
     return compareWithinPoolV52(a, b, "AUCTION_DUAL");
   }
   if (masterPool === "DARK_INFLOW") {
     if (a.isHold !== b.isHold) return a.isHold ? -1 : 1;
+    if (tA.prioBucket !== tB.prioBucket) return tA.prioBucket - tB.prioBucket;
     return compareWithinPoolV52(a, b, "DARK_INFLOW");
   }
   if (masterPool === "HUNTER") {
     if (a.isHold !== b.isHold) return a.isHold ? -1 : 1;
+    if (tA.prioBucket !== tB.prioBucket) return tA.prioBucket - tB.prioBucket;
     return compareWithinPoolV52(a, b, "HUNTER");
   }
   if (masterPool === "THREE_LINE") {
     if (a.isHold !== b.isHold) return a.isHold ? -1 : 1;
+    if (tA.prioBucket !== tB.prioBucket) return tA.prioBucket - tB.prioBucket;
     return compareWithinPoolV52(a, b, "THREE_LINE");
   }
 
-  // 总池 ALL（及其他综合视图）：严格按 1 -> 8 梯队顺序排列，同梯队内复用对应分池顺序
+  // 总池 ALL（及其他综合视图）：先保三大分区单调递增，再按 1 -> 8 梯队顺序排列
+  if (tA.prioBucket !== tB.prioBucket) return tA.prioBucket - tB.prioBucket;
   if (tA.effSortTier !== tB.effSortTier) return tA.effSortTier - tB.effSortTier;
   if (tA.tier === 1) return compareWithinPoolV52(a, b, "HOLD");
   if (tA.tier === 2) {
@@ -4174,7 +4268,7 @@ function renderLeftPoolCardsV49(autoSelectFirst = false) { if (V49.masterPool ==
 
   const _isAfterCloseTitleV523 = Boolean(sch.isAfterCloseOrOffDay || Number(bj.minutesOfDay || 0) >= 900);
   const poolNames = {
-    ALL: "🌐 全站总池", HOLD: "💼 实盘持仓", URGENT: "🚨 急警与卖点",
+    ALL: "🌐 全站总池", LANE_AM: "🌅 明早09:25 全池合集", LANE_LV: "⚡ 盘中追击 & 实盘持仓合集", HOLD: "💼 实盘持仓", URGENT: "🚨 急警与卖点",
     KW_RESONANCE: "🔑 关键词共振·超短核武（底→吸马前炮6年+162% · 底→启浅水胜70~80% · 删毒药[攻]）",
     ANTI_NUKE_LONGLEG: "🦵 09:25 反核大长腿（近10日大阳+回撤长下影/昨急跌反核 · CYQ_V2 Db≤1.8 + 广度≥40%保护）",
     XUSHI_TAIL: "🌊 14:50 尾盘蓄势（3模式实时动态切换B版 · M1慢牛抱团/M2全池水下/M3恐慌空仓 · 📌T+1未大涨不破底→拿至T+2高抛）",
@@ -4269,7 +4363,7 @@ function renderLeftPoolCardsV49(autoSelectFirst = false) { if (V49.masterPool ==
       if (_pbV518 === 0) {
         _grpHdrHtmlV518 = `<div style="grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;padding:5px 10px;border-radius:8px;background:rgba(16,185,129,0.13);border:1px solid rgba(16,185,129,0.42);font-size:11.5px;font-weight:800;color:#6ee7b7;margin:2px 0;"><span>🟢 优先可买区（共 ${_bCntV518[0]} 只 · 与微信推送100%同序）</span><span style="font-size:10.5px;font-weight:700;opacity:0.9;">按 💼在持 → 🥇T1 → 🥈T2 → 🥉T3</span></div>`;
       } else if (_pbV518 === 1) {
-        _grpHdrHtmlV518 = `<div style="grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;padding:5px 10px;border-radius:8px;background:rgba(245,158,11,0.11);border:1px solid rgba(245,158,11,0.38);font-size:11.5px;font-weight:800;color:#fde68a;margin:4px 0 2px;"><span>⭐ 备选 / 尾盘观察区（共 ${_bCntV518[1]} 只）</span><span style="font-size:10.5px;font-weight:700;opacity:0.9;">含等回踩 / 同业第2 / 尾盘暗吸</span></div>`;
+        _grpHdrHtmlV518 = `<div style="grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;padding:5px 10px;border-radius:8px;background:rgba(245,158,11,0.11);border:1px solid rgba(245,158,11,0.38);font-size:11.5px;font-weight:800;color:#fde68a;margin:4px 0 2px;"><span>⭐ 备选观察区（共 ${_bCntV518[1]} 只）</span><span style="font-size:10.5px;font-weight:700;opacity:0.9;">含等回踩 / 同业第2 / 盘口待确认</span></div>`;
       } else {
         _grpHdrHtmlV518 = `<div style="grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;padding:5px 10px;border-radius:8px;background:rgba(245,158,11,0.10);border:1px solid rgba(245,158,11,0.42);font-size:11.5px;font-weight:800;color:#fde68a;margin:4px 0 2px;"><span>🟡 软灰候补 / ⛔ 硬灰高危沉底区（共 ${_bCntV518[2]} 只）</span><span style="font-size:10.5px;font-weight:700;opacity:0.92;">琥珀暖色=仅缺板块(轻仓候补) · 深冷暗灰=结构硬伤(已剔除监控舱)</span></div>`;
       }
