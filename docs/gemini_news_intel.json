@@ -1,6 +1,6 @@
 {
-  "updated_at": "2027-01-01 16:54",
-  "model": "gemini-helium",
+  "updated_at": "2027-01-01 23:07",
+  "model": "gemini-3.5-flash-lite",
   "mode": "gemini_api",
   "items": {
     "000890": {
@@ -194,23 +194,32 @@
       "code": "002490",
       "name": "山东墨龙",
       "verdict": "NEUTRAL",
-      "badge": "⚪近期无硬雷",
+      "badge": "⚪低吸大长腿",
       "theme_core": "杂毛",
       "catalyst_stage": "无",
-      "summary": "近端无公告及新闻利好利空，属低吸大长腿技术面选股，需观察承接力度与市场情绪。",
+      "summary": "属于低吸大长腿技术形态标的，暂无近端核心利空或重磅利好催化，日常运作稳健。",
       "risks": [],
       "catalysts": [],
       "weekend_or_sector_catalyst": "无",
-      "action_hint": "仅限-5%~-1.5%分批低吸，不追高。",
-      "hold_advice": "低吸博弈修复，冲高+4%卖半抬保本，弱势及时止损。",
+      "action_hint": "可在买入区间逢低关注，注意控制仓位。",
+      "hold_advice": "若已持仓可按均线支撑逢低吸纳，盘中冲高溢价不高时及时兑现。",
       "is_holding": false,
       "announcements": [],
       "news": [],
       "sector_telegraphs": [],
+      "matched_themes": [],
+      "data_health": {
+        "ann_status": "dual_ok",
+        "em_ann_ok": true,
+        "cninfo_ann_ok": true,
+        "news_ok": true,
+        "telegraph_cnt": 30
+      },
+      "data_warning": "",
       "source_mode": "gemini_api",
       "search_grounded": false,
-      "model": "gemini-helium",
-      "analyzed_at": "2027-01-01 16:54"
+      "model": "gemini-3.5-flash-lite",
+      "analyzed_at": "2027-01-01 23:07"
     },
     "000955": {
       "code": "000955",
@@ -1431,20 +1440,29 @@
       "badge": "⚪近期无硬雷",
       "theme_core": "杂毛",
       "catalyst_stage": "无",
-      "summary": "近期无实质性公告、新闻或电报催化，所属板块无涨停梯队支撑，纯情绪或资金轮动博弈。",
+      "summary": "近期暂无重大公告及实质性消息催化，基本面平稳，无违规立案或大额减持风险。",
       "risks": [],
       "catalysts": [],
       "weekend_or_sector_catalyst": "无",
-      "action_hint": "无明显催化且非主线，建议多看少动观望为主。",
-      "hold_advice": "无催化跟风票，冲高+4%先卖半锁利，破5日线离场。",
+      "action_hint": "暂无明显资金聚焦，保持观望为宜。",
+      "hold_advice": "当前无持仓无需操作，若盘面无量拉升注意逢高减仓。",
       "is_holding": false,
       "announcements": [],
       "news": [],
       "sector_telegraphs": [],
+      "matched_themes": [],
+      "data_health": {
+        "ann_status": "dual_ok",
+        "em_ann_ok": true,
+        "cninfo_ann_ok": true,
+        "news_ok": true,
+        "telegraph_cnt": 30
+      },
+      "data_warning": "",
       "source_mode": "gemini_api",
       "search_grounded": false,
-      "model": "gemini-helium",
-      "analyzed_at": "2027-01-01 16:54"
+      "model": "gemini-3.5-flash-lite",
+      "analyzed_at": "2027-01-01 23:07"
     },
     "603138": {
       "code": "603138",
@@ -3448,89 +3466,135 @@
       "code": "002869",
       "name": "金溢科技",
       "verdict": "NEUTRAL",
-      "badge": "⚪对外收购常规",
-      "theme_core": "分支",
-      "catalyst_stage": "无",
-      "summary": "2026-12-30公告控股子公司拟对外投资收购股权并增资，属常规业务扩张，板块有1家涨停。",
+      "badge": "⚪对外投资收购",
+      "theme_core": "杂毛",
+      "catalyst_stage": "新催化",
+      "summary": "2026年12月30日公告控股子公司拟对外投资收购股权并增资，属于正常业务拓展。",
       "risks": [],
-      "catalysts": [],
+      "catalysts": [
+        "2026-12-30公告控股子公司拟对外投资收购股权并增资"
+      ],
       "weekend_or_sector_catalyst": "无",
-      "action_hint": "关注-7%~-3%水下低吸机会，勿盲目追高。",
-      "hold_advice": "按纪律冲高+4%卖半锁利，余半格局盯5日线。",
+      "action_hint": "关注增资收购后续进展，逢低轻仓参与。",
+      "hold_advice": "保持耐心等待催化落地，若冲高遇阻注意顺势高抛。",
       "is_holding": false,
       "announcements": [
         {
           "date": "2026-12-30",
           "title": "金溢科技:第五届董事会第二次会议决议公告",
           "category": "董事会决议公告",
-          "age_days": "2"
+          "age_days": "2",
+          "src": "eastmoney"
         },
         {
           "date": "2026-12-30",
           "title": "金溢科技:关于公司控股子公司拟对外投资收购股权并增资的公告",
           "category": "增资扩股",
-          "age_days": "2"
+          "age_days": "2",
+          "src": "eastmoney"
+        },
+        {
+          "date": "2026-12-30",
+          "title": "第五届董事会第二次会议决议公告",
+          "category": "巨潮官方",
+          "age_days": "2",
+          "src": "cninfo"
         }
       ],
       "news": [],
       "sector_telegraphs": [],
+      "matched_themes": [],
+      "data_health": {
+        "ann_status": "dual_ok",
+        "em_ann_ok": true,
+        "cninfo_ann_ok": true,
+        "news_ok": true,
+        "telegraph_cnt": 30
+      },
+      "data_warning": "",
       "source_mode": "gemini_api",
       "search_grounded": false,
-      "model": "gemini-helium",
-      "analyzed_at": "2027-01-01 16:54"
+      "model": "gemini-3.5-flash-lite",
+      "analyzed_at": "2027-01-01 23:07"
     },
     "002647": {
       "code": "002647",
       "name": "仁东控股",
       "verdict": "YELLOW_CAUTION",
-      "badge": "🟡子公司涉仲裁",
-      "theme_core": "分支",
+      "badge": "🟡收到仲裁文件",
+      "theme_core": "杂毛",
       "catalyst_stage": "无",
-      "summary": "2026-12-30公告子公司收到2017年旧债权债务的恢复仲裁程序及开庭通知，存在潜在诉讼扰动。",
+      "summary": "2026年12月30日公告子公司收到深圳国际仲裁院《恢复仲裁程序通知》及开庭文件，涉及历史债权债务纠纷。",
       "risks": [
-        "2026-12-30子公司收到（2022）深国仲受6939号恢复仲裁及开庭通知"
+        "2026年12月30日公告子公司收到仲裁开庭相关法律文书"
       ],
       "catalysts": [],
       "weekend_or_sector_catalyst": "无",
-      "action_hint": "有仲裁扰动且买点偏高，建议谨慎追高或放弃。",
-      "hold_advice": "冲高+4%果断卖半避险，若走弱或破位及时离场。",
+      "action_hint": "存在仲裁不确定性风险，短期建议谨慎观望。",
+      "hold_advice": "若持仓建议趁反抽择机减仓避险，防范仲裁进展带来的情绪波动。",
       "is_holding": false,
       "announcements": [
         {
           "date": "2026-12-30",
           "title": "仁东控股:关于子公司收到仲裁开庭相关文件的公告",
           "category": "其他",
-          "age_days": "2"
+          "age_days": "2",
+          "src": "eastmoney"
+        },
+        {
+          "date": "2026-12-30",
+          "title": "关于子公司收到仲裁开庭相关文件的公告",
+          "category": "巨潮官方",
+          "age_days": "2",
+          "src": "cninfo"
         }
       ],
       "news": [],
       "sector_telegraphs": [],
+      "matched_themes": [],
+      "data_health": {
+        "ann_status": "dual_ok",
+        "em_ann_ok": true,
+        "cninfo_ann_ok": true,
+        "news_ok": true,
+        "telegraph_cnt": 30
+      },
+      "data_warning": "",
       "source_mode": "gemini_api",
       "search_grounded": false,
-      "model": "gemini-helium",
-      "analyzed_at": "2027-01-01 16:54"
+      "model": "gemini-3.5-flash-lite",
+      "analyzed_at": "2027-01-01 23:07"
     },
     "000151": {
       "code": "000151",
       "name": "中成股份",
       "verdict": "NEUTRAL",
-      "badge": "⚪近期无硬雷",
+      "badge": "⚪无重大异动",
       "theme_core": "杂毛",
       "catalyst_stage": "无",
-      "summary": "近端无公告、新闻及电报消息，所属物资外贸板块无涨停带动，纯量化竞价博弈。",
+      "summary": "近期无重大公告或负面新闻，主营业务及经营情况正常，无核心题材催化。",
       "risks": [],
       "catalysts": [],
       "weekend_or_sector_catalyst": "无",
-      "action_hint": "严守-7%~-3%低吸区间，无承接不急于出手。",
-      "hold_advice": "无消息支撑，冲高+4%卖半落袋，余半看承接。",
+      "action_hint": "缺乏主流热点联动，短期以观望为主。",
+      "hold_advice": "无明确趋势前建议保持标配，遇盘中异动拉升可择机出局。",
       "is_holding": false,
       "announcements": [],
       "news": [],
       "sector_telegraphs": [],
+      "matched_themes": [],
+      "data_health": {
+        "ann_status": "dual_ok",
+        "em_ann_ok": true,
+        "cninfo_ann_ok": true,
+        "news_ok": true,
+        "telegraph_cnt": 30
+      },
+      "data_warning": "",
       "source_mode": "gemini_api",
       "search_grounded": false,
-      "model": "gemini-helium",
-      "analyzed_at": "2027-01-01 16:54"
+      "model": "gemini-3.5-flash-lite",
+      "analyzed_at": "2027-01-01 23:07"
     },
     "002835": {
       "code": "002835",
@@ -3539,68 +3603,112 @@
       "badge": "⚪注销回购股份",
       "theme_core": "杂毛",
       "catalyst_stage": "无",
-      "summary": "2026-12-30公告拟注销回购股份82.78万股并减资通知债权人，属偏正面常规动作但体量较小。",
+      "summary": "2026年12月30日公告将回购股份827,800股予以注销并减少注册资本，增厚每股收益。",
       "risks": [],
-      "catalysts": [],
+      "catalysts": [
+        "2026-12-30公告注销回购股份827,800股并减少注册资本"
+      ],
       "weekend_or_sector_catalyst": "无",
-      "action_hint": "无大催化，严守-7%~-3%低吸买点。",
-      "hold_advice": "冲高+4%卖半抬高保本线，余半不封顶。",
+      "action_hint": "注销回购股份属中性偏利好，可逢低适度关注。",
+      "hold_advice": "持仓者可根据均线支撑持股，若冲高动能不足及时获利落袋。",
       "is_holding": false,
       "announcements": [
         {
           "date": "2026-12-30",
           "title": "同为股份:关于注销回购股份并减少注册资本暨通知债权人的公告",
           "category": "公司注册资本变更",
-          "age_days": "2"
+          "age_days": "2",
+          "src": "eastmoney"
         },
         {
           "date": "2026-12-30",
           "title": "同为股份:2026年第一次临时股东会决议公告",
           "category": "股东大会决议公告",
-          "age_days": "2"
+          "age_days": "2",
+          "src": "eastmoney"
         },
         {
           "date": "2026-12-30",
           "title": "同为股份:同为股份2026年第一次临时股东会法律意见书",
           "category": "法律意见书",
-          "age_days": "2"
+          "age_days": "2",
+          "src": "eastmoney"
+        },
+        {
+          "date": "2026-12-30",
+          "title": "同为股份2026年第一次临时股东会法律意见书",
+          "category": "巨潮官方",
+          "age_days": "2",
+          "src": "cninfo"
+        },
+        {
+          "date": "2026-12-30",
+          "title": "2026年第一次临时股东会决议公告",
+          "category": "巨潮官方",
+          "age_days": "2",
+          "src": "cninfo"
         }
       ],
       "news": [],
       "sector_telegraphs": [],
+      "matched_themes": [],
+      "data_health": {
+        "ann_status": "dual_ok",
+        "em_ann_ok": true,
+        "cninfo_ann_ok": true,
+        "news_ok": true,
+        "telegraph_cnt": 30
+      },
+      "data_warning": "",
       "source_mode": "gemini_api",
       "search_grounded": false,
-      "model": "gemini-helium",
-      "analyzed_at": "2027-01-01 16:54"
+      "model": "gemini-3.5-flash-lite",
+      "analyzed_at": "2027-01-01 23:07"
     },
     "603336": {
       "code": "603336",
       "name": "宏辉果蔬",
       "verdict": "GOLD_CATALYST",
-      "badge": "🔥回购贷款催化",
-      "theme_core": "分支",
-      "catalyst_stage": "周末/突发催化",
-      "summary": "2027-01-01公告取得不超1.35亿元股票回购专项贷款承诺函，叠加12-31简称变更完成，属明确硬催化。",
+      "badge": "🔥回购专项贷款",
+      "theme_core": "真主线",
+      "catalyst_stage": "新催化",
+      "summary": "2027年1月1日公告取得不超过1.35亿元金融机构股票回购专项贷款承诺函，真金白银利好。",
       "risks": [],
       "catalysts": [
-        "2027-01-01获金融机构不超1.35亿元股票回购专项贷款承诺函"
+        "2027-01-01公告取得不超1.35亿元股票回购专项贷款承诺函"
       ],
-      "weekend_or_sector_catalyst": "2027-01-01公告获不超1.35亿元股票回购专项贷款承诺函。",
-      "action_hint": "竞价符合+1.5%~+5.5%可轻仓跟随，谨防高开低走。",
-      "hold_advice": "有回购硬催化可拿住，冲高+4%卖半余半格局。",
+      "weekend_or_sector_catalyst": "获金融机构大额股票回购专项贷款支持，市场关注度高。",
+      "action_hint": "回购贷款催化力度较强，可在回调时积极低吸。",
+      "hold_advice": "持仓者可拿住格局，若盘中冲高超4%可择机卖出半仓锁住利润。",
       "is_holding": false,
       "announcements": [
         {
           "date": "2027-01-01",
           "title": "宏辉果蔬:关于取得金融机构股票回购专项贷款承诺函的公告",
           "category": "借贷",
-          "age_days": "0"
+          "age_days": "0",
+          "src": "eastmoney"
+        },
+        {
+          "date": "2027-01-01",
+          "title": "关于取得金融机构股票回购专项贷款承诺函的公告",
+          "category": "巨潮官方",
+          "age_days": "0",
+          "src": "cninfo"
         },
         {
           "date": "2026-12-31",
           "title": "宏辉果蔬:关于完成工商变更登记暨证券简称变更实施公告",
           "category": "证券简称变更",
-          "age_days": "1"
+          "age_days": "1",
+          "src": "eastmoney"
+        },
+        {
+          "date": "2026-12-31",
+          "title": "关于完成工商变更登记暨证券简称变更实施公告",
+          "category": "巨潮官方",
+          "age_days": "1",
+          "src": "cninfo"
         }
       ],
       "news": [
@@ -3618,32 +3726,52 @@
         }
       ],
       "sector_telegraphs": [],
+      "matched_themes": [],
+      "data_health": {
+        "ann_status": "dual_ok",
+        "em_ann_ok": true,
+        "cninfo_ann_ok": true,
+        "news_ok": true,
+        "telegraph_cnt": 30
+      },
+      "data_warning": "",
       "source_mode": "gemini_api",
       "search_grounded": false,
-      "model": "gemini-helium",
-      "analyzed_at": "2027-01-01 16:54"
+      "model": "gemini-3.5-flash-lite",
+      "analyzed_at": "2027-01-01 23:07"
     },
     "002813": {
       "code": "002813",
       "name": "路畅科技",
       "verdict": "NEUTRAL",
-      "badge": "⚪近期无硬雷",
-      "theme_core": "真主线",
-      "catalyst_stage": "无",
-      "summary": "个股近端无消息雷点，但所属汽车零部件板块当日有4家涨停，属大盘核心主线方向。",
+      "badge": "⚪汽车零部件分支",
+      "theme_core": "分支",
+      "catalyst_stage": "持续发酵",
+      "summary": "所属汽车零部件板块活跃（行业涨停4只），公司基本面平稳，无近端实质利空。",
       "risks": [],
-      "catalysts": [],
-      "weekend_or_sector_catalyst": "汽车零部件板块当日4家涨停，属市场核心主线梯队。",
-      "action_hint": "主线核心方向，关注-7%~-3%分歧低吸机会。",
-      "hold_advice": "依托主线情绪持有，冲高+4%卖半抬保本。",
+      "catalysts": [
+        "所属汽车零部件行业持续受到市场资金关注"
+      ],
+      "weekend_or_sector_catalyst": "汽车零部件板块近期活跃，具有一定跟风效应。",
+      "action_hint": "可跟随板块热度轻仓参与，快进快出。",
+      "hold_advice": "持仓者应紧盯板块龙头动向，若行业热度回落应及时逢高获利了结。",
       "is_holding": false,
       "announcements": [],
       "news": [],
       "sector_telegraphs": [],
+      "matched_themes": [],
+      "data_health": {
+        "ann_status": "dual_ok",
+        "em_ann_ok": true,
+        "cninfo_ann_ok": true,
+        "news_ok": true,
+        "telegraph_cnt": 30
+      },
+      "data_warning": "",
       "source_mode": "gemini_api",
       "search_grounded": false,
-      "model": "gemini-helium",
-      "analyzed_at": "2027-01-01 16:54"
+      "model": "gemini-3.5-flash-lite",
+      "analyzed_at": "2027-01-01 23:07"
     },
     "002398": {
       "code": "002398",
@@ -3670,7 +3798,7 @@
   },
   "search_grounded": false,
   "degrade_reason": "",
-  "version": "V56.8",
+  "version": "V56.9",
   "search_grounded_cnt": 0,
   "market_context": {
     "trade_date": "2026-12-31",
@@ -3702,6 +3830,55 @@
         "industry": "化工行业",
         "zt_cnt": 2
       }
-    ]
+    ],
+    "hot_themes": [
+      {
+        "theme": "VPN",
+        "pct": 9.38,
+        "leader": "天融信",
+        "src": "东财概念"
+      },
+      {
+        "theme": "数据安全",
+        "pct": 8.99,
+        "leader": "中新赛克",
+        "src": "东财概念"
+      },
+      {
+        "theme": "电子身份证",
+        "pct": 8.46,
+        "leader": "京北方",
+        "src": "东财概念"
+      },
+      {
+        "theme": "MLOps概念",
+        "pct": 8.27,
+        "leader": "星环科技-U",
+        "src": "东财概念"
+      },
+      {
+        "theme": "网络安全",
+        "pct": 7.72,
+        "leader": "中新赛克",
+        "src": "东财概念"
+      },
+      {
+        "theme": "IPv6",
+        "pct": 7.45,
+        "leader": "紫光股份",
+        "src": "东财概念"
+      }
+    ],
+    "hot_themes_source": "eastmoney_concept"
+  },
+  "source_health": {
+    "ann_dual_ok": 8,
+    "ann_cninfo_fallback": 0,
+    "ann_em_only": 0,
+    "ann_both_failed": 0,
+    "news_ok": 8,
+    "telegraph_cnt": 30,
+    "hot_themes_source": "eastmoney_concept",
+    "hot_themes_cnt": 8
   }
 }

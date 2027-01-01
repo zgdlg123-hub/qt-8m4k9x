@@ -1,11 +1,11 @@
 【Gate-V51.2 十二关单一真源(SSOT)门禁核验记录】
 配置版本: V51.2_UNIFIED_COMBAT_V31_PURIFIED_SSOT
-通过项数: 76 / 76 | 失败项数: 0
+通过项数: 75 / 75 | 失败项数: 0
   [PASS] strategy_rules.json 结构完整 (version=V51.2_UNIFIED_COMBAT_V31_PURIFIED_SSOT)
-  [PASS] 全部核心 Python 模块 AST 语法零错误 (core_v98.py, watch_dashboard.py, hold_monitor.py, build_android_project.py, laowang_engine.py, forward_tracker.py, auction_brief_0926.py, gemini_news_intel.py)
+  [PASS] 全部核心 Python 模块 AST 语法零错误 (core_v98.py, watch_dashboard.py, hold_monitor.py, build_android_project.py, laowang_engine.py, forward_tracker.py, auction_brief_0926.py, gemini_news_intel.py, market_data_vault.py)
   [PASS] dashboard_template.html 占位符严格唯一 (DATA=1, REPO=1)
   [PASS] dashboard_template.html <script> 与 </script> 标签严格成对零截断 (open=3, close=3)
-  [PASS] dashboard_template.html JS 严格语法校验 (Node V8 严格语法校验通过 (1,423,041 chars))
+  [PASS] dashboard_template.html JS 严格语法校验 (Node V8 严格语法校验通过 (1,407,212 chars))
   [PASS] core_v98.py 已导出 chart.bbi 序列供持仓守护 BBI 终审读取
   [PASS] watch_dashboard.py 已挂载跨日缓存失效且 schema_ver 同步为 V51.2
   [PASS] watch_dashboard.py 已将 strategy_rules 打包下发至 data.json
@@ -15,7 +15,7 @@
   [PASS] 前端内置兜底 DEFAULT_STRATEGY_RULES 与 strategy_rules.json 100% 一致
   [PASS] 后端 core_v98.DEFAULT_STRATEGY_RULES 与 strategy_rules.json 100% 一致
   [PASS] core_v98.SYSTEM_VERSION 同步为 V51.2 (actual=V51.2)
-  [PASS] dashboard_template.html 模板版本号与顶栏标已同步(V58.40)
+  [PASS] dashboard_template.html 模板版本号与顶栏标已同步(V58.42)
   [PASS] [默认SSOT] S1A(LOW_QI) 标尺/持仓尺/退出档案 0.00 元对齐 (lo=9.65, hi=10.1, stop=9.7, hold_stop=9.7)
   [PASS] [默认SSOT] S1B(ORTHO_QI) 标尺/持仓尺/退出档案 0.00 元对齐 (lo=9.65, lim=9.88, hi=9.92, stop=9.58, hold_stop=9.7)
   [PASS] [热改参] S1A 上限联动 +1.2% -> 10.12
@@ -62,7 +62,6 @@
   [PASS] strategy_rules.json 已固化 phase2_empirical_ssot + V52 (竞价双核6000万/换手12%/4灰显[灰·重盘>80亿] + P2同板块前3 + 7卡真源)
   [PASS] core_v98.py 与 watch_dashboard.py 已全量接入阶段二实证引擎与服务端预组装
   [PASS] dashboard_template.html 已对齐阶段二双响徽章、多票共振日与灰显样式
-  [PASS] 浅水低开金矿已补齐 min_price>=3.0 与 min_avg_amt20_wan>=5000.0 排雷硬闸（全链路对齐）
   [PASS] 三端微信推送(auction_brief / daily_review / hold_monitor)已升级 001群+个人双通道保底送达
   [PASS] 09:25准点秒报 + 09:30~10:30双班实时落带哨兵 + 同花顺傻瓜限价挂单已全栈就绪
   [PASS] 15:20 盘后自动复盘已补齐【AI大白话复盘+明日09:25全池备战预告】合一推送
