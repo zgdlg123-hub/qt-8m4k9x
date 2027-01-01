@@ -2574,30 +2574,12 @@ function isUrgentOrSellCodeV49(c) {
 }
 
 function syncSafePoolsFromStateV515() {
-  const dMap = {};
-  const hasVerifiedLiveDark = Boolean(V49.liveDarkScanTs && V49.liveDarkInflowMap && typeof V49.liveDarkInflowMap === "object");
-  if (hasVerifiedLiveDark) {
-    Object.keys(V49.liveDarkInflowMap).forEach((c) => {
-      const rec = V49.liveDarkInflowMap[c];
-      if (!rec) return;
-      rec.dual_resonance_safe = false;
-      dMap[c] = rec;
-    });
-  } else {
-    ((STATE && Array.isArray(STATE.dark_inflow_pool)) ? STATE.dark_inflow_pool : []).forEach((it) => {
-      const c = normalizeCode6(it && it.code);
-      if (c) dMap[c] = it;
-    });
-  }
-  V49.darkInflowMap = dMap;
-  // V58.3 启动时静默预热暗吸候选(仅数只)的300日筹码缓存，确保手机与电脑无需滚动即刻算出完全一致的压力空间与合格只数
-  const _dkCodesBoot = Object.keys(dMap);
-  if (_dkCodesBoot.length > 0 && !V49._dkCyqPrewarmedV583 && typeof getOrCompute300dCyqFast === "function") {
-    V49._dkCyqPrewarmedV583 = _dkCodesBoot.join(",");
-    Promise.allSettled(_dkCodesBoot.slice(0, 12).map((dc) => getOrCompute300dCyqFast(dc, false))).then(() => {
-      try { renderFilterCabinCountsV49(); renderLeftPoolCardsV49(false); } catch (_) {}
-    });
-  }
+  // 已退役旧池（暗吸双轨/水下暗吸）：永久清零，不加载不混入任何视图
+  V49.darkInflowMap = {};
+  V49.liveDarkInflowMap = {};
+  V49.liveDarkScanTs = 0;
+  if (STATE && Array.isArray(STATE.dark_inflow_pool)) STATE.dark_inflow_pool = [];
+  try { localStorage.removeItem("DWL_V5111_DARK_OBS_LEDGER"); } catch (_) {}
   if (STATE && STATE.auction_dual_core && typeof STATE.auction_dual_core === "object") {
     const am = {};
     if (!STATE.auction_dual_core.is_stale && Array.isArray(STATE.auction_dual_core.items)) {
@@ -2704,20 +2686,8 @@ function filterCodesByActiveCabinV49(masterKey, subKey, cohortMode, includeExpir
     return applyExp(matched);
   }
   if (masterKey === "DARK_INFLOW") {
-    const dm = V49.darkInflowMap || {};
-    const rawCodes = Object.keys(dm);
-    const qualified = rawCodes.filter((c) => {
-      if (typeof isDarkInflowQualifiedStrictV5111 === "function") {
-        return isDarkInflowQualifiedStrictV5111(c).ok;
-      }
-      return true;
-    });
-    V49.darkFilteredOutCnt = Math.max(0, rawCodes.length - qualified.length);
-    if (!subKey || subKey === "NONE") return qualified;
-    return qualified.filter((c) => {
-      const rec = dm[c];
-      return rec && rec.tier_key === subKey;
-    });
+    V49.darkFilteredOutCnt = 0;
+    return [];
   }
   if (masterKey === "AUCTION_DUAL") {
     const am = V49.auctionDualMap || {};
@@ -2760,13 +2730,8 @@ function filterCodesByActiveCabinV49(masterKey, subKey, cohortMode, includeExpir
     if (masterKey === "YEST_3LINE") return (V49.yesterday3LineSnap || []).some(x => normalizeCode6(x && x.code) === c);
     if (masterKey === "YEST_HUNTER") return Boolean(V49.yesterdayHunterArchive && V49.yesterdayHunterArchive[c]);
     if (masterKey === "YEST_ALL") return (V49.yesterday3LineSnap || []).some(x => normalizeCode6(x && x.code) === c) || Boolean(V49.yesterdayHunterArchive && V49.yesterdayHunterArchive[c]);
-    const _isDarkQualAll = Boolean(
-      V49.darkInflowMap && V49.darkInflowMap[c] &&
-      (typeof isDarkInflowQualifiedStrictV5111 !== "function" || isDarkInflowQualifiedStrictV5111(c).ok)
-    );
     const isSpecialActivePool = Boolean(
       (V49.auctionDualMap && V49.auctionDualMap[c]) ||
-      _isDarkQualAll ||
       (V49.kwResonanceMap && V49.kwResonanceMap[c]) ||
       (V49.antiNukeLongLegMap && V49.antiNukeLongLegMap[c]) ||
       (_tailWinOpen && V49.xushiTailMap && V49.xushiTailMap[c])

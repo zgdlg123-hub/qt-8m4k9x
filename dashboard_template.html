@@ -3106,6 +3106,7 @@ html[data-theme="smartisan_os"] .x401-score-pill.lo { color: #b91c1c; }
   background: var(--inset);
   border: 1px dashed var(--border);
 }
+
 </style>
 </head>
 <body class="v50-page-radar">
@@ -3225,7 +3226,6 @@ html[data-theme="smartisan_os"] .x401-score-pill.lo { color: #b91c1c; }
           <button type="button" class="pill-btn" id="btnClearDiagPool" style="display:none;padding:2px 5px;font-size:10px;" onclick="clearDiagPoolV49()">🧹清</button>
           <select id="poolSortSelect" onchange="setPoolSortV49(this.value)" style="background:var(--inset);color:var(--txt-2);border:1px solid var(--border);border-radius:6px;font-size:10.2px;font-weight:800;padding:2px 4px;">
             <option value="SMART">🏆同源梯队</option>
-            <option value="DARK_ALPHA">🧲暗吸优选</option>
             <option value="SCORE">评分</option>
             <option value="CHG">涨幅</option>
             <option value="TIME">最新</option>
@@ -10710,6 +10710,7 @@ function renderAlertRiskCabinV49() {
     }
   }
 
+
   if (battleEl) {
     const us43 = (getStrategyRules().unified_scoring_v43 || {});
     const goldOvMax = Number(us43.golden_slot_ov05_max ?? 15.0);
@@ -13285,30 +13286,12 @@ function isUrgentOrSellCodeV49(c) {
 }
 
 function syncSafePoolsFromStateV515() {
-  const dMap = {};
-  const hasVerifiedLiveDark = Boolean(V49.liveDarkScanTs && V49.liveDarkInflowMap && typeof V49.liveDarkInflowMap === "object");
-  if (hasVerifiedLiveDark) {
-    Object.keys(V49.liveDarkInflowMap).forEach((c) => {
-      const rec = V49.liveDarkInflowMap[c];
-      if (!rec) return;
-      rec.dual_resonance_safe = false;
-      dMap[c] = rec;
-    });
-  } else {
-    ((STATE && Array.isArray(STATE.dark_inflow_pool)) ? STATE.dark_inflow_pool : []).forEach((it) => {
-      const c = normalizeCode6(it && it.code);
-      if (c) dMap[c] = it;
-    });
-  }
-  V49.darkInflowMap = dMap;
-  // V58.3 启动时静默预热暗吸候选(仅数只)的300日筹码缓存，确保手机与电脑无需滚动即刻算出完全一致的压力空间与合格只数
-  const _dkCodesBoot = Object.keys(dMap);
-  if (_dkCodesBoot.length > 0 && !V49._dkCyqPrewarmedV583 && typeof getOrCompute300dCyqFast === "function") {
-    V49._dkCyqPrewarmedV583 = _dkCodesBoot.join(",");
-    Promise.allSettled(_dkCodesBoot.slice(0, 12).map((dc) => getOrCompute300dCyqFast(dc, false))).then(() => {
-      try { renderFilterCabinCountsV49(); renderLeftPoolCardsV49(false); } catch (_) {}
-    });
-  }
+  // 已退役旧池（暗吸双轨/水下暗吸）：永久清零，不加载不混入任何视图
+  V49.darkInflowMap = {};
+  V49.liveDarkInflowMap = {};
+  V49.liveDarkScanTs = 0;
+  if (STATE && Array.isArray(STATE.dark_inflow_pool)) STATE.dark_inflow_pool = [];
+  try { localStorage.removeItem("DWL_V5111_DARK_OBS_LEDGER"); } catch (_) {}
   if (STATE && STATE.auction_dual_core && typeof STATE.auction_dual_core === "object") {
     const am = {};
     if (!STATE.auction_dual_core.is_stale && Array.isArray(STATE.auction_dual_core.items)) {
@@ -13334,17 +13317,25 @@ function syncSafePoolsFromStateV515() {
   });
   V49.antiNukeLongLegMap = anllMap;
   V49.antiNukeLongLegMeta = (STATE && STATE.anti_nuke_longleg_meta) || { version: "V53.3", count: Object.keys(anllMap).length, clean_cnt: Object.values(anllMap).filter(x => !x.is_gray).length, is_resonance_day: false };
+  const _tailWinSync = (typeof isXushi401TailWindowOpenV5839 === "function") ? isXushi401TailWindowOpenV5839() : false;
   const xsMap = {};
-  const _xsRefYmd = String((STATE && STATE.trade_date) || (typeof getBjNow === "function" ? getBjNow().ymd : "")).slice(0, 10);
-  ((STATE && Array.isArray(STATE.xushi_tail_pool)) ? STATE.xushi_tail_pool : []).forEach((it) => {
-    const c = normalizeCode6(it && it.code);
-    if (!c) return;
-    const _sd = String((it && it.signal_date) || "").slice(0, 10);
-    if (_xsRefYmd && _sd && _sd < _xsRefYmd) return; // 仅过滤比最新交易日更老的跨日旧票（午夜00:00后保留上交易日尾盘信号至次日14:42替换）
-    xsMap[c] = it;
-  });
+  if (_tailWinSync) {
+    const _xsRefYmd = String((STATE && STATE.trade_date) || (typeof getBjNow === "function" ? getBjNow().ymd : "")).slice(0, 10);
+    ((STATE && Array.isArray(STATE.xushi_tail_pool)) ? STATE.xushi_tail_pool : []).forEach((it) => {
+      const c = normalizeCode6(it && it.code);
+      if (!c) return;
+      const _sd = String((it && it.signal_date) || "").slice(0, 10);
+      if (_xsRefYmd && _sd && _sd < _xsRefYmd) return;
+      xsMap[c] = it;
+    });
+  } else {
+    V49.darkInflowMap = {};
+    if (STATE && Array.isArray(STATE.xushi_tail_pool)) STATE.xushi_tail_pool = [];
+  }
   V49.xushiTailMap = xsMap;
-  V49.xushiTailMeta = (STATE && STATE.xushi_tail_meta) || { version: "V56.8", count: Object.keys(xsMap).length, clean_cnt: Object.values(xsMap).filter(x => !x.is_gray).length, active_mode: "待14:38/14:42快扫", mode_key: "M3_DEFENSE" };
+  V49.xushiTailMeta = _tailWinSync
+    ? ((STATE && STATE.xushi_tail_meta) || { version: "V56.8", count: Object.keys(xsMap).length, clean_cnt: Object.values(xsMap).filter(x => !x.is_gray).length, active_mode: "待14:38/14:42快扫", mode_key: "M3_DEFENSE" })
+    : { version: "V56.8", count: 0, clean_cnt: 0, active_mode: "非尾盘时段已清空", mode_key: "M3_DEFENSE" };
 }
 
 function filterCodesByActiveCabinV49(masterKey, subKey, cohortMode, includeExpired = false) {
@@ -13415,20 +13406,8 @@ function filterCodesByActiveCabinV49(masterKey, subKey, cohortMode, includeExpir
     return applyExp(matched);
   }
   if (masterKey === "DARK_INFLOW") {
-    const dm = V49.darkInflowMap || {};
-    const rawCodes = Object.keys(dm);
-    const qualified = rawCodes.filter((c) => {
-      if (typeof isDarkInflowQualifiedStrictV5111 === "function") {
-        return isDarkInflowQualifiedStrictV5111(c).ok;
-      }
-      return true;
-    });
-    V49.darkFilteredOutCnt = Math.max(0, rawCodes.length - qualified.length);
-    if (!subKey || subKey === "NONE") return qualified;
-    return qualified.filter((c) => {
-      const rec = dm[c];
-      return rec && rec.tier_key === subKey;
-    });
+    V49.darkFilteredOutCnt = 0;
+    return [];
   }
   if (masterKey === "AUCTION_DUAL") {
     const am = V49.auctionDualMap || {};
@@ -13471,13 +13450,8 @@ function filterCodesByActiveCabinV49(masterKey, subKey, cohortMode, includeExpir
     if (masterKey === "YEST_3LINE") return (V49.yesterday3LineSnap || []).some(x => normalizeCode6(x && x.code) === c);
     if (masterKey === "YEST_HUNTER") return Boolean(V49.yesterdayHunterArchive && V49.yesterdayHunterArchive[c]);
     if (masterKey === "YEST_ALL") return (V49.yesterday3LineSnap || []).some(x => normalizeCode6(x && x.code) === c) || Boolean(V49.yesterdayHunterArchive && V49.yesterdayHunterArchive[c]);
-    const _isDarkQualAll = Boolean(
-      V49.darkInflowMap && V49.darkInflowMap[c] &&
-      (typeof isDarkInflowQualifiedStrictV5111 !== "function" || isDarkInflowQualifiedStrictV5111(c).ok)
-    );
     const isSpecialActivePool = Boolean(
       (V49.auctionDualMap && V49.auctionDualMap[c]) ||
-      _isDarkQualAll ||
       (V49.kwResonanceMap && V49.kwResonanceMap[c]) ||
       (V49.antiNukeLongLegMap && V49.antiNukeLongLegMap[c]) ||
       (_tailWinOpen && V49.xushiTailMap && V49.xushiTailMap[c])
@@ -15725,6 +15699,7 @@ async function submitAiDeskAddV526() {
   await refreshAiDeskLiveAndCyqV526(true);
   showToast(`✅ 已添加 ${found.length} 只股票至 AI 盯盘诊股台（已永久保存）`, "info", 2200);
 }
+
 
 function toggleAiDeskAutoPollV526() {
   _aiDeskAutoOnV526 = !_aiDeskAutoOnV526;
@@ -22280,6 +22255,7 @@ function updateRulerVisualSegmentsAndMicro4V49(code, px, rul, qt) {
   setTxt("m4FlowVal", `${calW >= 0 ? "+" : ""}${Math.round(calW)}万`, `micro4-v ${calW >= 0 ? "up" : "dn"}`);
   setTxt("m4FlowSub", `东财明盘 ${mingW >= 0 ? "+" : ""}${Math.round(mingW)}万 · 中单 ${midW >= 0 ? "+" : ""}${Math.round(midW)}万${_ftag}`);
 
+
   const mm = (V49.lastMicroMeta && V49.lastMicroMeta[code]) || {};
   const s15 = Number(mm.slope15 || 0);
   const s5 = Number(mm.slope5 || 0);
@@ -27463,6 +27439,13 @@ const X401_STATE = {
 };
 
 function _x401LoadCacheV5839() {
+  if (typeof isXushi401TailWindowOpenV5839 === "function" && !isXushi401TailWindowOpenV5839()) {
+    X401_STATE.items = [];
+    X401_STATE.lastScanAt = "";
+    X401_STATE.selectedCode = "";
+    try { localStorage.removeItem(KEY_XUSHI401_CACHE_V5839); } catch (_) {}
+    return [];
+  }
   if (X401_STATE.items.length) return X401_STATE.items;
   try {
     const raw = JSON.parse(localStorage.getItem(KEY_XUSHI401_CACHE_V5839) || "null");
@@ -28706,7 +28689,15 @@ function renderPaperTradeModalV5831() {
     XS401.scanTime = "";
     XS401.scannedCnt = 0;
     XS401.focusCode = "";
-    try { localStorage.removeItem(LS_XS401_CACHE_KEY); } catch (_) {}
+    try {
+      [
+        LS_XS401_CACHE_KEY,
+        "DWL_V5839_XUSHI401_RESULTS",
+        "DWL_V5839_XUSHI401_CACHE_V3",
+        "DWL_V5839_XUSHI401_CACHE_V2",
+        "DWL_V5839_XUSHI401_CACHE"
+      ].forEach((k) => { try { localStorage.removeItem(k); } catch (_) {} });
+    } catch (_) {}
   }
 
   function _ensureStyles() {
@@ -29552,7 +29543,9 @@ function renderPaperTradeModalV5831() {
   window.closeXushi401TriChartsV5839 = closeXushi401TriChartsV5839;
   window.renderXushi401SubBarV5839 = renderXushi401SubBarV5839;
   window.renderXushi401WorkspaceV5839 = renderXushi401WorkspaceV5839;
+  if (!isXushi401TailWindowOpenV5839()) _clearCacheAndState();
 })();
+
 </script>
 </body>
 </html>
