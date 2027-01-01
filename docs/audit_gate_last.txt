@@ -5,7 +5,7 @@
   [PASS] 全部核心 Python 模块 AST 语法零错误 (core_v98.py, watch_dashboard.py, hold_monitor.py, build_android_project.py, laowang_engine.py, forward_tracker.py, auction_brief_0926.py, gemini_news_intel.py, market_data_vault.py)
   [PASS] dashboard_template.html 占位符严格唯一 (DATA=1, REPO=1)
   [PASS] dashboard_template.html <script> 与 </script> 标签严格成对零截断 (open=3, close=3)
-  [PASS] dashboard_template.html JS 严格语法校验 (Node V8 严格语法校验通过 (1,417,716 chars))
+  [PASS] dashboard_template.html JS 严格语法校验 (Node V8 严格语法校验通过 (1,376,549 chars))
   [PASS] core_v98.py 已导出 chart.bbi 序列供持仓守护 BBI 终审读取
   [PASS] watch_dashboard.py 已挂载跨日缓存失效且 schema_ver 同步为 V51.2
   [PASS] watch_dashboard.py 已将 strategy_rules 打包下发至 data.json
@@ -60,7 +60,7 @@
   [PASS] strategy_rules.json 已固化 v31_purification_ssot (3仓33%/席 + P2/P1强主线前25% + P3剔弱25%/剔30日解禁)
   [PASS] 全栈(core_v98 / watch_dashboard / auction_brief / dashboard_template)已接入 V3.1 提纯真源读取器
   [PASS] strategy_rules.json 已固化 phase2_empirical_ssot + V52 (竞价双核6000万/换手12%/4灰显[灰·重盘>80亿] + P2同板块前3 + 7卡真源)
-  [PASS] core_v98.py 与 watch_dashboard.py 已全量接入阶段二实证引擎与服务端预组装
+  [PASS] core_v98.py 与 watch_dashboard.py 已全量接入阶段二实证引擎（并确认已退役暗吸池物理删除）
   [PASS] dashboard_template.html 已对齐阶段二双响徽章、多票共振日与灰显样式
   [PASS] 三端微信推送(auction_brief / daily_review / hold_monitor)已升级 001群+个人双通道保底送达
   [PASS] 09:25准点秒报 + 09:30~10:30双班实时落带哨兵 + 同花顺傻瓜限价挂单已全栈就绪
