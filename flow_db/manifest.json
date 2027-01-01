@@ -1,6 +1,6 @@
 {
   "schema": "DWL_FREE_FLOW_DB_V1",
-  "updated_at": "2026-12-31 23:42:20 CST",
+  "updated_at": "2027-01-02 00:01:35 CST",
   "last_mode": "stats",
   "tracked_codes_last_run": 1,
   "tables": {
@@ -35,8 +35,8 @@
       "max_date": "2026-12-18"
     },
     "intraday_blackbox": {
-      "files": 1,
-      "snapshots": 45
+      "files": 2,
+      "snapshots": 50
     }
   },
   "notes": {
