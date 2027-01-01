@@ -28,6 +28,7 @@ on:
           - backfill_v31
           - backfill_v30
           - daily_1535
+          - repair_missing_years
           - lhb_events_1745
           - auction_0925
           - update
@@ -105,6 +106,24 @@ jobs:
                 -p "sector_daily_*.parquet" -p "zt_ladder_*.parquet" \
                 -p "manifest_meta.json" \
                 -D market_data_vault --clobber || true
+              # 逐资产校验并补下：防止 gh release download 偶发静默漏下任意分片
+              ASSETS=$(gh release view market-data-6y-vault --json assets --jq '.assets[].name' 2>/dev/null || true)
+              for attempt in 1 2 3; do
+                MISSING=0
+                for a in $ASSETS; do
+                  case "$a" in
+                    *.parquet|manifest_meta.json|sina_flow_checkpoint.json)
+                      if [ ! -s "market_data_vault/$a" ]; then
+                        MISSING=$((MISSING + 1))
+                        echo "🔁 [第${attempt}轮补下] 缺失分片: $a"
+                        gh release download market-data-6y-vault -p "$a" -D market_data_vault --clobber || true
+                      fi
+                      ;;
+                  esac
+                done
+                [ "$MISSING" -eq 0 ] && break
+                sleep 2
+              done
             fi
             ls -lh market_data_vault/
           else
@@ -138,6 +157,8 @@ jobs:
                 MODE="backfill_v31"
               elif [ ! -f market_data_vault/manifest_meta.json ] || "$PY" -c "import json,sys; d=json.load(open('market_data_vault/manifest_meta.json')); sys.exit(0 if d.get('industry_covered_count',0)<3150 else 1)" 2>/dev/null; then
                 MODE="backfill_v31"
+              elif "$PY" -c "import pathlib,sys,pandas as pd; vd=pathlib.Path('market_data_vault'); b=pd.read_parquet(vd/'benchmarks_6y.parquet'); dts=sorted(b[b['symbol']=='sh000001']['date'].astype(str)); yrs=sorted({d[:4] for d in dts if d>='2021-01-01'}); hys=sorted({d[:4]+('_H1' if d[5:7]<='06' else '_H2') for d in dts if d>='2021-01-01'}); miss_k=[y for y in yrs if not (vd/f'kline_{y}.parquet').exists()]; miss_i=[h for h in hys if not (vd/f'indicators_{h}.parquet').exists()]; sys.exit(0 if (miss_k or miss_i) else 1)" 2>/dev/null; then
+                MODE="repair_missing_years"
               else
                 MODE="verify"
               fi
@@ -175,6 +196,8 @@ jobs:
               "$PY" market_data_vault.py --vault-dir market_data_vault --backfill-v30 --workers 24
             elif [ "$MODE" = "full_build" ]; then
               "$PY" market_data_vault.py --vault-dir market_data_vault --build --workers 28 --max-stocks "$MAX_N"
+            elif [ "$MODE" = "repair_missing_years" ]; then
+              "$PY" market_data_vault.py --vault-dir market_data_vault --repair-missing-years --workers 28
             elif [ "$MODE" = "fundamentals_only" ]; then
               "$PY" market_data_vault.py --vault-dir market_data_vault --fundamentals-only
             elif [ "$MODE" = "verify" ]; then

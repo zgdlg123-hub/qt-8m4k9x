@@ -4002,6 +4002,154 @@ def run_v30_backfill_all(vault_dir: Path, workers: int = 24) -> int:
     return 0 if passed else 1
 
 
+def run_repair_missing_years(vault_dir: Path, workers: int = 28, max_stocks: int = 0) -> int:
+    """自愈补建缺失的年度 K 线分片 (kline_YYYY.parquet) 与半年指标分片 (indicators_YYYY_H1/H2.parquet)"""
+    ensure_parquet_engine()
+    import core_v98 as v98
+
+    t0 = time.time()
+    vault_dir.mkdir(parents=True, exist_ok=True)
+    bench_path = vault_dir / "benchmarks_6y.parquet"
+    if not bench_path.exists():
+        print("⚠️ 缺少 benchmarks_6y.parquet，先刷新基准指数与交易日历...", flush=True)
+        bench_df = build_benchmarks_df(max_attempts=5)
+        atomic_write_parquet(bench_df, bench_path)
+        save_trade_calendar(vault_dir, bench_df)
+    else:
+        bench_df = read_table_safe(bench_path)
+
+    sh_dates = sorted(bench_df[bench_df["symbol"] == "sh000001"]["date"].astype(str).tolist())
+    req_years = sorted({d[:4] for d in sh_dates if d >= "2021-01-01"})
+    req_halves = sorted({d[:4] + ("_H1" if d[5:7] <= "06" else "_H2") for d in sh_dates if d >= "2021-01-01"})
+
+    missing_years = [yr for yr in req_years if not (vault_dir / f"kline_{yr}.parquet").exists() or (vault_dir / f"kline_{yr}.parquet").stat().st_size < 1024]
+    missing_halves = [hy for hy in req_halves if not (vault_dir / f"indicators_{hy}.parquet").exists() or (vault_dir / f"indicators_{hy}.parquet").stat().st_size < 1024]
+
+    print(f"🔧 [VAULT 自愈诊断] 缺失年度K线={missing_years} | 缺失半年指标={missing_halves}", flush=True)
+
+    changed = False
+    if missing_years:
+        v98.probe_em_once()
+        universe = _fetch_universe_quotes(v98)
+        if not universe and (vault_dir / "stock_meta.parquet").exists():
+            mdf = read_table_safe(vault_dir / "stock_meta.parquet")
+            universe = [
+                {
+                    "code": str(r["code"]).zfill(6),
+                    "symbol": str(r.get("symbol") or code_to_symbol(str(r["code"]).zfill(6))),
+                    "name": str(r.get("name") or r["code"]),
+                    "_is_curr_st": bool(r.get("is_curr_st", False)),
+                }
+                for _, r in mdf.iterrows()
+            ]
+        if max_stocks > 0:
+            universe = universe[:max_stocks]
+
+        # 合并连续缺失年份为 2 年一块，尽量减少请求次数
+        missing_int = sorted(int(y) for y in missing_years)
+        repair_chunks: list[tuple[str, str]] = []
+        i = 0
+        while i < len(missing_int):
+            y_start = missing_int[i]
+            y_end = y_start
+            if i + 1 < len(missing_int) and missing_int[i + 1] == y_start + 1:
+                y_end = missing_int[i + 1]
+                i += 2
+            else:
+                i += 1
+            repair_chunks.append((f"{y_start}-01-01", f"{y_end}-12-31"))
+        # 最新的区块在前（与 merge_qq_chunks_rows 契约保持一致）
+        repair_chunks.reverse()
+        print(f"📡 [VAULT 自愈补建] 目标股票={len(universe)} 只 | 补拉区间={repair_chunks} | workers={workers}", flush=True)
+
+        year_buckets: dict[str, list[pd.DataFrame]] = {yr: [] for yr in missing_years}
+        retry_list = []
+
+        def _worker(q, attempts=5):
+            code = q["code"]
+            df_qfq, df_raw, has_amt, st = fetch_stock_dual_from_net(v98, q["symbol"], repair_chunks, max_attempts=attempts)
+            if st != "OK":
+                return (st, q, None)
+            vdf = merge_dual_to_vault_df(code, df_qfq, df_raw, is_curr_st=bool(q.get("_is_curr_st", False)))
+            if vdf.empty:
+                return ("EMPTY_OK", q, None)
+            return ("OK", q, vdf)
+
+        def _consume(vdf):
+            for yr, g in vdf.groupby(vdf["date"].str.slice(0, 4)):
+                yr_s = str(yr)
+                if yr_s in year_buckets:
+                    year_buckets[yr_s].append(g.copy())
+
+        done_cnt = 0
+        ok_cnt = 0
+        with ThreadPoolExecutor(max_workers=workers) as ex:
+            futs = [ex.submit(_worker, q, 5) for q in universe]
+            for fut in as_completed(futs):
+                done_cnt += 1
+                try:
+                    st, q, vdf = fut.result()
+                except Exception:
+                    continue
+                if st == "OK" and vdf is not None:
+                    _consume(vdf)
+                    ok_cnt += 1
+                elif st == "NET_ERR":
+                    retry_list.append(q)
+                if done_cnt % 500 == 0 or done_cnt == len(universe):
+                    print(f"  ⏳ 缺失年份补拉进度: {done_cnt}/{len(universe)} (成功 {ok_cnt} / 待补拉 {len(retry_list)}) | {time.time()-t0:.1f}s", flush=True)
+
+        if retry_list:
+            print(f"🛟 启动第二轮冷静补拉: {len(retry_list)} 只 (workers=4)...", flush=True)
+            time.sleep(0.6)
+            with ThreadPoolExecutor(max_workers=4) as ex2:
+                for fut in as_completed([ex2.submit(_worker, q, 6) for q in retry_list]):
+                    try:
+                        st, q, vdf = fut.result()
+                        if st == "OK" and vdf is not None:
+                            _consume(vdf)
+                    except Exception:
+                        continue
+
+        for yr in sorted(missing_years):
+            parts = year_buckets.get(yr) or []
+            if not parts:
+                print(f"❌ 缺失年份 kline_{yr}.parquet 补拉后仍为空！", flush=True)
+                continue
+            df_yr = pd.concat(parts, ignore_index=True)
+            df_yr = df_yr.sort_values(["code", "date"]).drop_duplicates(subset=["code", "date"], keep="last").reset_index(drop=True)
+            atomic_write_parquet(df_yr, vault_dir / f"kline_{yr}.parquet")
+            print(f"💾 已自愈落盘 kline_{yr}.parquet: {df_yr['code'].nunique()} 只 / {len(df_yr):,} 行", flush=True)
+            changed = True
+
+        breadth_df = compute_market_breadth_from_vault(vault_dir, bench_df)
+        atomic_write_parquet(breadth_df, vault_dir / "market_breadth_6y.parquet")
+        print(f"📊 已重算每日冰点宽度表: {len(breadth_df)} 日", flush=True)
+
+    if missing_halves:
+        ensure_stock_meta_from_local(vault_dir)
+        meta_by_code = {}
+        if (vault_dir / "stock_meta.parquet").exists():
+            mdf = read_table_safe(vault_dir / "stock_meta.parquet")
+            for _, r in mdf.iterrows():
+                meta_by_code[str(r["code"]).zfill(6)] = r.to_dict()
+        miss_ind_years = sorted({h[:4] for h in missing_halves})
+        latest_req_year = req_years[-1] if req_years else ""
+        if miss_ind_years == [latest_req_year]:
+            print(f"🧮 仅重算最新年份({latest_req_year})指标分片以补齐 {missing_halves}...", flush=True)
+            rebuild_indicators_vault(vault_dir, bench_df, meta_by_code, only_recent_year=latest_req_year)
+        else:
+            print(f"🧮 全量重算指标分片以补齐 {missing_halves}...", flush=True)
+            rebuild_indicators_vault(vault_dir, bench_df, meta_by_code, only_recent_year=None)
+        changed = True
+
+    passed, _, report_text = verify_vault_integrity(vault_dir, write_report=True)
+    print(report_text, flush=True)
+    if changed and passed:
+        _v30_mark_changed(vault_dir)
+    return 0 if passed else 1
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="qt-8m4k9x V3.1 全维度6年真实量化数据库引擎")
     parser.add_argument("--vault-dir", default=os.environ.get("DWL_VAULT_DIR", "market_data_vault"))
@@ -4009,6 +4157,7 @@ def main() -> int:
     parser.add_argument("--update", action="store_true", help="盘后增量保鲜更新 + 自动除权校准 + 当年指标增量")
     parser.add_argument("--fundamentals-only", action="store_true", help="仅刷新企业行业/概念/财务基本面库")
     parser.add_argument("--verify", action="store_true", help="仅执行四重真实性体检")
+    parser.add_argument("--repair-missing-years", action="store_true", help="自愈补建缺失年度K线与半年指标分片并四重体检")
     parser.add_argument("--auction-0925", action="store_true", help="V3.1 09:25:20 腾讯主源录制全主板竞价与五档委比/压单墙")
     parser.add_argument("--daily-1535", action="store_true", help="V3.1 15:35 日线+指标+资金流+5m/VWAP+涨停质量+硬雷+可转债+行业体温计+滑点闭环")
     parser.add_argument("--lhb-events-1745", action="store_true", help="V3.1 17:45 龙虎榜+机构+解禁减持/硬雷+电报+滑点闭环")
@@ -4027,6 +4176,8 @@ def main() -> int:
         passed, _, report = verify_vault_integrity(vdir, write_report=True)
         print(report, flush=True)
         return 0 if passed else 1
+    if args.repair_missing_years:
+        return run_repair_missing_years(vdir, workers=args.workers, max_stocks=args.max_stocks)
     if args.auction_0925:
         return run_v30_auction_0925(vdir, max_stocks=args.max_stocks, dry_run=args.dry_run)
     if args.backfill_sina_flow:
