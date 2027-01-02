@@ -112,7 +112,7 @@ def run_qa() -> int:
                         saveBase64Image: (dataUrl, fn) => { savedFn = fn; savedLen = (dataUrl || '').length; }
                     };
                     if (typeof filterCodesByActiveCabinV49 === 'function' && filterCodesByActiveCabinV49('ALL', 'NONE', 'ALL').length === 0) {
-                        setMasterFilterV49('YEST_ALL');
+                        setMasterFilterV49('THREE_LINE');
                     }
                     await openShareExportModalV49('pool', 'text_detail');
                     const poolDetailLen = (V49.shareState.lastText || '').length;

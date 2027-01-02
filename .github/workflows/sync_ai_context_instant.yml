@@ -20,6 +20,7 @@ on:
       - 'docs/daily_review_latest.txt'
       - 'docs/vault_health_report.txt'
       - 'docs/vault_last_error.txt'
+      - 'docs/mobile_qa_report.txt'
       - '.github/workflows/**'
       - '.github/scripts/**'
   workflow_dispatch:
@@ -110,6 +111,7 @@ jobs:
               ("docs/daily_review_latest.txt", 20000),
               ("docs/vault_health_report.txt", 20000),
               ("docs/vault_last_error.txt", 20000),
+              ("docs/mobile_qa_report.txt", 20000),
               ("strategy_rules.json", 80000),
               ("gemini_news_intel.py", 120000),
           ]

@@ -4084,8 +4084,6 @@ function renderLeftPoolCardsV49(autoSelectFirst = false) { if (V49.masterPool ==
       isLowPxLoom: Boolean(px > 0 && px < 2.5),
       effScoreV521: sc.score - (_uc.isResonanceWall ? Number(getV521VacuumReswallSsot().resonance_wall_r0_penalty ?? 15.0) : 0) - (_uc.dBreakIsIron ? 25 : 0) - (((typeof computeOrderBookWallV575 === "function") && computeOrderBookWallV575(qt, qt && qt.amtWan, (qt && (qt.vr || qt.vr5)) || (row && row.vr5) || 1.0, Number((qt && qt.chg) || 0) >= 9.5).wallTag === "HEAVY") ? 12 : 0) - ((px > 0 && px < 2.5 && xsRec) ? 8 : 0),
       isLightTrap,
-      darkAlpha: _da,
-      darkAlphaScore: _da ? _da.total : -1,
       qualTier,
       hsl,
       uv,

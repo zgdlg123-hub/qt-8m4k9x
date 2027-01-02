@@ -120,6 +120,64 @@ jobs:
             qa_shots/*.png
           retention-days: 3
 
+      - name: 3秒极速同步手机验收报告至 Google 云盘快照（供后台闭环验收）
+        if: always()
+        env:
+          AGENTS_SYNC_WEBHOOK_URL: ${{ secrets.AGENTS_SYNC_WEBHOOK_URL }}
+          AGENTS_SYNC_SECRET: ${{ secrets.AGENTS_SYNC_SECRET }}
+          GITHUB_SHA: ${{ github.sha }}
+          GITHUB_RUN_NUMBER: ${{ github.run_number }}
+          QA_OUTCOME: ${{ steps.run_qa.outcome }}
+        run: |
+          python3 - << 'PYEOF'
+          import datetime, json, os, subprocess, urllib.request
+          from pathlib import Path
+          url = os.environ.get("AGENTS_SYNC_WEBHOOK_URL", "").strip()
+          secret = os.environ.get("AGENTS_SYNC_SECRET", "").strip()
+          if not url or not secret:
+              print("ℹ️ 未配置 AGENTS_SYNC_WEBHOOK_URL/SECRET，跳过云盘秒推")
+              raise SystemExit(0)
+          root = Path(".")
+          sha = os.environ.get("GITHUB_SHA", "")[:12]
+          run_no = os.environ.get("GITHUB_RUN_NUMBER", "")
+          qa_out = os.environ.get("QA_OUTCOME", "unknown")
+          bj_now = (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=8)).strftime("%Y-%m-%d %H:%M:%S CST")
+          try:
+              commit_msg = subprocess.check_output(["git", "log", "-1", "--pretty=%s"], text=True).strip()
+          except Exception:
+              commit_msg = ""
+          snap_parts = [
+              f"# qt-8m4k9x 核心即时快照 (V9.0 秒推 · Mobile QA #{run_no} {qa_out})",
+              f"- 同步时间：{bj_now} | Commit: {sha} | Mobile QA Outcome: {qa_out} (#{run_no})",
+              "",
+          ]
+          for rel, max_chars in [
+              ("docs/mobile_qa_report.txt", 30000),
+              ("docs/audit_gate_last.txt", 40000),
+              ("docs/auction_brief_0926_latest.txt", 20000),
+              ("docs/daily_review_latest.txt", 20000),
+              ("docs/vault_health_report.txt", 20000),
+              ("docs/vault_last_error.txt", 20000),
+          ]:
+              fp = root / rel
+              if fp.exists():
+                  txt = fp.read_text(encoding="utf-8", errors="replace")[:max_chars]
+                  snap_parts.extend(["=" * 60, f"FILE: {rel}", "=" * 60, txt, ""])
+          payload = json.dumps({
+              "secret": secret,
+              "sha": sha,
+              "commit_msg": f"[mobile-qa #{run_no} {qa_out}] {commit_msg}",
+              "synced_at": bj_now,
+              "core_snapshot": "\n".join(snap_parts),
+          }, ensure_ascii=False).encode("utf-8")
+          try:
+              req = urllib.request.Request(url, data=payload, headers={"Content-Type": "application/json; charset=utf-8"}, method="POST")
+              with urllib.request.urlopen(req, timeout=25) as resp:
+                  print("Webhook 响应:", resp.read().decode("utf-8", errors="replace").strip())
+          except Exception as exc:
+              print(f"⚠️ 云盘秒推跳过(不影响验收门禁): {exc}")
+          PYEOF
+
       - name: 门禁状态结算（不通过时标红并触发微信告警）
         if: steps.run_qa.outcome == 'failure'
         run: |
