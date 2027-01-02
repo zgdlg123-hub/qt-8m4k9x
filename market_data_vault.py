@@ -906,8 +906,7 @@ def compute_indicators_for_stock(
 
     # 信号位掩码: 1=P1, 2=P2, 4=P3起势(P4), 8=P1+P2双剑, 16=P2+P4双共振, 32=大盘冰点
     sig_bits = (
-        (s["line_p1_zt_mask"].astype(np.int16) * 1)
-        + (s["line_p2_gap_mask"].astype(np.int16) * 2)
+        (s["line_p2_gap_mask"].astype(np.int16) * 2)
         + (s["line_p4_quad_mask"].astype(np.int16) * 4)
         + (s["p1p2_dual_mask"].astype(np.int16) * 8)
         + (s["p2p4_dual_mask"].astype(np.int16) * 16)
@@ -4204,3 +4203,4 @@ def main() -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+

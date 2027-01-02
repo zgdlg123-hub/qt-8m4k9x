@@ -58,7 +58,6 @@ def _normalize_sys_label(row: dict) -> str:
     fl_p = str(fl.get("primary") or "").strip()
     if fl_p == "P2_GAP_K3": return "👑P2跳空圣杯"
     if fl_p == "P4_QUAD_K3": return ("💎P3轻套四核" if bool(fl.get("is_p4_elite_ov10") or row.get("is_p4_elite_ov10")) else "⚡P3三核起势")
-    if fl_p == "P1_ZT_LOW": return "⚡P1首板低开"
     origin = str(row.get("pick_origin") or "").strip()
     if origin and ("诊股" not in origin):
         return origin
@@ -593,7 +592,7 @@ def sync_paper_trade_ledger(state_obj: dict, qt_map: dict, trade_date: str):
         lw3 = r.get("lw_3layer") if isinstance(r.get("lw_3layer"), dict) else {}
         dark_w = _sf(lw3.get("ap_wan") or r.get("lw_anpan"), 0.0)
         candidates = []
-        if fl_p in ("P2_GAP_K3", "P1_ZT_LOW", "P4_QUAD_K3", "DUAL_SWORD"):
+        if fl_p in ("P2_GAP_K3", "P4_QUAD_K3", "DUAL_SWORD"):
             candidates.append(("MAIN", fl_p))
         if chg <= 0.0 and dark_w >= 500.0:
             candidates.append(("OBSERVE", "H_TAIL_STEALTH_FLOW"))
@@ -645,7 +644,7 @@ def sync_paper_trade_ledger(state_obj: dict, qt_map: dict, trade_date: str):
         "V525_S_TIER": _calc_stats([x for x in closed_list if x.get("v525_tier") == "S"]),
         "V525_DEFENSE": _calc_stats([x for x in closed_list if x.get("v525_tier") == "DEFENSE"]),
     }
-    for ck in ("P2_GAP_K3", "P1_ZT_LOW", "P4_QUAD_K3", "DUAL_SWORD", "H_TAIL_STEALTH_FLOW", "H_STRONG_RESEAL", "H_LOW_BIG_YIN_REV", "H_WARM_DEEP_SUP_SUCK"):
+    for ck in ("P2_GAP_K3", "P4_QUAD_K3", "DUAL_SWORD", "H_TAIL_STEALTH_FLOW", "H_STRONG_RESEAL", "H_LOW_BIG_YIN_REV", "H_WARM_DEEP_SUP_SUCK"):
         stats[ck] = _calc_stats([x for x in closed_list if x.get("cond_key") == ck])
 
     db = {
@@ -705,3 +704,4 @@ def run_forward_update(state_obj=None, qt_map=None):
 
 if __name__ == "__main__":
     run_forward_update()
+

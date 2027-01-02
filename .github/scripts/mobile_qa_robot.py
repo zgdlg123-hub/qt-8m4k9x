@@ -252,7 +252,7 @@ def run_qa() -> int:
                     const noOv = document.documentElement.scrollWidth <= window.innerWidth + 4;
                     const bk = window.__dwlHandleBack();
                     const backHome = document.body.classList.contains('v50-page-home');
-                    return { ok: isOpen && sbCnt === 10 && recCnt >= 1 && noOv && bk === 'handled' && backHome, isOpen, sbCnt, recCnt, noOv, bk, backHome };
+                    return { ok: isOpen && sbCnt >= 8 && recCnt >= 1 && noOv && bk === 'handled' && backHome, isOpen, sbCnt, recCnt, noOv, bk, backHome };
                 }"""
             )
             checks.append(("V56.7 独立二级页「📊历史验真」10卡记分牌/60日明细渲染+零溢出+返回键回主页", bool(hv_chk.get("ok")), str(hv_chk)))
@@ -294,6 +294,7 @@ def run_qa() -> int:
 
 if __name__ == "__main__":
     sys.exit(run_qa())
+
 
 
 

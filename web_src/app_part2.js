@@ -250,8 +250,6 @@ function checkFourTrackLiveBuyAlertsV50() {
     let patKey = "";
     if (lk === "P2_GAP_K3" && (od.codeTag === "IN_DIP_BAND" || od.codeTag === "P2_TAIL_SHRINK_WIN") && ov05 <= 15.0) {
       patKey = "TRACK_P2_GOLD";
-    } else if (lk === "P1_ZT_LOW" && od.codeTag === "P1_HIGH_OPEN_RELAY") {
-      patKey = "TRACK_P1_RELAY";
     } else if (lk === "P4_QUAD_K3" && od.codeTag === "IN_DIP_BAND" && ov05 <= 15.0 && (lgt === 0 || (lgt >= 3 && lgt <= 4))) {
       patKey = "TRACK_P3_LIGHT";
     }
@@ -969,12 +967,12 @@ function evalUnifiedBuyVerdictV51(code) {
 
   // 构建数字化买卖带规格
   const pr = getPoolRule(lineKey || "P2_GAP_K3");
-  const loPct = Number(pr.buy_lo_pct ?? (lineKey === "P1_ZT_LOW" ? -2.5 : -3.5));
-  const hiPct = Number(pr.buy_hi_pct ?? (lineKey === "P1_ZT_LOW" ? -1.0 : 0.0));
+  const loPct = Number(pr.buy_lo_pct ?? -3.5);
+  const hiPct = Number(pr.buy_hi_pct ?? 0.0);
   const bandLoPx = baseClose > 0 ? Number((baseClose * (1 + loPct / 100)).toFixed(2)) : 0;
   const bandHiPx = baseClose > 0 ? Number((baseClose * (1 + hiPct / 100)).toFixed(2)) : 0;
-  const confirmPx = (od && od.confirmPx > 0) ? od.confirmPx : (lineKey === "P1_ZT_LOW" && openPx > 0 ? Number((openPx * 1.015).toFixed(2)) : 0);
-  const cutoffHm = lineKey === "P1_ZT_LOW" ? "10:15" : "10:30";
+  const confirmPx = (od && od.confirmPx > 0) ? od.confirmPx : 0;
+  const cutoffHm = "10:30";
 
   const _adRecV5127 = (V49.auctionDualMap && V49.auctionDualMap[c]) || null;
   let buyBandSpec = {
@@ -1011,13 +1009,6 @@ function evalUnifiedBuyVerdictV51(code) {
       windowLabel: sch.isAfterCloseOrOffDay ? `${sch.prepShort} 09:25~09:45(10:30锁) / 14:45~14:56` : "09:25~09:45黄金 / 10:30锁 / 14:45尾盘",
       loPx: bandLoPx, hiPx: bandHiPx, loPct, hiPct, confirmPx: 0,
       forbidText: `红开>+0.5%(>${baseClose > 0 ? (baseClose * 1.005).toFixed(2) : "--"}元)砸绿禁接`
-    };
-  } else if (lineKey === "P1_ZT_LOW") {
-    buyBandSpec = {
-      modeLabel: "P1温热高开+1.5%确认 / 水下试错",
-      windowLabel: sch.isAfterCloseOrOffDay ? `${sch.prepShort} 09:35~10:15锁窗` : "09:35~10:15锁窗",
-      loPx: bandLoPx, hiPx: bandHiPx, loPct, hiPct, confirmPx,
-      forbidText: `平开[-1%,+0.5%]或红开砸绿禁接`
     };
   } else if (lineKey === "P4_QUAD_K3") {
     buyBandSpec = {
@@ -1062,9 +1053,7 @@ function evalUnifiedBuyVerdictV51(code) {
     clockState = "warn";
   }
 
-  const openOk = (lineKey === "P1_ZT_LOW")
-    ? ((openPct >= 1.0 && openPct <= 5.5) || (openPct >= -2.5 && openPct <= -1.0))
-    : (lineKey ? (openPct >= loPct && openPct <= hiPct + 0.3) : (openPct <= 3.5));
+  const openOk = lineKey ? (openPct >= loPct && openPct <= hiPct + 0.3) : (openPct <= 3.5);
 
   const _fmtMoneyV52 = (wan) => {
     const v = Number(wan || 0);
@@ -1401,7 +1390,7 @@ function computeUnifiedScore100(code) {
     line3Action = `③ <b>空仓裁决</b>：<span class="up" style="font-weight:900;">${hitKnife ? "☠️ 高位退潮开板钓鱼·严禁接刀！" : "命中定增解禁/黑天鹅硬雷！"}</span> 空仓坚决管住手不买。`;
   } else if (lineKey) {
     const tb = THREE_LINE_BENCHMARKS_SSOT[row.is_p1p2_dual || row.dual_resonance ? "DUAL_SWORD" : lineKey] || THREE_LINE_BENCHMARKS_SSOT.P2_GAP_K3;
-    const _isP1Mid = (lineKey === "P1_ZT_LOW" && !(row.is_p1p2_dual || row.dual_resonance) && g60 >= 15.0);
+    const _isP1Mid = false;
     condTag = _isP1Mid ? "🥈P1首板·中位低吸" : `${tb.shortCn}`;
     actTag = uv51.verdictBadge;
     actCls = uv51.verdictTone === "buy" ? "act-buy" : (uv51.verdictTone === "ban" ? "act-sell" : (uv51.verdictTone === "lock" ? "act-lock" : "act-wait"));
@@ -2433,7 +2422,6 @@ function detectThreeLineKeyV49(row) {
   const grp = String(row.group || row.v98_tag || "");
   if (prim === "P2_GAP_K3" || fl.includes("P2_GAP_K3") || grp.includes("P2")) return "P2_GAP_K3";
   if (prim === "P4_QUAD_K3" || fl.includes("P4_QUAD_K3") || grp.includes("P3起势") || grp.includes("起势")) return "P4_QUAD_K3";
-  if (prim === "P1_ZT_LOW" || fl.includes("P1_ZT_LOW") || grp.includes("P1") || (row.sys2_active && grp.includes("首板"))) return "P1_ZT_LOW";
   return "";
 }
 

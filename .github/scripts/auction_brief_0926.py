@@ -294,11 +294,6 @@ def load_json_safe(path: Path, default):
 
 
 def get_line_band_pct(line_key: str, overrides: dict) -> tuple[float, float, str]:
-    if line_key == "P1_ZT_LOW":
-        lo = float(overrides.get("p1_buy_low_pct", -2.5))
-        hi = float(overrides.get("p1_buy_high_pct", -1.0))
-        lock_hm = str(overrides.get("p1_clock_lock_time", "10:15"))
-        return lo, hi, lock_hm
     if line_key == "P2_GAP_K3":
         lock_hm = str(overrides.get("p2_p4_clock_lock_time", "10:30"))
         return -3.5, 0.0, lock_hm
@@ -308,7 +303,6 @@ def get_line_band_pct(line_key: str, overrides: dict) -> tuple[float, float, str
 
 def line_display_name(line_key: str) -> str:
     return {
-        "P1_ZT_LOW": "P1首板(高开接力/水下试错)",
         "P2_GAP_K3": "P2跳空·黄金主战",
         "P4_QUAD_K3": "P3起势(3~4灯轻套)",
     }.get(line_key, "自选观察")
@@ -1633,9 +1627,9 @@ def run_auction_brief() -> int:
             continue
         fl = r.get("four_lines") or {}
         primary = str(fl.get("primary") or "")
-        if primary not in ("P1_ZT_LOW", "P2_GAP_K3", "P4_QUAD_K3") and code not in custom_watch:
+        if primary not in ("P2_GAP_K3", "P4_QUAD_K3") and code not in custom_watch:
             continue
-        if fl.get("promoted_2b") or (primary == "P1_ZT_LOW" and int(fl.get("board_cnt") or r.get("board_cnt") or 0) >= 2):
+        if fl.get("promoted_2b"):
             continue
         cohort = str(r.get("pool_cohort") or "")
         row_exec = str(r.get("exec_date") or "").strip()[:10]
@@ -1681,7 +1675,7 @@ def run_auction_brief() -> int:
         ),
         reverse=True,
     )
-    candidates = [r for r in candidates if str((r.get("four_lines") or {}).get("primary") or "") != "P1_ZT_LOW"][:10]
+    candidates = candidates[:10]
 
     live_quotes = fetch_tx_quotes([str(r.get("code", "")) for r in candidates])
     e3_gate = resolve_e3_emotion_gate(data)
@@ -1777,12 +1771,11 @@ def run_auction_brief() -> int:
         ceil_3l, ths_order_3l = calc_ths_limit_buy_order(
             q, buy_hi_px=buy_hi, cur_px=open_px, open_px=open_px, waiting_pullback=(open_pct > hi_pct), today_str=today_str
         )
-        is_dual_p1p2_3l = bool(r.get("is_p1p2_dual") and primary in ("P1_ZT_LOW", "P2_GAP_K3"))
+        is_dual_p1p2_3l = False
         lights_n = int(_sf(r.get("lights"), 0))
         p2_micro_note = " ｜ 🟡P2微绿平开(-1.0%~+0.5%)控仓可选(6年大面仅7%)" if (primary == "P2_GAP_K3" and -1.0 <= open_pct <= 0.5) else ""
-        p1_dip_note = " ｜ 🟡P1水下仅轻仓试错(6年水下OOS 49.4%，P1主战看温热高开+1.5%)" if primary == "P1_ZT_LOW" else ""
         item_line = (
-            f"**{name} (`{code}`)** [{badge} · {score}分]{tag_str}{p2_micro_note}{p1_dip_note}\n"
+            f"**{name} (`{code}`)** [{badge} · {score}分]{tag_str}{p2_micro_note}\n"
             f"  - 竞价开盘：**{open_px:.2f}** ({open_pct:+.2f}%) ｜ 昨收 {prev_c:.2f} ｜ 纯竞价带 **{buy_lo:.2f}~{buy_hi:.2f}**\n"
             f"  - {ths_order_3l}\n"
             f"  - 挂单阶梯：{ob5_ladder}\n"
@@ -1790,50 +1783,7 @@ def run_auction_brief() -> int:
             f"  - 纪律尺：挂限价买 **{ref_buy:.2f}** ｜ 次日卖半 **{split_px:.2f}**(+{_sh_3l:.1f}%) ｜ 机械全清 **{full_tp_px:.2f}**(+7%) ｜ 低开<-3%破开盘-0.5%提前砍 ｜ 尾盘ATR损 **{stop_px:.2f}**({_cs_3l:.1f}%) ｜ ATR核损 {nuke_px:.2f}({_nk_3l:.1f}%)"
         )
 
-        # V51.2 P1 纯首板高开合法接力口判定（全参数直读 v51_unified_combat_ssot）
-        p1_relay_eligible = bool(
-            primary == "P1_ZT_LOW"
-            and p1_relay_mkt_ok
-            and g60_v < _low_g60_lim
-            and ov05 <= golden_ov05_max
-            and (not lhb_m)
-            and (not ob_red)
-            and (not nv_3l["hard_neg"])
-            and (_p1_ho_min <= open_pct <= _p1_ho_max)
-        )
-
-        if p1_relay_eligible:
-            ind_key_r = norm_industry_key_0926(ind)
-            if ind_key_r and seen_relay_inds.get(ind_key_r, 0) >= max_per_ind:
-                pullback_demoted.append(
-                    f"- ⚠️ **{name} (`{code}`)** [{badge} · {score}分]：⚠️同行业防撞顺延（【{ind_key_r}】已有更高分高开接力仓，每日同板块最多占{max_per_ind}仓防团灭）"
-                )
-                continue
-            if ind_key_r:
-                seen_relay_inds[ind_key_r] = seen_relay_inds.get(ind_key_r, 0) + 1
-            confirm_px = round(open_px * _p1_cf_mult, 2)
-            max_chase_px = round(prev_c * (1.0 + _p1_cf_max_chg / 100.0), 2)
-            _cf_pct_s = f"+{(_p1_cf_mult - 1.0) * 100:.1f}%"
-            ob5_relay = format_ob5_buy_ladder_0926(q, target_px=confirm_px)
-            p1_rec = {
-                "code": code,
-                "name": name,
-                "open_px": open_px,
-                "open_pct": open_pct,
-                "metric": f"P1高开接力·综合{score}分",
-                "ceil_px": confirm_px,
-                "pos_tip": "09:35确认33%仓",
-                "stop_px": round(confirm_px * (1.0 + _cs_3l / 100.0), 2),
-                "split_px": round(confirm_px * (1.0 + _sh_3l / 100.0), 2),
-                "is_ambush": False,
-            }
-            p1_relay_hits.append(p1_rec)
-            (t1_p1p2_hits if is_dual_p1p2_3l else t2_main_hits).append(p1_rec)
-        elif primary == "P1_ZT_LOW" and g60_v >= _mid_g60_lim and (code not in custom_watch):
-            banned_list.append(
-                f"- 🚫 **{name} (`{code}`)** [{badge}]：近60日涨幅 **{g60_v:.1f}%** ≥{_mid_g60_lim:.0f}%，**6年高位首板大面率32.2%/PF仅0.76，按新条件直接弃买**"
-            )
-        elif primary == "P4_QUAD_K3" and g60_v >= _p3_ban_g60 and (code not in custom_watch):
+        if primary == "P4_QUAD_K3" and g60_v >= _p3_ban_g60 and (code not in custom_watch):
             banned_list.append(
                 f"- 🚫 **{name} (`{code}`)** [{badge}]：P3高位(g60 **{g60_v:.1f}%** ≥{_p3_ban_g60:.0f}%)，**6年实测大面率28.0%/IS PF仅0.97，纪律弃买**"
             )
@@ -2440,9 +2390,9 @@ def _collect_intraday_watch_universe(data: dict, panel: dict, today_str: str) ->
             continue
         fl = r.get("four_lines") or {}
         primary = str(fl.get("primary") or "")
-        if primary not in ("P1_ZT_LOW", "P2_GAP_K3", "P4_QUAD_K3") and code not in custom_watch:
+        if primary not in ("P2_GAP_K3", "P4_QUAD_K3") and code not in custom_watch:
             continue
-        if fl.get("promoted_2b") or (primary == "P1_ZT_LOW" and int(fl.get("board_cnt") or r.get("board_cnt") or 0) >= 2):
+        if fl.get("promoted_2b"):
             continue
         cohort = str(r.get("pool_cohort") or "")
         row_exec = str(r.get("exec_date") or "").strip()[:10]
@@ -2464,7 +2414,7 @@ def _collect_intraday_watch_universe(data: dict, panel: dict, today_str: str) ->
             "lo_pct": lo_pct,
             "hi_pct": hi_pct,
             "strict_lt_hi": False,
-            "cutoff_hm": "10:15" if primary == "P1_ZT_LOW" else (lock_hm or "10:30"),
+            "cutoff_hm": (lock_hm or "10:30"),
             "exit_tip": "V55.6(+4.0%卖半抬+0.3%保本/余半不封顶回撤4.5%止盈/ATR自适应止损)",
         }
 

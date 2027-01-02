@@ -33,7 +33,6 @@ STRATEGY_META = {
     "AUCTION_DUAL": {"name": "⚡ 竞价双核", "short": "竞价双核", "exit": "SW3", "color": "#f59e0b", "tier": "MAIN", "tier_cn": "🏆主力层"},
     "CHASE_STRICT": {"name": "👑 盘中严苛追击", "short": "严苛追击", "exit": "CHASE_STRICT", "color": "#eab308", "tier": "MAIN", "tier_cn": "🏆主力层"},
     "XUSHI_TAIL": {"name": "🌊 14:50尾盘蓄势", "short": "尾盘蓄势", "exit": "T1_T2_TAIL", "color": "#06b6d4", "tier": "MAIN", "tier_cn": "🏆主力层"},
-    "DARK_INFLOW": {"name": "🧲 水下暗吸", "short": "水下暗吸", "exit": "SW3", "color": "#38bdf8", "tier": "OBSERVE", "tier_cn": "🧪观察层"},
 }
 
 
@@ -1283,7 +1282,6 @@ def update_from_live_data(data_path=None):
     if not _ad_obj.get("is_stale"):
         _append_pool(_ad_obj.get("items"), "AUCTION_DUAL", -7.0, -3.0, "SW3", pool_sig_date=_ad_obj.get("signal_date"))
     _append_pool(st.get("xushi_tail_pool"), "XUSHI_TAIL", -0.3, 0.3, "T1_T2_TAIL")
-    _append_pool((st.get("dark_inflow_pool") or {}).get("items") if isinstance(st.get("dark_inflow_pool"), dict) else st.get("dark_inflow_pool"), "DARK_INFLOW", -5.0, 0.0, "SW3")
 
     # Also append P2/P3 rows from data.json
     for r in (st.get("rows") or []):
@@ -1402,3 +1400,4 @@ if __name__ == "__main__":
         update_from_live_data()
     else:
         backfill_30d_from_vault()
+

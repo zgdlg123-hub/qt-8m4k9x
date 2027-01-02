@@ -671,7 +671,7 @@ function refreshRightCabinLiveHeaderAndOb5V49() {
     const _pctHi = (_bsR.hiPct != null) ? `${_bsR.hiPct >= 0 ? "+" : ""}${_bsR.hiPct}%` : "--";
     const _dip2 = (_bsR.loPx > 0) ? (_bsR.loPx * 0.988).toFixed(2) : "--";
     const _lkR = (typeof detectThreeLineKeyV49 === "function") ? detectThreeLineKeyV49(row) : "";
-    const _cutHm = (_lkR === "P1_ZT_LOW") ? "10:15" : "10:30";
+    const _cutHm = "10:30";
     const _nmR = esc(qt.name || row.name || anc.name || c);
     if (_hR) {
       const _pnlR = (_hR.hold_cost > 0 && px > 0) ? (((px - _hR.hold_cost) / _hR.hold_cost) * 100) : 0;
@@ -690,7 +690,7 @@ function refreshRightCabinLiveHeaderAndOb5V49() {
       let _showSplitTip = false;
       if (_isClosedR) {
         _liveBuyHint = _lkR
-          ? `下个交易日 <b>09:25</b> 开在 <b>${_loStr}~${_hiStr}元（${_pctLo}~${_pctHi}）</b> 就直接买${_lkR === "P1_ZT_LOW" ? `；若大盘暖且高开，等 09:35 后涨过 <b>开盘价×1.015</b> 再买` : ""}。`
+          ? `下个交易日 <b>09:25</b> 开在 <b>${_loStr}~${_hiStr}元（${_pctLo}~${_pctHi}）</b> 就直接买。`
           : `下个交易日盘中回踩 <b>${_loStr}~${_hiStr}元</b> 且分时站稳均价黄线、明暗盘未翻绿时再分批低吸。`;
         _showSplitTip = true;
       } else if (_isThreeLineLocked) {

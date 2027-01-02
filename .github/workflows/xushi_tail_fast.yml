@@ -60,7 +60,6 @@ jobs:
           SINGLE_CODE: ''
           FORCE_FULL_RECALC: 'false'
           USE_SYS1: 'true'
-          USE_SYS2: 'false'
           USE_SYS3: 'true'
           RISK_MODE: conservative
           CLEAR_OLD_AUTO: 'true'
@@ -123,3 +122,4 @@ jobs:
             sleep 3
           done
           exit 1
+

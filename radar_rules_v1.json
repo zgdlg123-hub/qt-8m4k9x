@@ -310,7 +310,7 @@
       "Main Cockpit 390x844 render + #rrHomeBtn + Dip Window + Race Board",
       "FlowRadar V2.0 Fold8 Cover Screen (372x844) & Unfolded Inner Screen (884x960) zero-error render + Android back-handler + gallery bridge contract"
     ],
-    "map_doc_updated": "MAP.md updated to V48.0 × FlowRadar V2.0 (24-step full-stack architecture)"
+    "map_doc_updated": "AGENTS.md SSOT active (MAP.md physically deleted)"
   },
   "v49_push_boundary_convergence": {
     "three_line_daily_fixed_pushes": [
@@ -875,7 +875,7 @@
       ]
     },
     "stock_preconditions": {
-      "line": "P1_ZT_LOW",
+      "line": "P2_GAP_K3",
       "pure_first_board_only": true,
       "gain60_max_exclusive": 15.0,
       "ov05_max_inclusive": 15.0,
@@ -958,7 +958,7 @@
       "line_priority": [
         "P2_GAP_K3",
         "P4_QUAD_K3",
-        "P1_ZT_LOW"
+        "P2_GAP_K3"
       ],
       "light_trap_ov05_bonus": 8,
       "p3_only_active_sweet_spot": {

@@ -161,7 +161,6 @@ def load_json_safe(path: Path, default):
 
 def line_meta(line_key: str) -> tuple[str, float, float]:
     return {
-        "P1_ZT_LOW": ("P1首板回踩", -2.5, -1.0),
         "P2_GAP_K3": ("P2跳空强势", -3.5, 0.0),
         "P4_QUAD_K3": ("P3起势", -3.5, -1.0),
     }.get(line_key, ("策略观察", -3.5, -1.0))
@@ -510,7 +509,7 @@ def run_daily_review() -> int:
             pri = str(fl.get("primary") or "")
             if pri not in ("P2_GAP_K3", "P4_QUAD_K3"):
                 continue
-            if fl.get("promoted_2b") or (pri == "P1_ZT_LOW" and int(fl.get("board_cnt") or r.get("board_cnt") or 0) >= 2):
+            if fl.get("promoted_2b"):
                 continue
             uv = r.get("unified_verdict") or {}
             if uv.get("is_blocked"):

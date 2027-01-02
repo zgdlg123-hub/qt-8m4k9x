@@ -12,8 +12,6 @@ try:
 except Exception:
     requests = None
 import laowang_engine as lw_eng
-# V52.3 净仓自洁白名单（历史废弃旧文件已于 Phase 1 物理清零，严禁包含任何受保护个人数据文件与 .github/ 目录）
-DEPRECATED_REPO_FILES = ()
 PROTECTED_DATA_FILES = frozenset({
     "stock_pool.json", "holdings.json", "trade_ledger.json",
     "holdings_journal.json", "forward_5d_watch.json", "laowang_history.json",
@@ -21,35 +19,6 @@ PROTECTED_DATA_FILES = frozenset({
 })
 
 
-def purge_deprecated_repo_files() -> list:
-    """V41.0 云端运行时自动清理已废弃的旧僵尸代码与旧账本（配合 system.yml git add -u 一键同步净仓）"""
-    removed = []
-    for rel_p in DEPRECATED_REPO_FILES:
-        if (not rel_p) or rel_p.startswith(".github") or (".." in rel_p) or (rel_p in PROTECTED_DATA_FILES):
-            continue
-        if os.path.isfile(rel_p):
-            try:
-                os.remove(rel_p)
-                removed.append(rel_p)
-            except Exception as _rm_err:
-                print(f"ℹ️ 跳过清理 {rel_p}: {_rm_err}", flush=True)
-    if removed:
-        print(f"🧹 [V41.0 自动净仓] 已物理清理 {len(removed)} 个历史废弃文件: {', '.join(removed)}", flush=True)
-    return removed
-
-
-def _get_s2_cfg_parts(_mod=None):
-    r_s2 = v98.get_pool_rule("S2")
-    p1_scr = (((v98.STRATEGY_RULES.get("four_lines") or {}).get("lines") or {}).get("P1_ZT_LOW") or {}).get("screener") or {}
-    s2_g = {
-        "min_price": float(p1_scr.get("min_price", 2.5)),
-        "min_amt_wan": float(p1_scr.get("min_amt_wan", 5000.0)),
-    }
-    s2_c5 = {
-        "default_exit_mode": str(r_s2.get("default_exit_mode", "M4")),
-        "turnover_max": float(p1_scr.get("turn_max", 10.0)),
-    }
-    return {}, s2_g, s2_c5
 
 
 def _is_mainboard_safe(code_str):
@@ -58,201 +27,7 @@ def _is_mainboard_safe(code_str):
 
 
 
-def _builtin_is_f05_report_mine_date(date_str: str) -> bool:
-    s = str(date_str or "").strip()
-    if len(s) < 10:
-        return False
-    md = s[5:10]
-    return ("04-15" <= md <= "04-30") or ("08-20" <= md <= "08-31") or ("10-20" <= md <= "10-31")
 
-
-def _builtin_eval_f05_lock(df_ohlcv, code, name, float_mv=0.0, free_turnover_pct=None, sh_bull20=True, sh_ma60_safe=True, mkt_up_ok=True, nuke_safe=True, f05_exit_mode="M4"):
-    """V41.0 原生首板纯锁 F05 引擎（零外部僵尸模块依赖，100%读取 strategy_rules.json 单一真源）"""
-    if df_ohlcv is None or len(df_ohlcv) < 65:
-        return []
-    c = df_ohlcv["close"].to_numpy(dtype=float)
-    h = df_ohlcv["high"].to_numpy(dtype=float)
-    l = df_ohlcv["low"].to_numpy(dtype=float)
-    v = df_ohlcv["vol"].to_numpy(dtype=float)
-    a = df_ohlcv["amount"].to_numpy(dtype=float)
-    ci, hi, li, prev_c = float(c[-1]), float(h[-1]), float(l[-1]), float(c[-2])
-    if prev_c <= 0 or ci <= 0:
-        return []
-    zt_px = int(prev_c * 1.1 * 100.0 + 0.5 + 1e-8) / 100.0
-    is_zt = (ci >= zt_px - 1e-4) and (abs(ci - hi) < 1e-4)
-    is_flat = abs(hi - li) <= max(0.01, ci * 0.001)
-    if (not is_zt) or is_flat:
-        return []
-    if len(c) >= 3 and c[-3] > 0:
-        prev_zt = int(c[-3] * 1.1 * 100.0 + 0.5 + 1e-8) / 100.0
-        prev_pct_v = (c[-2] - c[-3]) / max(c[-3], 1e-6) * 100.0
-        if (c[-2] >= prev_zt - 1e-4 and abs(c[-2] - h[-2]) < 1e-4) or prev_pct_v >= 9.5:
-            return []
-    if len(c) >= 4 and c[-4] > 0:
-        p2_pct_v = (c[-3] - c[-4]) / max(c[-4], 1e-6) * 100.0
-        if p2_pct_v >= 9.5 and abs(c[-3] - h[-3]) <= max(0.02, c[-3] * 0.002):
-            return []
-    d_last = str(df_ohlcv["date"].iloc[-1]) if "date" in df_ohlcv.columns else ""
-    if _builtin_is_f05_report_mine_date(d_last):
-        return []
-    amt_wan = float(a[-1]) / 10000.0
-    _p1_min_a = float((((v98.STRATEGY_RULES.get('four_lines') or {}).get('lines') or {}).get('P1_ZT_LOW') or {}).get('screener', {}).get('min_amt_wan', 4000.0))
-    if amt_wan < _p1_min_a or (float_mv > 0 and float_mv < 16.0):
-        return []
-    ma20 = float(c[-20:].mean())
-    if ci < ma20:
-        return []
-    hi250 = float(h[-250:].max()) if len(h) >= 60 else hi
-    lo250 = float(l[-250:].min()) if len(l) >= 60 else li
-    p250 = (ci - lo250) / max(hi250 - lo250, 0.01) * 100.0
-    llv60 = float(l[-60:].min()) if len(l) >= 60 else li
-    g60 = ((ci - llv60) / max(llv60, 0.01) * 100.0)
-    tn = float(free_turnover_pct) if (free_turnover_pct is not None and float(free_turnover_pct) > 0) else 5.0
-    if not (float((((v98.STRATEGY_RULES.get("four_lines") or {}).get("lines") or {}).get("P1_ZT_LOW") or {}).get("screener", {}).get("turn_min", 3.0)) <= tn <= float((((v98.STRATEGY_RULES.get("four_lines") or {}).get("lines") or {}).get("P1_ZT_LOW") or {}).get("screener", {}).get("turn_max", 10.0)) and p250 <= 68.0 and g60 <= float((((v98.STRATEGY_RULES.get("four_lines") or {}).get("lines") or {}).get("P1_ZT_LOW") or {}).get("screener", {}).get("gain60_max", 25.0))):
-        return []
-    up_v = [float(v[k]) for k in range(len(c) - 10, len(c)) if c[k] >= c[k - 1]]
-    dn_v = [float(v[k]) for k in range(len(c) - 10, len(c)) if c[k] < c[k - 1]]
-    udv10 = (sum(up_v) / len(up_v)) / max((sum(dn_v) / len(dn_v)) if dn_v else 1.0, 1.0) if up_v else 1.0
-    if udv10 < 1.25:
-        return []
-    score = round(min(96.0, max(82.0, 86.0 + (3.0 if 6.0 < tn <= 10.0 else 1.5) + min(udv10 - 1.0, 1.5) * 3.0 - max(0.0, p250 - 45.0) * 0.12)), 1)
-    r_s2 = v98.get_pool_rule("S2")
-    lim_px = round(ci * v98._pct_to_ratio(r_s2["limit_buy_pct"]), 2)
-    stop_px = round(lim_px * v98._pct_to_ratio(r_s2["stop_pct"]), 2)
-    return [{
-        "cond_id": "COND_F05_LOCK",
-        "code": str(code).strip(),
-        "name": str(name or code),
-        "close": round(ci, 2),
-        "score": score,
-        "final_score": score,
-        "sub_tag": "F05_LOCK_BUILTIN",
-        "turnover_pct": round(tn, 2),
-        "pos_250": round(p250, 1),
-        "gain60": round(g60, 1),
-        "udv10": round(udv10, 2),
-        "stop_hard_px": stop_px,
-        "exit_mode": f05_exit_mode,
-    }]
-
-
-def _s2_eval_two_conditions(**kwargs):
-    return _builtin_eval_f05_lock(
-        df_ohlcv=kwargs.get("df_ohlcv"),
-        code=kwargs.get("code"),
-        name=kwargs.get("name"),
-        float_mv=float(kwargs.get("float_mv") or 0.0),
-        free_turnover_pct=kwargs.get("free_turnover_pct"),
-        sh_bull20=bool(kwargs.get("sh_bull20", True)),
-        sh_ma60_safe=bool(kwargs.get("sh_ma60_safe", True)),
-        mkt_up_ok=bool(kwargs.get("mkt_up_ok", True)),
-        nuke_safe=bool(kwargs.get("nuke_safe", True)),
-        f05_exit_mode=str(kwargs.get("f05_exit_mode") or F05_EXIT_MODE),
-    )
-
-
-def _s2_eval_hist_dark_3d(cond_id, recent3):
-    return {"passed": True, "summary": "暗盘历史无异常", "days": len(recent3 or [])}
-
-
-def _s2_rank_candidates(hits_list):
-    arr = list(hits_list or [])
-    arr.sort(key=lambda h: float((h or {}).get("final_score") or (h or {}).get("score") or 0.0), reverse=True)
-    return arr
-
-
-def _s2_get_manifest():
-    r_s2 = v98.get_pool_rule("S2")
-    return {
-        "strategy_id": "sys2_v193",
-        "room_name": "🔷 首板纯锁",
-        "room_short": "首板纯锁",
-        "room_desc": f"V41.0 首板纯锁狙击（次日09:25挂{r_s2['limit_buy_pct']:.1f}%深水低吸）",
-        "quick_guide": [f"仅做非一字首板；次日09:25挂{r_s2['limit_buy_pct']:.1f}%低吸，高开>{r_s2['chase_ban_pct']:+.1f}%或低开<{r_s2['buy_floor_pct']:.1f}%弃；破{r_s2['stop_pct']:.1f}%硬损。"],
-        "chart_kind": "sys2_4charts",
-    }
-
-
-def _builtin_build_sys2_card(df_ohlcv, q, saved_hits=None, is_t1_watch=False, sig_close=0.0, is_holding=False, hold_info=None, sys2_gate=None):
-    cur_px = float((q or {}).get("close") or (q or {}).get("price") or 0.0)
-    hits = list(saved_hits or [])
-    if (not hits) and (not is_t1_watch) and df_ohlcv is not None and len(df_ohlcv) >= 65:
-        hits = _builtin_eval_f05_lock(
-            df_ohlcv=df_ohlcv,
-            code=str((q or {}).get("code") or ""),
-            name=str((q or {}).get("name") or ""),
-            float_mv=float((q or {}).get("float_mv") or (q or {}).get("mv") or 0.0),
-            free_turnover_pct=(float(q.get("turnover")) if (q and float(q.get("turnover") or 0) > 0) else None),
-        )
-    matched = bool(hits)
-    best = hits[0] if matched else {}
-    sc = float(best.get("final_score") or best.get("score") or 0.0) if matched else 0.0
-    ref_c = float(sig_close) if (is_t1_watch and float(sig_close or 0) > 0) else cur_px
-    r_s2 = v98.get_pool_rule("S2")
-    b_flr = round(ref_c * v98._pct_to_ratio(r_s2["buy_floor_pct"]), 2) if ref_c > 0 else 0.0
-    b_lim = round(ref_c * v98._pct_to_ratio(r_s2["limit_buy_pct"]), 2) if ref_c > 0 else 0.0
-    b_ban = round(ref_c * v98._pct_to_ratio(r_s2["chase_ban_pct"]), 2) if ref_c > 0 else 0.0
-    stp = round(b_lim * v98._pct_to_ratio(r_s2["stop_pct"]), 2) if b_lim > 0 else 0.0
-    s_lo = round(b_lim * v98._pct_to_ratio(r_s2["be_arm_pct"]), 2) if b_lim > 0 else 0.0
-    s_hi = round(b_lim * v98._pct_to_ratio(r_s2["tp_cap_pct"]), 2) if b_lim > 0 else 0.0
-    ruler = {
-        "mode": "holding" if is_holding else ("t1_buy" if is_t1_watch else "t0_plan"),
-        "title": f"🔷 首板纯锁价格尺（基准 {ref_c:.2f} · 现价 {cur_px:.2f}）",
-        "stage": f"🎯 首板纯锁命中 · 挂{r_s2['limit_buy_pct']:.1f}%深吸" if matched else "🔎 未命中首板纯锁",
-        "cur_px": cur_px, "stop_line": stp, "buy_lo": b_flr, "buy_hi": b_lim,
-        "target_buy_px": b_lim, "sell_lo": s_lo, "sell_hi": s_hi,
-        "items": [
-            {"key": "stop", "label": f"🔴 硬止损({r_s2['stop_pct']:.1f}%)", "price": stp, "copy": f"{stp:.2f}", "tone": "bad"},
-            {"key": "dip_lo", "label": f"🟢 深水挂吸({r_s2['limit_buy_pct']:.1f}%)", "price": b_lim, "copy": f"{b_lim:.2f}", "tone": "good"},
-            {"key": "dip_hi", "label": f"🚫 高开弃买({r_s2['chase_ban_pct']:+.1f}%)", "price": b_ban, "copy": f"{b_ban:.2f}", "tone": "warn"},
-            {"key": "tp", "label": f"🎯 保本/高抛(+{r_s2['be_arm_pct']:.1f}%)", "price": s_lo, "copy": f"{s_lo:.2f}", "tone": "hi"},
-        ],
-    }
-    g_lvl = str((sys2_gate or {}).get("f05_gate_level") or "GREEN").upper()
-    if not matched:
-        st, tone, hl, pos = "NO_MATCH", "wait", "🔎 暂未触发首板纯锁信号", 0
-        act = "当前非低位首板纯锁形态，切回四线作战台查看。"
-    elif g_lvl == "RED":
-        st, tone, hl, pos = "MACRO_LOCK", "stop", "🔴 首板大盘红锁停手", 0
-        act = "个股触发首板纯锁，但大盘总闸亮红锁，严格停手。"
-    else:
-        pos = 10 if g_lvl == "YELLOW" else int(r_s2.get("pos_pct_default", 20))
-        st = "T1_WAIT_DIP" if is_t1_watch else "T0_READY"
-        tone = "warn" if g_lvl == "YELLOW" else "wait"
-        _day_lbl = "今日09:25" if is_t1_watch else "明09:25"
-        hl = f"🔷 首板纯锁过关 · {_day_lbl}挂{r_s2['limit_buy_pct']:.1f}%({b_lim:.2f})深吸({pos}%仓)"
-        act = f"{_day_lbl}挂 {b_lim:.2f}({r_s2['limit_buy_pct']:.1f}%) 深水低吸，高开>{b_ban:.2f}或破{b_flr:.2f}弃买，破{stp:.2f}硬损。"
-    return {
-        "strategy_id": "sys2_v193", "room_name": "🔷 首板纯锁",
-        "tier_icon": "🔷", "tier_cn": "首板纯锁·F05" if matched else "未命中首板",
-        "priority": 2 if matched else 9, "matched": matched, "cond_id": "COND_F05_LOCK" if matched else "",
-        "score": sc, "status": st, "tone": tone, "allow_buy": bool(matched and is_t1_watch and g_lvl != "RED"),
-        "show_position": bool(matched and pos > 0), "suggested_pos_pct": pos,
-        "headline": hl, "ruler": ruler, "sys2_hits": hits, "sys2_chart": {},
-        "plain_diag": {"status_line": hl, "money_line": "按明暗盘实时排雷", "action_line": act},
-    }
-
-
-def _s2_analyze_card(**kwargs):
-    return _builtin_build_sys2_card(
-        df_ohlcv=kwargs.get("df_ohlcv"),
-        q=kwargs.get("q"),
-        saved_hits=kwargs.get("saved_hits"),
-        is_t1_watch=bool(kwargs.get("is_t1_watch", False)),
-        sig_close=float(kwargs.get("sig_close") or 0.0),
-        is_holding=bool(kwargs.get("is_holding", False)),
-        hold_info=kwargs.get("hold_info"),
-        sys2_gate=kwargs.get("sys2_gate"),
-    )
-
-# ==============================================================================
-# V19.3 插件式双引擎同步调度底盘 (watch_dashboard.py)
-# 20人顶级实战投研委员会工程定案（彻底解耦、绝不打架、零写死策略阈值）：
-# 1) 共享单次拉取：全主板行情快照与日K线只拉一次，同时喂给「🏆四核波段」与「🔷首板与起爆」
-# 2) 插件自描述：两套策略各自独立生成裁决卡片、专属5图数据、专属价格标尺与专属退出规则
-# 3) 老王全周期统筹：自动持久化 laowang_history.json，为四核输出三层透视、为V19.3输出3日暗盘与分钟差分
-# 4) 严禁自动删票：两套元数据物理隔离，所有清理完全由用户手动控制（卖出平仓由前端原子化移出）
-# ==============================================================================
 
 POOL_FILE = "stock_pool.json"
 HOLDINGS_FILE = "holdings.json"
@@ -272,12 +47,11 @@ RUN_MODE = os.environ.get("RUN_MODE", "watch_only").strip() or "watch_only"
 SINGLE_CODE_RAW = os.environ.get("SINGLE_CODE", "").strip()
 FORCE_FULL_RECALC = v98.env_flag("FORCE_FULL_RECALC", False)
 CLEAR_OLD_AUTO = v98.env_flag("CLEAR_OLD_AUTO", True)
+
 USE_SYS1 = v98.env_flag("USE_SYS1", True)
-# P1首板回踩/首板纯锁已下架停用
-USE_SYS2 = False
 USE_SYS3 = v98.env_flag("USE_SYS3", True)
 V19_RISK_MODE = os.environ.get("RISK_MODE", os.environ.get("V19_RISK_MODE", "conservative")).strip().lower()
-F05_EXIT_MODE = (os.environ.get("F05_EXIT_MODE") or _get_s2_cfg_parts()[2]["default_exit_mode"] or "M4").strip().upper()
+F05_EXIT_MODE = (os.environ.get("F05_EXIT_MODE") or "M4").strip().upper()
 
 FATAL_RISK_CODES = {1, 2, 3, 4, 5, 6, 7, 8, 13, 14, 26}
 V14_MIN_TECH_SCORE = 30
@@ -286,7 +60,7 @@ V19_TIER1_POOLS = ("LOW_QI", "DI_TO_QI", "ORTHO_QI", "TU_DEEP", "TU_6L", "PRIME_
 V19_VALID_POOLS = ("LOW_QI", "DI_TO_QI", "ORTHO_QI", "TU_DEEP", "TU_6L", "PRIME_QI", "GAP_SANCTUARY")
 V19_MIN_TOTAL_SCORE = {
     "LOW_QI": 48, "DI_TO_QI": 48, "ORTHO_QI": 50, "TU_DEEP": 48, "TU_6L": 48, "PRIME_QI": 48,
-    "KW_RES": 60, "BOX_BREAK": 60, "COIL_PREP": 46, "GAP_SANCTUARY": 52,
+    "KW_RES": 60, "GAP_SANCTUARY": 52,
 }
 
 # V26.2 UI 全面去“老王”净化器（仅净化展示文案字符串，绝不改字典键名与内部接口名）
@@ -1947,7 +1721,6 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
     """
     V40.0 全栈重构 · 四线直通单一真源选股引擎（彻底解绑旧三系 scr<=15 / F05_LOCK Top2 掐脖子死锁）：
     - 一次拉取全主板快照 + 一次拉取 280 日前复权 K 线 + 一次 compute_v10_series() 同步裁决四线真源掩码：
-      🥇 P1_ZT_LOW (首板低开四金)
       🥈 P2_GAP_K3 (跳空不补圣杯)
       🏅 P4_QUAD_K3 (四核纯血起势)
     - 所有阈值与配额 100% 直读 strategy_rules.json.four_lines.lines.*.screener，改 1 处全栈自动联动。
@@ -2070,10 +1843,8 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
                 _sec_zt_map[_zhy] = _sec_zt_map.get(_zhy, 0) + 1
         market_breadth["sector_zt_map"] = _sec_zt_map
 
-    p1_p = v98.get_four_line_screener_params("P1_ZT_LOW")
     p2_p = v98.get_four_line_screener_params("P2_GAP_K3")
     p4_p = v98.get_four_line_screener_params("P4_QUAD_K3")
-    _s2_cfg, s2_g, s2_c5 = _get_s2_cfg_parts()
     candidates = []
 
     for q in quotes.values():
@@ -2099,13 +1870,6 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
 
         # 🥇 P1 首板低开四金 直通初筛（非一字首板涨停，盘中兼容实时与折算换手，彻底摆脱旧 F05_LOCK 卡脖子）
         p1_pre = False
-        if USE_SYS2 and is_zt_now and (not is_one_word) and q["close"] >= float(p1_p.get("min_price", 2.5)):
-            if est_amt >= float(p1_p.get("min_amt_wan", 4000.0)) * 0.85e4:
-                t_raw = float(q.get("turnover") or 0.0)
-                t_lo_chk = max(1.0, float(p1_p.get("turn_min", 3.0)) - 1.2)
-                t_hi_chk = float(p1_p.get("turn_max", 10.0)) + 2.0
-                if t_raw <= 0.0 or (t_lo_chk <= t_raw <= t_hi_chk) or (t_lo_chk <= t_s3_eff <= t_hi_chk):
-                    p1_pre = True
 
         # 🥈 P2 跳空不补圣杯 直通初筛
         p2_pre = False
@@ -2160,8 +1924,6 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
         i = s["n"] - 1
         r0_val = float(s["r0_score_arr"][i])
         fl_hits = []
-        if USE_SYS2 and bool(s["line_p1_zt_mask"][i]):
-            fl_hits.append("P1_ZT_LOW")
         if bool(s["line_p2_gap_mask"][i]):
             fl_hits.append("P2_GAP_K3")
         if USE_SYS1 and bool(s["line_p4_quad_mask"][i]):
@@ -2179,22 +1941,6 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
                 s1_hit = (q, rk["pool"], float(rk.get("v156_score") or rk["score"]))
 
         s2_hits = []
-        if USE_SYS2 and p1_pre and len(df) >= 130:
-            code_c = str(q.get("code") or "").strip()
-            s2_hits = _s2_eval_two_conditions(
-                df_ohlcv=df, code=code_c, name=str(q.get("name") or code_c),
-                float_mv=mv, capital=float(q.get("capital") or 0.0),
-                free_turnover_pct=(float(q["turnover"]) if q.get("turnover", 0) > 0 else None),
-                sh_bull20=bool(sh_macro.get("sh_bull20", True)),
-                sh_ma60_safe=bool(sh_macro.get("sh_ma60_safe", True)),
-                mkt_up_ok=bool(sh_macro.get("mkt_up_ok", True)),
-                nuke_safe=bool(sh_macro.get("nuke_safe", True)),
-                f05_exit_mode=F05_EXIT_MODE,
-            )
-            if s2_hits:
-                recent3 = lw_eng.get_recent_daily_for_sys2(lw_hist, code_c, max_days=3)
-                for h in s2_hits:
-                    h["hist_dark_audit"] = _s2_eval_hist_dark_3d(h["cond_id"], recent3)
 
         _chip_st_cur = getattr(v98._TLS, "last_chip_state", None)
         _keep_aux = bool(isinstance(s, dict) and int(s.get("n") or 0) >= 65 and float(q.get("amt_wan") or q.get("amount") or 0.0) >= 3000.0)
@@ -2204,7 +1950,7 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
             return ("AUX_ONLY", q, s, _chip_st_cur)
         return (q, fl_hits, r0_val, s1_hit, s2_hits, df, has_real_amt, s, _chip_st_cur)
 
-    fl_buckets = {"P1_ZT_LOW": [], "P2_GAP_K3": [], "P4_QUAD_K3": []}
+    fl_buckets = {"P2_GAP_K3": [], "P4_QUAD_K3": []}
     s1_raw_hits = []
     s2_flat_hits = []
     df_cache = {}
@@ -2285,7 +2031,7 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
 
     fl_picked_codes = set()
     fl_counts = {}
-    for lk, cfg_l in (("P1_ZT_LOW", p1_p), ("P2_GAP_K3", p2_p), ("P4_QUAD_K3", p4_p)):
+    for lk, cfg_l in (("P2_GAP_K3", p2_p), ("P4_QUAD_K3", p4_p)):
         lim_l = int(cfg_l.get("quota_top_n", 8))
         arr = sorted(fl_buckets[lk], key=lambda x: _bucket_sort_key(lk, x), reverse=True)
         if lk == "P2_GAP_K3":
@@ -2303,13 +2049,6 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
     # 2) V47.6 斩断旧s1/s2强行贴牌污染：仅允许已通过纯三线真源掩码(fl_picked_codes)的标的入池
     s1_picked_codes = set()
     s2_by_code = {}
-    lim_s2 = int(v98.get_pool_rule("S2").get("quota_top_n", 2))
-    for h in _s2_rank_candidates([h for h in s2_flat_hits if h.get("cond_id") == "COND_F05_LOCK"]):
-        code = str(h.get("code") or h["_q"]["code"]).strip()
-        if code in fl_picked_codes and ("P1_ZT_LOW" in (fl_lines_by_code.get(code) or [])) and code not in s2_by_code:
-            s2_by_code[code] = (h["_q"], h["_all_hits"])
-            if len(s2_by_code) >= lim_s2:
-                break
 
     all_picked_codes = sorted(fl_picked_codes)
 
@@ -2553,7 +2292,7 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
     globals()["_V567_XUSHI_CANDS_CACHE"] = _v567_xs_cands
 
     print(
-        f"✅ {v98.SYSTEM_VERSION} 纯三线直通选股完成 | P1首板[{fl_counts['P1_ZT_LOW']}] / P2跳空[{fl_counts['P2_GAP_K3']}] / "
+        f"✅ {v98.SYSTEM_VERSION} 纯两线直通选股完成 | P2跳空[{fl_counts['P2_GAP_K3']}] / "
         f"P3起势[{fl_counts['P4_QUAD_K3']}] ｜ 关键词共振[{len(_v53_kw_hits)}] ｜ 尾盘蓄势底池[{len(_v567_xs_cands)}] ｜ 兼容四核[{len(s1_picked_codes)}] ｜ F05[{len(s2_by_code)}] ｜ 总入池 {len(all_picked_codes)} 只",
         flush=True,
     )
@@ -2572,8 +2311,6 @@ def _is_prev_day_t1_item_py(x: dict, trade_date: str, idx_map: dict) -> bool:
             return True
     if str(x.get("signal_pool") or "") in V19_TIER1_POOLS and count_trade_days_between(str(x.get("signal_date") or ""), trade_date, idx_map) == 1:
         return True
-    if bool(x.get("sys2_hits")) and count_trade_days_between(str(x.get("sys2_signal_date") or ""), trade_date, idx_map) == 1:
-        return True
     if str(x.get("fl_line") or "").strip() and count_trade_days_between(str(x.get("fl_signal_date") or ""), trade_date, idx_map) == 1:
         return True
     if str(x.get("source") or "").startswith("auto") and count_trade_days_between(str(x.get("added_date") or ""), trade_date, idx_map) == 1:
@@ -2591,7 +2328,7 @@ def _is_t2_wash_backup_item_py(x: dict, trade_date: str, idx_map: dict) -> bool:
     if v98.to_float(x.get("hold_cost"), 0.0) > 0:
         return False
     fl_ln = str(x.get("fl_line") or "").strip()
-    if fl_ln not in ("P1_ZT_LOW", "P2_GAP_K3", "P4_QUAD_K3") and not bool(x.get("sys2_hits")):
+    if fl_ln not in ("P2_GAP_K3", "P4_QUAD_K3"):
         return False
     sd0 = str(x.get("fl_signal_date") or x.get("sys2_signal_date") or x.get("signal_date") or x.get("added_date") or "").strip()
     return bool(sd0 and count_trade_days_between(sd0, trade_date, idx_map) == 2)
@@ -2699,7 +2436,7 @@ def merge_dual_screener_into_pool(pool, s1_items, s2_pairs, trade_date, idx_map,
     grp_map = {
         "LOW_QI": "🥇四核1级·最强(低灯启)", "DI_TO_QI": "🥇四核1级·最强(底转启)",
         "ORTHO_QI": "🥈四核2级·次强(正交启)", "TU_DEEP": "🥉四核3级·次次强(强突)",
-        "TU_6L": "🥉四核3级·次次强(强突)", "PRIME_QI": "🏅四核4级·补位(纯启)", "COIL_PREP": "四核·观察",
+        "TU_6L": "🥉四核3级·次次强(强突)", "PRIME_QI": "🏅四核4级·补位(纯启)",
     }
 
     def _stamp_today_active(rec: dict, s_obj: dict, fallback_line: str = ""):
@@ -2728,7 +2465,7 @@ def merge_dual_screener_into_pool(pool, s1_items, s2_pairs, trade_date, idx_map,
             fl_h.append(fallback_line)
         if fl_h:
             prev_h = list(rec.get("fl_hits_saved") or [])
-            merged_h = sorted(set(prev_h + fl_h), key=lambda k: {"P2_GAP_K3": 1, "P4_QUAD_K3": 2, "P1_ZT_LOW": 3}.get(k, 9))
+            merged_h = sorted(set(prev_h + fl_h), key=lambda k: {"P2_GAP_K3": 1, "P4_QUAD_K3": 2}.get(k, 9))
             rec["fl_hits_saved"] = merged_h
             rec["fl_line"] = merged_h[0]
             rec["fl_signal_date"] = trade_date
@@ -2744,18 +2481,17 @@ def merge_dual_screener_into_pool(pool, s1_items, s2_pairs, trade_date, idx_map,
     _fl_grp_v40 = {
         "P2_GAP_K3": "👑P2跳空圣杯·头号高胜",
         "P4_QUAD_K3": "⚡P3起势·三核去磨叽",
-        "P1_ZT_LOW": "🥈P1首板低开·距压金刀",
     }
     for s in s1_items:
         code = str(s["code"]).strip()
         _fl_dir = list(s.get("_fl_direct_lines") or [])
         if _fl_dir:
-            _pri_map = {"P2_GAP_K3": 1, "P4_QUAD_K3": 2, "P1_ZT_LOW": 3}
+            _pri_map = {"P2_GAP_K3": 1, "P4_QUAD_K3": 2}
             _fl_dir = sorted(set(k for k in _fl_dir if k in _pri_map), key=lambda k: _pri_map[k])
         if _fl_dir:
             _main_fl = _fl_dir[0]
             _grp_fl = _fl_grp_v40.get(_main_fl, "四线主力")
-            _src_fl = "auto_sys2" if _main_fl == "P1_ZT_LOW" else ("auto_gap" if _main_fl == "P2_GAP_K3" else "auto")
+            _src_fl = "auto_gap" if _main_fl == "P2_GAP_K3" else "auto"
             fl_meta = {
                 "fl_line": _main_fl,
                 "fl_hits_saved": _fl_dir,
@@ -2764,9 +2500,6 @@ def merge_dual_screener_into_pool(pool, s1_items, s2_pairs, trade_date, idx_map,
                 "fl_r0_score": s.get("r0_score"),
                 "is_p1p2_dual": bool(s.get("is_p1p2_dual", False)),
             }
-            if _main_fl == "P1_ZT_LOW":
-                fl_meta["sys2_signal_date"] = trade_date
-                fl_meta["sys2_signal_close"] = s.get("close")
             pt = normalize_pool_type(s)
             if pt in V19_TIER1_POOLS:
                 fl_meta.update({
@@ -2848,40 +2581,7 @@ def merge_dual_screener_into_pool(pool, s1_items, s2_pairs, trade_date, idx_map,
             new_add.append(entry)
             by_code[code] = entry
 
-    for res, hits_list in s2_pairs:
-        code = str(res["code"]).strip()
-        clean_hits = [{k: v for k, v in h.items() if not str(k).startswith("_")} for h in hits_list]
-        ranked_h = _s2_rank_candidates(clean_hits)
-        best_h = ranked_h[0]
-        if best_h.get("sub_tag") == "F05_LOW_VAC":
-            continue
-        s2_grp = "👑首板纯锁筹·极强双冠" if best_h.get("sub_tag") == "F05_LOCK_VAC_DUAL" else "🔷首板纯锁·挂-2.5%深吸"
-        s2_meta = {
-            "sys2_hits": ranked_h,
-            "sys2_cond_ids": [h["cond_id"] for h in ranked_h],
-            "sys2_signal_date": trade_date,
-            "sys2_signal_close": best_h.get("close") or res.get("close"),
-            "sys2_score": best_h.get("final_score") or best_h.get("score"),
-        }
-        if code in by_code:
-            item = by_code[code]
-            already_s2_t1 = _is_prev_day_t1_item_py(item, trade_date, idx_map)
-            if not already_s2_t1:
-                item.update(s2_meta)
-            _stamp_today_active(item, res, "P1_ZT_LOW")
-        else:
-            entry = {
-                "code": code, "name": res["name"], "group": s2_grp, "source": "auto_sys2",
-                "added_date": trade_date, "hit_times": 1,
-                "v98_tag": s2_grp, "def_price": best_h.get("stop_hard_px"), "res_price": res.get("tom_res"),
-                **s2_meta,
-            }
-            _stamp_today_active(entry, res, "P1_ZT_LOW")
-            new_add.append(entry)
-            by_code[code] = entry
 
-    merged = new_add + pool
-    save_pool(merged)
     return merged
 
 def calc_pre_launch_distance_py(res: dict, deep_audit: dict, diag_6d: dict) -> dict:
@@ -2907,7 +2607,7 @@ def calc_pre_launch_distance_py(res: dict, deep_audit: dict, diag_6d: dict) -> d
     fl_hits = list(r.get("four_lines_hits") or fl_obj.get("hits") or [])
     fl_pri = str(fl_obj.get("primary") or "")
     pt = str(r.get("pool_type") or r.get("pool") or "DIAG")
-    if fl_hits or fl_pri in ("P1_ZT_LOW", "P2_GAP_K3", "P4_QUAD_K3") or pt in ("LOW_QI", "DI_TO_QI", "ORTHO_QI", "TU_DEEP", "TU_6L", "PRIME_QI"):
+    if fl_hits or fl_pri in ("P2_GAP_K3", "P4_QUAD_K3") or pt in ("LOW_QI", "DI_TO_QI", "ORTHO_QI", "TU_DEEP", "TU_6L", "PRIME_QI"):
         return {"eligible": False, "readiness": 100, "target_zone": "已启动", "gaps": [], "summary_cn": ""}
 
     pct_v = v98.to_float(r.get("pct"), 0.0)
@@ -3452,7 +3152,7 @@ def load_and_export_vault_risk_facts_py(state_obj: dict, vault_dir: str = "marke
 def attach_vault_risk_and_health_to_state_py(state_obj: dict, vault_dir: str = "market_data_vault") -> None:
     """
     V58.43 将 6 年库排雷字段、跨行业热点题材与数据源健康态透传至全池标的及 docs/data.json：
-      - 为 rows / auction_dual_core.items / kw_resonance_pool / anti_nuke_longleg_pool / xushi_tail_pool / dark_inflow_pool
+      - 为 rows / auction_dual_core.items / kw_resonance_pool / anti_nuke_longleg_pool / xushi_tail_pool
         挂载精简字段: unlock_30d_info, risk_ann_hit, cb_risk_info, ex_div_warn, matched_themes, ann_data_warning
       - 汇总 market_data_vault/source_health.json + ex_div_reconcile.json + gemini_intel_meta.source_health -> state_obj["data_source_health"]
       - 透传 hot_themes -> state_obj["hot_themes"]
@@ -3757,13 +3457,9 @@ def build_v34_four_lines_meta(res: dict, item: dict, cur_px: float, day_open_pct
     _prev_pct_now = float((res or {}).get("prev_day_pct") or 0.0)
     _is_zt_now = bool((res or {}).get("is_zt")) or (float((res or {}).get("pct") or 0.0) >= 9.5)
     _is_today_non_pure1b = bool(is_today_saved and (not is_fl_t1) and (not is_fl_t2) and (_b_cnt_now >= 2 or _zt3_now >= 2 or _prev_pct_now >= 9.5))
-    if _is_today_non_pure1b and "P1_ZT_LOW" in hits:
-        hits = [h for h in hits if h != "P1_ZT_LOW"]
-    if (is_fl_t1 or is_fl_t2) and bool((item or {}).get("sys2_hits")) and "P1_ZT_LOW" not in hits:
-        hits.append("P1_ZT_LOW")
-    _promoted_2b_t1 = bool((is_fl_t1 or is_fl_t2) and ("P1_ZT_LOW" in hits) and (_b_cnt_now >= 2 or _is_zt_now))
+    _promoted_2b_t1 = False
 
-    prio_order = {"P2_GAP_K3": 1, "P4_QUAD_K3": 2, "P1_ZT_LOW": 3}
+    prio_order = {"P2_GAP_K3": 1, "P4_QUAD_K3": 2}
     hits = sorted(set(h for h in hits if h in prio_order), key=lambda k: prio_order[k])
     primary = hits[0] if hits else ""
     prio = prio_order.get(primary, 9)
@@ -3842,7 +3538,7 @@ def build_v34_four_lines_meta(res: dict, item: dict, cur_px: float, day_open_pct
             })(v98.calc_v523_exit_pcts(atr_pct=(res or {}).get("atr_pct"), exit_code=eff_exit_code))),
             "max_hold_days": int(ex.get("max_hold_days", 2)),
         }
-    is_p1p2_flag = bool((not _promoted_2b_t1) and (_b_cnt_now <= 1) and (bool((res or {}).get("is_p1p2_dual")) or bool((item or {}).get("is_p1p2_dual")) or ((not is_fl_t1) and (not is_fl_t2) and ("P1_ZT_LOW" in hits) and float((res or {}).get("gap_pct") or 0.0) >= 1.0)))
+    is_p1p2_flag = False
     _p4_scr_cfg = ((lines_cfg.get("P4_QUAD_K3") or {}).get("screener") or {})
     _p4_ov05_lim = float(_p4_scr_cfg.get("elite_ov05_max", 10.0))
     _ov05_val_fl = v98.to_float((res or {}).get("ov05_fast"), v98.to_float((res or {}).get("ov05"), 99.0))
@@ -3901,7 +3597,7 @@ def build_v364_unified_badge_py(res: dict, fl_meta: dict, diag_6d: dict, lw_3lay
     is_thu_fri = tgt_dow in (4, 5)
     is_wed_to_fri = tgt_dow in (3, 4, 5)
 
-    short_fl_map = {"P1_ZT_LOW": "P1", "P2_GAP_K3": "P2", "P4_QUAD_K3": "P3"}
+    short_fl_map = {"P2_GAP_K3": "P2", "P4_QUAD_K3": "P3"}
     tier_rank, tier_badge, line_badge, play_style, win_pct, dd_cn = 4, "🥉观察", "🩺 诊股", "", 0.0, ""
 
     if primary and primary in fl_cfg:
@@ -3910,7 +3606,7 @@ def build_v364_unified_badge_py(res: dict, fl_meta: dict, diag_6d: dict, lw_3lay
             line_badge = "+".join(short_fl_map.get(h, h) for h in hits[:2])
         else:
             line_badge = str(lc.get("badge") or primary)
-        play_style = str(lc.get("play_style") or ("⚡快刀" if primary == "P1_ZT_LOW" else "🌊宜波段"))
+        play_style = str(lc.get("play_style") or "🌊宜波段")
         win_pct = float(lc.get("win_pct") or 60.5)
         dd_cn = str(lc.get("dd_cn") or "")
         if primary == "P2_GAP_K3":
@@ -4841,6 +4537,27 @@ def build_v567_xushi_tail_pool_py(state_obj: dict) -> None:
             print(f"🌊 [V56.7 尾盘蓄势] 构建完成: 模式={xs_meta['active_mode']} | 选出 {len(xs_pool)} 只 (高亮 {xs_meta['clean_cnt']} / 灰显 {xs_meta['gray_cnt']}) | 3日换手={xs_meta['t10_turn_3d']}% g60={xs_meta['t10_g60_3d']}%", flush=True)
             return
 
+        # 方案A铁律：非交易日或交易日非 14:30~15:00 尾盘窗口（含 15:00 收盘后），直接清空尾盘池，绝不残留过期尾盘票！
+        _bj_now_xs = datetime.datetime.utcnow() + datetime.timedelta(hours=8)
+        _hm_xs = _bj_now_xs.strftime("%H:%M")
+        _is_tail_win_xs = (_bj_now_xs.weekday() < 5) and ("14:30" <= _hm_xs < "15:00")
+        if not _is_tail_win_xs:
+            state_obj["xushi_tail_pool"] = []
+            state_obj["xushi_tail_meta"] = {
+                "version": "V56.7",
+                "trade_date": td,
+                "updated_at": _bj_now_xs.strftime("%Y-%m-%d %H:%M:%S"),
+                "count": 0,
+                "clean_cnt": 0,
+                "gray_cnt": 0,
+                "raw_pool_cnt": 0,
+                "active_mode": "非尾盘时段已清空",
+                "mode_key": "M3_DEFENSE",
+                "mode_reason": "方案A：仅交易日 14:30~15:00 保留尾盘候选，其余时段自动清空",
+            }
+            print(f"🧹 [V56.7 尾盘清零] 当前北京时间 {_hm_xs} 非尾盘窗口(14:30~15:00)，已彻底清空 xushi_tail_pool", flush=True)
+            return
+
         # --watch / push 保鲜模式：仅保留【今日同日】xushi_tail_pool（严禁把上周五等跨日旧票当今日尾盘池展示！）
         _prev_td = str((prev_meta or {}).get("trade_date") or "")[:10]
         _same_day_pool = [
@@ -5265,7 +4982,6 @@ def render_outputs(state_obj, charts_map):
     state_obj = apply_v496_news_lhb_and_yesterday_py(state_obj)
     state_obj = attach_pre_launch_pool_to_state(state_obj)
     export_daily_anchor_lite_json(state_obj); export_xushi_401_base_json(state_obj)
-    state_obj.pop("dark_inflow_pool", None)
     state_obj.pop("steady_box_pool", None)
     attach_phase2_auction_dual_core_py(state_obj)
     attach_v525_s_tier_defense_py(state_obj)
@@ -5423,7 +5139,6 @@ def main():
     now_str = now_bj.strftime("%m-%d %H:%M")
     now_full_ts = now_bj.strftime("%Y-%m-%d %H:%M:%S")
     from_open = v98.calc_from_open(now_bj)
-    purge_deprecated_repo_files()
     diag_req_codes = pop_diag_req_codes()
 
     _idx_qts = v98.fetch_qt_batch(["sh000001", "sh000852"])
@@ -5719,7 +5434,6 @@ def main():
 
     plugins_manifest = {
         "sys1": v98.get_sys1_plugin_manifest(),
-        "sys2": _s2_get_manifest(),
     }
 
     if not pool:
@@ -6059,7 +5773,7 @@ def main():
 
         # 先计算连续健康体检分并写入 res["focus_score"]，彻底杜绝自选股底座分=0/验老王仅35分 Bug！
         health_sc = calc_continuous_health_score_py(res)
-        focus_sc = int(res.get("focus_score") or 0) if pt == "COIL_PREP" else (
+        focus_sc = (
             min(int(res.get("focus_score") or 0) or health_sc, 25) if res.get("has_fatal_risk")
             else max(int(res.get("focus_score") or 0), health_sc)
         )
@@ -6092,60 +5806,9 @@ def main():
                 sys1_card["headline"] = "🔎 自选体检 · 暂未命中四核（可切首板视角看）"
                 sys1_card["plain_diag"]["action_line"] = "当前走势暂未触发四核波段开仓信号（不占主战仓位），可点顶部「🔷 用首板与起爆看」做另一套独立5图体检。"
 
-        # 2) 插件二：🔷 首板与起爆 V19.3 独立自描述卡片（一字不改核心参数，独立 5 图与标尺）
-        recent_dark_3d = lw_eng.get_recent_daily_for_sys2(lw_hist, code, max_days=3)
         intraday_pts = lw_eng.get_intraday_points(lw_hist, code, trade_date)
         bs_info = bs_map.get(code)
-        sys2_card = _s2_analyze_card(
-            df_ohlcv=df_stock, q=rt or res,
-            sh_bull20=sh_macro["sh_bull20"], sh_ma60_safe=sh_macro["sh_ma60_safe"],
-            mkt_up_ok=sh_macro["mkt_up_ok"], nuke_safe=sh_macro["nuke_safe"],
-            recent_dark_3d=recent_dark_3d, intraday_pts=intraday_pts, lw_eval=lw_3layer,
-            is_t1_watch=s2_t1_watch, saved_hits=s2_saved_hits,
-            sig_close=v98.to_float(item.get("sys2_signal_close"), 0.0),
-            is_holding=is_holding and (hold_info["strategy_id"] == "sys2_v193"),
-            hold_info=hold_info, f05_exit_mode=F05_EXIT_MODE,
-            force_chart=True,  # 为池内所有股票（含自选/持仓）都产出独立首板起爆5图，切换视角零卡顿！
-            black_swan_info=bs_info,
-            sys2_gate=sh_macro,
-        )
-
-        # V27.5 485万根实测首板纯锁终审校准：挂 -2.5% 深水低吸(禁>+0.5%或<-3.5%) · 4日撑压闭环(胜52.4%·PF2.69·回撤-3.3%·6/6正)
-        if isinstance(sys2_card, dict) and sys2_card.get("matched"):
-            _s2_ref = v98.to_float(item.get("sys2_signal_close"), 0.0) if s2_t1_watch else cur_px_now
-            _r_s2 = v98.get_pool_rule("S2")
-            if _s2_ref > 0 and isinstance(sys2_card.get("ruler"), dict) and not (is_holding and hold_info["strategy_id"] == "sys2_v193"):
-                _b2_flr = round(_s2_ref * v98._pct_to_ratio(_r_s2["buy_floor_pct"]), 2)
-                _b2_lim = round(_s2_ref * v98._pct_to_ratio(_r_s2["limit_buy_pct"]), 2)
-                _b2_ban = round(_s2_ref * v98._pct_to_ratio(_r_s2["chase_ban_pct"]), 2)
-                _stp2 = round(_b2_lim * v98._pct_to_ratio(_r_s2["stop_pct"]), 2)
-                _s2_sell_lo = round(_b2_lim * v98._pct_to_ratio(_r_s2["be_arm_pct"]), 2)
-                _s2_sell_hi = round(_b2_lim * v98._pct_to_ratio(_r_s2["tp_cap_pct"]), 2)
-                _s2_ru = sys2_card["ruler"]
-                _s2_ru["stop_line"] = _stp2
-                _s2_ru["buy_lo"] = _b2_flr
-                _s2_ru["buy_hi"] = _b2_lim
-                _s2_ru["target_buy_px"] = _b2_lim
-                _s2_ru["sell_lo"] = _s2_sell_lo
-                _s2_ru["sell_hi"] = _s2_sell_hi
-                _s2_ru["items"] = [
-                    {"key": "stop", "label": f"🔴 硬止损({_r_s2['stop_pct']:.1f}%)", "price": _stp2, "copy": f"{_stp2:.2f}", "tone": "bad"},
-                    {"key": "dip_lo", "label": f"🟢 深水挂吸({_r_s2['limit_buy_pct']:.1f}%)", "price": _b2_lim, "copy": f"{_b2_lim:.2f}", "tone": "good"},
-                    {"key": "dip_hi", "label": f"🚫 高开弃买({_r_s2['chase_ban_pct']:+.1f}%)", "price": _b2_ban, "copy": f"{_b2_ban:.2f}", "tone": "warn"},
-                    {"key": "tp", "label": f"🎯 保本/高抛(+{_r_s2['be_arm_pct']:.1f}%)", "price": _s2_sell_lo, "copy": f"{_s2_sell_lo:.2f}", "tone": "hi"},
-                ]
-                sys2_card["chase_ban_px"] = _b2_ban
-                sys2_card["v23_track_cn"] = f"V28.3首板轻仓{_r_s2['pos_pct_default']}%：挂{_r_s2['limit_buy_pct']:.1f}%深水低吸({_r_s2['chase_ban_pct']:+.1f}%或<{_r_s2['buy_floor_pct']:.1f}%弃) · {_r_s2['max_hold_days']}日撑压/卖半骑龙"
-
-        # 更新 pool 中 SYS2 实时命中记录（不覆盖 SYS1 字段）
-        if sys2_card and sys2_card.get("matched") and sys2_card.get("sys2_hits") and (not s2_t1_watch):
-            clean_h2 = [{k: v for k, v in h.items() if not str(k).startswith("_")} for h in sys2_card["sys2_hits"]]
-            item["sys2_hits"] = clean_h2
-            item["sys2_cond_ids"] = [h["cond_id"] for h in clean_h2]
-            item["sys2_signal_date"] = trade_date
-            item["sys2_signal_close"] = clean_h2[0].get("close")
-            s2_sig_date = trade_date
-            pool_dirty = True
+        sys2_card = None
 
         # 3) V19.4 全维度筹码与盘口深度体检（两套策略 + 自选通用，24档筹码峰图写入 charts.json）
         primary_ruler = (sys2_card.get("ruler") if (sys2_card and sys2_card.get("matched") and (pt not in v98.V19_CORE_POOLS)) else sys1_card.get("ruler"))
@@ -6204,7 +5867,7 @@ def main():
             gain60=res.get("gain60"), pos_250=res.get("pos_250"), pct=res.get("pct"),
         )
         _is_formal_3l = bool(((res.get("four_lines") or {}).get("hits") or []))
-        s1_cap = 100 if (_is_formal_3l or (pt in v98.V19_CORE_POOLS)) else (65 if pt in ("KW_RES", "BOX_BREAK", "GAP_BREAK", "COIL_PREP") else 59)
+        s1_cap = 100 if (_is_formal_3l or (pt in v98.V19_CORE_POOLS)) else (65 if pt in ("KW_RES", "GAP_BREAK") else 59)
         if (not _is_formal_3l) and sys1_card.get("status") == "REJECT":
             s1_cap = min(s1_cap, 40 if (pt in v98.V19_CORE_POOLS) else 35)
         rank_sc = int(min(max(int(sys1_card.get("rank_score") or focus_sc) + hub_delta, 0), s1_cap))
@@ -6510,7 +6173,6 @@ def main():
     _tclk_sum = calc_target_trade_clock_py(trade_date, now_bj=now_bj)
     _tgt_wd_sum = int(_tclk_sum.get("target_wd") or now_bj.isoweekday())
     _fl_sum = {
-        "P1_ZT_LOW": {"cnt": 0, "usable_cnt": 0, "observe_cnt": 0, "open_ok": 0},
         "P2_GAP_K3": {"cnt": 0, "usable_cnt": 0, "observe_cnt": 0, "open_ok": 0, "k_ready": False},
         "P4_QUAD_K3": {"cnt": 0, "usable_cnt": 0, "observe_cnt": 0, "open_ok": 0, "k_ready": False},
         "weekday": now_bj.isoweekday(),
@@ -6633,7 +6295,6 @@ def main():
             "----------------------------------------------------------------",
             "【2. 纯三线选股与盘口状态快照】",
             f"  交易基准日 : {trade_date} | 时段: {time_phase} | 上证: {state_obj.get('sh_close')} ({state_obj.get('sh_pct')}%)",
-            f"  P1首板回踩 : 可用 {_fl_sum['P1_ZT_LOW']['usable_cnt']} 只 / 观察 {_fl_sum['P1_ZT_LOW']['observe_cnt']} 只",
             f"  P2跳空强势 : 可用 {_fl_sum['P2_GAP_K3']['usable_cnt']} 只 / 观察 {_fl_sum['P2_GAP_K3']['observe_cnt']} 只",
             f"  P3起势主线 : 可用 {_fl_sum['P4_QUAD_K3']['usable_cnt']} 只 / 观察 {_fl_sum['P4_QUAD_K3']['observe_cnt']} 只",
             f"  明暗盘覆盖 : {state_obj.get('lw_status')} (最新时间戳: {lw_last_ts or '无'})",

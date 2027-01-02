@@ -665,7 +665,7 @@ def evaluate_holding_v262(h_item, pool_item, row_meta, qt, wash, news_swan, hold
         exit_code = "SW3_MA5_H35"
     sw_tag = "FAST_T1次日快刀" if exit_code == "FAST_T1" else ("SW2两日替补" if exit_code == "SW2_MA5_H35" else "SW3三剑主仓")
     _p3_tag_hm = "💎P3轻套四核" if bool(fl_meta.get("is_p4_elite_ov10")) else "⚡P3三核起势"
-    line_cn = {"P2_GAP_K3": "👑P2跳空", "P4_QUAD_K3": _p3_tag_hm, "P1_ZT_LOW": "🥈P1首板"}.get(pri_line, f"🛡️{sw_tag}")
+    line_cn = {"P2_GAP_K3": "👑P2跳空", "P4_QUAD_K3": _p3_tag_hm}.get(pri_line, f"🛡️{sw_tag}")
 
     if is_zt:
         return {
@@ -945,82 +945,6 @@ def scan_intraday_mainboard_hunters_v49(
 
     all_ob_codes = list(dict.fromkeys(pool_codes + hunter_cands))
     ob5_map = fetch_tx_ob5_map_v497(all_ob_codes)
-
-    # -------------------------------------------------------------------------
-    # 通道 ⓪：[09:35~10:15] 🔥P1纯首板高开上攻+1.5%确认买（V51.2 参数直读 v51_unified_combat_ssot）
-    # -------------------------------------------------------------------------
-    if in_p1_relay_win:
-        _relay_wds = set(int(w) for w in (v51.get("p1_relay_weekdays") or [1, 2, 3, 4]))
-        try:
-            _td_dt = datetime.datetime.strptime(trade_date[:10], "%Y-%m-%d")
-            _is_mon_thu = ((_td_dt.weekday() + 1) in _relay_wds)
-        except Exception:
-            _is_mon_thu = ((datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))).weekday() + 1) in _relay_wds)
-        mb_d = market_breadth if isinstance(market_breadth, dict) else {}
-        _zt_c = int(mb_d.get("zt_cnt") or mb_d.get("limit_up_cnt") or 0)
-        _dt_c = int(mb_d.get("dt_cnt") or mb_d.get("limit_down_cnt") or 0)
-        _warm_zt_min = int(v51.get("p1_warm_zt_min", 45))
-        _warm_dt_max = int(v51.get("p1_warm_dt_max", 15))
-        _low_g60_max = float(v51.get("pos_tier_low_max_g60", 15.0))
-        _ov_light_max = float(v51.get("ov05_light_max", 15.0))
-        _ho_min = float(v51.get("p1_high_open_min_pct", 1.0))
-        _ho_max = float(v51.get("p1_high_open_max_pct", 5.5))
-        _cf_mult = float(v51.get("p1_confirm_mult", 1.015))
-        _cf_max_chg = float(v51.get("p1_confirm_max_chg_pct", 6.2))
-        _ho_outer_min = float(v51.get("high_open_outer_min", 52.0))
-        _ho_hsl_max = float(v51.get("high_open_hsl_max", 10.0))
-        if _is_mon_thu and _zt_c >= _warm_zt_min and _dt_c < _warm_dt_max:
-            for c in pool_codes:
-                rm = rows_by_code.get(c) or {}
-                fl = rm.get("four_lines") or {}
-                if str(fl.get("primary") or "") != "P1_ZT_LOW":
-                    continue
-                if fl.get("promoted_2b") or int(fl.get("board_cnt") or rm.get("board_cnt") or 0) >= 2:
-                    continue
-                ex_d = str(rm.get("exec_date") or "")[:10]
-                if ex_d and ex_d > trade_date:
-                    continue
-                nm = str(rm.get("name") or c)
-                ind_s = str(rm.get("real_industry") or rm.get("hy_name") or "")
-                if _is_blocked(c, nm, ind_s):
-                    continue
-                anc = anchor_map.get(c)
-                g60_p1 = v98.to_float(rm.get("gain60"), float(anc[8]) if isinstance(anc, list) and len(anc) > 8 else 99.0)
-                ov05_p1 = v98.to_float((rm.get("deep_audit") or {}).get("ov_0_5_pct"), float(anc[5]) if isinstance(anc, list) and len(anc) > 5 else 99.0)
-                if g60_p1 >= _low_g60_max or ov05_p1 > _ov_light_max:
-                    continue
-                ob = ob5_map.get(c)
-                if not ob or ob["price"] <= 0 or ob["prev_close"] <= 0 or ob["open"] <= 0:
-                    continue
-                hsl_p1 = float(ob.get("hsl") or 0.0)
-                if hsl_p1 > 0 and hsl_p1 >= _ho_hsl_max:
-                    continue
-                px, prev_c, op_p, low_p = ob["price"], ob["prev_close"], ob["open"], ob["low"]
-                op_pct = (op_p - prev_c) / prev_c * 100.0
-                if not (_ho_min <= op_pct <= _ho_max):
-                    continue
-                # 若高开后砸回 <= 0% 昨收，当日永久拉黑不推（6年 OOS PF 仅 0.56）
-                if low_p <= prev_c * 1.0005 or px <= prev_c:
-                    hunter_pushed[c] = {"pattern": "P1_HIGH_OPEN_BLACKLIST", "px": round(px, 2), "hm": now_hm}
-                    continue
-                confirm_px = round(op_p * _cf_mult, 2)
-                max_chase_px = round(prev_c * (1.0 + _cf_max_chg / 100.0), 2)
-                if px >= confirm_px and px <= max_chase_px:
-                    nf = v98.fetch_native_intraday_flow_fast(c, prev_c) if hasattr(v98, "fetch_native_intraday_flow_fast") else {}
-                    vwap = float((nf or {}).get("vwap") or 0.0)
-                    outer_r = float((nf or {}).get("outer_ratio") or 0.0)
-                    if (vwap <= 0 or px >= vwap) and outer_r >= _ho_outer_min:
-                        chg = (px - prev_c) / prev_c * 100.0
-                        ladder = format_ob5_ladder_v497(ob, side="buy", target_px=px)
-                        hunter_pushed[c] = {"pattern": "P1_HIGH_OPEN_CONFIRM_15", "px": round(px, 2), "hm": now_hm}
-                        pt_b = v98.classify_pos_tier_v51(g60_p1)["badge"] if hasattr(v98, "classify_pos_tier_v51") else "🟢低位"
-                        out_msgs.append((
-                            97,
-                            f"🔥 [P1高开+{(_cf_mult-1)*100:.1f}%确认买·{pt_b}] {nm}({c}) {px:.2f}({chg:+.1f}%)",
-                            f"- **V51.2 6年实证**：温热/强市(昨涨停`{_zt_c}`/跌停`{_dt_c}`)周一~四 · {pt_b}(g60 `{g60_p1:+.1f}%`/近套 `{ov05_p1:.1f}%`/换手 `{hsl_p1:.1f}%`) · 今开 `{op_p:.2f}`(`{op_pct:+.2f}%`) 稳站均价(`{vwap:.2f}`)并突破确认价 **`{confirm_px:.2f}`**（外盘 `{outer_r:.0f}%` · 6年OOS胜 **74.6%/PF3.65/大面仅13.6%**）\n"
-                            f"- **五档买单阶梯**：{ladder}\n"
-                            f"- **退出纪律**：SW3 或 WIDE_DRAGON（封涨停锁仓格局，不封次日 +{v98.calc_v523_exit_pcts(atr_pct=rm.get('atr_pct'))['split_half_pct']:.1f}% 卖半 / "                            f"+{v98.calc_v523_exit_pcts(atr_pct=rm.get('atr_pct'))['mech_full_tp_pct']:.0f}% 全清，ATR尾盘 {v98.calc_v523_exit_pcts(atr_pct=rm.get('atr_pct'))['close_stop_pct']:.1f}% 砍）",
-                        ))
 
     # -------------------------------------------------------------------------
     # 通道 ④：[14:45~14:56] 🟢P2跳空强势·尾盘缩量(<=0.95x昨额)走低(-4%~0%)稳守MA10黄金窗（严禁P1/P3）

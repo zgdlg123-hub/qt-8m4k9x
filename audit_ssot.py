@@ -465,7 +465,7 @@ def main():
     leftover_blocks = [k for k in purged_blocks if k in sr]
     check(len(leftover_blocks) == 0, f"strategy_rules.json 已物理清除 14 块旧版冗余配置块 (残留={leftover_blocks})")
 
-    deprecated_root = [f for f in ("backtest_v18_wide.py", "build_android_project.py", "diag_p1_gates.py") if os.path.isfile(os.path.join(BASE_DIR, f))]
+    deprecated_root = [f for f in ("backtest_v18_wide.py", "build_android_project.py", "diag_p1_gates.py", "MAP.md") if os.path.isfile(os.path.join(BASE_DIR, f))]
     check(len(deprecated_root) == 0, f"仓库根目录废弃旧文件已物理清除 (残留={deprecated_root})")
 
     fl_lines = (sr.get("four_lines") or {}).get("lines") or {}
@@ -477,21 +477,17 @@ def main():
     p4_scr = p4_cfg.get("screener") or {}
 
     check(
-        int(p1_cfg.get("need_k", -1)) == 0
+        ("P1_ZT_LOW" not in fl_lines)
         and int(p2_cfg.get("need_k", -1)) == 0
         and int(p4_cfg.get("need_k", -1)) == 0
         and p4_cfg.get("require_non_freeze") is False,
         "三线 need_k 全部清零(零同日共振死锁) 且 P3起势 require_non_freeze=False",
     )
     check(
-        abs(float(p1_scr.get("ov05_max", 0)) - 22.0) < 1e-6
-        and abs(float(p1_scr.get("gain60_max", 0)) - 25.0) < 1e-6
-        and int(p1_scr.get("quota_top_n", 0)) == 12
-        and int(p1_scr.get("min_zt90", -1)) == 0
-        and p1_scr.get("ban_new_high60") is False
-        and p1_scr.get("strict_pure_first_board") is True
-        and abs(float(p1_scr.get("float_mv_max_yi", 0)) - 80.0) < 1e-6,
-        "P1 首板回踩已对齐6年全主板穷举冠军参数 (ov05<=22% / gain60<=25% / 换手<=10% / quota=12 / 纯首板锁死)",
+        ("P1_ZT_LOW" not in fl_lines)
+        and ("USE_SYS2" not in wd_txt)
+        and ("line_p1_zt_mask" not in core_txt),
+        "已退役 P1首板(P1_ZT_LOW / USE_SYS2 / line_p1_zt_mask) 全栈物理清零无残留",
     )
     check(
         abs(float(p2_scr.get("ov05_max", 0)) - 18.0) < 1e-6
@@ -522,7 +518,7 @@ def main():
     # [7/22] 纯三线双硬闸 × 纯首板2连板硬隔离 × 核心UI防炸护栏
     # =========================================================================
     print("\n=== [7/22] 纯三线双硬闸 × 纯首板2连板硬隔离 × 核心UI护栏 ===")
-    has_pure_3lines = (set(fl_lines.keys()) == {"P1_ZT_LOW", "P2_GAP_K3", "P4_QUAD_K3"})
+    has_pure_3lines = (set(fl_lines.keys()) == {"P2_GAP_K3", "P4_QUAD_K3"})
     fl_root = sr.get("four_lines") or {}
     check(
         has_pure_3lines
@@ -531,8 +527,7 @@ def main():
         "纯三线(P1/P2/P4)水下吃肉>=6.0%&收盘距压>=4.0%双硬闸正向对齐",
     )
     check(
-        "board_cnt == 1" in core_txt
-        and "_zt_like_strict" in core_txt
+        "_zt_like_strict" in core_txt
         and "zt_cnt3" in core_txt
         and "promoted_2b" in wd_txt
         and "isPromoted2B" in html_txt,
@@ -675,9 +670,8 @@ def main():
         "后端 4 端(core/wd/hold/auction) 已全部接入 v51_unified_combat_ssot 与低中位档位函数",
     )
     check(
-        "high_open_hsl_max" in hold_txt
-        and "ov05_light_max" in hold_txt,
-        "hold_monitor.py 已启用 P1 高开窗口(09:35~10:15)换手与轻套硬校验",
+        "P1_ZT_LOW" not in hold_txt,
+        "hold_monitor.py 已物理清除退役 P1 高开窗口死代码",
     )
     check(
         "function getV51CombatSsot" in html_txt
@@ -735,7 +729,7 @@ def main():
         and "[灰·重盘>80亿]" in str((dc_cfg.get("gray_labels") or {}).get("heavy_mv") or "")
         and bool(p2_sec.get("enabled"))
         and int(p2_sec.get("top_n") or 0) == 3
-        and len(cards_8) == 7,
+        and len(cards_8) == 5,
         "strategy_rules.json 已固化 phase2_empirical_ssot + V52 (竞价双核6000万/换手12%/4灰显[灰·重盘>80亿] + P2同板块前3 + 7卡真源)",
     )
     check(
@@ -748,8 +742,7 @@ def main():
     )
     check(
         "repeat(4, minmax(0, 1fr))" in html_txt
-        and "💎P1+P2双响" in html_txt
-        and "🔥 多票共振日" in html_txt
+                and "🔥 多票共振日" in html_txt
         and "v50-gray-row" in html_txt,
         "dashboard_template.html 已对齐阶段二双响徽章、多票共振日与灰显样式",
     )

@@ -1042,8 +1042,7 @@ function pushStockPoolToTopic001V49(isAuto = false) {
 
   const buildPoolTagsV556 = (c, row, adRec, kwRec, anRec, hRec, lineKey, xsRec) => {
     const tags = [];
-    if (lineKey === "P1_ZT_LOW") tags.push("P1首板");
-    else if (lineKey === "P2_GAP_K3") tags.push("P2跳空");
+        if (lineKey === "P2_GAP_K3") tags.push("P2跳空");
     else if (lineKey === "P4_QUAD_K3") tags.push("P3微盘");
     if (kwRec) tags.push("关键词共振");
     if (anRec) {
@@ -1082,7 +1081,7 @@ function pushStockPoolToTopic001V49(isAuto = false) {
     const uv = evalUnifiedBuyVerdictV51(c);
     const hsl = Number(qt.hsl ?? row.turnover ?? row.hsl ?? 0);
     const cohort = detectCohortV49(row);
-    const lineRank = lineKey === "P2_GAP_K3" ? 3 : (lineKey === "P4_QUAD_K3" ? 2 : (lineKey === "P1_ZT_LOW" ? 1 : 0));
+    const lineRank = lineKey === "P2_GAP_K3" ? 3 : (lineKey === "P4_QUAD_K3" ? 2 : 0);
     const od = (!h && lineKey) ? getOpenDecisionBreakdown(c, row, qt) : null;
     const it = {
       code: c,
