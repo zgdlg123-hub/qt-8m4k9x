@@ -1,5 +1,5 @@
 {
-  "updated_at": "2027-01-02 09:15:35",
+  "updated_at": "2027-01-02 09:43:48",
   "trade_date": "2026-12-31",
   "open": [
     {
@@ -803,14 +803,6 @@
       "avg_ret": 0.03,
       "total_ret": -0.04,
       "max_dd": -4.82
-    },
-    "P1_ZT_LOW": {
-      "trades": 25,
-      "wins": 12,
-      "win_rate": 48.0,
-      "avg_ret": 0.16,
-      "total_ret": 3.03,
-      "max_dd": -9.77
     },
     "P4_QUAD_K3": {
       "trades": 11,
