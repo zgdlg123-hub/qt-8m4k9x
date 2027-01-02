@@ -3106,7 +3106,6 @@ html[data-theme="smartisan_os"] .x401-score-pill.lo { color: #b91c1c; }
   background: var(--inset);
   border: 1px dashed var(--border);
 }
-
 </style>
 </head>
 <body class="v50-page-radar">
@@ -27692,15 +27691,7 @@ function renderPaperTradeModalV5831() {
     XS401.scanTime = "";
     XS401.scannedCnt = 0;
     XS401.focusCode = "";
-    try {
-      [
-        LS_XS401_CACHE_KEY,
-        "DWL_V5839_XUSHI401_RESULTS",
-        "DWL_V5839_XUSHI401_CACHE_V3",
-        "DWL_V5839_XUSHI401_CACHE_V2",
-        "DWL_V5839_XUSHI401_CACHE"
-      ].forEach((k) => { try { localStorage.removeItem(k); } catch (_) {} });
-    } catch (_) {}
+    try { localStorage.removeItem(LS_XS401_CACHE_KEY); } catch (_) {}
   }
 
   function _ensureStyles() {
@@ -28546,9 +28537,7 @@ function renderPaperTradeModalV5831() {
   window.closeXushi401TriChartsV5839 = closeXushi401TriChartsV5839;
   window.renderXushi401SubBarV5839 = renderXushi401SubBarV5839;
   window.renderXushi401WorkspaceV5839 = renderXushi401WorkspaceV5839;
-  if (!isXushi401TailWindowOpenV5839()) _clearCacheAndState();
 })();
-
 </script>
 </body>
 </html>
