@@ -522,22 +522,6 @@ function buildV496CardExtraStripHtml(code, suppressAlphaHype = false) {
     tags.push(`<span class="sc2-tag wrap-tag" style="background:rgba(245,158,11,.18);color:#fde047;border:1px solid rgba(245,158,11,.42);" title="${esc(hb.exitCn || "")}">📏退出尺:${esc(hb.exitShort)}</span>`);
   }
 
-  // 昨日回顾专属指标：昨选来源 / 昨基准价 / 今09:25开盘% / 现价涨跌% / 是否入带
-  if (V49.masterPool === "YEST_3LINE" || V49.masterPool === "YEST_HUNTER" || V49.masterPool === "YEST_ALL") {
-    const y3 = (V49.yesterday3LineSnap || []).find(x => normalizeCode6(x && x.code) === c);
-    const yh = (V49.yesterdayHunterArchive || {})[c];
-    const row = findRowByCodeV49(c) || {};
-    const qt = V49.liveQt[c] || {};
-    const srcParts = [];
-    if (y3) srcParts.push(`三线:${y3.source_cn || "3线"}`);
-    if (yh) srcParts.push(`猎手:${(HUNTER_6Y_BENCHMARKS_SSOT[yh.primaryKey] && HUNTER_6Y_BENCHMARKS_SSOT[yh.primaryKey].shortCn) || yh.primaryKey || "猎手"}`);
-    const refPx = Number((y3 && y3.ref_price) || (yh && yh.patterns && yh.patterns[yh.primaryKey] && yh.patterns[yh.primaryKey].hitPx) || row.prev_close || qt.prevClose || 0);
-    const prevC = Number(qt.prevClose || row.prev_close || refPx || 0);
-    const opPct = (prevC > 0 && qt.open > 0) ? ((qt.open - prevC) / prevC * 100) : (row.day_open_pct != null ? Number(row.day_open_pct) : null);
-    const od = (typeof getOpenDecisionBreakdown === "function") ? getOpenDecisionBreakdown(c, row, qt) : null;
-    const bandSt = od ? (od.allowTodayBuy ? "✅已入带" : (opPct != null && opPct > 0.5 ? "🚫高开弃" : "⚪观察")) : "⚪复盘";
-    tags.push(`<span class="sc2-tag" style="background:rgba(168,85,247,.16);color:#d8b4fe;">📅${esc(srcParts.join("+") || "昨选")} · 昨基${refPx > 0 ? refPx.toFixed(2) : "--"} · 开${opPct != null ? (opPct >= 0 ? "+" : "") + opPct.toFixed(1) + "%" : "--"} · ${bandSt}</span>`);
-  }
 
   // V51.4 可点击买点加分标签 + 10大红牌风险标签（点击直达评价说明书）
   const ev514 = (typeof getStockEvalTagsV514 === "function") ? getStockEvalTagsV514(c, rowC, V49.liveQt && V49.liveQt[c]) : null;
@@ -879,7 +863,7 @@ function buildSentinelOb5MiniHtmlV496(it) {
 
 /* 前端 60s 静默轮询财联社/东财7x24电报 + 在持股触发立即穿透冷却推送语音&微信急警 */
 async function pollRealtimeNewsV496() {
-  if (document.visibilityState === "hidden" || V49.allRefreshing || V49.darkScanning || V49.hunterScanning) return;
+  if (document.visibilityState === "hidden" || V49.allRefreshing || V49.hunterScanning) return;
   try {
     const url = `https://np-listapi.eastmoney.com/comm/web/getNewsByColumns?client=web&biz=web_news_col&column=350&order=1&needInteractData=0&page_index=1&page_size=40&_=${Date.now()}`;
     const ctrl = new AbortController();
@@ -1056,7 +1040,7 @@ function pushStockPoolToTopic001V49(isAuto = false) {
     : [];
   const codes = Array.from(new Set(rawCodes.map(normalizeCode6).filter(Boolean)));
 
-  const buildPoolTagsV556 = (c, row, adRec, kwRec, anRec, sgRec, diRec, hRec, lineKey, xsRec) => {
+  const buildPoolTagsV556 = (c, row, adRec, kwRec, anRec, hRec, lineKey, xsRec) => {
     const tags = [];
     if (lineKey === "P1_ZT_LOW") tags.push("P1首板");
     else if (lineKey === "P2_GAP_K3") tags.push("P2跳空");
@@ -1073,8 +1057,6 @@ function pushStockPoolToTopic001V49(isAuto = false) {
     }
     if (xsRec) tags.push("14:50尾盘蓄势");
     if (adRec) tags.push("竞价双核");
-    if (diRec) tags.push("水下暗吸");
-    if (sgRec) tags.push("浅水金矿");
     if (hRec) tags.push("严苛追击");
     return tags.length ? Array.from(new Set(tags)).join("/") : "选股池";
   };
@@ -1091,10 +1073,8 @@ function pushStockPoolToTopic001V49(isAuto = false) {
     const anRec = (V49.antiNukeLongLegMap && V49.antiNukeLongLegMap[c]) || null;
     const xsRec = (V49.xushiTailMap && V49.xushiTailMap[c]) || null;
     const smRec = (V49.shadowMap && V49.shadowMap[c]) || null;
-    const sgRec = null;
-    const diRec = (V49.darkInflowMap && V49.darkInflowMap[c]) || null;
-    const px = Number(qt.price || row.price || (kwRec && kwRec.price) || (anRec && anRec.price) || (xsRec && xsRec.price) || (diRec && diRec.price) || (sgRec && sgRec.price) || anc.c || (adRec && adRec.prev_close) || (smRec && smRec.prev_close) || 0);
-    const prevC = Number(qt.prevClose || row.prev_close || (kwRec && kwRec.prev_close) || (anRec && anRec.prev_close) || (xsRec && xsRec.prev_close) || (diRec && diRec.prev_close) || (sgRec && sgRec.prev_close) || anc.c || (adRec && adRec.prev_close) || (smRec && smRec.prev_close) || px);
+    const px = Number(qt.price || row.price || (kwRec && kwRec.price) || (anRec && anRec.price) || (xsRec && xsRec.price) || anc.c || (adRec && adRec.prev_close) || (smRec && smRec.prev_close) || 0);
+    const prevC = Number(qt.prevClose || row.prev_close || (kwRec && kwRec.prev_close) || (anRec && anRec.prev_close) || (xsRec && xsRec.prev_close) || anc.c || (adRec && adRec.prev_close) || (smRec && smRec.prev_close) || px);
     const vwap = Number(qt.vwap || row.live_vwap || px);
     const chg = prevC > 0 && px > 0 ? ((px - prevC) / prevC) * 100 : Number(qt.chg || row.change_pct || (anRec && anRec.pct) || (adRec && adRec.pct) || 0);
     const lineKey = detectThreeLineKeyV49(row);
@@ -1104,12 +1084,11 @@ function pushStockPoolToTopic001V49(isAuto = false) {
     const cohort = detectCohortV49(row);
     const lineRank = lineKey === "P2_GAP_K3" ? 3 : (lineKey === "P4_QUAD_K3" ? 2 : (lineKey === "P1_ZT_LOW" ? 1 : 0));
     const od = (!h && lineKey) ? getOpenDecisionBreakdown(c, row, qt) : null;
-    const _da = null;
     const it = {
       code: c,
       name: getStockDisplayNameV51(c, row, qt, anc),
       ind: String(getStockDisplayIndV51(c, row, qt, anc) || "").replace(/（精准）|\(精准\)/g, "").trim(),
-      row, qt, holdObj: h, hRec, adRec, kwRec, anRec, xsRec, sgRec, diRec, od, lineKey,
+      row, qt, holdObj: h, hRec, adRec, kwRec, anRec, xsRec, od, lineKey,
       px, prevC, chg, g60: _uc.g60,
       isHold: Boolean(h),
       cohort,
@@ -1129,13 +1108,11 @@ function pushStockPoolToTopic001V49(isAuto = false) {
       sup1Px: _uc.sup1Px,
       effScoreV521: sc.score,
       isLightTrap: _uc.ov05 <= 15.0,
-      darkAlpha: _da,
-      darkAlphaScore: _da ? _da.total : -1,
       qualTier: uv.qualTier,
       hsl,
       uv,
       sc,
-      poolTag: buildPoolTagsV556(c, row, adRec, kwRec, anRec, sgRec, diRec, hRec, lineKey, xsRec)
+      poolTag: buildPoolTagsV556(c, row, adRec, kwRec, anRec, hRec, lineKey, xsRec)
     };
     it.tierInfo = (typeof classifyUnifiedTierV52 === "function")
       ? classifyUnifiedTierV52(it, tierCtx)

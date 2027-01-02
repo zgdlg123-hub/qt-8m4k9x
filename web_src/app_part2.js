@@ -725,8 +725,8 @@ function evalUnifiedBuyVerdictV51(code) {
   const vwapDiffPct = (vwap > 0 && px > 0) ? (((px - vwap) / vwap) * 100) : 0;
   const hsl = Number(qt.hsl ?? row.turnover ?? row.hsl ?? 0);
   const outerR = Number(qt.outerRatio ?? 50);
-  const calDarkW = Number(qt.calDarkWan ?? (row.lw_3layer && row.lw_3layer.ap_wan) ?? (V49.darkInflowMap && V49.darkInflowMap[c] && V49.darkInflowMap[c].an_wan) ?? 0);
-  const mingW = Number(qt.mingWan ?? qt.mainNetWan ?? (row.lw_3layer && row.lw_3layer.mp_wan) ?? (V49.darkInflowMap && V49.darkInflowMap[c] && V49.darkInflowMap[c].ming_wan) ?? 0);
+  const calDarkW = Number(qt.calDarkWan ?? (row.lw_3layer && row.lw_3layer.ap_wan) ?? 0);
+  const mingW = Number(qt.mingWan ?? qt.mainNetWan ?? (row.lw_3layer && row.lw_3layer.mp_wan) ?? 0);
   const ma5 = Number(anc.ma5 || row.ma5_px || 0);
 
   const swanTxt = `${row.black_swan || ""} ${(row.bad_red_reasons || []).join(" ")}`;
@@ -959,10 +959,6 @@ function evalUnifiedBuyVerdictV51(code) {
         canBuyNow = false; qualTier = 0; verdictTone = "wait";
         verdictBadge = "⚠️破均线观望";
         verdictSummary = `🟡 当前低于分时均价线(${vwap.toFixed(2)}元 ${vwapDiffPct.toFixed(2)}%)，等重新站稳再看。`;
-      } else if (board.isMainboardNonSt && V49.darkInflowMap && V49.darkInflowMap[c] && Number(calDarkW || 0) > 0 && Number(mingW || 0) > 0 && outerR >= 48) {
-        canBuyNow = !sch.isAfterCloseOrOffDay; qualTier = 2; verdictTone = sch.isAfterCloseOrOffDay ? "wait" : "buy";
-        verdictBadge = sch.isAfterCloseOrOffDay ? "🧲暗吸达标·等开盘" : "🟢暗吸达标·可低吸";
-        verdictSummary = `🧲 V51.3暗吸双轨（6年牛熊终审: A深水PF1.69 / B低位明洗暗吸PF1.42），仅限14:45~14:56尾盘确认低吸，次日不追开。`;
       } else {
         canBuyNow = false; qualTier = 1; verdictTone = "wait";
         verdictBadge = board.isMainboardNonSt ? "⚪自选观察" : `🩺${board.boardCn}只读`;
@@ -980,8 +976,6 @@ function evalUnifiedBuyVerdictV51(code) {
   const confirmPx = (od && od.confirmPx > 0) ? od.confirmPx : (lineKey === "P1_ZT_LOW" && openPx > 0 ? Number((openPx * 1.015).toFixed(2)) : 0);
   const cutoffHm = lineKey === "P1_ZT_LOW" ? "10:15" : "10:30";
 
-  const _isDarkInflowPoolV5127 = Boolean(V49.darkInflowMap && V49.darkInflowMap[c]);
-  const _sgRecV5127 = null;
   const _adRecV5127 = (V49.auctionDualMap && V49.auctionDualMap[c]) || null;
   let buyBandSpec = {
     modeLabel: "自选均线观察",
@@ -994,34 +988,7 @@ function evalUnifiedBuyVerdictV51(code) {
     confirmPx: 0,
     forbidText: "破均价线且外盘<50%禁接"
   };
-  if (_isDarkInflowPoolV5127 && vwap > 0) {
-    const _diLo = Number((vwap * 0.992).toFixed(2));
-    const _diCap = prevC > 0 ? (prevC * 1.02) : (vwap * 1.005);
-    const _diHi = Number(Math.max(_diLo, Math.min(vwap * 1.005, _diCap)).toFixed(2));
-    buyBandSpec = {
-      modeLabel: "暗吸双轨尾盘确认",
-      windowLabel: sch.isAfterCloseOrOffDay ? "今日已过尾盘窗 · 仅复盘（明盘中重扫）" : "14:45~14:56 尾盘确认·次日不追开",
-      loPx: _diLo,
-      hiPx: _diHi,
-      loPct: -0.8,
-      hiPct: 0.5,
-      pctTag: "贴均线 -0.8%~+0.5%",
-      confirmPx: 0,
-      forbidText: "破均线<-1.5%或明盘翻绿禁接"
-    };
-  } else if (_sgRecV5127 && Number(_sgRecV5127.buy_lo_px) > 0 && Number(_sgRecV5127.buy_hi_px) > 0) {
-    buyBandSpec = {
-      modeLabel: "🌊浅水低开金矿(09:25直买)",
-      windowLabel: "09:25 集合竞价直买（可选半仓分批）",
-      loPx: Number(Number(_sgRecV5127.buy_lo_px).toFixed(2)),
-      hiPx: Number(Number(_sgRecV5127.buy_hi_px).toFixed(2)),
-      loPct: -3.0,
-      hiPct: -0.3,
-      pctTag: "浅水低开 -3.0%~-0.3%",
-      confirmPx: 0,
-      forbidText: "高开/平开(>=-0.3%)或深水(<-3.0%)弃买"
-    };
-  } else if (_adRecV5127 && prevC > 0) {
+  if (_adRecV5127 && prevC > 0) {
     const _tksAd = Array.isArray(_adRecV5127.tier_keys) ? _adRecV5127.tier_keys : [];
     const _isAbvAd = _tksAd.includes("ABOVE_CHAMP") || _tksAd.includes("ABOVE_ALLROUND");
     const _adLoPct = _isAbvAd ? 1.5 : -7.0;
@@ -1245,7 +1212,6 @@ function computeUnifiedScore100(code) {
   const _kwRecSc = (V49.kwResonanceMap && V49.kwResonanceMap[c]) || null;
   const _anRecSc = (V49.antiNukeLongLegMap && V49.antiNukeLongLegMap[c]) || null;
   const _adRecSc = (V49.auctionDualMap && V49.auctionDualMap[c]) || null;
-  const _diRecSc = (V49.darkInflowMap && V49.darkInflowMap[c]) || null;
   const lineKey = detectThreeLineKeyV49(row);
   const hunterRec = V49.hunterArchive[c];
 
@@ -1255,7 +1221,7 @@ function computeUnifiedScore100(code) {
     (_adRecSc && _adRecSc.side === "above")
   );
   const isDipScene = !isChaseScene && Boolean(
-    lineKey || _kwRecSc || _anRecSc || _diRecSc || (_adRecSc && _adRecSc.side === "under")
+    lineKey || _kwRecSc || _anRecSc || (_adRecSc && _adRecSc.side === "under")
   );
   const wMax = isChaseScene
     ? { chip: 25, trend: 20, flow: 20, mom: 25, safe: 10, label: "追击科学分" }
@@ -1470,14 +1436,6 @@ function computeUnifiedScore100(code) {
     actTag = uv51.verdictBadge;
     actCls = uv51.verdictTone === "buy" ? "act-buy" : (uv51.verdictTone === "ban" ? "act-sell" : "act-wait");
     line3Action = `③ <b>竞价双核裁决</b>：09:25买带 ${_adSc.buy_band || ""}，${uv51.verdictSummary}`;
-    actTag = uv51.verdictBadge;
-    actCls = uv51.verdictTone === "buy" ? "act-buy" : (uv51.verdictTone === "ban" ? "act-sell" : "act-wait");
-    line3Action = `③ <b>浅水金矿裁决</b>：09:25开盘 -3.0%~-0.3% 且正委比直买，${uv51.verdictSummary}`;
-  } else if (V49.darkInflowMap && V49.darkInflowMap[c]) {
-    condTag = "🧲水下暗吸优选";
-    actTag = uv51.verdictBadge;
-    actCls = uv51.verdictTone === "buy" ? "act-buy" : (uv51.verdictTone === "ban" ? "act-sell" : "act-wait");
-    line3Action = `③ <b>水下暗吸裁决</b>：14:45尾盘确认明暗资金，${uv51.verdictSummary}`;
   } else if (V49.shadowMap && V49.shadowMap[c]) {
     const _shSc = V49.shadowMap[c];
     condTag = "🧪盈利影子·模拟";
@@ -3190,3 +3148,4 @@ function renderAlertRiskCabinV49() {
       holdEl.innerHTML = `<span class="arc-lbl hold" onclick="setMasterFilterV49('HOLD')" style="cursor:pointer;">💼实盘在持(${openCodes.length})</span><button type="button" class="pill-btn gold-act" style="padding:2px 7px;font-size:10.6px;font-weight:900;flex-shrink:0;" onclick="openAddHoldingModalV564(event)">➕记持仓</button>${chips}`;
     }
   }
+

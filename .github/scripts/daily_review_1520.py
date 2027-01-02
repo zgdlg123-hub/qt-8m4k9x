@@ -190,6 +190,10 @@ def run_daily_review() -> int:
     data_td = str(data.get("trade_date") or "").strip()[:10]
     sh_date = str(sh_q.get("date") or "").strip()[:10]
     eff_mkt_date = sh_date or data_td or today_str
+    now_hm = now_dt.strftime("%H:%M")
+    if is_schedule and not ("15:00" <= now_hm <= "17:30"):
+        print(f"[skip] 当前北京时间 {now_hm} 超出 15:20 盘后复盘窗口(15:00~17:30)，拦截延迟触发。", flush=True)
+        return 0
     if is_schedule and eff_mkt_date and eff_mkt_date != today_str:
         print(f"[skip] 今日 {today_str} 非交易日（上证最新行情日={eff_mkt_date}），静默跳过。", flush=True)
         return 0
@@ -340,39 +344,18 @@ def run_daily_review() -> int:
     avg_pnl = round(sum(hit_pnls) / hit_cnt, 2) if hit_cnt > 0 else 0.0
     sum_pnl = round(sum(hit_pnls), 2) if hit_cnt > 0 else 0.0
 
-    # V51.8 阶段二增量复盘追踪：🌊浅水低开金矿 + ⚡09:25竞价双核(高亮区 vs 灰显区对照) + 微观盘口30日静默快照
-    p2_shallow_rows = []
+    # 阶段二增量复盘追踪：⚡09:25竞价双核(高亮区 vs 灰显区对照) + 微观盘口30日静默快照
     p2_dc_clean_rows = []
     p2_dc_gray_rows = []
     p2_ob_snapshots = []
     try:
-        sg_pool = []
         dc_obj = data.get("auction_dual_core") or (load_json_safe(Path("docs/shadow_arena_state.json"), {}).get("auction_dual_core") or {})
         dc_items = dc_obj.get("items") or []
         extra_codes = list(dict.fromkeys(
-            [str(x.get("code") or "").strip().zfill(6) for x in sg_pool if str(x.get("code") or "").strip()]
-            + [str(x.get("code") or "").strip().zfill(6) for x in dc_items if str(x.get("code") or "").strip()]
+            [str(x.get("code") or "").strip().zfill(6) for x in dc_items if str(x.get("code") or "").strip()]
         ))
         extra_q = fetch_tx_quotes(extra_codes) if extra_codes else {}
         is_m1_retreat_dr = (not e3_allow) or (e3_regime.upper() in ("RETREAT", "FREEZE", "ICE", "BEAR", "WEAK_RETREAT"))
-
-        for it in sg_pool:
-            c = str(it.get("code") or "").strip().zfill(6)
-            q = extra_q.get(c)
-            if not q or float(q.get("prev_close") or 0) <= 0:
-                continue
-            pc = float(q["prev_close"])
-            op = float(q.get("open") or 0)
-            cl = float(q.get("close") or 0)
-            op_pct = round((op - pc) / pc * 100.0, 2) if op > 0 else 0.0
-            if -3.0 <= op_pct < -0.3 and op > 0 and cl > 0:
-                pnl = round((cl - op) / op * 100.0, 2)
-                p2_shallow_rows.append({
-                    "code": c, "name": str(it.get("name") or q.get("name") or c),
-                    "open_pct": op_pct, "close_px": round(cl, 2), "est_pnl_pct": pnl,
-                    "float_mv": it.get("float_mv"), "ov05": it.get("ov05"),
-                    "bid_ask_ratio_5": it.get("bid_ask_ratio_5"), "auc_amt_wan": it.get("auc_amt_wan"),
-                })
 
         dc_matched_dr = []
         for it in dc_items:
@@ -451,7 +434,6 @@ def run_daily_review() -> int:
     }
 
     phase2_tracking = {
-        "shallow_gold": {"summary": _stat_p2(p2_shallow_rows), "rows": p2_shallow_rows},
         "dual_core_highlight": {"summary": _stat_p2(p2_dc_clean_rows), "rows": p2_dc_clean_rows},
         "dual_core_gray": {"summary": _stat_p2(p2_dc_gray_rows), "rows": p2_dc_gray_rows},
         "micro_orderbook_snapshots": p2_ob_snapshots,
@@ -504,12 +486,10 @@ def run_daily_review() -> int:
     else:
         lines.append("- 今日无昨选纯三线标的待结算。")
 
-    sg_st = phase2_tracking["shallow_gold"]["summary"]
     dch_st = phase2_tracking["dual_core_highlight"]["summary"]
     dcg_st = phase2_tracking["dual_core_gray"]["summary"]
     lines.append("")
-    lines.append("#### 🌊⚡ 阶段二增量复盘（浅水金矿 & 竞价双核高亮 vs 灰显对照 · 含微观盘口30日静默记录）")
-    lines.append(f"- **🌊 浅水低开金矿**：命中 **{sg_st['count']}** 只 ｜ 日内收红率 **{sg_st['win_rate_pct']:.1f}%** ｜ 均盈 **{sg_st['avg_pnl_pct']:+.2f}%**")
+    lines.append("#### ⚡ 阶段二增量复盘（竞价双核高亮 vs 灰显对照 · 含微观盘口30日静默记录）")
     lines.append(f"- **⚡ 竞价双核·高亮区**：命中 **{dch_st['count']}** 只 ｜ 日内收红率 **{dch_st['win_rate_pct']:.1f}%** ｜ 均盈 **{dch_st['avg_pnl_pct']:+.2f}%**")
     lines.append(f"- **⚪ 竞价双核·灰显区**：命中 **{dcg_st['count']}** 只 ｜ 日内收红率 **{dcg_st['win_rate_pct']:.1f}%** ｜ 均盈 **{dcg_st['avg_pnl_pct']:+.2f}%**")
     _s_st = v525_split_tracking["s_tier"]
@@ -567,16 +547,6 @@ def run_daily_review() -> int:
                 for it in dc_gray[:6]
             )
             lines.append(f"- **⚪ 明日竞价双核·灰显避险区（{len(dc_gray)} 只）**：{dc_g_str}")
-
-        dk_all = data.get("dark_inflow_pool") or []
-        if dk_all:
-            dk_str = " ｜ ".join(
-                f"{it.get('name', it.get('code'))}(`{str(it.get('code') or '').zfill(6)}`·收{_sf(it.get('price'), 0):.2f}·净入{_sf(it.get('total_inflow_wan'), 0):+.0f}万·近套{_sf(it.get('ov05_v2'), 0):.1f}%{'·🔴贴身巨套灰' if it.get('d_break_is_iron') else ''})"
-                for it in dk_all[:8]
-            )
-            lines.append(f"- **🧲 明日水下暗吸优选（前 {min(len(dk_all), 8)}/{len(dk_all)} 只）**：{dk_str}")
-        else:
-            lines.append("- **🧲 明日水下暗吸优选**：暂无合规标的。")
 
         kw_all = data.get("kw_resonance_pool") or []
         if kw_all:
@@ -664,3 +634,4 @@ def run_daily_review() -> int:
 
 if __name__ == "__main__":
     sys.exit(run_daily_review())
+

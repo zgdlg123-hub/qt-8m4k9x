@@ -685,8 +685,6 @@ function refreshRightCabinLiveHeaderAndOb5V49() {
       `;
     } else if (_bsR.loPx > 0 && _bsR.hiPx > 0) {
       const _isP2TailWin = (_lkR === "P2_GAP_K3" && _bjR.hm >= "14:45" && _bjR.hm <= "14:56");
-      const _isSbPool = false;
-      const _isDiPool = Boolean(V49.darkInflowMap && V49.darkInflowMap[c]);
       const _isThreeLineLocked = Boolean(_lkR && !_isP2TailWin && _bjR.hm > _cutHm);
       let _liveBuyHint = "";
       let _showSplitTip = false;
@@ -698,7 +696,7 @@ function refreshRightCabinLiveHeaderAndOb5V49() {
       } else if (_isThreeLineLocked) {
         _liveBuyHint = `⛔ 三线早盘已过 <b>${_cutHm}</b> 关窗时间，<b>今天直接放弃不买</b>${_lkR === "P2_GAP_K3" ? "（P2可等 14:45~14:56 尾盘缩量守MA10窗）" : "，等下一批"}。`;
       } else if (px >= _bsR.loPx && px <= _bsR.hiPx) {
-        const _tagTxt = _isP2TailWin ? "P2尾盘缩量窗" : (_isDiPool ? "水下暗吸区" : (_isSbPool ? "浅水金矿区" : "买区"));
+        const _tagTxt = _isP2TailWin ? "P2尾盘缩量窗" : "买区";
         _liveBuyHint = `✅ <b>现价 ${px.toFixed(2)}元 正处于${_tagTxt}（${_loStr}~${_hiStr}元）</b>，分时不破均价黄线且无大额砸盘可分批试探。`;
         _showSplitTip = true;
       } else if (px > _bsR.hiPx) {
@@ -2666,7 +2664,7 @@ function updateTopClockAndMacroPillsV49() {
       bcTxt.textContent = "🟡 P1已关窗｜P2·P3尾段剩10:30";
     } else if (bj.hm <= "14:45") {
       bcPill.className = "status-pill ok num";
-      bcTxt.textContent = "三线早盘已锁 ｜ 🧲暗吸/🌊浅水金矿/猎手全天开";
+      bcTxt.textContent = "早盘窗已锁 ｜ 严苛追击全天开 ｜ 14:30尾盘狙击";
     } else if (bj.hm <= "14:56") {
       bcPill.className = "status-pill warn num";
       bcTxt.textContent = "🟢 P2尾盘缩量窗(14:45~14:56)";
@@ -2711,7 +2709,7 @@ const TradingClockSchedulerV49 = {
     updateTopClockAndMacroPillsV49();
     if (!isTradingActiveSessionV49()) return;
     // V51.19 防并发网络风暴：手动全池/暗吸/猎手扫描期间暂停后台自动轮询，杜绝抢占6连接池触发东财限流
-    if (V49.allRefreshing || V49.darkScanning || V49.hunterScanning) return;
+    if (V49.allRefreshing || V49.hunterScanning) return;
     const now = Date.now();
     // V58.6 3秒VIP开盘资金监控舱（作战总控台页3秒高频；09:24~10:35关键开盘窗后台6秒保底不漏买点）
     const _bjOfm = (typeof getBjNow === "function") ? getBjNow() : { hm: "15:00" };
@@ -2815,7 +2813,6 @@ async function refreshSinglePoolV534(poolKey) {
     P2_GAP_K3: "🟢P2跳空双盾",
     P4_QUAD_K3: "🌱P3微盘双盾",
     AUCTION_DUAL: "⚡09:25竞价双核",
-    DARK_INFLOW: "🧲水下暗吸",
     HUNTER: "👑盘中严苛追击",
     HOLD: "💰我手里的股票"
   };
@@ -2826,7 +2823,7 @@ async function refreshSinglePoolV534(poolKey) {
   } else if (poolKey === "AN_ANTI_NUKE" || poolKey === "LL_LONG_LEG") {
     V49.masterPool = "ANTI_NUKE_LONGLEG";
     V49.subCond = poolKey;
-  } else if (["KW_RESONANCE", "ANTI_NUKE_LONGLEG", "XUSHI_TAIL", "THREE_LINE", "AUCTION_DUAL", "DARK_INFLOW", "HUNTER", "HOLD"].includes(poolKey)) {
+  } else if (["KW_RESONANCE", "ANTI_NUKE_LONGLEG", "XUSHI_TAIL", "THREE_LINE", "AUCTION_DUAL", "HUNTER", "HOLD"].includes(poolKey)) {
     V49.masterPool = poolKey;
     V49.subCond = "NONE";
   }

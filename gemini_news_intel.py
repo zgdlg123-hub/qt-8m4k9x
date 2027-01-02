@@ -1376,9 +1376,22 @@ def analyze_stocks_intel(
             result_map[c] = rec
             cached_items[c] = rec
 
-        if len(cached_items) > 120:
-            sorted_keys = sorted(cached_items.keys(), key=lambda k: str((cached_items.get(k) or {}).get("analyzed_at") or ""), reverse=True)
-            cached_items = {k: cached_items[k] for k in sorted_keys[:120]}
+        # 仅保留当前活跃标的（force全扫时彻底清理已退出选股池的历史过期票，杜绝僵尸缓存堆积）
+        active_code_set = set(result_map.keys())
+        if force and active_code_set:
+            cached_items = {k: v for k, v in cached_items.items() if k in active_code_set}
+        else:
+            _fresh_cut = now_dt - datetime.timedelta(hours=36)
+            pruned_items = {}
+            for k, v in cached_items.items():
+                if k in active_code_set:
+                    pruned_items[k] = v
+                elif isinstance(v, dict):
+                    _ts_v = _parse_ts(str(v.get("analyzed_at") or ""))
+                    if _ts_v and _ts_v >= _fresh_cut:
+                        pruned_items[k] = v
+            cached_items = pruned_items
+        cache["active_codes"] = sorted(active_code_set)
 
         grounded_cnt = sum(1 for v in result_map.values() if isinstance(v, dict) and v.get("search_grounded"))
         cache["version"] = INTEL_VERSION
@@ -1721,9 +1734,6 @@ def collect_active_stocks_from_state(state_obj: dict[str, Any], holdings_path: s
     for it in ((state_obj.get("auction_dual_core") or {}).get("items")) or []:
         if isinstance(it, dict):
             _add(it, "竞价双核")
-    for it in (state_obj.get("dark_inflow_pool") or [])[:6]:
-        if isinstance(it, dict):
-            _add(it, "水下暗吸")
 
     merged: dict[str, dict[str, Any]] = {}
     for s in stocks:
@@ -1758,7 +1768,7 @@ def enrich_state_with_gemini_intel(state_obj: dict[str, Any], force: bool = Fals
         state_obj["gemini_intel_map"] = intel_map
         state_obj["gemini_intel_meta"] = meta
 
-        for list_key in ("rows", "kw_resonance_pool", "anti_nuke_longleg_pool", "xushi_tail_pool", "dark_inflow_pool"):
+        for list_key in ("rows", "kw_resonance_pool", "anti_nuke_longleg_pool", "xushi_tail_pool"):
             arr = state_obj.get(list_key)
             if isinstance(arr, list):
                 for it in arr:
@@ -1856,3 +1866,4 @@ def main() -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+

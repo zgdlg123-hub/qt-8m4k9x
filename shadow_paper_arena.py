@@ -46,25 +46,6 @@ def bj_now_str() -> str:
     return (datetime.now(timezone.utc) + timedelta(hours=8)).strftime("%Y-%m-%d %H:%M:%S CST")
 
 
-def send_pushplus(title: str, content: str) -> str:
-    token = (os.environ.get("PUSHPLUS_TOKEN_PERSONAL") or os.environ.get("PUSHPLUS_TOKEN") or "").strip()
-    if not token:
-        return "SKIP(no token)"
-    try:
-        body = json.dumps({"token": token, "title": title, "content": content, "template": "markdown"}, ensure_ascii=False).encode("utf-8")
-        req = urllib.request.Request(
-            "https://www.pushplus.plus/send",
-            data=body,
-            headers={"Content-Type": "application/json"},
-            method="POST",
-        )
-        with urllib.request.urlopen(req, timeout=15) as r:
-            res = json.loads(r.read().decode("utf-8", errors="ignore"))
-            return f"OK({res.get('code')})"
-    except Exception as e:
-        return f"ERR({str(e)[:60]})"
-
-
 def calc_sar_bull(h: np.ndarray, l: np.ndarray, af_step: float = 0.02, af_max: float = 0.20) -> np.ndarray:
     n = len(h)
     bull = np.ones(n, dtype=bool)
@@ -920,10 +901,9 @@ def main():
     plt.savefig(args.out_chart, dpi=140, facecolor="#0d1117")
     plt.close(fig)
 
-    # 已按用户指令停用「💥 双击起爆 / ⚔️ 每日精选候选」微信推送，保留 09:25 竞价双核与评价红牌底座数据生成
-    pp = "DISABLED(shadow_burst_push_off)"
-    print(f"✅ 完成: {args.out_json} ({Path(args.out_json).stat().st_size} B) | PushPlus={pp}", flush=True)
+    print(f"✅ 完成: {args.out_json} ({Path(args.out_json).stat().st_size} B)", flush=True)
 
 
 if __name__ == "__main__":
     main()
+

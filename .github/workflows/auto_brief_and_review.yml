@@ -11,10 +11,8 @@ on:
     - cron: '42 1 * * 1-5'
     # 北京时间 周一~周五 15:20 (UTC 07:20) 盘后自动复盘结算 + 明日全池备战预告
     - cron: '20 7 * * 1-5'
-    # 北京时间 周一~周五 21:30 (UTC 13:30) 晚间公告/黑天鹅提前扫雷（标红次日风险）
+    # 北京时间 周一~周五 21:30 (UTC 13:30) 晚间公告/黑天鹅提前扫雷（仅交易日20:30~23:30生效，仅推当日现役池与持仓）
     - cron: '30 13 * * 1-5'
-    # 北京时间 周六/周日 20:30 (UTC 12:30) 周末消息催化/政策利好与持仓股排雷全扫
-    - cron: '30 12 * * 6,0'
   workflow_dispatch:
     inputs:
       task:
@@ -26,7 +24,6 @@ on:
           - auction_0926
           - review_1520
           - evening_swan_2130
-          - weekend_catalyst
           - sentinel_shift1
           - sentinel_shift2
           - both
@@ -173,8 +170,8 @@ jobs:
 
   evening-swan-scan-2130:
     if: >-
-      (github.event_name == 'schedule' && (github.event.schedule == '30 13 * * 1-5' || github.event.schedule == '30 12 * * 6,0')) ||
-      (github.event_name == 'workflow_dispatch' && (github.event.inputs.task == 'evening_swan_2130' || github.event.inputs.task == 'weekend_catalyst'))
+      (github.event_name == 'schedule' && github.event.schedule == '30 13 * * 1-5') ||
+      (github.event_name == 'workflow_dispatch' && github.event.inputs.task == 'evening_swan_2130')
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
@@ -183,44 +180,78 @@ jobs:
         with:
           fetch-depth: 1
 
-      - name: 21:30 晚间/周末公告与消息催化全扫（Gemini 复核并提前标红次日风险）
+      - name: 21:30 晚间公告与黑天鹅扫雷（仅交易日20:30~23:30生效 · 严禁推过期旧票）
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           PUSHPLUS_TOKEN: ${{ secrets.PUSHPLUS_TOKEN }}
           GITHUB_EVENT_NAME: ${{ github.event_name }}
           GITHUB_SCHEDULE: ${{ github.event.schedule }}
         run: |
+          python3 - <<'PY'
+          import datetime, json, os, sys
+          from pathlib import Path
+          ev = os.environ.get("GITHUB_EVENT_NAME", "")
+          now_bj = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8)))
+          today_str = now_bj.strftime("%Y-%m-%d")
+          hm = now_bj.strftime("%H:%M")
+          if ev == "schedule":
+              if not ("20:30" <= hm <= "23:30"):
+                  print(f"[skip] 当前北京时间 {hm} 超出晚间扫雷窗口(20:30~23:30)，拦截延迟触发。")
+                  sys.exit(78)
+              dp = Path("docs/data.json")
+              td = ""
+              if dp.exists():
+                  try:
+                      td = str(json.loads(dp.read_text(encoding="utf-8")).get("trade_date") or "")[:10]
+                  except Exception:
+                      td = ""
+              if td != today_str:
+                  print(f"[skip] 今日({today_str})非交易日（data.json trade_date={td}），静默跳过晚间扫雷。")
+                  sys.exit(78)
+          PY
+          RC=$?
+          if [ "$RC" -eq 78 ]; then
+            exit 0
+          elif [ "$RC" -ne 0 ]; then
+            exit "$RC"
+          fi
           python3 gemini_news_intel.py --force --write-data
           python3 - <<'PY'
           import json, os, urllib.request
           from pathlib import Path
+          import gemini_news_intel as gni
+          dp = Path("docs/data.json")
+          state_obj = json.loads(dp.read_text(encoding="utf-8")) if dp.exists() else {}
+          active_set = {str(s.get("code") or "").strip().zfill(6) for s in gni.collect_active_stocks_from_state(state_obj) if isinstance(s, dict) and s.get("code")}
           p = Path("docs/gemini_news_intel.json")
           d = json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
-          items = (d.get("items") or {})
-          reds = [v for v in items.values() if isinstance(v, dict) and v.get("verdict") == "RED_BLACK_SWAN"]
-          golds = [v for v in items.values() if isinstance(v, dict) and v.get("verdict") == "GOLD_CATALYST"]
-          yels = [v for v in items.values() if isinstance(v, dict) and v.get("verdict") == "YELLOW_CAUTION"]
-          holds = [v for v in items.values() if isinstance(v, dict) and v.get("is_holding")]
+          raw_items = (d.get("items") or {})
+          # 仅允许推送当日现役选股池 + 实盘持仓标的，彻底杜绝过期历史票
+          items = {k: v for k, v in raw_items.items() if isinstance(v, dict) and str(k).strip().zfill(6) in active_set}
+          reds = [v for v in items.values() if v.get("verdict") == "RED_BLACK_SWAN"]
+          golds = [v for v in items.values() if v.get("verdict") == "GOLD_CATALYST"]
+          yels = [v for v in items.values() if v.get("verdict") == "YELLOW_CAUTION"]
+          holds = [v for v in items.values() if v.get("is_holding")]
           ev = os.environ.get("GITHUB_EVENT_NAME", "")
-          is_wk = os.environ.get("GITHUB_SCHEDULE", "") == "30 12 * * 6,0"
           tok_raw = os.environ.get("PUSHPLUS_TOKEN", "").strip()
-          if tok_raw and (reds or golds or holds or is_wk or ev == "workflow_dispatch"):
-              lines = [f"### 🌙 {'周末消息催化与排雷' if is_wk else '21:30 晚间公告/黑天鹅扫雷'}（🔴硬雷 {len(reds)} / 🔥催化 {len(golds)} / 🟡警惕 {len(yels)}）"]
+          if tok_raw and items and (reds or golds or holds or ev == "workflow_dispatch"):
+              td_lbl = str(state_obj.get("trade_date") or "")[:10]
+              lines = [f"### 🌙 21:30 晚间公告/黑天鹅扫雷（{td_lbl} · 现役{len(items)}只 · 🔴雷{len(reds)} / 🔥催化{len(golds)} / 🟡警{len(yels)}）"]
               lines.append(f"> 模型: `{d.get('model','')}` ｜ 联网: `{d.get('search_grounded', False)}` ｜ 降级原因: `{d.get('degrade_reason') or '无'}`")
               if holds:
                   lines.append("\n#### 💼 持仓股 Gemini 催化与建议")
                   for it in holds[:6]:
-                      wk = it.get("weekend_or_sector_catalyst") or ""
-                      wk_s = f" ｜ 催化: {wk}" if (wk and wk != "无") else ""
-                      lines.append(f"- **{it.get('name', it['code'])}(`{it['code']}`)** {it.get('badge','')}{wk_s}：👉 {it.get('hold_advice') or it.get('action_hint','')}")
+                      lines.append(f"- **{it.get('name', it['code'])}(`{it['code']}`)** {it.get('badge','')}：👉 {it.get('hold_advice') or it.get('action_hint','')}")
               if golds:
-                  lines.append("\n#### 🔥 选股池重点消息催化")
+                  lines.append("\n#### 🔥 当日现役池重点消息催化")
                   for it in golds[:6]:
                       lines.append(f"- **{it.get('name', it['code'])}(`{it['code']}`)** {it.get('badge','')}：{it.get('summary','')}（👉 {it.get('action_hint','')}）")
-              for it in (reds + yels)[:10]:
-                  lines.append(f"- **{it.get('name', it['code'])}(`{it['code']}`)** {it.get('badge','')}：{it.get('summary','')}")
+              if reds or yels:
+                  lines.append("\n#### 🚨 当日现役池黑天鹅与警惕")
+                  for it in (reds + yels)[:10]:
+                      lines.append(f"- **{it.get('name', it['code'])}(`{it['code']}`)** {it.get('badge','')}：{it.get('summary','')}")
               md = "\n".join(lines)
-              title = f"🌙 {'周末催化全扫' if is_wk else '21:30晚间扫雷'}：🔴雷{len(reds)} / 🔥催化{len(golds)} / 🟡警{len(yels)}"
+              title = f"🌙 21:30晚间扫雷({td_lbl})：🔴雷{len(reds)} / 🔥催化{len(golds)} / 🟡警{len(yels)}"
               for tok in [t.strip() for t in tok_raw.replace(";", ",").split(",") if t.strip()]:
                   for topic in ("001", ""):
                       payload = {"token": tok, "title": title[:90], "content": md, "template": "markdown"}
@@ -238,7 +269,7 @@ jobs:
                       except Exception as e:
                           print("PushPlus err:", e)
           else:
-              print("晚间扫雷完成，无新增硬黑天鹅或重点催化，静默落盘。")
+              print("晚间扫雷完成，当日现役池无新增硬黑天鹅或重点催化，静默落盘。")
           PY
 
       - name: 提交晚间扫雷结果
@@ -261,3 +292,4 @@ jobs:
             done
             exit 1
           fi
+

@@ -276,12 +276,10 @@ function getStockDisplayNameV51(code, row, qt, anc) {
   const hr = (V49.hunterArchive && V49.hunterArchive[c]) || {};
   const ad = (V49.auctionDualMap && V49.auctionDualMap[c]) || {};
   const sm = (V49.shadowMap && V49.shadowMap[c]) || {};
-  const sb = {};
-  const di = (V49.darkInflowMap && V49.darkInflowMap[c]) || {};
   const kw = (V49.kwResonanceMap && V49.kwResonanceMap[c]) || {};
   const an = (V49.antiNukeLongLegMap && V49.antiNukeLongLegMap[c]) || {};
   const xs = (V49.xushiTailMap && V49.xushiTailMap[c]) || {};
-  const cands = [q.name, r.name, a.name, nc.name, dg.name, hd.name, hr.name, ad.name, sm.name, sb.name, di.name, kw.name, an.name, xs.name];
+  const cands = [q.name, r.name, a.name, nc.name, dg.name, hd.name, hr.name, ad.name, sm.name, kw.name, an.name, xs.name];
   for (const s of cands) {
     if (_isValidStockNameV51(s, c)) return String(s).trim();
   }
@@ -295,12 +293,10 @@ function getStockDisplayIndV51(code, row, qt, anc) {
   const nc = (V49.nameCache && V49.nameCache[c]) || {};
   const ad = (V49.auctionDualMap && V49.auctionDualMap[c]) || {};
   const sm = (V49.shadowMap && V49.shadowMap[c]) || {};
-  const sb = {};
-  const di = (V49.darkInflowMap && V49.darkInflowMap[c]) || {};
   const kw = (V49.kwResonanceMap && V49.kwResonanceMap[c]) || {};
   const an = (V49.antiNukeLongLegMap && V49.antiNukeLongLegMap[c]) || {};
   const xs = (V49.xushiTailMap && V49.xushiTailMap[c]) || {};
-  const cands = [q.ind, r.real_industry, a.ind, r.hy_name, nc.ind, ad.industry, sm.industry, sb.industry, di.industry, kw.ind, an.ind, xs.ind];
+  const cands = [q.ind, r.real_industry, a.ind, r.hy_name, nc.ind, ad.industry, sm.industry, kw.ind, an.ind, xs.ind];
   for (const s of cands) {
     if (_isValidIndV51(s)) return String(s).replace(/\(精准\)|（精准）/g, "").trim();
   }
@@ -1364,7 +1360,6 @@ function buildFoolproofOrderGuideV537(code) {
   const anRec = (V49.antiNukeLongLegMap && V49.antiNukeLongLegMap[c]) || null;
   const xsRec = (V49.xushiTailMap && V49.xushiTailMap[c]) || null;
   const adRec = (V49.auctionDualMap && V49.auctionDualMap[c]) || null;
-  const diRec = (V49.darkInflowMap && V49.darkInflowMap[c]) || null;
 
   // 0) 🌊 14:50 尾盘蓄势（当日尾盘买入，T+1冲高卖 / T+1未大涨未破底多拿1天到T+2高抛）
   if (xsRec && !xsRec.is_gray && !lineKey && !kwRec && !anRec && !adRec) {
@@ -1400,33 +1395,7 @@ function buildFoolproofOrderGuideV537(code) {
     };
   }
 
-  // 2) 尾盘暗吸双轨（当日14:45~14:56确认买；15:00收盘后已过窗，仅复盘不挂单）
-  if (diRec && !lineKey && !kwRec && !anRec && !adRec) {
-    const _schTailV584 = (typeof getPickAndPrepScheduleV51 === "function") ? getPickAndPrepScheduleV51() : null;
-    if (_schTailV584 && _schTailV584.isAfterCloseOrOffDay) {
-      return {
-        mode: "TAIL_CLOSED",
-        orderPx: 0,
-        shortTip: `🌙 今日已过尾盘窗（仅复盘 · 明盘中实时重扫新票，勿拿今日价挂单）`,
-        detailSteps: [
-          `① <b>已过买入窗口</b>：暗吸双轨为当日实时扫盘 → 当日 14:45~14:56 尾盘确认买入，收盘后不再挂单。`,
-          `② <b>明日做法</b>：明天盘中打开本池会自动实时重扫全新的 A深水 / B中阳明洗 标的。`
-        ]
-      };
-    }
-    const tailPx = px > 0 ? Number((px * 1.002).toFixed(2)) : 0;
-    return {
-      mode: "TAIL",
-      orderPx: tailPx,
-      shortTip: `📱 傻瓜挂单：14:45~14:56 挂「卖二价」${tailPx > 0 ? tailPx.toFixed(2) : "--"} 元稳成交（别挂买三以下，容易漏单）`,
-      detailSteps: [
-        `① <b>几点挂</b>：14:45 ~ 14:56 确认全天暗吸稳定、未跌破水下底线时下单。`,
-        `② <b>挂多少钱</b>：直接挂 <b>${tailPx > 0 ? tailPx.toFixed(2) : "--"} 元</b>（卖一/卖二价，比现价高 1~2 分钱），1 分钟稳成交不漏单。`
-      ]
-    };
-  }
-
-  // 3) 隔夜低吸 / 竞价双核（09:25 集合竞价核心学问！）
+  // 2) 隔夜低吸 / 竞价双核（09:25 集合竞价核心学问！）
   let loPx = 0, hiPx = 0, bandTxt = "-3.5%~-0.3%", isAbove = false;
   if (anRec) {
     loPx = Number(anRec.buy_lo_px || (prevC * 0.95));
@@ -2230,19 +2199,6 @@ function mergeFourSourceQuoteV49(code, l1, em) {
       saveStockNameCacheV51(code, base.name, base.ind);
       return base;
     }
-    const diRef = V49.darkInflowMap && V49.darkInflowMap[code];
-    if (diRef && (Math.abs(Number(diRef.ming_wan || 0)) > 0.01 || Math.abs(Number(diRef.an_wan || diRef.total_inflow_wan || 0)) > 0.01)) {
-      const _diMing = Number(diRef.ming_wan || 0);
-      const _diDark = Number(diRef.an_wan ?? diRef.total_inflow_wan ?? 0);
-      base.mainNetWan = _diMing;
-      base.mingWan = _diMing;
-      base.calDarkWan = _diDark;
-      base.flowDateTag = `${schM.pickLabel}收盘`;
-      base.updatedMs = Date.now();
-      V49.liveQt[code] = base;
-      saveStockNameCacheV51(code, base.name, base.ind);
-      return base;
-    }
     const prevHas = (Math.abs(Number(prev.mingWan || 0)) > 0.01 || Math.abs(Number(prev.calDarkWan || 0)) > 0.01);
     if (prevHas) {
       base.mainNetWan = Number(prev.mainNetWan ?? prev.mingWan ?? 0);
@@ -2308,7 +2264,6 @@ async function pollWatchPoolNow(isManual = false) {
     V49.starSet.forEach(c => codesSet.add(c));
     Object.keys(V49.diagMap).forEach(c => codesSet.add(c));
     Object.keys(V49.hunterArchive).slice(0, 40).forEach(c => codesSet.add(c));
-    Object.keys(V49.darkInflowMap || {}).slice(0, 25).forEach(c => codesSet.add(c));
     Object.keys(V49.auctionDualMap || {}).slice(0, 30).forEach(c => codesSet.add(c));
     Object.keys(V49.kwResonanceMap || {}).slice(0, 30).forEach(c => codesSet.add(c));
     Object.keys(V49.antiNukeLongLegMap || {}).slice(0, 30).forEach(c => codesSet.add(c));
@@ -2824,7 +2779,6 @@ async function runHunterPulse6s(forceRun = false) {
     if (allMap.size === 0 && typeof fetchTencentL1Batch === "function") {
       try {
         const seedSet = new Set();
-        Object.keys(V49.darkInflowMap || {}).forEach((c) => seedSet.add(c));
         Object.keys(V49.kwResonanceMap || {}).forEach((c) => seedSet.add(c));
         ((STATE && STATE.rows) || []).forEach((r) => { if (r && r.code) seedSet.add(normalizeCode6(r.code)); });
         Object.keys(ANCHOR_MAP || {})

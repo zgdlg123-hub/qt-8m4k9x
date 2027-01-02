@@ -1503,7 +1503,7 @@ function computeLocalPhasePanoramaV515(code) {
 
   // 资金与承接估算
   const mingW = Number(qt.mingWan || qt.mainNetWan || 0);
-  const darkW = Number(qt.calDarkWan || (V49.darkInflowMap && V49.darkInflowMap[c] && V49.darkInflowMap[c].calDarkWan) || 0);
+  const darkW = Number(qt.calDarkWan || 0);
   const fundRaw = 2.5 + (mingW > 0 ? 1.0 : (mingW < 0 ? -0.8 : 0)) + (darkW > 0 ? 1.0 : (darkW < 0 ? -0.8 : 0)) + (dayBull ? 0.5 : -0.3);
   const fund_score = Math.max(0, Math.min(5, Number(fundRaw.toFixed(1))));
   const control_lvl = (fund_score >= 4.0 && wkBull) ? "高度" : (fund_score >= 2.8 ? "中度" : "偏散");
@@ -2757,7 +2757,6 @@ async function refreshAllPoolsV517() {
   const _allWatchdogV5123 = setTimeout(() => {
     V49.allRefreshing = false;
     V49.hunterScanning = false;
-    V49.darkScanning = false;
     renderFilterCabinCountsV49();
   }, 12000);
   renderFilterCabinCountsV49();
@@ -2810,7 +2809,6 @@ async function refreshAllPoolsV517() {
     clearTimeout(_allWatchdogV5123);
     V49.allRefreshing = false;
     V49.hunterScanning = false;
-    V49.darkScanning = false;
     renderFilterCabinCountsV49();
   }
 }
@@ -2973,3 +2971,4 @@ function updateRulerVisualSegmentsAndMicro4V49(code, px, rul, qt) {
   const _ftag = qt.flowDateTag ? ` · ${qt.flowDateTag}` : "";
   setTxt("m4FlowVal", `${calW >= 0 ? "+" : ""}${Math.round(calW)}万`, `micro4-v ${calW >= 0 ? "up" : "dn"}`);
   setTxt("m4FlowSub", `东财明盘 ${mingW >= 0 ? "+" : ""}${Math.round(mingW)}万 · 中单 ${midW >= 0 ? "+" : ""}${Math.round(midW)}万${_ftag}`);
+

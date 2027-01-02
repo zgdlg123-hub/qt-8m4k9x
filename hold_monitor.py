@@ -1066,7 +1066,52 @@ def scan_intraday_mainboard_hunters_v49(
                         f"- **退出纪律**：SW3/SW5（+{v98.calc_v523_exit_pcts(atr_pct=rm.get('atr_pct'))['split_half_pct']:.1f}%卖半抬+0.3%保本 / "                        f"ATR尾盘{v98.calc_v523_exit_pcts(atr_pct=rm.get('atr_pct'))['close_stop_pct']:.1f}%砍 / 破MA5或满期清）",
                     ))
 
-    # V52.3 净仓：已物理删除旧打板强回封 / 首板回踩MA5 / 全天多词共振死分支
+    # -------------------------------------------------------------------------
+    # 通道 ⑤：[14:45~14:56] 🎯 尾盘黄金狙击 (XUSHI_401 / xushi_tail_pool) 同日现役池实时推送
+    # -------------------------------------------------------------------------
+    if in_p2_tail:
+        try:
+            _xs_state = load_json(DATA_FILE, {})
+            _xs_td = str(_xs_state.get("trade_date") or "")[:10]
+            _xs_pool = _xs_state.get("xushi_tail_pool") or []
+            _xs_meta = _xs_state.get("xushi_tail_meta") if isinstance(_xs_state.get("xushi_tail_meta"), dict) else {}
+            if _xs_td == trade_date and isinstance(_xs_pool, list) and _xs_pool:
+                _xs_codes = [str(it.get("code") or "").strip().zfill(6) for it in _xs_pool if isinstance(it, dict) and it.get("code")]
+                _xs_need = [c for c in _xs_codes if c not in ob5_map and _is_pure_mainboard_non_st(c)]
+                if _xs_need:
+                    ob5_map.update(fetch_tx_ob5_map_v497(_xs_need))
+                for it in _xs_pool:
+                    if not isinstance(it, dict):
+                        continue
+                    c = str(it.get("code") or "").strip().zfill(6)
+                    if not c or not _is_pure_mainboard_non_st(c):
+                        continue
+                    if bool(it.get("is_gray")) or bool(it.get("v525_is_gray")) or bool(it.get("d_break_is_iron")):
+                        continue
+                    nm = str(it.get("name") or c)
+                    ind_s = str(it.get("industry") or it.get("ind") or "")
+                    if _is_blocked(c, nm, ind_s):
+                        continue
+                    ob = ob5_map.get(c)
+                    px = float(ob["price"]) if (ob and float(ob.get("price") or 0) > 0) else v98.to_float(it.get("price"), 0.0)
+                    prev_c = float(ob["prev_close"]) if (ob and float(ob.get("prev_close") or 0) > 0) else v98.to_float(it.get("prev_close"), 0.0)
+                    if px <= 0:
+                        continue
+                    chg = ((px - prev_c) / prev_c * 100.0) if prev_c > 0 else v98.to_float(it.get("pct"), 0.0)
+                    low_px = v98.to_float(it.get("low_px"), 0.0)
+                    xs_mode = str(it.get("active_mode") or _xs_meta.get("active_mode") or "XUSHI_401")
+                    ladder = format_ob5_ladder_v497(ob, side="buy", target_px=px) if ob else f"现价参考 `{px:.2f}`"
+                    hunter_pushed[c] = {"pattern": "XUSHI_401_TAIL_1445", "px": round(px, 2), "hm": now_hm}
+                    out_msgs.append((
+                        96,
+                        f"🎯 [尾盘黄金狙击·{xs_mode}] {nm}({c}) {px:.2f}({chg:+.1f}%)",
+                        f"- **14:45~14:56 尾盘蓄势**：模式 `{xs_mode}` ｜ 现价 `{px:.2f}`（`{chg:+.2f}%`）｜ 今日低点底线 `{low_px:.2f}`\n"
+                        f"- **五档买单阶梯**：{ladder}\n"
+                        f"- **退出纪律**：T+1 未大涨且不破今日底线(`{low_px:.2f}`) → 持股至 T+2 冲高止盈；破底则严格止损",
+                    ))
+        except Exception as _xs_e:
+            print(f"[hold_monitor][warn] 尾盘蓄势 XUSHI_401 推送扫描跳过: {_xs_e}", flush=True)
+
     return out_msgs
 
 

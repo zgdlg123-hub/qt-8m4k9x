@@ -2318,6 +2318,13 @@ const X401_STATE = {
 };
 
 function _x401LoadCacheV5839() {
+  if (typeof isXushi401TailWindowOpenV5839 === "function" && !isXushi401TailWindowOpenV5839()) {
+    X401_STATE.items = [];
+    X401_STATE.lastScanAt = "";
+    X401_STATE.selectedCode = "";
+    try { localStorage.removeItem(KEY_XUSHI401_CACHE_V5839); } catch (_) {}
+    return [];
+  }
   if (X401_STATE.items.length) return X401_STATE.items;
   try {
     const raw = JSON.parse(localStorage.getItem(KEY_XUSHI401_CACHE_V5839) || "null");
@@ -2635,7 +2642,6 @@ async function _x401CollectSeedsV5839() {
   Object.keys(V49.kwResonanceMap || {}).forEach((c) => addC(c));
   Object.keys(V49.auctionDualMap || {}).forEach((c) => addC(c));
   Object.keys(V49.antiNukeLongLegMap || {}).forEach((c) => addC(c));
-  Object.keys(V49.darkInflowMap || {}).forEach((c) => addC(c));
   ((STATE && STATE.rows) || []).forEach((r) => { if (r && r.code) addC(r.code, r.name); });
   Object.keys(V49.holdingsMap || {}).forEach((c) => { if (V49.holdingsMap[c] && !V49.holdingsMap[c].sold) addC(c); });
   if (V49.starSet) V49.starSet.forEach((c) => addC(c));

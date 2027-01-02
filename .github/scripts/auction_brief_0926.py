@@ -1068,14 +1068,13 @@ def scan_auction_dual_core_0926(
 def _collect_eligible_final_pick_cands(
     t1_list: list[dict],
     t2_list: list[dict],
-    t3_list: list[dict],
     v525_code_map: dict[str, dict],
     max_cands: int = 5,
 ) -> list[dict]:
     """V56.2: 仅收集真正落带、非灰显、非埋伏、非防守观望、非硬雷拦截的 Top 3~5 候选票"""
     out: list[dict] = []
     seen: set[str] = set()
-    for tier_lbl, arr in (("T1首选", t1_list), ("T2主力", t2_list), ("T3浅水金矿", t3_list)):
+    for tier_lbl, arr in (("T1首选", t1_list), ("T2主力", t2_list)):
         for it in arr or []:
             if not isinstance(it, dict):
                 continue
@@ -1125,7 +1124,6 @@ def _enrich_final_pick_candidates(
             data_obj.get("kw_resonance_pool") or [],
             data_obj.get("anti_nuke_longleg_pool") or [],
             data_obj.get("xushi_tail_pool") or [],
-            data_obj.get("dark_inflow_pool") or [],
         ):
             for it in pool_arr or []:
                 if not isinstance(it, dict):
@@ -1595,6 +1593,10 @@ def run_auction_brief() -> int:
 
     panel = load_json_safe(Path("user_control_panel.json"), {})
     switches = panel.get("switches", {})
+    now_hm_ab = now_dt.strftime("%H:%M")
+    if is_schedule and not ("09:10" <= now_hm_ab <= "10:30"):
+        print(f"[skip] 当前北京时间 {now_hm_ab} 超出 09:25 竞价秒报窗口(09:10~10:30)，拦截延迟触发。")
+        return 0
     if is_schedule and switches.get("auction_brief_enabled", True) is False:
         print("[skip] Google 表格控盘台已关闭 09:26 竞价秒报开关，静默退出。")
         return 0
@@ -1602,7 +1604,7 @@ def run_auction_brief() -> int:
     data = load_json_safe(Path("docs/data.json"), {})
     rows = data.get("rows") or []
     if not rows:
-        print("[info] docs/data.json 三线 rows 为空，继续扫描竞价双核/浅水金矿/独立猎手/在持股简报。", flush=True)
+        print("[info] docs/data.json 三线 rows 为空，继续扫描竞价双核/关键词共振/急跌反核与大长腿/独立猎手/在持股简报。", flush=True)
 
     blacklist = {str(x.get("code", "")).strip() for x in (panel.get("blacklist") or []) if x.get("code")}
     custom_watch = {str(x.get("code", "")).strip() for x in (panel.get("custom_watch") or []) if x.get("code")}
@@ -1905,7 +1907,61 @@ def run_auction_brief() -> int:
     dual_clean_hits, dual_gray_hits, dual_good_cnt, dual_is_res = scan_auction_dual_core_0926(
         lhb_mines=lhb_mines, telegraphs=telegraphs, is_m1_retreat=is_m1_retreat, data_obj=data
     )
-    sg_hits = []  # 独立浅水低开金矿已下架（基因已并入P3）
+
+    # 全面覆盖现役主战池：🔑 关键词共振 (-5.0%~-1.5%) & 💥🦵 急跌反核/低吸大长腿 (强市-5%~+1% / 普市-5%~-1.5%)
+    active_extra_hits = []
+    _extra_pool_items = []
+    for _it in (data.get("kw_resonance_pool") or []):
+        if isinstance(_it, dict) and _it.get("code"):
+            _extra_pool_items.append(("🔑关键词共振", _it, -5.0, -1.5))
+    for _it in (data.get("anti_nuke_longleg_pool") or []):
+        if isinstance(_it, dict) and _it.get("code"):
+            _lbl_an = "🦵低吸大长腿" if str(_it.get("track_key") or "") in ("LL_LONG_LEG", "DW_BOTH") else "💥急跌反核"
+            _lo_an = float(_it.get("buy_low_pct") if _it.get("buy_low_pct") is not None else -5.0)
+            _hi_an = float(_it.get("buy_high_pct") if _it.get("buy_high_pct") is not None else (-1.5 if is_m1_retreat else 1.0))
+            _extra_pool_items.append((_lbl_an, _it, _lo_an, _hi_an))
+    _extra_codes_need = [
+        str(_it.get("code")).strip().zfill(6)
+        for _, _it, _, _ in _extra_pool_items
+        if str(_it.get("code")).strip().zfill(6) not in live_quotes
+    ]
+    if _extra_codes_need:
+        live_quotes.update(fetch_tx_quotes(list(dict.fromkeys(_extra_codes_need))))
+    for _pl_tag, _it, _lo_p, _hi_p in _extra_pool_items:
+        _c6 = str(_it.get("code") or "").strip().zfill(6)
+        if not _c6 or _c6 in blacklist:
+            continue
+        _q = live_quotes.get(_c6) or {}
+        _pc = _sf(_q.get("prev_close") or _it.get("price"), 0.0)
+        _op = _sf(_q.get("open") or _q.get("price"), 0.0)
+        if _pc <= 0 or _op <= 0:
+            continue
+        _op_pct = round((_op - _pc) / _pc * 100.0, 2)
+        if not (_lo_p <= _op_pct <= _hi_p):
+            continue
+        if _c6 in lhb_mines:
+            dual_gray_hits.append(f"- ⚠️ {_it.get('name', _c6)} `{_c6}`（{_pl_tag} · 龙虎榜防追高拦截）")
+            continue
+        _nm_e = str(_it.get("name") or _q.get("name") or _c6)
+        if bool(_it.get("is_gray")) or bool(_it.get("v525_is_gray")) or bool(_it.get("d_break_is_iron")) or float(_it.get("d_break") or 0.0) > 1.8:
+            dual_gray_hits.append(f"- ⚪ {_nm_e} `{_c6}`（{_pl_tag} · 开{_op_pct:+.2f}% · 防守观望）")
+            continue
+        _ceil_px = round(_pc * (1.0 + _hi_p / 100.0), 2)
+        _stop_px = round(_op * 0.96, 2)
+        _split_px = round(_op * 1.04, 2)
+        active_extra_hits.append({
+            "code": _c6,
+            "name": _nm_e,
+            "ind": str(_it.get("industry") or _it.get("ind") or ""),
+            "open_px": round(_op, 2),
+            "open_pct": _op_pct,
+            "metric": f"{_pl_tag}·买带{_lo_p:+.1f}%~{_hi_p:+.1f}%",
+            "ceil_px": _ceil_px,
+            "pos_tip": "建议33%仓",
+            "stop_px": _stop_px,
+            "split_px": _split_px,
+            "is_ambush": False,
+        })
 
     # 盘前/昨收串天校验：任何拉取行情日期 != 今日，标题明确标注 [昨收预览·非今日竞价]
     is_prev_close_preview = bool(sh_q.get("date") and str(sh_q.get("date"))[:10] != today_str)
@@ -1914,6 +1970,9 @@ def run_auction_brief() -> int:
             if isinstance(_qv, dict) and _qv.get("date") and str(_qv.get("date"))[:10] != today_str:
                 is_prev_close_preview = True
                 break
+    if is_schedule and is_prev_close_preview:
+        print(f"[skip] 定时触发检测到行情仍为昨收({sh_q.get('date')})，非今日实时竞价，跳过推送防刷屏。")
+        return 0
 
     # 合并大盘状态为 1 句话（彻底消除 E3 与 M1+ 矛盾双行）
     dt_cnt = int(e3_gate.get("dt_cnt", 0))
@@ -1924,17 +1983,16 @@ def run_auction_brief() -> int:
     else:
         market_one_line = f"大盘：🟢 暖市正常（可按{int(v31_ssot.get('default_slots', 3))}仓执行）"
 
-    # 按软件同源梯队组装高亮可买区：T1·首选 -> T2·主力 -> T3·浅水金矿（仅推正委比前3）
+    # 按软件同源梯队组装高亮可买区：T1·首选 -> T2·主力（全覆盖 P2/P3 + 关键词共振 + 急跌反核/大长腿 + 独立猎手）
     t1_list = list(dual_clean_hits) + [x for x in t1_p1p2_hits if x["code"] not in {d["code"] for d in dual_clean_hits}]
     seen_codes = {x["code"] for x in t1_list}
     t2_list = []
-    for x in (list(t2_main_hits) + list(indep_hits)):
+    for x in (list(t2_main_hits) + list(active_extra_hits) + list(indep_hits)):
         if x["code"] not in seen_codes:
             seen_codes.add(x["code"])
             t2_list.append(x)
-    t3_list = [x for x in sg_hits if x["code"] not in seen_codes][:3]
 
-    total_buyable = len(t1_list) + len(t2_list) + len(t3_list)
+    total_buyable = len(t1_list) + len(t2_list)
     preview_tag = " [昨收预览·非今日竞价]" if is_prev_close_preview else ("" if is_schedule else " [手动预览]")
 
     _v525_sum = data.get("v525_s_tier_summary") if isinstance(data, dict) else None
@@ -1943,8 +2001,6 @@ def run_auction_brief() -> int:
         for _src_lst in (
             data.get("rows") or [],
             (data.get("auction_dual_core") or {}).get("items") or [],
-            data.get("dark_inflow_pool") or [],
-            
             data.get("kw_resonance_pool") or [],
             data.get("anti_nuke_longleg_pool") or [],
             data.get("xushi_tail_pool") or [],
@@ -1953,7 +2009,7 @@ def run_auction_brief() -> int:
                 if isinstance(_sr_it, dict) and _sr_it.get("code") and _sr_it.get("v525_tier"):
                     _v525_code_map[str(_sr_it["code"]).strip().zfill(6)] = _sr_it
 
-    # V52.5 皇冠与主推位归 S 级主攻专属：非 S 级自动移出 T1/T2/T3 主推，归入防守观望对照区
+    # V52.5 皇冠与主推位归 S 级主攻专属：非 S 级自动移出 T1/T2 主推，归入防守观望对照区
     v525_defense_demoted = []
     def _split_s_tier_only(arr_in: list[dict]) -> list[dict]:
         kept = []
@@ -1967,8 +2023,7 @@ def run_auction_brief() -> int:
         return kept
     t1_list = _split_s_tier_only(t1_list)
     t2_list = _split_s_tier_only(t2_list)
-    t3_list = _split_s_tier_only(t3_list)
-    total_buyable = len(t1_list) + len(t2_list) + len(t3_list)
+    total_buyable = len(t1_list) + len(t2_list)
     if v525_defense_demoted:
         dual_gray_hits = v525_defense_demoted + list(dual_gray_hits)
 
@@ -2015,7 +2070,7 @@ def run_auction_brief() -> int:
                 if not is_gray_raw:
                     _pre_focus[_fc]["is_gray"] = False
 
-        for _pl_lbl, _pl_arr in (("T1首选", t1_list), ("T2主力", t2_list), ("T3浅水金矿", t3_list)):
+        for _pl_lbl, _pl_arr in (("T1首选", t1_list), ("T2主力", t2_list)):
             for _it_p in _pl_arr:
                 if isinstance(_it_p, dict) and _it_p.get("code"):
                     _add_pre_focus(
@@ -2075,15 +2130,14 @@ def run_auction_brief() -> int:
             return kept_clean
         t1_list = _strip_gemini_red(t1_list, "T1")
         t2_list = _strip_gemini_red(t2_list, "T2")
-        t3_list = _strip_gemini_red(t3_list, "T3")
-        total_buyable = len(t1_list) + len(t2_list) + len(t3_list)
+        total_buyable = len(t1_list) + len(t2_list)
         dual_is_res = bool(dual_is_res and len(t1_list) >= 4)
 
     # V56.2 Gemini 09:25 竞价终审掐尖：仅对真正落带且非灰显的 Top 3~5 候选票做 1 次极速排序（输出推荐 1/2/3 仓）
     gemini_final_pick_md = ""
     if bool(e3_gate.get("allow_buy", True)) and gate_level != "RED" and total_buyable > 0:
         try:
-            _fp_raw_cands = _collect_eligible_final_pick_cands(t1_list, t2_list, t3_list, _v525_code_map, max_cands=5)
+            _fp_raw_cands = _collect_eligible_final_pick_cands(t1_list, t2_list, _v525_code_map, max_cands=5)
             if _fp_raw_cands:
                 _fp_enriched = _enrich_final_pick_candidates(
                     _fp_raw_cands,
@@ -2155,8 +2209,6 @@ def run_auction_brief() -> int:
             title_segs.append(f"T1:{len(t1_list)}{res_t}")
         if t2_list:
             title_segs.append(f"T2:{len(t2_list)}")
-        if t3_list:
-            title_segs.append(f"T3:{len(t3_list)}")
         if not title_segs and gemini_red_blocked:
             title_segs.append(f"🔴硬雷拦截建议空仓(拦{len(gemini_red_blocked)}只)")
         elif not title_segs and dual_gray_hits:
@@ -2184,10 +2236,6 @@ def run_auction_brief() -> int:
             md_parts.append(f"#### 🥈 T2·主力（{len(t2_list)}只）")
             md_parts.extend(_fmt_2line_items(t2_list, seq_no))
             seq_no += len(t2_list)
-            md_parts.append("")
-        if t3_list:
-            md_parts.append(f"#### 🥉 T3·浅水金矿（正委比前{len(t3_list)}只）")
-            md_parts.extend(_fmt_2line_items(t3_list, seq_no))
             md_parts.append("")
         if dual_gray_hits:
             md_parts.append(f"#### ⚪ 灰显对照（前{len(dual_gray_hits)} · 勿重仓）")
@@ -2256,7 +2304,6 @@ def run_auction_brief() -> int:
         for _pool_lbl, _lst in (
             ("T1首选", t1_list if "t1_list" in locals() else []),
             ("T2主力", t2_list if "t2_list" in locals() else []),
-            ("T3浅水金矿", t3_list if "t3_list" in locals() else []),
         ):
             for _it in (_lst or []):
                 if isinstance(_it, dict) and _it.get("code"):
@@ -2299,36 +2346,6 @@ def run_auction_brief() -> int:
             _gmd_v561 = _gni.format_gemini_intel_wechat_md(_imap_final, [x["code"] for x in _focus_stocks] or list(_imap_final.keys()), max_lines=8)
             if _gmd_v561:
                 md_parts.append(_gmd_v561)
-                md_parts.append("")
-        if False and _focus_stocks:
-            _imap = _imap_final
-            # V56.1: 已在前置阶段完成结构化硬雷剥离（禁挂限价买单），下方旧文本替换分支停用
-            _red_codes = []
-            if _red_codes:
-                _red_set = set(_red_codes)
-                _demoted_lines = []
-                _normal_lines = []
-                _skip_next_action = False
-                for _ln in md_parts:
-                    if _skip_next_action and _ln.lstrip().startswith("👉"):
-                        _demoted_lines.append("   👉 ⚠️ Gemini硬雷沉底提示：建议放弃开仓/持仓优先反抽避险")
-                        _skip_next_action = False
-                        continue
-                    _skip_next_action = False
-                    if any(f"`{_rc}`" in _ln for _rc in _red_set) and not _ln.startswith("- **") and not _ln.startswith("- "):
-                        _ln_clean = _ln.replace("【👑S级主攻】", "【🔴硬雷沉底·去皇冠】")
-                        _demoted_lines.append(_ln_clean)
-                        _skip_next_action = True
-                    else:
-                        _normal_lines.append(_ln)
-                md_parts = _normal_lines
-                if _demoted_lines:
-                    md_parts.append("#### 🔴 Gemini硬雷沉底（已去皇冠·不删票仅避险提示）")
-                    md_parts.extend(_demoted_lines)
-                    md_parts.append("")
-            _gmd = _gni.format_gemini_intel_wechat_md(_imap, [x["code"] for x in _focus_stocks], max_lines=8)
-            if _gmd:
-                md_parts.append(_gmd)
                 md_parts.append("")
     except Exception as _ab_gni_e:
         print(f"[auction_brief][warn] Gemini 隔夜复扫跳过: {_ab_gni_e}", flush=True)
@@ -2482,18 +2499,45 @@ def _collect_intraday_watch_universe(data: dict, panel: dict, today_str: str) ->
             "exit_tip": str(it.get("sell_rule") or "SW3机械退出"),
         }
 
-    # 3) 🌊 浅水低开金矿（[-3.0%, -0.3%)）
-    for it in []:  # 独立浅水低开金矿已下架
+    # 3) 🔑 关键词共振（[-5.0%, -1.5%] · 仅追踪S级主攻，过滤灰显/防守）
+    for it in (data.get("kw_resonance_pool") or []):
+        if not isinstance(it, dict):
+            continue
         code = str(it.get("code") or "").strip().zfill(6)
         if not code or code == "000000" or code in blacklist or code in items_by_code:
+            continue
+        if bool(it.get("is_gray")) or bool(it.get("v525_is_gray")) or bool(it.get("d_break_is_iron")) or float(it.get("d_break") or 0.0) > 1.8:
             continue
         items_by_code[code] = {
             "code": code,
             "name": str(it.get("name") or code),
-            "pool": "🌊浅水低开金矿",
-            "lo_pct": -3.0,
-            "hi_pct": -0.3,
-            "strict_lt_hi": True,
+            "pool": "🔑关键词共振",
+            "lo_pct": -5.0,
+            "hi_pct": -1.5,
+            "strict_lt_hi": False,
+            "cutoff_hm": "10:30",
+            "exit_tip": "V55.6(+4.0%卖半抬+0.3%保本/余半不封顶回撤4.5%止盈/ATR自适应止损)",
+        }
+
+    # 3b) 💥 急跌反核 & 🦵 低吸大长腿（强市[-5.0%, +1.0%] / 普市[-5.0%, -1.5%] · 仅追踪S级主攻）
+    for it in (data.get("anti_nuke_longleg_pool") or []):
+        if not isinstance(it, dict):
+            continue
+        code = str(it.get("code") or "").strip().zfill(6)
+        if not code or code == "000000" or code in blacklist or code in items_by_code:
+            continue
+        if bool(it.get("is_gray")) or bool(it.get("v525_is_gray")) or bool(it.get("d_break_is_iron")) or float(it.get("d_break") or 0.0) > 1.8:
+            continue
+        lbl_an = "🦵低吸大长腿" if str(it.get("track_key") or "") in ("LL_LONG_LEG", "DW_BOTH") else "💥急跌反核"
+        lo_an = float(it.get("buy_low_pct") if it.get("buy_low_pct") is not None else -5.0)
+        hi_an = float(it.get("buy_high_pct") if it.get("buy_high_pct") is not None else (-1.5 if is_m1_retreat else 1.0))
+        items_by_code[code] = {
+            "code": code,
+            "name": str(it.get("name") or code),
+            "pool": lbl_an,
+            "lo_pct": lo_an,
+            "hi_pct": hi_an,
+            "strict_lt_hi": False,
             "cutoff_hm": "10:30",
             "exit_tip": "V55.6(+4.0%卖半抬+0.3%保本/余半不封顶回撤4.5%止盈/ATR自适应止损)",
         }
